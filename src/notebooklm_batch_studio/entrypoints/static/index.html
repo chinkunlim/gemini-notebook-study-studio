@@ -1,0 +1,1239 @@
+<!doctype html>
+<!--
+用途：Gemini Notebook 學習工作室 本機網頁（http://127.0.0.1:8768）。
+四個頁面（研讀總覽、研讀工作室、弱點複習、批次排程）加上側欄底部的使用方法、專注模式與設計與自訂。
+設計依據 SPEC-009 與 docs/design/version_05_claude_template.html（ADR-008）；資料全部來自本機 API。
+-->
+<html lang="zh-Hant" data-palette="forest" data-mode="light" data-style="flow" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gemini Notebook 學習工作室</title>
+  <meta name="description" content="Gemini Notebook 學習工作室（127.0.0.1:8768）：批次生成講義產出物，並在同一個地方研讀與複習。">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <meta name="theme-color" content="#1f4d3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- Icons and fonts are bundled (static/vendor), so the page looks the same offline -->
+  <link rel="stylesheet" href="/static/vendor/lucide/lucide.css">
+  <link rel="stylesheet" href="/static/vendor/fonts/noto-sans-tc/noto-sans-tc.css">
+  <link rel="stylesheet" href="/static/vendor/fonts/noto-serif-tc/noto-serif-tc.css">
+  <link rel="stylesheet" href="/static/studio-theme.css">
+  <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/studio-learning.css">
+  <link rel="stylesheet" href="/static/studio-states.css">
+  <link rel="stylesheet" href="/static/vendor/pdfjs/text_layer.css">
+  <script src="/static/studio-boot.js"></script>
+  <script src="/static/studio-styles.js"></script>
+</head>
+<body>
+<div class="app loading" id="app">
+<div class="shell">
+
+  <!-- Dock: avatar + 4 pages; the now-playing record; tools at the bottom -->
+  <aside class="dock" aria-label="主要頁面">
+    <span class="dock-ind" id="dockPill" aria-hidden="true"><svg class="ind-svg"><path class="ind-path"/></svg><i class="ind-dot"></i></span>
+    <div class="dock-head"><button class="avatar" id="dockAvatar" title="設計與自訂" aria-label="設計與自訂"><span>學</span></button><span class="label dock-name" id="dockName">我的學習</span></div>
+    <nav class="dock-track" id="dockTrack">
+      <button class="dock-btn on" data-view="overview" aria-label="研讀總覽"><i class="icon-house"></i><span class="label">研讀總覽</span><span class="tip">研讀總覽</span></button>
+      <button class="dock-btn" data-view="studio" aria-label="研讀工作室"><i class="icon-book-open"></i><span class="label">研讀工作室</span><span class="tip">研讀工作室</span></button>
+      <button class="dock-btn" data-view="review" aria-label="弱點複習"><i class="icon-circle-help"></i><span class="label">弱點複習</span><span class="tip">弱點複習</span></button>
+      <button class="dock-btn" data-view="literature" aria-label="文獻收集"><i class="icon-file-text"></i><span class="label">文獻收集</span><span class="tip">文獻收集</span></button>
+      <button class="dock-btn" data-view="notesgen" aria-label="筆記生成"><i class="icon-sparkles"></i><span class="label">筆記生成</span><span class="tip">筆記生成</span></button>
+      <button class="dock-btn" data-view="queue" aria-label="批次排程"><i class="icon-clock"></i><span class="label">批次排程</span><span class="tip">批次排程</span></button>
+      <button class="dock-btn" data-view="record" aria-label="學習紀錄"><i class="icon-graduation-cap"></i><span class="label">學習紀錄</span><span class="tip">學習紀錄</span></button>
+    </nav>
+    <div class="dock-disc-wrap" id="discWrap">
+      <button class="dock-disc" id="dockDisc" aria-label="正在播放" aria-expanded="false"><span class="vinyl-icon" data-style="--d:40px" id="dockDiscIcon"></span><span class="tip">正在播放</span></button>
+      <div class="disc-pop" id="discPop" role="dialog" aria-label="迷你播放器">
+        <div class="dp-top">
+          <span class="vinyl-icon" data-style="--d:64px" id="popDisc"></span>
+          <div class="dp-info">
+            <div class="dp-now"><span class="eq"><i></i><i></i><i></i></span><span id="dpState">已暫停</span></div>
+            <div class="dp-title" id="dpTitle">語音摘要</div>
+            <div class="dp-sub" id="dpSub"></div>
+          </div>
+        </div>
+        <div class="dp-scrub" id="dpScrub" role="slider" tabindex="0" aria-label="播放進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="dp-track"><i id="dpBar" data-style="width:0%"></i><span class="dp-knob" id="dpKnob" data-style="left:0%"></span></div>
+        </div>
+        <div class="dp-times"><span id="dpTime">00:00</span><span id="dpDur">00:00</span></div>
+        <div class="dp-transport">
+          <button class="well sm" id="dpBack" aria-label="倒退 15 秒"><i class="icon-rotate-ccw"></i></button>
+          <button class="well sm" id="dpPrev" aria-label="上一講"><i class="icon-skip-back"></i></button>
+          <button class="well sm play" id="dpPlay" aria-label="播放"><i class="icon-play" id="dpIcon"></i></button>
+          <button class="well sm" id="dpNext" aria-label="下一講"><i class="icon-skip-forward"></i></button>
+          <button class="well sm" id="dpFwd" aria-label="快轉 15 秒"><i class="icon-rotate-cw"></i></button>
+        </div>
+        <div class="dp-foot"><button class="btn btn-ghost" id="dpSpeed" aria-label="播放速度">1×</button><button class="btn btn-soft" id="dpGo">回到研讀</button></div>
+      </div>
+    </div>
+    <!-- Appears while a focus or break round is running: a ring (or digits) counting down -->
+    <div class="dock-focus-wrap" id="focusWrap">
+      <button class="dock-focus" id="dockFocus" aria-label="專注計時" aria-expanded="false">
+        <span class="fr" id="focusRing"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="fr-bg" cx="24" cy="24" r="20"/><circle class="fr-fg" id="focusArc" cx="24" cy="24" r="20"/></svg><b class="fr-num" id="dockFocusNum">25</b></span>
+        <span class="label" id="dockFocusLabel">專注</span><span class="tip" id="dockFocusTip">專注中</span>
+      </button>
+      <div class="focus-pop" id="focusPop" role="dialog" aria-label="專注計時">
+        <div class="fp-phase"><span id="fpPhase">專注</span><span class="small muted" id="fpRound"></span></div>
+        <div class="fp-time num" id="fpTime">25:00</div>
+        <div class="fp-bar"><i id="fpBar"></i></div>
+        <p class="small muted" id="fpNext"></p>
+        <div class="fp-actions">
+          <button class="btn btn-primary" id="fpToggle">暫停</button>
+          <button class="btn btn-ghost" id="fpPlus">+5 分鐘</button>
+          <button class="btn btn-ghost" id="fpSkip">跳過</button>
+          <button class="btn btn-ghost" id="fpStop">結束</button>
+        </div>
+        <button class="link-btn" id="fpHabits">調整專注習慣</button>
+      </div>
+    </div>
+    <div class="dock-tools">
+      <button class="dock-btn" id="btnDockX" aria-label="展開側欄"><i class="icon-panel-left-open"></i><span class="label">收合側欄</span><span class="tip">展開側欄</span></button>
+      <button class="dock-btn" id="btnHelp" aria-label="使用方法"><i class="icon-info"></i><span class="label">使用方法</span><span class="tip">使用方法</span></button>
+      <button class="dock-btn" id="btnFocus" aria-label="專注模式"><i class="icon-scan"></i><span class="label">專注模式</span><span class="tip">專注模式</span></button>
+      <button class="dock-btn" id="btnLayoutGuides" aria-label="版面參考線" data-on-click="toggleLayoutGuides()"><i class="icon-grid-2x2"></i><span class="label">參考線</span><span class="tip">版面參考線 (⌘⇧G)</span></button>
+      <button class="dock-btn" id="btnCustom" aria-label="設計與自訂"><i class="icon-sliders-horizontal"></i><span class="label">設計與自訂</span><span class="tip">設計與自訂</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="brand" id="brandHome" title="回到研讀總覽">
+        <span class="brand-title"><span class="brand-long">Gemini Notebook </span>學習工作室</span>
+        <span class="brand-sub" id="pageName">研讀總覽</span>
+      </button>
+      <div class="status" aria-label="系統狀態" aria-live="polite">
+        <span id="authBadge" data-state=""><i class="dot"></i>檢查登入中</span>
+        <span id="queueBadge" data-state="">佇列讀取中</span>
+        <span id="quotaBadge" data-state="" title="Gemini Notebook 生成額度（5 小時 / 每週）">額度讀取中</span>
+      </div>
+      <button type="button" class="btn btn-soft focus-exit" id="focusExit" aria-label="離開專注" title="離開專注 (Esc)"><i class="icon-minimize"></i></button>
+      <div class="course-pick" id="coursePick">
+        <select id="studyCourseSelect" class="sr-only" tabindex="-1" aria-hidden="true"><option value="">載入課程中…</option></select>
+        <button class="cp-btn" id="coursePickBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="切換研讀課程">
+          <span class="cp-cover" id="cpCover"></span>
+          <span class="cp-text"><b id="cpName">載入課程中…</b><span id="cpMeta"></span></span>
+          <i class="icon-chevrons-up-down"></i>
+        </button>
+        <div class="cp-pop" id="coursePop" role="listbox" aria-label="研讀課程"></div>
+      </div>
+      <button type="button" class="qa-toggle-btn" id="qaDrawerToggleBtn" data-on-click="toggleQaDrawer()" title="開啟 Gemini Notebook 探索提問 (⌘J)"><i class="icon-sparkles"></i><span>探索提問</span><kbd>⌘J</kbd></button>
+    </header>
+
+    <div class="views">
+
+      <!-- ============ 研讀總覽 ============ -->
+      <section class="view on lg" id="view-overview" data-pace="relax">
+        <div class="hero rise" data-style="--i:0">
+          <div>
+            <h1 class="h1" id="greet">你好</h1>
+            <p class="pace-relax-only">今天照自己的節奏來。聽完一講、做一回測驗，就是很好的一天。</p>
+            <p class="pace-sprint-only" id="sprintLine">今天先完成最重要的三件事。</p>
+          </div>
+          <div class="seg" data-seg="pace">
+            <button data-value="relax" class="on">放鬆漫遊</button>
+            <button data-value="sprint">衝刺</button>
+          </div>
+        </div>
+
+        <div class="card continue rise" data-style="--i:1" id="continueCard">
+          <span class="vinyl-icon" data-style="--d:56px" id="contDisc"></span>
+          <div data-style="min-width:0">
+            <div class="eyebrow" id="contEyebrow">開始研讀</div>
+            <div class="continue-title" id="contTitle">選一門課開始</div>
+            <div class="small muted num" id="contSub"></div>
+          </div>
+          <button class="btn btn-primary" id="contGo">進入研讀</button>
+        </div>
+
+        <div class="grid-3 overview-row">
+          <!-- 今日打卡: date and time, today's status, streak, this week, exam countdown -->
+          <article class="card rise checkin" data-style="--i:2" id="checkinCard">
+            <div class="card-head"><h2 class="h2">今日打卡</h2><span class="eyebrow num" id="clockDate"></span></div>
+            <div class="checkin-top">
+              <div><div class="clock num" id="clockTime">--:--</div><div class="checkin-state" id="todayStatus">讀取中…</div></div>
+              <div class="streak"><b class="num" id="streakNum">0</b><span>連續天數</span></div>
+            </div>
+            <div class="cal" id="checkinCal" aria-label="最近四週的學習日曆"></div>
+            <div class="checkin-stats" id="checkinStats"></div>
+            <div class="exam-wrap"><div class="divider"></div><div id="examBox"></div></div>
+          </article>
+
+          <!-- 掌握程度: overall progress, accuracy, what to review first, cards due -->
+          <article class="card rise mastery-card" data-style="--i:3">
+            <div class="card-head"><h2 class="h2">掌握程度</h2><span class="eyebrow" id="routeCourse">全課</span></div>
+            <div class="mastery-body">
+              <div class="mastery">
+                <div class="big-ring" data-p="0" id="masteryRing"><svg viewBox="0 0 148 148"><circle class="bg" cx="74" cy="74" r="64"/><circle class="fg" cx="74" cy="74" r="64"/></svg><div><b class="num" id="masteryVal">0%</b><small>學習進度</small></div></div>
+                <div class="stat-pair">
+                  <div class="stat"><b id="statDone">0 / 0</b><span>已完成講次</span></div>
+                  <div class="stat"><b id="statAcc">—</b><span>近七天正確率</span></div>
+                </div>
+              </div>
+              <div>
+                <div id="weakestBox" class="weakest"></div>
+                <div class="pace-relax-only">
+                  <span class="field-label" id="dueLabel">間隔複習</span>
+                  <div class="leitner" id="dueLeitner"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 今日策略: how much today, a focus timer of that length, the learning cycle -->
+          <article class="card rise" data-style="--i:4">
+            <div class="card-head"><h2 class="h2">今日策略</h2><span class="eyebrow">由你決定</span></div>
+            <span class="field-label">今天要讀幾講</span>
+            <div class="goal-options" id="goalOptions">
+              <button data-goal="1" class="on">1 講</button><button data-goal="2">2 講</button><button data-goal="3">3 講</button>
+            </div>
+            <span class="field-label">今天的專注時間　<b class="num" id="focusMin">25</b> 分鐘</span>
+            <div class="row focus-row">
+              <input class="range" type="range" min="10" max="90" step="5" value="25" id="focusRange" aria-label="今天的專注時間">
+              <button class="btn btn-soft btn-sm pomodoro" id="btnFocusStart">開始專注</button>
+            </div>
+            <p class="hint" id="focusHint">只改今天；平常的習慣在「設計與自訂 → 專注習慣」。</p>
+            <div class="divider"></div>
+            <span class="field-label">學習循環</span>
+            <ul class="steps" id="todaySteps"><li class="loading-line">讀取學習計畫中…</li></ul>
+          </article>
+        </div>
+
+        <!-- 章節路線: every lecture with its progress, steps and memory strength -->
+        <article class="card rise section-gap" data-style="--i:5">
+          <div class="card-head"><h2 class="h2">章節路線</h2><span class="eyebrow">點步驟直接前往；記憶強度依遺忘曲線估計</span></div>
+          <div class="route" id="routeList"></div>
+        </article>
+      </section>
+
+      <!-- ============ 研讀工作室 ============ -->
+      <section class="view lg" id="view-studio">
+        <div class="subbar">
+          <div class="subbar-top">
+            <div class="crumbs" id="crumbs">課程</div>
+          </div>
+          <div class="subbar-actions">
+            <div class="study-lec-switch" id="studyLectureSwitcher">
+              <button type="button" class="lec-step-btn" id="studyPrevLecBtn" data-on-click="stepStudyLecture(-1)" title="上一講" aria-label="上一講"><i class="icon-chevron-left"></i></button>
+              <div class="lec-pick" id="lecPick">
+                <select id="studyLectureSelect" class="sr-only" tabindex="-1" aria-hidden="true" data-on-change="jumpToStudyLecture(this.value)"></select>
+                <button type="button" class="lec-pick-btn" id="lecPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="切換研讀章節"><span id="lecPickLabel">選擇講次…</span><i class="icon-chevron-down"></i></button>
+                <div class="lec-pop" id="lecPop" role="listbox" aria-label="研讀章節"></div>
+              </div>
+              <button type="button" class="lec-step-btn" id="studyNextLecBtn" data-on-click="stepStudyLecture(1)" title="下一講" aria-label="下一講"><i class="icon-chevron-right"></i></button>
+              <button type="button" class="cram-toggle-btn" id="cramModeBtn" data-on-click="toggleCramMode()" aria-pressed="false" title="考前急救模式：依弱項排序、指定章節生成急救包、錯題筆記連刷與倍速語音連播"><span class="cram-dot"></span><span>考前急救包</span><span class="cram-state" id="cramModeState">OFF</span></button>
+            </div>
+            <div class="subbar-group">
+              <button class="btn btn-ghost pomodoro" id="btnPomodoro" title="番茄鐘：開始專注，計時會收進側欄">專注 25:00</button>
+              <span class="subbar-sep" aria-hidden="true"></span>
+              <div class="seg" data-seg="layout"><button data-value="split" class="on">雙欄</button><button data-value="stack">上下</button></div>
+              <span class="subbar-sep" aria-hidden="true"></span>
+              <div class="seg" data-seg="studioPane"><button data-value="courses">課程目錄</button><button data-value="study" class="on">研讀</button></div>
+            </div>
+          </div>
+        </div>
+        <article class="card cram-panel" id="cramPanel" hidden>
+          <div class="card-head" data-style="flex-wrap:wrap;gap:8px">
+            <h2 class="h2">考前急救包</h2>
+            <div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:center">
+              <label class="cbox small"><input type="checkbox" id="cramOnlyWeakToggle" data-on-change="refreshCramPack()">只看弱項/未掌握</label>
+              <label class="small">剩餘時間 <input type="number" id="cramHoursInput" class="text-input" value="2" min="0.5" max="72" step="0.5" data-style="width:64px;padding:4px 8px" data-on-change="refreshCramPack()"> 小時</label>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="generateCramBundle('custom_report')">生成急救重點報告</button>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="generateCramBundle('quiz')">生成急救測驗</button>
+              <button type="button" class="btn btn-primary btn-sm" data-on-click="playCramAudioQueue()">1.5× 語音連播</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-on-click="toggleCramMode()" title="關閉考前急救包">✕ 關閉急救包</button>
+            </div>
+          </div>
+          <div id="cramPanelBody"><p class="loading-line">整理考前急救資料中…</p></div>
+        </article>
+
+        <!-- 課程目錄: courses on the left, the chosen course's lectures on the right -->
+        <div class="resizable" data-col-key="courses" id="paneCourses" hidden>
+          <div class="card" id="myCoursesCard">
+            <div class="card-head">
+              <div class="card-title-row">
+                <div data-style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <h2 class="h2">我的課程</h2>
+                  <span class="eyebrow" id="courseCount"></span>
+                </div>
+              </div>
+              <div class="seg" id="courseFilter" data-seg="courseFilter" role="tablist" aria-label="課程進度篩選">
+                <button type="button" class="on" data-value="all">全部</button>
+                <button type="button" data-value="in_progress">進行中</button>
+                <button type="button" data-value="finished">已完成</button>
+              </div>
+            </div>
+            <div class="course-list" id="courseList"></div>
+          </div>
+          <div class="card" id="courseLecturesCard">
+            <div class="card-head course-detail-head">
+              <div class="card-title-row">
+                <div class="eyebrow" id="cdCode"></div>
+              </div>
+              <h2 class="h1" data-style="margin:4px 0 8px" id="cdName">選一門課</h2>
+              <p class="muted" data-style="margin-bottom:16px" id="cdMeta"></p>
+            </div>
+            <ul class="lectures" id="lectureList"></ul>
+          </div>
+        </div>
+
+        <!-- 研讀: blocks below are placed by applyLayout() -->
+        <div id="paneStudy" class="study resizable" data-layout="stage" data-col-key="study">
+          <div class="study-main" id="studyMain"></div>
+          <div class="col-resizer" role="separator" aria-orientation="vertical" aria-label="拖曳調整欄寬，按兩下還原" tabindex="0"><button class="col-toggle" aria-label="收合右欄"><i class="icon-panel-right-close"></i></button></div>
+          <aside class="study-side side-col" id="studySide"></aside>
+        </div>
+
+        <div hidden id="studyParts">
+          <article class="card blk" id="readerCard"><button class="blk-grip" draggable="true" aria-label="拖曳移動這個區塊"><i class="icon-grip-horizontal"></i></button>
+            <button type="button" class="side-collapse-btn" id="sideCollapseBtn" data-on-click="toggleStudySideCollapse()" title="收合右側欄位" aria-label="收合右側欄位"><i class="icon-chevron-right"></i></button>
+            <button type="button" class="side-expand-btn" id="sideExpandBtn" data-on-click="toggleStudySideCollapse()" title="展開右側欄位" aria-label="展開右側欄位"><i class="icon-chevron-left"></i></button>
+            <div id="readerHome">
+              <div id="readerContent">
+                <div class="card-head"><span class="eyebrow" id="readerEyebrow">講義</span></div>
+                <div id="readerContainer"><p class="loading-line">選一講後顯示講義</p></div>
+              </div>
+            </div>
+            <div class="bench-stage split-stage" id="splitStage" hidden></div>
+          </article>
+
+          <article class="card player-wrap blk no-audio" id="playerCard"><button class="blk-grip" draggable="true" aria-label="拖曳移動這個區塊"><i class="icon-grip-horizontal"></i></button>
+            <div class="player-controls">
+              <span class="eyebrow">語音摘要</span>
+              <span class="row" data-style="gap:4px">
+                <span class="hint" id="flipHint">點唱盤切換視覺</span>
+                <span class="player-tools">
+                  <button class="icon-btn" id="audioDone" title="標記聽完" aria-label="標記聽完"><i class="icon-circle-check"></i></button>
+                  <a class="icon-btn" id="audioDl" href="#" download title="下載音檔" aria-label="下載音檔"><i class="icon-download"></i></a>
+                </span>
+              </span>
+            </div>
+            <audio id="portalAudio" preload="metadata"></audio>
+            <div class="player-inner">
+            <div class="deck" id="deck">
+              <div class="visual" id="visual" title="點一下切換視覺">
+                <div class="orbit-arc"><svg class="arc" viewBox="0 0 184 184"><circle class="arc-bg" cx="92" cy="92" r="81"/><circle class="arc-fg" id="arcFg" cx="92" cy="92" r="81"/></svg><span class="bead" id="bead"></span></div>
+                <div class="skin skin-vinyl on" data-skin="vinyl">
+                  <div class="orbit">
+                    <div class="vinyl" id="vinyl">
+                      <div class="art">
+                        <svg viewBox="0 0 60 60" aria-hidden="true">
+                          <circle cx="30" cy="30" r="30" fill="#1b211d"/>
+                          <circle cx="30" cy="30" r="22" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+                          <circle cx="30" cy="30" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+                        </svg>
+                        <span class="spindle"></span>
+                      </div>
+                    </div>
+                    <div class="tonearm" id="tonearm"><span class="arm-base"></span><span class="arm-shaft"></span><span class="arm-head"></span></div>
+                  </div>
+                  <canvas class="horizon viz" id="horizonCanvas"></canvas>
+                </div>
+                <div class="skin" data-skin="sine"><div class="viz-disc"><canvas class="viz"></canvas></div></div>
+                <div class="skin" data-skin="ring"><div class="viz-disc"><canvas class="viz"></canvas></div></div>
+                <div class="skin" data-skin="led"><div class="viz-disc"><canvas class="viz"></canvas></div></div>
+              </div>
+
+              <div class="deck-info">
+                <div class="now"><span class="eq"><i></i><i></i><i></i></span><span id="nowLabel">已暫停</span></div>
+                <div class="track-title" id="trackTitle">語音摘要</div>
+                <div class="track-sub" id="trackSub"></div>
+                <div class="time"><span id="tCur">00:00</span> / <span id="tDur">00:00</span></div>
+                <div class="transport">
+                  <button class="well" id="back15" aria-label="倒退 15 秒"><i class="icon-rotate-ccw"></i></button>
+                  <button class="well" id="prevSec" aria-label="上一講"><i class="icon-skip-back"></i></button>
+                  <button class="well play" id="playBtn" aria-label="播放"><i class="icon-play" id="playIcon"></i></button>
+                  <button class="well" id="nextSec" aria-label="下一講"><i class="icon-skip-forward"></i></button>
+                  <button class="well" id="fwd15" aria-label="快轉 15 秒"><i class="icon-rotate-cw"></i></button>
+                  <div class="speed-wrap">
+                    <button class="well speed" id="speedBtn" aria-haspopup="menu" aria-expanded="false" aria-label="播放速度">1×</button>
+                    <div class="speed-menu" id="speedMenu" role="menu">
+                      <button data-v="0.75" role="menuitem">0.75×</button><button data-v="1" role="menuitem">1×</button><button data-v="1.25" role="menuitem">1.25×</button><button data-v="1.5" role="menuitem">1.5×</button><button data-v="2" role="menuitem">2×</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="player-empty" id="playerEmpty">這一講的語音摘要還沒生成，可到「批次排程」確認。</div>
+              </div>
+            </div>
+            </div>
+          </article>
+
+          <article class="card blk" id="sideInfo"><button class="blk-grip" draggable="true" aria-label="拖曳移動這個區塊"><i class="icon-grip-horizontal"></i></button>
+            <div class="card-head"><h2 class="h2">本講重點</h2><span class="eyebrow">點一下回到講義</span></div>
+            <div id="sideKeypoints"><p class="loading-line">選一講後顯示</p></div>
+          </article>
+
+          <article class="card bench blk" id="bench" data-arr="matrix"><button class="blk-grip" draggable="true" aria-label="拖曳移動這個區塊"><i class="icon-grip-horizontal"></i></button>
+            <div class="card-head">
+              <h2 class="h2" id="benchTitle">講義與學習產出物</h2>
+            </div>
+            <div class="bench-body">
+              <div>
+                <div class="bench-tiles" id="benchTiles"></div>
+                <div class="triad" id="triad"></div>
+                <div class="more-row" id="moreRow"></div>
+              </div>
+              <div class="bench-stage" id="benchStage"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Feature panels: each lives here and is moved into the workbench stage when its tile is chosen -->
+        <div hidden id="panelHome">
+          <div id="panelQuiz">
+            <div class="panel-head"><div class="chips" id="quizKindButtons"></div><span class="quiz-score" id="quizScoreHeader"></span></div>
+            <div id="quizContainer"></div>
+            <div class="quiz-bar" id="quizActionBar" data-style="display:none">
+              <span id="quizProgressText">已作答 0 / 0 題</span>
+              <button class="btn btn-primary" data-on-click="submitQuizAttempt()">交卷並記錄</button>
+            </div>
+          </div>
+          <div id="panelFlash">
+            <div class="panel-head"><span class="panel-note">點卡片翻面；背面附講義出處。翻面後誠實評估，記得的會隔更久再出現。</span><button type="button" class="reader-pill-btn" data-on-click="downloadFlashcardsAnki()">下載 Anki CSV</button></div>
+            <div id="flashcardsViewerContainer"></div>
+          </div>
+          <div id="panelReports">
+            <div class="panel-head"><div class="chips" id="reportKindButtons"></div><div class="report-meta-bar" id="reportMetaBar"></div></div>
+            <div id="reportContentContainer"></div>
+          </div>
+          <div id="panelTutor">
+            <div class="panel-head"><span class="panel-note" id="tutorHeadNote">家教不直接給答案，而是用問題引導你想通。</span><button type="button" class="reader-pill-btn" data-on-click="clearTutor()">重新開始</button></div>
+            <div id="tutorContainer"></div>
+          </div>
+          <div id="panelQaNotes">
+            <div class="panel-head" id="qaNotesHead"></div>
+            <div id="qaNotesContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 弱點複習 ============ -->
+      <section class="view lg" id="view-review">
+        <div class="subbar">
+          <div><h1 class="h1">弱點複習</h1><p class="muted small">把錯過的題目變成記得住的題目</p></div>
+          <div class="row" data-style="flex-wrap:wrap">
+            <button class="btn btn-ghost" data-on-click="downloadWeaknessAnki()">匯出錯題 Anki CSV</button>
+            <div class="seg" data-seg="reviewTab"><button class="on" data-value="mistakes">錯題集</button><button data-value="cards">今日學習卡</button></div>
+          </div>
+        </div>
+        <div class="resizable" data-col-key="review" id="reviewMistakes">
+          <div class="card"><ul class="mistakes" id="mistakeList"><li class="loading-line">讀取錯題中…</li></ul></div>
+          <div class="card mistake-detail" id="mistakeDetail"><p class="loading-line">選一題查看詳解</p></div>
+        </div>
+        <div class="resizable" data-col-key="reviewCards" id="reviewCards" hidden>
+          <div class="card">
+            <div class="card-head"><h2 class="h2">今日學習卡</h2><span class="eyebrow num" id="cardCount"></span></div>
+            <div id="reviewDeck"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="h2">複習盒</h2><span class="eyebrow">間隔重複</span></div>
+            <div class="leitner" data-style="height:140px" id="reviewLeitner"></div>
+            <p class="small muted section-gap">記得的卡片會移到下一格，間隔越來越長（1、3、7、14、30 天）；忘記的卡片回到第一格，10 分鐘後再出現。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 筆記生成 (Note Studio 階段一) ============ -->
+      <section class="view lg" id="view-notesgen">
+        <div class="subbar">
+          <div><h1 class="h1">結構化筆記生成 (Phase 1)</h1><p class="muted small">獨立 .md 提示詞 · 雙後端支援（Gemini 網頁版為主、Gemini Notebook 備用）· 輸出保留完整語意 Tag 的單章 .md</p></div>
+          <div class="row" data-style="flex-wrap:wrap">
+            <span id="ngGeminiAuthBadge" class="small muted" aria-live="polite">Gemini 網頁版：檢查中…</span>
+            <button class="btn btn-soft" id="btnGeminiLogin" data-on-click="startGeminiWebLogin()">啟動 Gemini 登入視窗</button>
+            <button class="btn btn-ghost btn-sm" id="btnGeminiLogout" data-on-click="logoutGeminiWeb()">登出 Gemini</button>
+            <label class="small muted" title="0 = 跟隨 Google 到期日">憑證保留 <input id="ngRetentionDays" class="input" type="number" min="0" max="3650" data-style="width:72px"> 天</label>
+            <button class="btn btn-ghost btn-sm" id="btnGeminiRetention" data-on-click="saveGeminiRetention()">儲存</button>
+            <button class="btn btn-primary" id="btnNoteGenStart" data-on-click="startNoteChapterGeneration()">生成章節 .md</button>
+            <button class="btn btn-soft" id="btnNoteGenPause" data-on-click="pauseNoteGeneration()">暫停</button>
+            <button class="btn btn-soft" id="btnNoteGenResume" data-on-click="resumeNoteGeneration()">繼續</button>
+            <button class="btn btn-soft" id="btnNoteGenRefresh" data-on-click="refreshNoteGenStatus()">重新整理</button>
+          </div>
+        </div>
+        <article class="card" id="noteScheduleCard" data-style="margin-bottom:16px"></article>
+        <div class="card" data-style="margin-bottom:16px">
+          <div class="row" data-style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+            <div><label class="small muted">選擇已註冊課程（自動帶入）</label><br><select id="ngCourseSelect" class="input" data-on-change="onNoteGenCourseSelect()" data-style="width:240px"><option value="">（手動填寫或暫存 scratch）</option></select></div>
+            <div><label class="small muted">選擇講次 PDF（自動帶入）</label><br><select id="ngLectureSelect" class="input" data-on-change="onNoteGenLectureSelect()" data-style="width:280px"><option value="">（手動填寫章節）</option></select></div>
+            <button class="btn btn-soft btn-sm" data-on-click="loadNoteGenCourses()">重新載入課程</button>
+          </div>
+          <div class="row" data-style="gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <div><label class="small muted">課程代碼</label><br><input id="ngCourseKey" class="input" placeholder="例如 PSY201" data-style="width:140px"></div>
+            <div><label class="small muted">課程名稱</label><br><input id="ngCourseName" class="input" placeholder="例如 研究方法概論" data-style="width:180px"></div>
+            <div><label class="small muted">章節代號</label><br><input id="ngChapterId" class="input" value="ch01" data-style="width:90px"></div>
+            <div><label class="small muted">章節標題</label><br><input id="ngChapterTitle" class="input" placeholder="例如 科學研究導論" data-style="width:200px"></div>
+            <div><label class="small muted">生成後端</label><br><select id="ngBackend" class="input"><option value="gemini_web">Gemini 網頁版 (預設)</option><option value="notebooklm">Gemini Notebook (備用)</option></select></div>
+            <div><label class="small muted">模型</label><br><input id="ngModel" class="input" value="4 Argon" data-style="width:120px"></div>
+          </div>
+          <div class="row" data-style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <div><label class="small muted">章節 PDF 路徑 (Gemini 網頁版用)</label><br><select id="ngPdfPath" class="input" data-style="width:320px"><option value="">（不指定 PDF）</option></select></div>
+            <div><label class="small muted">Notebook ID (備用後端用)</label><br><input id="ngNotebookId" class="input" placeholder="選填：Gemini Notebook ID" data-style="width:220px"></div>
+            <div><label class="small muted">Source IDs (逗號分隔)</label><br><input id="ngSourceIds" class="input" placeholder="選填：單章 source_id" data-style="width:200px"></div>
+          </div>
+          <p id="ngStatusBanner" class="small muted" data-style="margin-top:10px">尚未載入狀態</p>
+        </div>
+        <div class="grid2" data-style="gap:16px">
+          <div class="card">
+            <div class="card-head"><h2 class="h2">提示詞預覽與手動測試</h2><span class="eyebrow">assets/prompts/modular_specs/*.md</span></div>
+            <div class="row" data-style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <select id="ngPromptStep" class="input" data-on-change="previewNotePrompt()"></select>
+              <button class="btn btn-soft" data-on-click="previewNotePrompt()">填入章節資料</button>
+              <button class="btn btn-soft" data-on-click="copyNotePrompt()">複製提示詞</button>
+            </div>
+            <p id="ngPromptPath" class="small muted" data-style="margin-bottom:6px"></p>
+            <textarea id="ngPromptPreview" class="input" rows="14" data-style="width:100%;font-family:monospace;font-size:12px" readonly></textarea>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 class="h2">縫合後單章 .md 原稿</h2><span class="eyebrow">03 Notes/NoteStudio</span></div>
+            <div id="ngChaptersList" class="row" data-style="gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+            <div id="ngOtherFiles" class="row" data-style="gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+            <div class="row" data-style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <button class="btn btn-soft" data-on-click="loadStitchedNoteContent()">讀取章節 .md</button>
+              <button class="btn btn-soft" data-on-click="pushCurrentNoteToNotebook()">推回 Gemini Notebook</button>
+              <span id="ngNoteFilePath" class="small muted"></span>
+            </div>
+            <textarea id="ngNoteContent" class="input" rows="15" data-style="width:100%;font-family:monospace;font-size:12px" readonly placeholder="生成完成後可在此預覽縫合後的 .md 原稿..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 批次排程 ============ -->
+      <section class="view lg" id="view-queue">
+        <div class="subbar">
+          <div><h1 class="h1">批次排程</h1><p class="muted small">選資料夾、勾產出物，其餘交給排程</p></div>
+          <div class="row" data-style="flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnStartQueue" data-on-click="startQueue()">啟動批次生成</button>
+            <button class="btn btn-soft" id="btnPauseQueue" data-style="display:none" data-on-click="pauseQueue()">溫和暫停</button>
+            <button class="btn btn-primary" id="btnResumeQueue" data-style="display:none" data-on-click="resumeQueue()">繼續執行</button>
+            <button class="btn btn-soft" data-on-click="openAddModal()">加入課程</button>
+            <details class="more-menu">
+              <summary class="btn btn-ghost" aria-label="更多功能">更多</summary>
+              <div class="menu">
+                <button class="btn btn-ghost" data-on-click="resumeQuota()" title="喚醒因額度暫停的項目">立即喚醒等待額度的工作</button>
+                <button class="btn btn-ghost" data-on-click="openNamingModal()">命名規則</button>
+                <a href="/docs" target="_blank" rel="noopener">OpenAPI 文件</a>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div id="lectureIssueHost"></div>
+        <div id="newCourseFolderHost"></div>
+        <div id="textbookPendingHost"></div>
+        <div class="queue resizable" data-col-key="queue">
+          <div class="card">
+            <div class="card-head"><h2 class="h2">已註冊課程</h2><span class="eyebrow">點一門課查看與設定</span></div>
+            <ul class="course-rows" id="courseContainer"><li class="loading-line">載入課程中…</li></ul>
+            <div id="courseDetailSection" data-style="display:none">
+              <div class="divider"></div>
+              <div class="card-head"><div><h2 class="h2" id="detailTitle">課程</h2><p class="hint">每門課各自保存設定，新加入的課程從預設值開始。</p></div><div class="row" id="detailCourseActions" data-style="flex-wrap:wrap"></div></div>
+              <details class="sec" id="detailSelectionBox" open>
+                <summary><span>批量選擇產出內容</span><span class="sec-sum">勾選整門課要生成的項目，儲存後按上方「開始生成」一次批量生成（已完成檔案會保留）</span><i class="icon-chevron-down"></i></summary>
+                <div class="sec-body" id="detailSelection"><p class="loading-line">載入中…</p></div>
+              </details>
+              <details class="sec" id="detailOptionsBox">
+                <summary><span>課程設定</span><span class="sec-sum">語言、考試日期、題數、各產出物的形式與補充指示</span><i class="icon-chevron-down"></i></summary>
+                <div class="sec-body" id="detailOptions"><p class="loading-line">載入中…</p></div>
+              </details>
+              <details class="sec" id="detailSourcesBox" open>
+                <summary><span>筆記本來源管理</span><span class="sec-sum" id="detailSourcesSummary">查看 Gemini Notebook 來源、上載或刪除 PDF</span><i class="icon-chevron-down"></i></summary>
+                <div class="sec-body" id="detailSources"><p class="loading-line">載入中…</p></div>
+              </details>
+              <details class="sec" id="detailRemoteArtifactsBox">
+                <summary><span>雲端產出物管理</span><span class="sec-sum" id="detailRemoteArtifactsSummary">查看 Gemini Notebook 產出物、辨識目前使用版本與安全刪除</span><i class="icon-chevron-down"></i></summary>
+                <div class="sec-body" id="detailRemoteArtifacts"><p class="loading-line">載入中…</p></div>
+              </details>
+              <details class="sec" id="detailJobsBox" open>
+                <summary><span>生成項目</span><span class="sec-sum">依講次分組，每 15 秒自動更新</span><i class="icon-chevron-down"></i></summary>
+                <div class="sec-body" id="detailContent"><p class="loading-line">載入中…</p></div>
+              </details>
+            </div>
+          </div>
+          <div class="col-resizer" role="separator" aria-orientation="vertical" aria-label="拖曳調整欄寬，按兩下還原" tabindex="0"><button class="col-toggle" aria-label="收合右欄"><i class="icon-panel-right-close"></i></button></div>
+          <div class="card side-col">
+            <div class="card-head"><h2 class="h2">進行中</h2><span class="eyebrow">額度用完會自動續跑</span></div>
+            <div class="quota">
+              <span class="ring" data-p="0" data-style="width:56px;height:56px" id="quotaRing"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b id="quotaPct">—</b></span>
+              <div><b id="quotaTitle">生成額度</b><div class="small muted" id="quotaText">讀取中</div></div>
+            </div>
+            <ul class="jobs section-gap" id="activeJobs"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 文獻收集 ============ -->
+      <section class="view lg" id="view-literature">
+        <div class="subbar">
+          <div>
+            <h1 class="h1">文獻收集</h1>
+            <p class="muted small">貼上 APA、作者＋標題或 DOI → Crossref / OpenAlex 核對 → OA / 華藝 / EBSCO / OpenAthens 下載 PDF 並歸檔至課程資料夾</p>
+          </div>
+        </div>
+        <div class="card section-gap" data-style="padding:16px">
+          <div class="lit-controls">
+            <div class="small">歸檔／關聯科目
+              <div class="lit-select" id="litCourseSelectWrap" data-value="">
+                <button type="button" class="lit-select-btn" id="litCourseBtn"><span class="lit-sel-txt">（不綁定 · 暫存 scratch）</span><i class="icon-chevron-down"></i></button>
+                <div class="lit-select-menu" id="litCourseMenu"></div>
+              </div>
+            </div>
+            <div class="small">目標分類
+              <div class="lit-select" id="litCategorySelectWrap" data-value="01 Materials">
+                <button type="button" class="lit-select-btn" id="litCategoryBtn"><span class="lit-sel-txt">01 Materials（課本 / 文獻）</span><i class="icon-chevron-down"></i></button>
+                <div class="lit-select-menu" id="litCategoryMenu">
+                  <button type="button" class="lit-select-opt on" data-val="01 Materials">01 Materials（課本 / 文獻）</button>
+                  <button type="button" class="lit-select-opt" data-val="02 Handouts">02 Handouts（老師教材）</button>
+                  <button type="button" class="lit-select-opt" data-val="03 Notes">03 Notes（個人筆記）</button>
+                  <button type="button" class="lit-select-opt" data-val="04 Homework">04 Homework（作業檔案）</button>
+                  <button type="button" class="lit-select-opt" data-val="05 Assignments">05 Assignments（期中 / 期末報告）</button>
+                </div>
+              </div>
+            </div>
+            <label class="small">子資料夾 (Subfolder)
+              <select id="litSubfolderInput" class="input" data-on-change="onSubfolderPick(this)"><option value="Literature_Review">Literature_Review</option></select>
+            </label>
+            <div class="small">顯示篩選
+              <div class="lit-select" id="litFilterSelectWrap" data-value="all">
+                <button type="button" class="lit-select-btn" id="litFilterBtn"><span class="lit-sel-txt">全部文獻</span><i class="icon-chevron-down"></i></button>
+                <div class="lit-select-menu" id="litFilterMenu">
+                  <button type="button" class="lit-select-opt on" data-val="all">全部文獻</button>
+                  <button type="button" class="lit-select-opt" data-val="unarchived">僅看未歸檔</button>
+                  <button type="button" class="lit-select-opt" data-val="archived">僅看已歸檔</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <textarea id="litInputText" class="input" rows="4" data-style="width:100%;resize:vertical" placeholder="每行一筆：可貼上 APA 參考文獻、DOI、或作者＋標題（中英文皆可）"></textarea>
+          <div class="lit-toolbar" data-style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+            <button class="btn btn-primary" id="litStartBtn">加入並開始下載</button>
+            <button class="btn btn-soft" id="litIdentifyBtn">僅辨識 APA / DOI</button>
+            <button class="btn btn-soft" id="litLookupMissingBtn">補查未識別來源</button>
+            <label class="small" data-style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="litInteractiveCheck" />
+              人工處理模式（遇驗證或登入時開啟 Chrome 等候）
+            </label>
+            <div data-style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn btn-soft" id="litCopyApaBtn">複製 APA 7 清單</button>
+              <button class="btn btn-soft" id="litReportBtn">下載 report.md</button>
+            </div>
+          </div>
+          <div id="litJobBanner" class="small muted" data-style="display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--bg-soft)"></div>
+          <div id="litApaPreviewBox" class="lit-apa-preview" data-style="display:none">
+            <div data-style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <strong class="small" id="litApaPreviewTitle">APA 7 參考文獻清單</strong>
+              <button class="icon-btn" id="litApaPreviewClose" aria-label="關閉清單" title="關閉"><i class="icon-x"></i></button>
+            </div>
+            <div id="litApaPreviewBody" class="lit-apa-preview-body"></div>
+          </div>
+          <div id="litUnarchivedInfo" class="small muted" data-style="margin-top:8px">未歸檔文獻暫存區（<code>scratch/literature</code>）：<code id="litUnarchivedDir">讀取中…</code>（放入此處的自備或老師提供 PDF 會自動補入系統並查找來源）</div>
+        </div>
+        <div class="card section-gap" data-style="padding:16px">
+          <div data-style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div>
+              <strong class="small">Gemini 文獻總庫 &amp; Literature Review</strong>
+              <span class="small muted" id="litNbStatus" data-style="margin-left:10px">載入中…</span>
+            </div>
+            <div class="lit-toolbar" data-style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <button class="btn btn-soft" id="litNbSyncBtn">同步 PDF 至 Gemini</button>
+              <button class="btn btn-soft" id="litBatchReviewBtn">批次生成 Literature Review</button>
+              <a class="btn btn-soft" id="litNbOpenLink" href="#" target="_blank" data-style="display:none">開啟 Gemini Notebook</a>
+            </div>
+          </div>
+          <div data-style="display:flex;gap:8px;align-items:center">
+            <input id="litNbQueryInput" class="input" type="text" data-style="flex:1;height:38px" placeholder="向 Gemini 查詢文獻（例如：有哪些文獻討論自我抽離或情緒調節？請列出作者與重點）" />
+            <button class="btn btn-primary" id="litNbQueryBtn" data-style="height:38px;padding:0 18px">查詢文獻</button>
+          </div>
+          <div id="litNbAnswerBox" class="lit-apa-preview" data-style="display:none">
+            <div data-style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <strong class="small">Gemini 查詢結果</strong>
+              <button class="icon-btn" id="litNbAnswerClose" aria-label="關閉"><i class="icon-x"></i></button>
+            </div>
+            <div id="litNbAnswerBody" class="small" data-style="white-space:pre-wrap;line-height:1.6"></div>
+          </div>
+        </div>
+        <div class="card section-gap" data-style="padding:16px;overflow:visible">
+          <table class="table lit-table">
+            <thead>
+              <tr>
+                <th class="lit-col-seq"><div class="lit-check-head"><input type="checkbox" id="litSelectAll" aria-label="全選" /><div class="lit-th-wrap" data-lit-th="seq"><button type="button" class="lit-th-btn" data-lit-excel="seq">序</button></div></div></th>
+                <th class="lit-col-status"><div class="lit-th-wrap" data-lit-th="status"><button type="button" class="lit-th-btn" data-lit-excel="status">狀態</button></div></th>
+                <th class="lit-col-main"><div class="lit-th-wrap" data-lit-th="apa"><button type="button" class="lit-th-btn" data-lit-excel="apa">APA 7th 格式名稱 / 操作</button></div></th>
+                <th class="lit-col-target"><div class="lit-th-wrap" data-lit-th="target"><button type="button" class="lit-th-btn" data-lit-excel="target">歸檔位置</button></div></th>
+              </tr>
+            </thead>
+            <tbody id="litItemsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 學習紀錄 ============ -->
+      <section class="view lg" id="view-record">
+        <div class="subbar">
+          <div><h1 class="h1">學習紀錄</h1><p class="muted small">跨學期課程檔案、測驗、複習與記憶強度總覽</p></div>
+          <div class="row" data-style="gap:8px;flex-wrap:wrap">
+            <select id="recordTermFilter" class="select" aria-label="篩選學期" data-on-change="loadLearningRecordView(this.value)">
+              <option value="">全部學期</option>
+            </select>
+            <a id="recordExportMd" class="btn btn-soft" href="/api/study/record/export?format=md" download="learning-record.md">匯出 Markdown</a>
+            <a id="recordExportPdf" class="btn btn-soft" href="/api/study/record/export?format=pdf" download="learning-record.pdf">匯出 PDF</a>
+          </div>
+        </div>
+        <div id="unfiledCard"></div>
+        <div id="insightsCard"></div>
+        <div id="recordContent"><div class="card empty-state">載入學習紀錄中…</div></div>
+        <div id="dataCareCard"></div>
+      </section>
+
+      <!-- ============ 設計與自訂 ============ -->
+      <section class="view" id="view-custom">
+        <div class="subbar"><div><h1 class="h1">設計與自訂</h1><p class="muted small">每個人的學習方式不同，這裡的選擇都可以隨時改回來</p></div></div>
+        <div class="custom-grid">
+          <article class="card defaults-card" data-style="grid-column:1/-1">
+            <div><h2 class="h2">預設值</h2><p class="small muted">目前的設計就是預設。你在任何地方的調整（配色、版面、欄寬、排序、釘選、倍速…）都會記住，隨時可以一鍵還原；自訂的配色會保留。</p></div>
+            <button class="btn btn-soft" id="btnReset">全部恢復預設</button>
+          </article>
+          <article class="card" id="habitStarterCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">還沒有固定學習習慣？先選一個起始情境</h2>
+              <span class="eyebrow">單選 · 會幫你先套好一組順手的預設，之後都能微調</span>
+            </div>
+            <div class="opt-cards" id="habitStarterCards" role="radiogroup" aria-label="起始學習情境">
+              <button type="button" class="opt-card on" data-starter="starter"><b>新手引導（預設）</b><span>25 分鐘專注、手動下一題、開啟全部工具</span></button>
+              <button type="button" class="opt-card" data-starter="commute"><b>通勤聽讀型</b><span>15 分鐘短節奏、1.25× 聽課、精簡顯示音訊與學習卡</span></button>
+              <button type="button" class="opt-card" data-starter="sprint"><b>考前刷題衝刺</b><span>45 分鐘專注、自動跳下一題、考前極簡心智圖</span></button>
+              <button type="button" class="opt-card" data-starter="deep"><b>深度精讀筆記</b><span>50 分鐘專注、雙欄對照、暖陽筆記與 AI 條列舉例</span></button>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2 class="h2">頭像</h2></div>
+            <div class="avatar-edit">
+              <div class="avatar avatar-big" id="avatarPreview"><span>學</span></div>
+              <div>
+                <div class="row" data-style="flex-wrap:wrap">
+                  <label class="btn btn-soft" data-style="cursor:pointer">上傳照片<input type="file" accept="image/*" id="avatarFile" hidden></label>
+                  <input class="text-input" id="avatarInitials" maxlength="3" value="" placeholder="例如 王" aria-label="姓名縮寫">
+                </div>
+                <div class="presets" id="presets">
+                  <button data-icon="graduation-cap" aria-label="學士帽"><i class="icon-graduation-cap"></i></button>
+                  <button data-icon="brain" aria-label="大腦"><i class="icon-brain"></i></button>
+                  <button data-icon="book-open" aria-label="書本"><i class="icon-book-open"></i></button>
+                  <button data-icon="sparkles" aria-label="星芒"><i class="icon-sparkles"></i></button>
+                  <button data-icon="star" aria-label="星星"><i class="icon-star"></i></button>
+                  <button data-icon="layers-3" aria-label="層疊"><i class="icon-layers-3"></i></button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">日光與暗夜</h2></div>
+            <div class="seg" data-seg="mode"><button data-value="light">日光</button><button data-value="dark">暗夜</button><button data-value="auto" class="on">自動</button></div>
+            <p class="hint" data-style="margin-top:8px">自動會跟著電腦或手機的系統設定切換。</p>
+            <div class="divider"></div>
+            <div class="toggle-row"><span>頁面動態<br><span class="small muted">減少後只保留必要的過渡</span></span><button class="switch" role="switch" aria-checked="true" id="swMotion" aria-label="頁面動態"></button></div>
+            <div class="toggle-row"><span>開啟時進入專注模式<br><span class="small muted">全螢幕並隱藏側欄</span></span><button class="switch" role="switch" aria-checked="false" id="swFocusOpen" aria-label="開啟時進入專注模式"></button></div>
+          </article>
+
+          <article class="card" data-style="grid-column:1/-1">
+            <div class="card-head"><h2 class="h2">配色</h2><span class="eyebrow">每組都有日光與暗夜；可以新增自己的配色</span></div>
+            <div class="opt-cards" id="paletteCards"></div>
+          </article>
+
+          <article class="card" data-style="grid-column:1/-1">
+            <div class="card-head"><h2 class="h2">字型</h2><span class="eyebrow">選一組標題與內文的搭配；內建字型離線也能用</span></div>
+            <div class="font-pairs" id="fontPairs" role="radiogroup" aria-label="字型搭配"></div>
+            <details class="sec" id="fontCustomBox">
+              <summary><span>自訂搭配</span><span class="sec-sum" id="fontCustomSum"></span><i class="icon-chevron-down"></i></summary>
+              <div class="sec-body settings-grid">
+                <label class="opt-field"><span>標題字型</span><select class="select" id="fontHead" aria-label="標題字型"></select></label>
+                <label class="opt-field"><span>內文字型</span><select class="select" id="fontBody" aria-label="內文字型"></select></label>
+              </div>
+            </details>
+            <details class="sec" id="fontGoogleBox">
+              <summary><span>加入 Google Fonts</span><span class="sec-sum">免費字型，下載到這台電腦後離線也能用</span><i class="icon-chevron-down"></i></summary>
+              <div class="sec-body">
+                <div class="row" data-style="flex-wrap:wrap">
+                  <input class="text-input wide" id="gfName" placeholder="字型名稱，例如 LXGW WenKai TC" data-style="max-width:320px" aria-label="Google Fonts 字型名稱">
+                  <button class="btn btn-soft" id="gfGet">下載</button>
+                  <a class="btn btn-ghost" href="https://fonts.google.com/?subset=chinese-traditional" target="_blank" rel="noopener">瀏覽 Google Fonts</a>
+                </div>
+                <p class="hint" data-style="margin-top:8px">名稱要和 fonts.google.com 上的一樣（英文）。存在 DATA_DIR/fonts；下載後會出現在上面的搭配裡。Google Fonts 都可免費使用（多為 SIL Open Font License）。</p>
+                <ul class="font-list" id="fontList"></ul>
+              </div>
+            </details>
+          </article>
+
+          <article class="card" id="hlColorsCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">講義螢光筆顏色</h2>
+              <button type="button" class="btn btn-soft btn-sm" id="btnResetHlColors">恢復預設顏色</button>
+            </div>
+            <div class="hl-color-grid">
+              <label class="hl-color-item"><span><i class="kp-dot kp-i3"></i> 必考核心</span><input type="color" id="hlColor-i3" data-hl-key="i3" value="#e8b83c" aria-label="必考核心螢光筆顏色"></label>
+              <label class="hl-color-item"><span><i class="kp-dot kp-i2"></i> 重要概念</span><input type="color" id="hlColor-i2" data-hl-key="i2" value="#2e6f5b" aria-label="重要概念螢光筆顏色"></label>
+              <label class="hl-color-item"><span><i class="kp-dot kp-i1"></i> 補充</span><input type="color" id="hlColor-i1" data-hl-key="i1" value="#6366f1" aria-label="補充螢光筆顏色"></label>
+              <label class="hl-color-item"><span><i class="kp-dot kp-i4"></i> 個人標記</span><input type="color" id="hlColor-i4" data-hl-key="i4" value="#e11d48" aria-label="個人標記螢光筆顏色"></label>
+              <label class="hl-color-item"><span><i class="kp-dot kp-i5"></i> 提問引用</span><input type="color" id="hlColor-i5" data-hl-key="i5" value="#0284c7" aria-label="提問引用螢光筆顏色"></label>
+            </div>
+            <div class="hl-preview-box" aria-label="螢光筆顏色預覽">
+              預覽效果：<span class="kp-hl kp-i3">必考核心定義</span>需搭配 <span class="kp-hl kp-i2">重要概念機制</span> 理解，可參考 <span class="kp-hl kp-i1">補充案例</span>、自己的 <span class="kp-hl kp-i4">個人標記</span> 與 <span class="kp-hl kp-i5">AI 提問引用段落</span>。
+            </div>
+          </article>
+
+          <article class="card" id="mmDesignerCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">心智圖預設樣式</h2>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="resetMindmapStyle()">恢復預設</button>
+            </div>
+            <p class="hint" data-style="margin-bottom:12px">先在這裡挑選或微調你喜歡的風格並即時預覽；進到「研讀工作室 → 心智圖」會直接套用，也能隨時切換風格模板。</p>
+            <div class="mm-designer-layout">
+              <div id="mmPreviewBox" class="mm-preview-box" aria-label="心智圖樣式即時預覽"></div>
+              <div id="mmCustomControls"></div>
+            </div>
+          </article>
+
+          <article class="card" id="multiPrefsCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">研讀工具與 AI 回答偏好</h2>
+              <span class="eyebrow">多選 · 可同時勾選多個項目</span>
+            </div>
+            <div class="small muted" data-style="margin-bottom:8px">顯示在研讀右側的工具（取消勾選可精簡介面）：</div>
+            <div class="multi-check-grid" id="benchToolChecks"></div>
+            <div class="divider"></div>
+            <div class="small muted" data-style="margin-bottom:8px">探索提問回答偏好（自動帶入每次發問）：</div>
+            <div class="multi-check-grid" id="aiStyleChecks"></div>
+          </article>
+
+          <article class="card" id="habitCard">
+            <div class="card-head"><h2 class="h2">專注習慣</h2><span class="eyebrow">番茄鐘</span></div>
+            <div class="settings-grid">
+              <label class="opt-field"><span>專注　<b class="num" data-habit-val="focus">25</b> 分鐘</span><input class="range" type="range" min="10" max="90" step="5" data-habit="focus" aria-label="專注分鐘"></label>
+              <label class="opt-field"><span>短休息　<b class="num" data-habit-val="short">5</b> 分鐘</span><input class="range" type="range" min="3" max="15" step="1" data-habit="short" aria-label="短休息分鐘"></label>
+              <label class="opt-field"><span>長休息　<b class="num" data-habit-val="long">15</b> 分鐘</span><input class="range" type="range" min="10" max="30" step="5" data-habit="long" aria-label="長休息分鐘"></label>
+              <label class="opt-field"><span>每 <b class="num" data-habit-val="rounds">4</b> 輪後長休息</span><input class="range" type="range" min="2" max="6" step="1" data-habit="rounds" aria-label="幾輪後長休息"></label>
+            </div>
+            <div class="divider"></div>
+            <div class="toggle-row"><span>側欄計時顯示</span><div class="seg" data-seg="pomoStyle"><button data-value="ring" class="on">圓圈倒退</button><button data-value="digits">數字</button></div></div>
+            <div class="toggle-row"><span>休息結束後自動開始下一輪<br><span class="small muted">關閉時會等你按「開始」</span></span><button class="switch" role="switch" aria-checked="false" id="swPomoAuto" aria-label="自動開始下一輪"></button></div>
+            <p class="hint">這裡是平常的習慣；研讀總覽「今日策略」的專注時間只改今天。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">介面風格</h2></div>
+            <div class="toggle-row" data-style="margin-bottom:12px"><span>玻璃質感<br><span class="small muted">卡片半透明、背景柔和光暈</span></span><button class="switch" role="switch" aria-checked="false" id="swGlass" aria-label="玻璃質感"></button></div>
+            <div class="opt-cards" data-opt="style">
+              <button class="opt-card on" data-value="flow"><b>認知心流</b><span>均衡留白，重點用動態引導</span></button>
+              <button class="opt-card" data-value="editorial"><b>編輯典藏</b><span>襯線標題、寬鬆版面，像讀一本書</span></button>
+              <button class="opt-card" data-value="practice"><b>實戰刻意練習</b><span>緊湊排列，測驗與學習卡優先</span></button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">研讀版面</h2></div>
+            <div class="opt-cards" data-opt="layout">
+              <button class="opt-card on" data-value="stage"><b>主舞台</b><span>左邊看講義或任一產出物，右邊固定播放器與重點</span></button>
+              <button class="opt-card" data-value="split"><b>雙欄</b><span>左邊講義，右邊播放器與產出物</span></button>
+              <button class="opt-card" data-value="stack"><b>上下</b><span>播放器在上，講義與產出物在下，都用全寬</span></button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">學習產出物排列</h2></div>
+            <div class="opt-cards" data-opt="arr">
+              <button class="opt-card on" data-value="matrix"><b>全景矩陣</b><span>全部一次看完，點選直接展開</span></button>
+              <button class="opt-card" data-value="vertical"><b>垂直羅盤</b><span>左側清單，右側內容</span></button>
+              <button class="opt-card" data-value="pinned"><b>常用釘選</b><span>只顯示你在下方勾選的常用項目</span></button>
+              <button class="opt-card" data-value="triad"><b>認知三階</b><span>輸入、結構、提取三段</span></button>
+            </div>
+            <div class="divider"></div>
+            <div class="field-label" data-style="margin-bottom:8px">常用釘選項目</div>
+            <div class="custom-pin-chips" id="customPinChips"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">播放器視覺</h2></div>
+            <div class="opt-cards" data-opt="skin">
+              <button class="opt-card on" data-value="vinyl"><b>黑膠</b><span>唱臂落針、環形進度</span></button>
+              <button class="opt-card" data-value="sine"><b>弦波</b><span>多重柔和弦波</span></button>
+              <button class="opt-card" data-value="ring"><b>環形</b><span>環狀頻譜</span></button>
+              <button class="opt-card" data-value="led"><b>聲譜</b><span>矩陣聲譜柱</span></button>
+            </div>
+            <div class="divider"></div>
+            <div class="toggle-row"><span>點擊唱盤切換視覺</span><button class="switch" role="switch" aria-checked="true" id="swFlip" aria-label="點擊唱盤切換視覺"></button></div>
+            <div class="toggle-row"><span>黑膠下方顯示弦波地平線</span><button class="switch" role="switch" aria-checked="false" id="swHorizon" aria-label="弦波地平線"></button></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">測驗作答方式</h2></div>
+            <div class="opt-cards" data-opt="quizAdvance">
+              <button class="opt-card on" data-value="manual"><b>手動按「下一題」</b><span>選完選項後留在目前這題，按「下一題」再前進</span></button>
+              <button class="opt-card" data-value="auto"><b>選完自動跳下一題</b><span>點選答案後自動前往下一題，作答更流暢</span></button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 class="h2">首頁節奏</h2></div>
+            <div class="opt-cards" data-opt="pace">
+              <button class="opt-card on" data-value="relax"><b>放鬆漫遊</b><span>溫和節奏與本週紀錄</span></button>
+              <button class="opt-card" data-value="sprint"><b>衝刺</b><span>考試倒數與今日必做</span></button>
+            </div>
+            <p class="hint" data-style="margin-top:12px">本機服務：http://127.0.0.1:8768　·　設定記在這台電腦</p>
+          </article>
+
+          <article class="card" id="signInStatusCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">三組本機登入狀態一覽</h2>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="loadSignInStatus()">重新檢查</button>
+            </div>
+            <p class="small muted" data-style="margin-bottom:10px">僅檢查設定檔或設定目錄是否存在（不讀取 Cookie／Token 內容）。</p>
+            <div id="signInStatusList" class="stack"></div>
+          </article>
+
+          <article class="card" id="offlineCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">離線資料</h2>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="clearOfflineData()">清除離線資料</button>
+            </div>
+            <p class="small muted">開過的講義、測驗、學習卡會存在這台裝置，沒有網路也能看（最多約 300 筆資料與 40 個檔案，舊的會自動刪除）。借用或共用裝置時，用完請清除。</p>
+          </article>
+          <article class="card" id="remoteDevicesCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">遠端裝置</h2>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="loadRemoteDevices()">重新整理</button>
+            </div>
+            <p class="small muted" data-style="margin-bottom:10px">從手機或平板（Tailscale）用 <code>?token=</code> 開過一次的裝置。弄丟裝置時只撤銷那一台，其他裝置不受影響。</p>
+            <div id="remoteDevicesList" class="stack"></div>
+          </article>
+          <article class="card" id="backupsCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">資料庫備份</h2>
+              <button type="button" class="btn btn-soft btn-sm" data-on-click="pruneOldBackups(5)">整理舊備份（保留最新 5 份）</button>
+            </div>
+            <p class="small muted" data-style="margin-bottom:10px">更新程式前會自動備份到 <code>DATA_DIR/backups/</code>。整理時舊備份會移到 <code>DATA_DIR/deleted/backups/</code>，不會刪除。</p>
+            <div id="backupsList" class="stack"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <button class="side-fab" id="sideFab" aria-label="展開"><i class="icon-panel-right-open"></i><span class="tip">展開</span></button>
+  </div>
+</div>
+</div>
+
+<!-- ============ Dialogs used by the feature scripts ============ -->
+<!-- Add course: 4-step wizard -->
+<div id="addModal" class="modal-overlay">
+  <div class="modal">
+    <h3>加入課程</h3>
+    <div id="wizardSteps" class="wizard-steps"></div>
+    <div data-step="1" class="stack">
+      <div class="row" data-style="gap:8px;flex-wrap:wrap">
+        <button type="button" id="tabAddLocal" class="btn btn-primary btn-sm" data-on-click="switchAddMode('local')">從本機資料夾建立課程</button>
+        <button type="button" id="tabAddRemote" class="btn btn-ghost btn-sm" data-on-click="switchAddMode('remote')">從現有 Gemini Notebook 反向匯入（可選）</button>
+      </div>
+      <div id="addLocalPane" class="stack">
+        <p class="desc">點選資料夾瀏覽，找到放講義 PDF 的課程資料夾後按「選這個資料夾」。可以選好幾門課。</p>
+        <div class="folder-box">
+          <div class="folder-bar">
+            <button type="button" class="btn btn-ghost btn-sm" data-on-click="browseFolder(null)">開始位置</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnFolderUp" data-on-click="browseFolderUp()">上一層</button>
+            <span class="path-now" id="folderCurrent"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPickFolder" data-on-click="pickCurrentFolder()">選這個資料夾</button>
+          </div>
+          <div id="folderList" class="folder-list"></div>
+        </div>
+        <div>
+          <span class="field-label">已選的課程資料夾</span>
+          <div id="pickedFolders" class="picked"><span class="muted small">（還沒選）</span></div>
+          <textarea id="folderPaths" hidden></textarea>
+        </div>
+        <div class="settings-grid" data-style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+          <label class="opt-field"><span>學期（例如 115-1）</span><input type="text" id="addTerm" class="input" placeholder="115-1"></label>
+          <label class="opt-field"><span>課號（例如 CP90000）</span><input type="text" id="addCourseNo" class="input" placeholder="CP90000"></label>
+          <label class="opt-field"><span>課名（選填，預設從資料夾）</span><input type="text" id="addCourseName" class="input" placeholder="自動從資料夾解析"></label>
+        </div>
+        <p class="hint">外部資料夾填寫學期與課號後，會複製 PDF 到 <code>study/&lt;學期&gt;/&lt;課號-課名&gt;/02 Handouts/</code>（原資料夾不動）。</p>
+      </div>
+      <div id="addRemotePane" class="stack" data-style="display:none">
+        <p class="desc">若你先前已在 Gemini Notebook 建立過筆記本，可選擇是否要匯入為本地課程，並把所有來源全文與產出物下載到本機（<code>DATA_DIR</code>）。</p>
+        <div class="row" data-style="gap:8px;align-items:center">
+          <button type="button" class="btn btn-soft btn-sm" data-on-click="loadRemoteNotebooksList()">重新整理遠端筆記本</button>
+          <span id="remoteNotebooksStatus" class="small muted"></span>
+        </div>
+        <div id="remoteNotebooksList" class="stack"></div>
+        <div id="remoteNotebookPreview" class="stack" data-style="display:none;border-top:1px solid var(--border);padding-top:12px"></div>
+      </div>
+    </div>
+    <div data-step="2" class="stack">
+      <div class="row" data-style="flex-wrap:wrap;align-items:flex-end;gap:var(--s5)">
+        <div class="opt-field"><span>快速配置</span>
+          <div class="row" data-style="flex-wrap:wrap;gap:8px">
+            <button type="button" class="btn btn-soft btn-sm" data-on-click="setPreset('full')">全功能</button>
+            <button type="button" class="btn btn-soft btn-sm" data-on-click="setPreset('dual')">標準研讀</button>
+            <button type="button" class="btn btn-soft btn-sm" data-on-click="setPreset('quiz')">純刷題</button>
+          </div>
+        </div>
+        <label class="opt-field" data-style="min-width:200px"><span>產出語言</span>
+          <select id="courseLanguage" class="select"><option value="zh-TW" selected>繁體中文 (zh-TW)</option><option value="en">English (en)</option></select>
+        </label>
+      </div>
+      <div class="check-group">
+        <span class="field-label">每份 PDF 各自生成</span>
+        <div class="checks">
+          <label class="cbox"><input type="checkbox" name="chap_art" value="audio" checked>語音摘要</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="quiz_1" checked>測驗 1・基礎</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="quiz_2" checked>測驗 2・理解</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="quiz_3" checked>測驗 3・模擬考</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="study_guide" checked>讀書指南</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="video">影片摘要</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="reports_briefing" checked>報告：簡報文件</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="reports_study_guide" checked>報告：研讀指南</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="reports_blog_post">報告：部落格文章</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="reports_concept_explanation" checked>報告：概念解說</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="quiz_academic">進階・學術精研（研究所程度）</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="quiz_concept">進階・概念刷題（快速複習）</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="data_table">資料表</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="slide_deck">簡報投影片</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="mind_map" checked>心智圖</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="flashcards" checked>學習卡（Anki）</label>
+          <label class="cbox"><input type="checkbox" name="chap_art" value="infographic">資訊圖表</label>
+        </div>
+      </div>
+      <div class="check-group">
+        <span class="field-label">全部 PDF 整合生成（整門課）</span>
+        <div class="checks">
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_audio" checked>全課語音摘要</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_mock_exam" checked>全課期末模擬考</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_video">全課影片摘要</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_reports_briefing" checked>全課簡報文件</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_reports_study_guide" checked>全課研讀指南</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_reports_blog_post">全課部落格文章</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_reports_concept_explanation">全課概念解說</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_quiz_academic">全課學術精研考</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_quiz_concept">全課概念刷題考</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_mind_map" checked>全課跨章心智圖</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_slide_deck">全課簡報投影片</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_data_table">全課資料表</label>
+          <label class="cbox"><input type="checkbox" name="course_art" value="course_infographic">全課資訊圖表</label>
+        </div>
+      </div>
+    </div>
+    <div data-step="3" class="stack">
+      <p class="desc">不改就用預設值；之後也能在「批次排程」的課程設定修改。</p>
+      <div id="addOptions"><p class="loading-line">載入中…</p></div>
+    </div>
+    <div data-step="4" class="stack">
+      <label class="cbox"><input type="checkbox" id="autoStartQueue" checked>加入後立即開始生成（取消勾選：先加入並暫停，設定好再按「開始生成」）</label>
+      <label class="cbox"><input type="checkbox" id="reuseNotebook" checked>Gemini Notebook 上已有同名筆記本就沿用（已上傳的 PDF 不重傳）</label>
+      <div id="previewResults" class="preview-results" data-style="display:none"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-on-click="previewFolders()">重新估算</button>
+        <button class="btn btn-primary" id="btnConfirmAdd" data-on-click="confirmAddFolders()" disabled>確認加入</button>
+      </div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" id="wizardBack" data-on-click="wizardStepBy(-1)">上一步</button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" data-on-click="closeAddModalSafely()">取消</button>
+      <button class="btn btn-primary" id="wizardNext" data-on-click="wizardStepBy(1)">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- One output's own settings -->
+<div id="jobOptionsModal" class="modal-overlay">
+  <div class="modal narrow">
+    <h3 id="jobOptionsTitle">這一份產出的設定</h3>
+    <p class="desc">只影響這一份。選「沿用課程設定」就用課程的設定；尚未開始的工作會直接套用，已完成的請按「重新生成」。</p>
+    <div id="jobOptionsContent"><p class="loading-line">載入中…</p></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-on-click="closeJobOptionsModal()">取消</button>
+      <button class="btn btn-primary" id="btnSaveJobOptions">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Copy course options to other courses -->
+<div id="copyOptionsModal" class="modal-overlay">
+  <div class="modal narrow">
+    <h3>套用到其他課程</h3>
+    <p class="desc" id="copyOptionsDesc"></p>
+    <div id="copyOptionsTargets" class="check-group"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-on-click="closeCopyOptionsModal()">取消</button>
+      <button type="button" class="btn btn-primary" id="btnSubmitCopyOptions" data-on-click="submitCopyOptions()">套用設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Usage guide -->
+<div id="usageModal" class="modal-overlay">
+  <div class="modal narrow">
+    <h3>使用方法</h3>
+    <div id="usageContent" class="dlg-body" data-style="padding:0"><p class="loading-line">載入中…</p></div>
+    <div class="modal-foot"><button class="btn btn-primary" data-on-click="closeUsageModal()">知道了</button></div>
+  </div>
+</div>
+
+<!-- Naming rules -->
+<div id="namingModal" class="modal-overlay">
+  <div class="modal">
+    <h3>命名規則：測驗與產出檔案怎麼命名</h3>
+    <div id="namingContent"><p class="loading-line">載入中…</p></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-on-click="closeNamingModal()">關閉</button></div>
+  </div>
+</div>
+
+<!-- Prompt editor -->
+<div id="promptModal" class="modal-overlay">
+  <div class="modal narrow">
+    <h3 id="promptModalTitle">編輯 Prompt</h3>
+    <p class="desc" id="promptModalDesc"></p>
+    <textarea id="promptInput" class="text-area" rows="10" data-style="font-family:ui-monospace,monospace;font-size:13.5px"></textarea>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-on-click="closePromptModal()">取消</button>
+      <button class="btn btn-primary" data-on-click="savePrompt()">儲存 Prompt</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="paletteDialog" aria-labelledby="paletteTitle">
+  <div class="dlg-head"><h2 class="h2" id="paletteTitle">新增配色</h2><button class="icon-btn" data-close aria-label="關閉"><i class="icon-x"></i></button></div>
+  <div class="dlg-body">
+    <div class="opt-field"><span>名稱</span><input class="text-input wide" id="palName" placeholder="例如：午後書房"></div>
+    <div class="color-row">
+      <label class="color-pick"><input type="color" id="palBg" value="#f4eee6"><span>背景</span></label>
+      <label class="color-pick"><input type="color" id="palPrimary" value="#1f4d3a"><span>主色</span></label>
+      <label class="color-pick"><input type="color" id="palAccent" value="#3f8f6b"><span>強調色</span></label>
+    </div>
+    <div class="pal-preview" id="palPreview"><div class="pp-card"><i class="pp-title"></i><i class="pp-line"></i><i class="pp-line short"></i><span class="pp-btn"></span></div></div>
+    <p class="hint">暗夜版本會依這三個顏色自動產生。文字顏色固定，請留意背景不要太深。</p>
+  </div>
+  <div class="dlg-foot" data-style="gap:8px"><button class="btn btn-ghost" data-close>取消</button><button class="btn btn-primary" id="palSave">新增</button></div>
+</dialog>
+
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+  <div class="dlg-head"><h2 class="h2" id="resetTitle">全部恢復預設？</h2><button class="icon-btn" data-close aria-label="關閉"><i class="icon-x"></i></button></div>
+  <div class="dlg-body"><p>配色、日光暗夜、介面風格、研讀版面、欄寬與收合、產出物排列與排序、釘選、倍速、播放器視覺、頭像都會回到預設。自訂的配色會保留在清單裡。學習紀錄不受影響。</p></div>
+  <div class="dlg-foot" data-style="gap:8px"><button class="btn btn-ghost" data-close>取消</button><button class="btn btn-primary" id="resetGo">還原</button></div>
+</dialog>
+
+<div class="sr-only" aria-live="polite" id="srLive"></div>
+
+<div class="toast" id="toast" role="status">
+  <span>語音摘要聽完了。趁記憶最清楚，做一回測驗？</span>
+  <span class="row"><button class="btn btn-ghost" id="toastLater">晚點</button><button class="btn btn-primary" id="toastGo">開始</button></span>
+</div>
+
+<aside id="qaDrawer" class="qa-drawer" aria-label="Gemini Notebook 探索提問" aria-hidden="true">
+  <div class="qa-drawer-head">
+    <h3><i class="icon-sparkles"></i><span>Gemini Notebook 探索提問</span></h3>
+    <div class="qa-head-actions">
+      <button type="button" class="btn btn-soft btn-sm" id="qaExpandBtn" data-on-click="expandQaToStudioTab()" title="展開至問答筆記大頁"><i class="icon-panel-right-open"></i>展開至大頁</button>
+      <button type="button" class="icon-btn" data-on-click="toggleQaDrawer(false)" aria-label="關閉提問抽屜"><i class="icon-x"></i></button>
+    </div>
+  </div>
+  <div class="qa-drawer-controls">
+    <div class="qa-ctrl-row">
+      <select id="qaScopeSelect" class="qa-select qa-select-scope" aria-label="提問講義範圍">
+        <option value="all">全部講義</option>
+      </select>
+      <button type="button" class="btn btn-ghost btn-sm" data-on-click="resetQaConversation()">開啟新話題</button>
+      <button type="button" class="btn btn-soft btn-sm" id="qaSummarizeBtn" data-on-click="summarizeQaConversation()"><i class="icon-sparkles"></i>一鍵整理精華</button>
+    </div>
+    <div class="qa-ctrl-row">
+      <select id="qaChatGoalSelect" class="qa-select" title="對話模式" aria-label="對話模式" data-on-change="configureQaChatStyle()">
+        <option value="default">預設風格</option>
+        <option value="learning_guide">學習引導</option>
+        <option value="custom">自訂角色</option>
+      </select>
+      <select id="qaChatLenSelect" class="qa-select" title="回答長度" aria-label="回答長度" data-on-change="configureQaChatStyle()">
+        <option value="default">適中篇幅</option>
+        <option value="shorter">精簡回答</option>
+        <option value="longer">詳細深入</option>
+      </select>
+      <label class="qa-web-toggle" title="同時搜尋網路資料作為補充參考">
+        <input type="checkbox" id="qaWebSearchToggle" data-on-change="toggleQaWebSearch(this.checked)">
+        <span>補充網路搜尋</span>
+      </label>
+    </div>
+    <input type="text" id="qaChatCustomPrompt" class="qa-field" placeholder="輸入自訂角色提示詞…" data-style="display:none" data-on-change="configureQaChatStyle()">
+  </div>
+  <div id="qaDrawerMsgs" class="qa-drawer-msgs">
+    <div class="empty-state small">針對本講或整門課向 Gemini Notebook 發問，多輪追問後可一鍵整理成結構化筆記。</div>
+  </div>
+  <div class="qa-drawer-foot">
+    <input type="text" id="qaQuickMemoInput" class="qa-field" placeholder="順手記下個人心得（選填，存筆記時一併帶入）">
+    <div class="qa-input-row">
+      <textarea id="qaQuestionInput" class="qa-field" rows="2" placeholder="輸入問題…（Enter 送出，Shift+Enter 換行）"></textarea>
+      <button type="button" class="btn btn-primary" id="qaSendBtn" data-on-click="sendQaQuestion()">發問</button>
+    </div>
+  </div>
+</aside>
+
+<!-- bundle:start (served as one /static/bundle.js, SPEC-033 R11; keep the order) -->
+<script src="/static/studio-actions.js"></script>
+<script src="/static/studio-usage.js"></script>
+<script src="/static/studio-a11y.js"></script>
+<script src="/static/studio-escape.js"></script>
+<script src="/static/studio-states.js"></script>
+<script src="/static/studio-core.js"></script>
+<script src="/static/studio-quiz.js"></script>
+<script src="/static/studio-app.js"></script>
+<script src="/static/studio-mindmap-designer.js"></script>
+<script src="/static/studio-study-panels.js"></script>
+<script src="/static/studio-site-viewer.js"></script>
+<script src="/static/studio-course-detail.js"></script>
+<script src="/static/studio-batch.js"></script>
+<script src="/static/studio-sources.js"></script>
+<script src="/static/studio-queue.js"></script>
+<script src="/static/studio-modals.js"></script>
+<script src="/static/studio-settings.js"></script>
+<script src="/static/studio-wizard.js"></script>
+<script src="/static/studio-quiz-result.js"></script>
+<script src="/static/studio.js"></script>
+<script src="/static/studio-study-extras.js"></script>
+<script src="/static/studio-tutor.js"></script>
+<script src="/static/studio-learning.js"></script>
+<script src="/static/studio-layout-guides.js"></script>
+<script src="/static/studio-cram.js"></script>
+<script src="/static/studio-layout-tune.js"></script>
+<script src="/static/studio-qa-notes.js"></script>
+<script src="/static/studio-qa-drawer.js"></script>
+<script src="/static/studio-notes-tab.js"></script>
+<script src="/static/studio-remote-artifacts.js"></script>
+<script src="/static/studio-reverse-import.js"></script>
+<script src="/static/studio-prefs.js"></script>
+<script src="/static/studio-shell.js"></script>
+<script src="/static/studio-literature-ui.js"></script>
+<script src="/static/studio-literature-rows.js"></script>
+<script src="/static/studio-literature-actions.js"></script>
+<script src="/static/studio-literature.js"></script>
+<script src="/static/studio-notes-library.js"></script>
+<script src="/static/studio-notes-gen.js"></script>
+<script src="/static/studio-insights.js"></script>
+<script src="/static/studio-record.js"></script>
+<script src="/static/studio-library.js"></script>
+<script src="/static/studio-pickers.js"></script>
+<script src="/static/studio-note-schedule.js"></script>
+<script src="/static/studio-textbook.js"></script>
+<script src="/static/studio-nav.js"></script>
+<script src="/static/studio-offline.js"></script>
+<script src="/static/studio-remote-devices.js"></script>
+<script src="/static/studio-media-session.js"></script>
+<script src="/static/studio-player.js"></script>
+<script src="/static/studio-today.js"></script>
+<script src="/static/studio-bench.js"></script>
+<script src="/static/studio-fonts.js"></script>
+<script src="/static/studio-hl-colors.js"></script>
+<script src="/static/studio-habit-presets.js"></script>
+<script src="/static/studio-focus.js"></script>
+<script src="/static/studio-start.js"></script>
+<script src="/static/studio-reader-highlights.js"></script>
+<script src="/static/studio-reader-notes.js"></script>
+<script src="/static/studio-pencil.js"></script>
+<!-- bundle:end -->
+<script type="module" src="/static/studio-reader.js"></script>
+</body>
+</html>

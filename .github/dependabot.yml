@@ -1,0 +1,40 @@
+# Dependency update pull requests (SPEC-032 R31). Weekly, grouped, so they stay few.
+# Merge only after CI passes; notebooklm-py stays pinned (PROJECT_RULES "升級 notebooklm-py").
+# Major versions are evaluated by hand (SPEC-033 R2), so every ecosystem ignores semver-major.
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "notebooklm-py"
+      # notebooklm-py 0.8.6 requires httpx < 0.29; resolving a newer httpx always fails
+      - dependency-name: "httpx"
+        versions: [">=0.29"]
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      python-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: "npm"
+    directory: "/"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    schedule:
+      interval: "weekly"
+    groups:
+      dev-tools:
+        patterns: ["*"]

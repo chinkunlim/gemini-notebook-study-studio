@@ -1,0 +1,375 @@
+"""Domain layer: pure data models, enums, and domain errors with zero I/O.
+
+Defines the core entities for courses, lectures, artifacts, quizzes, flashcards,
+mind maps, and the parallel queue state machine.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+
+from notebooklm_batch_studio.domain.generation_options import (
+    GENERATION_OPTION_CHOICES as GENERATION_OPTION_CHOICES,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    NUMBER_OPTION_RANGES as NUMBER_OPTION_RANGES,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    TEXT_OPTION_LIMITS as TEXT_OPTION_LIMITS,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    GenerationOptions as GenerationOptions,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    effective_options as effective_options,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    merge_generation_options as merge_generation_options,
+)
+from notebooklm_batch_studio.domain.generation_options import (
+    parse_chapter_range as parse_chapter_range,
+)
+from notebooklm_batch_studio.domain.study_content import Choice as Choice
+from notebooklm_batch_studio.domain.study_content import Flashcard as Flashcard
+from notebooklm_batch_studio.domain.study_content import MindMapNode as MindMapNode
+from notebooklm_batch_studio.domain.study_content import Question as Question
+from notebooklm_batch_studio.domain.study_content import Quiz as Quiz
+
+
+class ArtifactType(str, Enum):
+    """Supported artifact types generated per lecture or course."""
+
+    AUDIO = "audio"
+    QUIZ_1 = "quiz_1"  # Legacy: Basic / Memory
+    QUIZ_2 = "quiz_2"  # Legacy: Comprehension & Application
+    QUIZ_3 = "quiz_3"  # Legacy: Exam Simulation
+    QUIZ_ACADEMIC = "quiz_academic"  # Graduate / Senior Academic Advanced
+    QUIZ_CONCEPT = "quiz_concept"  # Concept Drill / Exam Practice
+    INFOGRAPHIC = "infographic"
+    MIND_MAP = "mind_map"
+    FLASHCARDS = "flashcards"
+    STUDY_GUIDE = "study_guide"
+    SLIDE_DECK = "slide_deck"
+    DATA_TABLE = "data_table"
+    VIDEO = "video"
+    LEARNING_SITE = "learning_site"  # Interactive HTML site made via chat (SPEC-021)
+    REPORTS_BRIEFING = "reports_briefing"
+    REPORTS_STUDY_GUIDE = "reports_study_guide"
+    REPORTS_BLOG_POST = "reports_blog_post"
+    REPORTS_CONCEPT = "reports_concept_explanation"
+
+    # Course-wide (Ch01-ChNN) aggregated artifacts
+    COURSE_MOCK_EXAM = "course_mock_exam"  # Legacy Course-wide mock exam
+    COURSE_QUIZ_ACADEMIC = "course_quiz_academic"  # Course-wide academic exam
+    COURSE_QUIZ_CONCEPT = "course_quiz_concept"  # Course-wide concept drill
+    COURSE_MIND_MAP = "course_mind_map"  # Course-wide mind map
+    COURSE_AUDIO = "course_audio"  # Course-wide audio overview
+    COURSE_STUDY_GUIDE = "course_study_guide"  # Course-wide study guide
+    COURSE_SLIDE_DECK = "course_slide_deck"  # Course-wide slide deck
+    COURSE_INFOGRAPHIC = "course_infographic"  # Course-wide infographic
+    COURSE_DATA_TABLE = "course_data_table"  # Course-wide data table
+    COURSE_VIDEO = "course_video"  # Course-wide cinematic video
+    COURSE_LEARNING_SITE = "course_learning_site"  # Whole-book interactive site (SPEC-021)
+    COURSE_REPORTS_BRIEFING = "course_reports_briefing"
+    COURSE_REPORTS_STUDY_GUIDE = "course_reports_study_guide"
+    COURSE_REPORTS_BLOG_POST = "course_reports_blog_post"
+    COURSE_REPORTS_CONCEPT = "course_reports_concept_explanation"
+
+
+class JobStatus(str, Enum):
+    """Lifecycle states of an artifact generation task in the queue."""
+
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    QUOTA_WAIT = "quota_wait"
+    SKIPPED = "skipped"
+    NEEDS_REVIEW = "needs_review"
+
+
+class ProfileName(str, Enum):
+    """Predefined generation profiles for courses."""
+
+    FULL = "full"
+    QUIZ_ONLY = "quiz-only"
+    EXAM_PREP = "exam-prep"
+    RECORD_ONLY = "record-only"
+
+
+class CourseStatus(str, Enum):
+    """Lifecycle status of a registered course."""
+
+    ACTIVE = "active"
+    ARCHIVED = "archived"
+
+
+@dataclass(frozen=True)
+class Lecture:
+    """A single lecture represented by one PDF source.
+
+    Attributes:
+        no: Sequence number (1, 2, ...).
+        topic: Topic name inferred from filename or course.toml.
+        filename: Name of the PDF file.
+        sha256: SHA-256 hash of the PDF content for deduplication.
+        source_id: Associated Gemini Notebook source ID once uploaded.
+        upload_status: Upload status (`pending`, `uploaded`, `failed`).
+        error_message: Upload error message if failed.
+        category: Optional study folder category (e.g. `01 Materials`, `02 Handouts`).
+        relative_path: Relative path of the PDF inside the course directory.
+    """
+
+    no: int
+    topic: str
+    filename: str
+    sha256: str
+    source_id: str | None = None
+    upload_status: str = "pending"
+    error_message: str | None = None
+    category: str = ""
+    relative_path: str = ""
+
+
+@dataclass(frozen=True)
+class Course:
+    """A course containing multiple lectures and generation settings.
+
+    Attributes:
+        code: Unique course identifier (e.g. BIO101).
+        name: Full course title.
+        source_dir: Filesystem path to the course's input materials.
+        notebook_id: Associated Gemini Notebook notebook ID, if created.
+        profile: Active generation profile.
+        language: Target output language (default: zh-TW).
+        exam_date: Optional exam date string (YYYY-MM-DD).
+        watch: Whether folder watcher is enabled for this course.
+        mock_exam_questions: Target question count for course-wide mock exam.
+        lectures: List of lectures belonging to this course.
+        generation_options: Gemini Notebook generation settings for this course.
+        paused: When true, the queue does not start this course's jobs (set it up first).
+        reuse_notebook: Reuse an existing Gemini Notebook notebook with the same title and its PDFs.
+        term: Academic term (e.g. `115-1`).
+        subject: Subject name (e.g. `研究方法概論`).
+        study_dir: Unified study directory path (`<study_root>/<term>/<subject>`).
+        status: Course lifecycle status (`active` or `archived`).
+        course_no: School course number (e.g. `CP90000`).
+    """
+
+    code: str
+    name: str
+    source_dir: str
+    notebook_id: str | None = None
+    profile: ProfileName = ProfileName.FULL
+    language: str = "zh-TW"
+    exam_date: str | None = None
+    watch: bool = True
+    mock_exam_questions: int = 50
+    selected_chapter_artifacts: list[str] = field(default_factory=list)
+    selected_course_artifacts: list[str] = field(default_factory=list)
+    lectures: list[Lecture] = field(default_factory=list)
+    generation_options: GenerationOptions = field(default_factory=GenerationOptions)
+    paused: bool = False
+    reuse_notebook: bool = True
+    term: str = ""
+    subject: str = ""
+    study_dir: str = ""
+    status: CourseStatus = CourseStatus.ACTIVE
+    course_no: str = ""
+
+
+def get_lecture_prefix(filename: str, fallback_no: int) -> str:
+    """Infer prefix string like 'Ch01' or 'L01' from lecture filename.
+
+    Args:
+        filename: Lecture PDF filename.
+        fallback_no: Fallback sequence number.
+
+    Returns:
+        Prefix string formatted as Ch01 or L01.
+    """
+    stem = filename.lower()
+    if "ch" in stem or "chapter" in stem:
+        return f"Ch{fallback_no:02d}"
+    return f"L{fallback_no:02d}"
+
+
+def get_course_range_prefix(lectures: list[Lecture]) -> str:
+    """Calculate course-wide range prefix like 'Ch01-Ch06' or 'L01-L05'.
+
+    Args:
+        lectures: List of lectures in the course.
+
+    Returns:
+        Range string (e.g. 'Ch01-Ch06' or 'L01-L05').
+    """
+    if not lectures:
+        return "All"
+    first = lectures[0]
+    last = lectures[-1]
+    first_pre = get_lecture_prefix(first.filename, first.no)
+    last_pre = get_lecture_prefix(last.filename, last.no)
+    return f"{first_pre}-{last_pre}"
+
+
+# SPEC-021: produced through Gemini Notebook chat + Studio download, not a generate_* call
+LEARNING_SITE_TYPES: tuple[ArtifactType, ...] = (
+    ArtifactType.LEARNING_SITE,
+    ArtifactType.COURSE_LEARNING_SITE,
+)
+
+ENGLISH_ARTIFACT_TITLES: dict[str, str] = {
+    ArtifactType.AUDIO.value: "Audio Overview",
+    ArtifactType.QUIZ_1.value: "Quiz 1 - Fundamentals",
+    ArtifactType.QUIZ_2.value: "Quiz 2 - Application",
+    ArtifactType.QUIZ_3.value: "Quiz 3 - Practice Exam",
+    ArtifactType.QUIZ_ACADEMIC.value: "Quiz - Academic Advanced",
+    ArtifactType.QUIZ_CONCEPT.value: "Quiz - Concept Drill",
+    ArtifactType.FLASHCARDS.value: "Flashcards",
+    ArtifactType.MIND_MAP.value: "Mind Map",
+    ArtifactType.STUDY_GUIDE.value: "Study Guide",
+    ArtifactType.SLIDE_DECK.value: "Slide Deck",
+    ArtifactType.INFOGRAPHIC.value: "Infographic",
+    ArtifactType.DATA_TABLE.value: "Data Table",
+    ArtifactType.VIDEO.value: "Video Overview",
+    ArtifactType.LEARNING_SITE.value: "Learning Site",
+    ArtifactType.REPORTS_BRIEFING.value: "Reports - Briefing Doc",
+    ArtifactType.REPORTS_STUDY_GUIDE.value: "Reports - Study Guide",
+    ArtifactType.REPORTS_BLOG_POST.value: "Reports - Blog Post",
+    ArtifactType.REPORTS_CONCEPT.value: "Reports - Concept Explanation",
+    ArtifactType.COURSE_MOCK_EXAM.value: "Comprehensive Mock Exam",
+    ArtifactType.COURSE_QUIZ_ACADEMIC.value: "Comprehensive Mock Exam - Academic Advanced",
+    ArtifactType.COURSE_QUIZ_CONCEPT.value: "Comprehensive Mock Exam - Concept Drill",
+    ArtifactType.COURSE_MIND_MAP.value: "Course Mind Map",
+    ArtifactType.COURSE_STUDY_GUIDE.value: "Synthesis Study Guide",
+    ArtifactType.COURSE_AUDIO.value: "Course Audio Overview",
+    ArtifactType.COURSE_SLIDE_DECK.value: "Summary Slide Deck",
+    ArtifactType.COURSE_INFOGRAPHIC.value: "Comprehensive Infographic",
+    ArtifactType.COURSE_DATA_TABLE.value: "Master Data Table",
+    ArtifactType.COURSE_VIDEO.value: "Course Video Overview",
+    ArtifactType.COURSE_LEARNING_SITE.value: "Whole-Book Learning Site",
+    ArtifactType.COURSE_REPORTS_BRIEFING.value: "Course Reports - Briefing Doc",
+    ArtifactType.COURSE_REPORTS_STUDY_GUIDE.value: "Course Reports - Synthesis Study Guide",
+    ArtifactType.COURSE_REPORTS_BLOG_POST.value: "Course Reports - Blog Post",
+    ArtifactType.COURSE_REPORTS_CONCEPT.value: "Course Reports - Concept Explanation",
+}
+
+
+def get_artifact_english_title(artifact_type: ArtifactType | str, prefix: str) -> str:
+    """Generate the standardized English title with prefix for Gemini Notebook in-app display.
+
+    Args:
+        artifact_type: Artifact type enum or string value.
+        prefix: Prefix string such as 'Ch01', 'L01', or range 'Ch01-Ch06'.
+
+    Returns:
+        Formatted English title, e.g. '[Ch01] Quiz 1 - Fundamentals'.
+    """
+    type_val = artifact_type.value if isinstance(artifact_type, ArtifactType) else str(artifact_type)
+    label = ENGLISH_ARTIFACT_TITLES.get(type_val, type_val.replace("_", " ").title())
+    return f"[{prefix}] {label}"
+
+
+@dataclass(frozen=True)
+class ArtifactJob:
+    """A scheduled task in the parallel generation queue.
+
+    Attributes:
+        id: Unique task identifier (UUID string).
+        course_code: Course identifier.
+        lecture_no: Sequence number of the lecture, or None for course-wide tasks.
+        artifact_type: The type of artifact to generate.
+        status: Current lifecycle state.
+        attempts: Number of execution attempts.
+        worker_id: Identifier of the worker currently processing this task.
+        error_message: Failure reason if status is FAILED.
+        output_file: Filesystem path of the generated artifact once completed.
+        quota_blocked_at: Timestamp when daily quota limit was hit.
+        cooldown_until: Timestamp when this task is eligible for quota resume probe.
+        created_at: Task creation timestamp.
+        updated_at: Last state transition timestamp.
+        version: 1 for the first generation; 2, 3, ... for each regeneration (ADR-005).
+        artifact_ids: Gemini Notebook artifact / note ids this job produced.
+    """
+
+    id: str
+    course_code: str
+    lecture_no: int | None
+    artifact_type: ArtifactType
+    status: JobStatus = JobStatus.PENDING
+    attempts: int = 0
+    worker_id: str | None = None
+    error_message: str | None = None
+    output_file: str | None = None
+    custom_prompt: str | None = None
+    style_options: str | None = None
+    interactive_path: str | None = None
+    source_origin: str = "auto"
+    quota_blocked_at: datetime | None = None
+    cooldown_until: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    version: int = 1
+    artifact_ids: tuple[str, ...] = ()
+
+
+@dataclass
+class QuizMistake:
+    """A single wrong question record from a student quiz attempt.
+
+    Attributes:
+        id: Unique identifier.
+        attempt_id: Identifier of the parent attempt.
+        course_code: Course identifier.
+        lecture_no: Lecture sequence number or None for course-wide.
+        question_text: Full text of the question.
+        choices: List of choice strings.
+        correct_index: Index of the correct choice.
+        selected_index: Index of the student's selected choice.
+        explanation: Detailed academic rationale.
+        is_resolved: Whether the question has been resolved.
+        created_at: Creation timestamp.
+        confidence: How sure the student was ('sure', 'unsure', 'guess'), or None if not rated.
+    """
+
+    id: str
+    attempt_id: str
+    course_code: str
+    lecture_no: int | None
+    question_text: str
+    choices: list[str]
+    correct_index: int
+    selected_index: int
+    explanation: str
+    is_resolved: bool = False
+    created_at: datetime | None = None
+    confidence: str | None = None
+
+
+@dataclass
+class QuizAttempt:
+    """A record of a completed quiz submission by a student.
+
+    Attributes:
+        id: Unique identifier.
+        course_code: Course identifier.
+        lecture_no: Lecture sequence number or None for course-wide.
+        quiz_variant: Variant of quiz (e.g. academic, concept).
+        score: Score achieved.
+        total_questions: Total number of questions.
+        created_at: Submission timestamp.
+        mistakes: Optional list of mistake entities recorded during this attempt.
+        confidence_summary: Counts from the confidence ratings, e.g. {"sure_wrong": 2, "guess_right": 3}.
+    """
+
+    id: str
+    course_code: str
+    lecture_no: int | None
+    quiz_variant: str
+    score: int
+    total_questions: int
+    created_at: datetime | None = None
+    mistakes: list[QuizMistake] = field(default_factory=list)
+    confidence_summary: dict[str, int] | None = None

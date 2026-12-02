@@ -1,0 +1,342 @@
+/* Gemini Notebook 學習工作室 — PDF reader annotations, bookmarks, resume position,
+   collapsible margin comments, and horizontal splitter.
+   Moved out to keep files small (SPEC-030 R8): studio-reader-highlights.js (own highlights, selection menu, Q&A citations). */
+
+let readerCurrentPage = 1;
+let kpViewMode = 'page';
+
+/**
+ * Build the localStorage key for per-lecture reader state.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {string} Storage key
+ */
+function readerStateKey(code, no) {
+  return `nbs.reader.${code}.${no}`;
+}
+
+/**
+ * Load saved reader state (lastPage, bookmarks, userHighlights, commentsCollapsed, splitPct).
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {object} Saved state with safe defaults
+ */
+function loadReaderLocal(code, no) {
+  const def = { lastPage: 1, bookmarks: [], userHighlights: [], commentsCollapsed: false, splitPct: 28 };
+  try {
+    const raw = localStorage.getItem(readerStateKey(code, no));
+    return raw ? { ...def, ...JSON.parse(raw) } : def;
+  } catch (e) {
+    return def;
+  }
+}
+
+/**
+ * Persist partial updates to per-lecture reader state in localStorage.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @param {object} patch Fields to merge
+ * @returns {object} Updated state
+ */
+function saveReaderLocal(code, no, patch) {
+  const next = { ...loadReaderLocal(code, no), ...patch };
+  try {
+    localStorage.setItem(readerStateKey(code, no), JSON.stringify(next));
+  } catch (e) {}
+  return next;
+}
+
+/**
+ * Page of the lecture PDF in view (the pencil clears and saves strokes on this page; it used to call a
+ * function that never existed and always used page 1 — found by the SPEC-032 R13 type check).
+ * @returns {number} Page number (1-based)
+ */
+function currentVisiblePdfPage() {
+  return readerCurrentPage || 1;
+}
+
+/**
+ * Remember the page in view, update the resume button and the page comments.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @param {number} pageNum Page in view
+ */
+function updateReaderPageTracking(code, no, pageNum) {
+  readerCurrentPage = pageNum;
+  saveReaderLocal(code, no, { lastPage: pageNum });
+  const btn = document.getElementById('readerResumeBtn');
+  if (btn) btn.textContent = `續讀 p.${pageNum}`;
+  syncActivePageComments(pageNum);
+}
+
+/**
+ * Jump smoothly to a specific PDF page number.
+ * @param {number} pageNum Target page number
+ * @returns {void}
+ */
+function jumpToReaderPage(pageNum) {
+  const el = document.getElementById(`readerPage-${pageNum}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * Jump to the last saved reading page for the active lecture.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {void}
+ */
+function jumpToLastReadPage(code, no) {
+  const st = loadReaderLocal(code, no);
+  jumpToReaderPage(st.lastPage || 1);
+}
+
+/**
+ * Toggle a bookmark on the current PDF page and re-render bookmark pills.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {void}
+ */
+function toggleReaderBookmark(code, no) {
+  const st = loadReaderLocal(code, no);
+  const exists = st.bookmarks.some(b => b.page === readerCurrentPage);
+  const bookmarks = exists
+    ? st.bookmarks.filter(b => b.page !== readerCurrentPage)
+    : [...st.bookmarks, { page: readerCurrentPage, label: `p.${readerCurrentPage}` }].sort((a, b) => a.page - b.page);
+  saveReaderLocal(code, no, { bookmarks });
+  renderReaderBookmarks(code, no);
+  if (typeof showToast === 'function') showToast(exists ? `已移除 p.${readerCurrentPage} 書籤` : `已加入 p.${readerCurrentPage} 書籤`, 'info', 1800);
+}
+
+/**
+ * Render clickable bookmark pills in #readerBookmarksBar.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {void}
+ */
+function renderReaderBookmarks(code, no) {
+  const { bookmarks } = loadReaderLocal(code, no);
+  const count = document.getElementById('bmCount');
+  const pop = document.getElementById('bmPop');
+  if (count) count.textContent = String(bookmarks.length);
+  if (!pop) return;
+  if (!bookmarks.length) {
+    pop.innerHTML = '<div class="small muted" data-style="padding:8px 10px">尚無書籤，點左側「加書籤」加入目前頁碼</div>';
+    return;
+  }
+  pop.innerHTML = bookmarks.map(b =>
+    `<div class="bm-pop-row"><button type="button" class="bm-pop-go" data-on-click="jumpToReaderPage(${b.page}); removeClassById('bmPick', 'open')">${escHtml(b.label)}</button>` +
+    `<button type="button" class="bm-del" aria-label="移除書籤" data-on-click="removeReaderBookmark(event,${jsAttr(code)},${no},${b.page})">×</button></div>`
+  ).join('');
+}
+
+/**
+ * Toggle the bookmark dropdown menu open/closed.
+ * @param {MouseEvent} e Click event
+ * @returns {void}
+ */
+function toggleBmMenu(e) {
+  e.stopPropagation();
+  const wrap = document.getElementById('bmPick');
+  if (!wrap) return;
+  const open = wrap.classList.toggle('open');
+  document.getElementById('bmMenuBtn')?.setAttribute('aria-expanded', String(open));
+}
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('bmPick');
+  if (wrap && !wrap.contains(e.target)) {
+    wrap.classList.remove('open');
+    document.getElementById('bmMenuBtn')?.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/**
+ * Remove a saved bookmark by page number without closing the bookmark dropdown.
+ * @param {MouseEvent} e Click event
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @param {number} page Page number to remove
+ * @returns {void}
+ */
+function removeReaderBookmark(e, code, no, page) {
+  if (e) e.stopPropagation();
+  const st = loadReaderLocal(code, no);
+  saveReaderLocal(code, no, { bookmarks: st.bookmarks.filter(b => b.page !== page) });
+  renderReaderBookmarks(code, no);
+}
+
+/**
+ * Toggle collapse/expand state of the margin comments column.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {void}
+ */
+function toggleReaderComments(code, no) {
+  const layout = document.querySelector('.reader-layout');
+  const btn = document.getElementById('readerToggleCommentsBtn');
+  if (!layout) return;
+  const collapsed = layout.classList.toggle('kp-collapsed');
+  saveReaderLocal(code, no, { commentsCollapsed: collapsed });
+  if (btn) btn.textContent = collapsed ? '展開重點備註' : '收合重點';
+}
+
+/**
+ * Mark margin comments belonging to the active page so comments follow PDF scrolling.
+ * @param {number} pageNum Active page number
+ * @returns {void}
+ */
+/**
+ * Toggle margin comments between current-page-only (e-book margin style) and all pages.
+ * @returns {void}
+ */
+function toggleKpViewMode() {
+  kpViewMode = kpViewMode === 'page' ? 'all' : 'page';
+  const btn = document.getElementById('kpModeBtn');
+  if (btn) btn.innerHTML = kpViewMode === 'page' ? '<span>顯示</span><span>全部</span>' : '<span>僅看</span><span>本頁</span>';
+  syncActivePageComments(readerCurrentPage);
+}
+
+/**
+ * Position margin comments next to their highlighted line inside #readerPages (Word/e-book style).
+ * @param {number} [pageNum] Active page number
+ * @returns {void}
+ */
+function syncActivePageComments(pageNum) {
+  const list = document.getElementById('keyPointList');
+  const pages = document.getElementById('readerPages');
+  if (!list || !pages) return;
+  const listRect = list.getBoundingClientRect();
+  const pagesRect = pages.getBoundingClientRect();
+  let lastBottom = 36;
+  let shown = 0;
+  list.classList.toggle('kp-all-mode', kpViewMode === 'all');
+  list.querySelectorAll('.kp-item').forEach(item => {
+    if (kpViewMode === 'all') { item.hidden = false; item.style.position = ''; item.style.top = ''; shown++; return; }
+    const anchor = document.querySelector(`.reader-page [data-kp-anchor="${item.dataset.kpIdx}"]`);
+    if (!anchor) { item.hidden = true; return; }
+    const ar = anchor.getBoundingClientRect();
+    if (ar.bottom < pagesRect.top - 40 || ar.top > pagesRect.bottom + 40) { item.hidden = true; return; }
+    item.hidden = false;
+    const rawTop = Math.max(lastBottom, ar.top - listRect.top);
+    item.style.position = 'absolute';
+    item.style.top = `${Math.round(rawTop)}px`;
+    item.style.left = '0';
+    item.style.right = '0';
+    lastBottom = rawTop + (item.offsetHeight || 72) + 8;
+    shown++;
+  });
+  const empty = document.getElementById('kpEmptyPage');
+  if (empty) empty.hidden = kpViewMode === 'all' || shown > 0;
+}
+
+/**
+ * Initialize horizontal drag resizing between the margin comments column and PDF pages.
+ * @param {string} code Course code
+ * @param {number} no Lecture number
+ * @returns {void}
+ */
+function initReaderSplitter(code, no) {
+  const splitter = document.getElementById('readerSplitter');
+  const layout = document.querySelector('.reader-layout');
+  if (!splitter || !layout) return;
+  const st = loadReaderLocal(code, no);
+  layout.style.setProperty('--kp-col', `${st.splitPct || 28}%`);
+  if (st.commentsCollapsed) {
+    layout.classList.add('kp-collapsed');
+    const btn = document.getElementById('readerToggleCommentsBtn');
+    if (btn) btn.textContent = '展開重點備註';
+  }
+  splitter.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    splitter.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const r = layout.getBoundingClientRect();
+      const pct = Math.max(18, Math.min(48, ((ev.clientX - r.left) / r.width) * 100));
+      layout.style.setProperty('--kp-col', `${pct.toFixed(1)}%`);
+      saveReaderLocal(code, no, { splitPct: Math.round(pct) });
+    };
+    /**
+     * Clean up pointermove/pointerup listeners when splitter drag ends.
+     * @returns {void}
+     */
+    const up = () => {
+      splitter.removeEventListener('pointermove', move);
+      splitter.removeEventListener('pointerup', up);
+    };
+    splitter.addEventListener('pointermove', move);
+    splitter.addEventListener('pointerup', up);
+  });
+}
+
+/**
+ * Toggle inverted night-reading mode on the PDF canvas and persist the preference.
+ * @returns {void}
+ */
+function toggleReaderNightMode() {
+  const pages = document.getElementById('readerPages');
+  const btn = document.getElementById('readerNightBtn');
+  if (!pages) return;
+  const on = pages.classList.toggle('night-mode');
+  if (btn) btn.classList.toggle('on', on);
+  try { localStorage.setItem('v05.readerNight', on ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+
+/**
+ * Toggle showing only PDF pages that have highlights, bookmarks, or Q&A citations.
+ * @returns {void}
+ */
+function toggleReaderFilterImportant() {
+  const btn = document.getElementById('readerFilterBtn');
+  const pages = [...document.querySelectorAll('#readerPages .reader-page')];
+  if (!pages.length) return;
+  const active = btn ? btn.classList.toggle('on') : false;
+  if (!active) {
+    pages.forEach(p => p.classList.remove('is-filtered-out'));
+    return;
+  }
+  const st = typeof currentStudyCourse !== 'undefined' && currentStudyCourse
+    ? loadReaderLocal(currentStudyCourse.code, activeStudyLectureNo) : { bookmarks: [] };
+  const bmSet = new Set(st.bookmarks || []);
+  let shown = 0;
+  pages.forEach(p => {
+    const pgNo = Number(p.dataset.page || 0);
+    const hasHit = bmSet.has(pgNo) || !!p.querySelector('.kp-hl');
+    p.classList.toggle('is-filtered-out', !hasHit);
+    if (hasHit) shown += 1;
+  });
+  if (!shown) {
+    pages.forEach(p => p.classList.remove('is-filtered-out'));
+    if (btn) btn.classList.remove('on');
+    if (typeof showToast === 'function') showToast('目前已載入的頁面尚無標記或書籤', 'info', 2400);
+  }
+}
+
+/**
+ * Listen for text selection inside #readerPages to show quick actions (highlight, ask AI, save note).
+ * @param {function(): {code: string, no: number}|null} getCtx Context getter
+ * @returns {void}
+ */
+// PDF selection highlight handler moved to studio-pencil.js for touch/pen parity and file size balance.
+
+Object.assign(window, {
+  loadReaderLocal,
+  saveReaderLocal,
+  updateReaderPageTracking,
+  jumpToReaderPage,
+  jumpToPdfPage: jumpToReaderPage,
+  jumpToLastReadPage,
+  toggleReaderBookmark,
+  renderReaderBookmarks,
+  removeReaderBookmark,
+  toggleReaderComments,
+  toggleKpViewMode,
+  toggleBmMenu,
+  syncActivePageComments,
+  initReaderSplitter,
+  deleteUserPdfHighlight,
+  // hookPdfSelectionHighlight is defined (and global) in studio-pencil.js, loaded after this file. Refs: ISSUE-051
+  registerQaCitations,
+  highlightQaCitationInPdf,
+  toggleReaderNightMode,
+  toggleReaderFilterImportant,
+});

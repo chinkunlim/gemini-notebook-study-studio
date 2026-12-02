@@ -1,0 +1,26 @@
+{
+  "//": "Type-check the dashboard scripts that start with // @ts-check (SPEC-031 R16). No output is produced.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/notebooklm_batch_studio/entrypoints/static/types/globals.d.ts",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-states.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-usage.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-a11y.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-insights.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-media-session.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-offline.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-remote-devices.js"
+  ]
+}

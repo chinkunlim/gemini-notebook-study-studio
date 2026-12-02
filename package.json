@@ -1,0 +1,14 @@
+{
+  "name": "notebooklm-batch-studio-web",
+  "private": true,
+  "description": "Type-check and unit-test the dashboard scripts (no build step; ADR-008, SPEC-031 R16/R17)",
+  "scripts": {
+    "typecheck": "tsc -p jsconfig.json",
+    "test:js": "node --test tests/js/*.test.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

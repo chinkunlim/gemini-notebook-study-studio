@@ -1,0 +1,23 @@
+{
+  "//": "Every dashboard script in one program (SPEC-032 R13). scripts/js_global_check.py fails on missing names, missing modules and wrong argument counts; full DOM typing is enforced only for the // @ts-check files in jsconfig.json.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "/static/vendor/pdfjs/pdf.min.mjs": ["src/notebooklm_batch_studio/entrypoints/static/types/pdfjs.d.ts"],
+      "/static/*": ["src/notebooklm_batch_studio/entrypoints/static/*"]
+    }
+  },
+  "include": [
+    "src/notebooklm_batch_studio/entrypoints/static/*.js",
+    "src/notebooklm_batch_studio/entrypoints/static/types/*.d.ts"
+  ]
+}

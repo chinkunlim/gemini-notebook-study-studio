@@ -1,0 +1,164 @@
+/* studio-course-detail.js — one course on 批次排程: its detail panel and actions (pause, clear preferences, delete, regenerate an artifact) (split from studio-batch.js, SPEC-030 R8). */
+
+/**
+ * The course's pause / start button and its advanced tools menu.
+ * @param {string} code Course code
+ * @param {boolean} paused Whether the course is paused
+ * @param {string} [status='active'] Lifecycle status ('active' or 'archived')
+ * @returns {string} HTML
+ */
+function courseActionsHtml(code, paused, status = 'active') {
+  const canDelete = status === 'archived';
+  const archiveBtn = canDelete
+    ? `<button class="btn btn-ghost" data-on-click="toggleCourseArchived(${jsAttr(code)}, false)">恢復課程（解除封存）</button>`
+    : `<button class="btn btn-ghost" data-on-click="toggleCourseArchived(${jsAttr(code)}, true)">封存課程</button>`;
+  const renameBtn = `<button class="btn btn-ghost" data-on-click="openCourseDisplayNameFlow(${jsAttr(code)})">修改課程名稱…</button>` +
+    `<button class="btn btn-ghost" data-on-click="openRenameCourseFlow(${jsAttr(code)})">更改課程代碼…</button>`;
+  const deleteBtn = canDelete
+    ? `<button class="btn btn-ghost" data-on-click="deleteCourse(${jsAttr(code)})" data-style="color:var(--danger)">刪除課程</button>`
+    : `<button class="btn btn-ghost" disabled title="請先封存" data-style="color:var(--muted);opacity:.6;cursor:not-allowed">刪除課程（請先封存）</button>`;
+  return (paused
+    ? `<span class="badge badge-warning">暫停中</span><button class="btn btn-primary btn-sm" data-on-click="setCoursePaused(${jsAttr(code)}, false)">開始生成</button>`
+    : `<button class="btn btn-soft btn-sm" data-on-click="setCoursePaused(${jsAttr(code)}, true)">暫停這門課</button>`) +
+    `<details class="more-menu"><summary class="btn btn-ghost btn-sm">進階工具</summary><div class="menu">
+      <button class="btn btn-ghost" data-on-click="syncFromNotebookLM(${jsAttr(code)})">從 Gemini Notebook 同步網頁上做的產出</button>
+      <button class="btn btn-ghost" data-on-click="openAdoptOutputsFlow(${jsAttr(code)})">從既有檔案建立產出紀錄</button>
+      <button class="btn btn-ghost" data-on-click="openCourseProfileFlow(${jsAttr(code)})">變更產出模式…</button>
+      <button class="btn btn-ghost" data-on-click="openTextbookSplitFlow(${jsAttr(code)})">課本切割…</button>
+      <button class="btn btn-ghost" data-on-click="openRelocateHandoutsFlow(${jsAttr(code)})">把講義資料夾的課本章節移到 01 Materials…</button>
+      <button class="btn btn-ghost" data-on-click="refinePrompts(${jsAttr(code)})">用本機模型潤飾 Prompt</button>
+      ${archiveBtn}
+      ${renameBtn}
+      ${deleteBtn}</div></details>`;
+}
+
+/**
+ * Open a course on the batch page: settings, output selection and every job grouped by lecture.
+ * @param {string} code Course code
+ * @param {boolean} silent True for the automatic refresh (keeps scroll, open groups and the forms)
+ * @returns {Promise<void>}
+ */
+async function viewCourseDetail(code, silent = false) {
+  activeCourseCode = code;
+  const content = document.getElementById('detailContent');
+  document.getElementById('courseDetailSection').style.display = 'block';
+  document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.toggle('on', b.dataset.code === code));
+  if (!silent) {
+    content.innerHTML = '<p class="loading-line">載入中…</p>';
+    loadCourseOptions(code);
+    loadArtifactSelection(code);
+    if (typeof loadCourseSources === 'function') loadCourseSources(code);
+    if (typeof loadCourseRemoteArtifacts === 'function') loadCourseRemoteArtifacts(code);
+  }
+  try {
+    const res = await fetch(`/api/courses/${code}`);
+    const data = await res.json();
+    document.getElementById('detailTitle').textContent = `${data.name || code}（${code}）`;
+    // Keep the groups the user opened or closed when the page refreshes itself.
+    const openState = new Map([...content.querySelectorAll('details.job-group')].map(d => [d.querySelector('summary span').textContent, d.open]));
+    content.innerHTML = renderStatusBar(data.jobs || [], data.paused, code) + jobGroupsHtml(data, code);
+    if (silent) {
+      content.querySelectorAll('details.job-group').forEach(d => {
+        const key = d.querySelector('summary span').textContent;
+        if (openState.has(key)) d.open = openState.get(key);
+      });
+      if (typeof loadCourseSources === 'function') loadCourseSources(code);
+      if (typeof loadCourseRemoteArtifacts === 'function') loadCourseRemoteArtifacts(code);
+    }
+    document.getElementById('detailCourseActions').innerHTML = courseActionsHtml(code, data.paused, data.status);
+    renderActiveJobs(data.jobs || [], code);
+  } catch (e) {
+    content.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml(e.message)}</p>`;
+  }
+}
+
+/**
+ * Pause or start one course.
+ * @param {string} code Course code
+ * @param {boolean} paused True to pause
+ * @returns {Promise<void>}
+ */
+async function setCoursePaused(code, paused) {
+  try {
+    const res = await fetch(`/api/courses/${code}/${paused ? 'pause' : 'start'}`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    await viewCourseDetail(code, true);
+    await fetchCourses();
+  } catch (e) {
+    showToast('操作失敗：' + e.message, 'error');
+  }
+}
+
+/**
+ * Forget every browser/server UI preference scoped to a deleted course (ISSUE-034).
+ * @param {string} code Deleted course code
+ */
+function clearCoursePreferences(code) {
+  if (typeof forget !== 'function') return;
+  forget('place:' + code);
+  forget('examNotice:' + code);
+  const prefix = `audio:${code}:`;
+  if (typeof mem === 'object' && mem) {
+    Object.keys(mem).filter(k => k.startsWith(prefix)).forEach(k => forget(k));
+  }
+  try {
+    Object.keys(localStorage)
+      .filter(k => k.startsWith('v05.' + prefix))
+      .forEach(k => forget(k.slice(4)));
+  } catch (e) { /* cache unavailable */ }
+  if (prefLoad('course', '') === code || (currentStudyCourse && currentStudyCourse.code === code)) {
+    forget('course');
+    currentStudyCourse = null;
+  }
+}
+
+/**
+ * Delete a course's local records after confirmation (files move to DATA_DIR/deleted/).
+ * @param {string} code Course code
+ * @returns {Promise<void>}
+ */
+async function deleteCourse(code) {
+  if (!(await askConfirm(`刪除已封存課程 ${code}？\n\n• 只從本程式移除資料庫紀錄（含學習紀錄）\n• study/ 內的所有檔案、個人隨筆與 Gemini Notebook 不會動`, { okLabel: '刪除', danger: true }))) return;
+  try {
+    const res = await fetch(`/api/courses/${code}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    clearCoursePreferences(code);
+    showToast(`已刪除 ${code}（${data.removed_jobs} 項工作）` + (data.moved_to ? `\n產出已移到：${data.moved_to}` : ''), 'success', 7000);
+    closeDetail();
+    activeCourseCode = null;
+    if (window.StudioStore) window.StudioStore.patch({ activeCourseCode: null });
+    await fetchStatus();
+    await fetchCourses();
+    await initStudyPortal();
+  } catch (e) {
+    showToast('刪除失敗：' + e.message, 'error');
+  }
+}
+
+/**
+ * Generate a new version of one output (the old one is kept).
+ * @param {string} code Course code
+ * @param {number|null} lectureNo Lecture number (null = whole course)
+ * @param {string} artifactType Artifact type
+ * @param {{label: string, nextVersion: number}} opts Display label and next version number
+ * @returns {Promise<void>} Resolves when queued
+ */
+async function regenerateArtifact(code, lectureNo, artifactType, opts) {
+  const { label, nextVersion } = opts;
+  const scope = lectureNo === null ? '全課程' : `L${pad2(lectureNo)}`;
+  if (!(await askConfirm(`重新生成 ${scope}「${label}」為 v${nextVersion}？\n舊版本會保留，這會使用 Gemini Notebook 額度。`, { okLabel: '重新生成' }))) return;
+  try {
+    const res = await fetch(`/api/courses/${code}/jobs/regenerate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ artifact_type: artifactType, lecture_no: lectureNo }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    await fetchCourses();
+    await viewCourseDetail(code, true);
+  } catch (e) {
+    showToast('重新生成失敗：' + e.message, 'error');
+  }
+}
