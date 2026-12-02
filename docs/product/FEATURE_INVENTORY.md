@@ -6,12 +6,12 @@
 
 | 入口 | 數量 |
 |---|---|
-| MCP 工具（完整） | 134 |
+| MCP 工具（完整） | 138 |
 | MCP 工具（`--toolset study`） | 23 |
-| HTTP 操作 | 169 |
+| HTTP 操作 | 174 |
 | 網頁頁面 | 7 |
 | 研讀工作台項目 | 12 |
-| 網頁動作（data-on-*） | 203 |
+| 網頁動作（data-on-*） | 205 |
 
 ## 使用量從哪裡來
 
@@ -84,6 +84,7 @@
 | `delete_remote_artifact` |  | Delete a remote Gemini Notebook artifact (requires confirm=True). |
 | `download_course_files_locally` |  | Download all remote sources and artifacts of a linked course to DATA_DIR (requires confirm=True). |
 | `explain_question` | ✓ | Ask Gemini Notebook why an answer is correct, from the course's sources (requires confirm=True). |
+| `export_all_data` |  | Export all study data (database and study files) into DATA_DIR/exports. Sign-in data is never |
 | `export_learning_data` |  | Write quizzes, mistakes, reviews and finished steps as a CSV zip into scratch/outputs/. |
 | `export_learning_record` |  | Export cross-term learning record to Markdown (`md`) or a PDF file (`pdf`). |
 | `export_literature_apa` |  | Export sorted APA 7 reference list for a course or all tracked items. |
@@ -117,6 +118,7 @@
 | `get_ui_preferences` |  | Read every remembered web preference (palette, layout, avatar, fonts…; read-only). |
 | `get_usage_guide` |  | Explain how to use the studio and an effective study routine (read-only). |
 | `get_weaknesses` | ✓ | Retrieve student mistake questions from the weakness notebook. |
+| `import_all_data` |  | Import an export into this new installation (only when it has no courses yet). |
 | `import_literature_to_course` |  | Import a downloaded literature PDF into its linked course folder (requires `confirm=True`). |
 | `import_remote_notebook` |  | Reverse-import an existing Gemini Notebook as a local course (requires confirm=True). |
 | `import_research_sources` |  | Import selected research sources into a course notebook. |
@@ -125,6 +127,7 @@
 | `list_course_notes` | ✓ | List saved Q&A Markdown notes for a course, optionally filtered by tag. |
 | `list_course_sources` |  | List all remote Gemini Notebook sources and local lecture sync state for a course (read-only). |
 | `list_courses` | ✓ | List all registered courses, progress completion, and Gemini Notebook links. |
+| `list_data_exports` |  | List export files that can be imported (DATA_DIR/exports, ~/Downloads, ~/Desktop). |
 | `list_expired_deleted` |  | Entries of DATA_DIR/deleted/ older than 90 days, with sizes. |
 | `list_folders` |  | List sub-folders and their PDF counts, to find course folders (read-only). |
 | `list_fonts` |  | List the Google Fonts downloaded for the web page (read-only). |
@@ -160,6 +163,7 @@
 | `notes_set_gemini_retention` |  | Configure how many days local Gemini cookies are kept (requires confirm=True). |
 | `pause_queue` | ✓ | Pause worker task execution (requires confirm=True). |
 | `preview_add_courses` |  | Preview lecture extraction and workload estimation for course folders. |
+| `preview_data_import` |  | Describe an export (from list_data_exports) and whether this installation can receive it. |
 | `process_literature` |  | Start a background job to identify and download pending literature PDFs (requires `confirm=True`). |
 | `prune_backups` |  | Keep the newest `keep` backups and move older ones into `DATA_DIR/deleted/backups/`. |
 | `purge_expired_deleted` |  | Permanently delete chosen expired entries of deleted/ (cannot be undone). |
@@ -303,12 +307,17 @@
 | POST | `/api/literature/{key}/review` | `generate_literature_review` |
 | POST | `/api/literature/{key}/unarchive` | `unarchive_literature` |
 
-### Maintenance（3）
+### Maintenance（8）
 
 | 方法 | 路徑 | operationId |
 |---|---|---|
 | GET | `/api/data/deleted` | `list_expired_deleted` |
 | POST | `/api/data/deleted/purge` | `purge_expired_deleted` |
+| POST | `/api/data/export` | `export_all_data` |
+| GET | `/api/data/exports` | `list_data_exports` |
+| GET | `/api/data/exports/{name}/download` | `download_data_export` |
+| POST | `/api/data/import` | `import_all_data` |
+| GET | `/api/data/import/preview` | `preview_data_import` |
 | POST | `/api/system/db-check` | `check_database` |
 
 ### Preferences（3）
@@ -470,4 +479,4 @@
 
 ## 網頁動作
 
-`$`, `Enter`, `Mod`, `_refreshUnfiledSub`, `addSingleArtifact`, `addTextSourceUi`, `addUrlSourceUi`, `applyMindmapPreset`, `applyNotesSearch`, `askTutorAbout`, `browseFolder`, `browseFolderUp`, `bundleSelectedNotesToSource`, `changeNotesMasteryFilter`, `clearFinishedNoteSchedule`, `clearOfflineData`, `clearTutor`, `clearVisiblePagePencil`, `closeAddModalSafely`, `closeCopyOptionsModal`, `closeJobOptionsModal`, `closeNamingModal`, `closePromptModal`, `closeUsageModal`, `collectExplanationAsNote`, `configureQaChatStyle`, `confirmAddFolders`, `copyLayoutTuneDiff`, `copyNoteMarkdown`, `copyNotePrompt`, `cycleReaderZoom`, `deleteCourse`, `deleteCourseNote`, `deleteNotebookSource`, `deleteRemoteArtifactUi`, `dismissPendingTextbook`, `downloadAllCourseFilesNow`, `downloadFlashcardsAnki`, `downloadWeaknessAnki`, `event`, `executeReverseImport`, `expandQaToStudioTab`, `exportRemoteArtifactUi`, `fileLibraryItem`, `generateCinematicVideoUi`, `generateCramBundle`, `generateCustomReportUi`, `generateFromSelectedSourcesUi`, `generateKeyPoints`, `go`, `goToStep`, `hideSelectedFeatures`, `highlightQaCitationInPdf`, `jumpToLastReadPage`, `jumpToQaCitation`, `jumpToReaderPage`, `jumpToStudyLecture`, `loadCourseRemoteArtifacts`, `loadCourseSources`, `loadLearningRecordView`, `loadNoteGenCourses`, `loadNoteScheduleCandidates`, `loadQuizForChapter`, `loadRemoteDevices`, `loadRemoteNotebooksList`, `loadReportInViewer`, `loadSignInStatus`, `loadStitchedNoteContent`, `logoutGeminiWeb`, `markStep`, `nextFlashcard`, `onNoteGenCourseSelect`, `onNoteGenLectureSelect`, `onSubfolderPick`, `openAddCourseForFolder`, `openAddModal`, `openAdoptOutputsFlow`, `openCopyOptionsModal`, `openCourseDisplayNameFlow`, `openCourseProfileFlow`, `openExamSetting`, `openJobOptions`, `openLecture`, `openNamingModal`, `openNotesAndGenerate`, `openOtherNoteFile`, `openPromptEditor`, `openRelocateHandoutsFlow`, `openRenameCourseFlow`, `openTextbookSplitFlow`, `pauseNoteGeneration`, `pauseQueue`, `pickCurrentFolder`, `pickStudyCourse`, `playCramAudioQueue`, `practiseLecture`, `prevFlashcard`, `previewFolders`, `previewNotePrompt`, `previewRemoteNotebookUi`, `pruneOldBackups`, `purgeExpiredDeleted`, `pushCurrentNoteToNotebook`, `pushSingleNoteToSource`, `rateCurrentFlashcard`, `readerZoom`, `refinePrompts`, `refreshCramPack`, `refreshNoteGenStatus`, `regenerateArtifact`, `registerLibraryCourseFromCard`, `registerLibraryCourses`, `registerLibraryFolder`, `reloadActiveQuiz`, `reloadPage`, `removePickedFolder`, `removeReaderBookmark`, `researchSourcesUi`, `resetCourseOptions`, `resetLayoutTunes`, `resetMindmapStyle`, `resetQaConversation`, `resolveMistake`, `resumeNoteGeneration`, `resumeQueue`, `resumeQuota`, `retryFailedJobs`, `retryJob`, `retryRemoteArtifactUi`, `retryWrongOnly`, `revealChoices`, `reviseRemoteSlideUi`, `revokeRemoteDevice`, `runDbCheck`, `saveArtifactSelection`, `saveCourseOptions`, `saveGeminiRetention`, `saveLearningGoals`, `saveNoteMemo`, `savePrompt`, `saveSingleQaMessage`, `selectChoice`, `selectGeneratedChapter`, `selectNotesTagPill`, `selectStudyLecture`, `sendMindmapCmd`, `sendQaQuestion`, `sendTutor`, `setConfidence`, `setCoursePaused`, `setHideChoices`, `setMindmapStyleOption`, `setPreset`, `setupCourse`, `showMistake`, `shuffleFlashcards`, `startGeminiWebLogin`, `startMixedReview`, `startMockTimer`, `startNoteChapterGeneration`, `startNoteSchedule`, `startNotebookLogin`, `startQueue`, `startReviewSession`, `stepQuizQuestion`, `stepStudyLecture`, `submitCopyOptions`, `submitQuizAttempt`, `suggestRemoteReportsUi`, `summarizeQaConversation`, `switchAddMode`, `switchStudyTab`, `syncFromNotebookLM`, `syncRemoteArtifactsNow`, `toggleAdvancedTools`, `toggleArtifactGroup`, `toggleBmMenu`, `toggleCourseArchived`, `toggleCramMode`, `toggleFlipCard`, `toggleKpViewMode`, `toggleLayoutGuides`, `toggleLayoutTuneMode`, `toggleMindmapStylePop`, `toggleMultiPref`, `toggleNoteMastery`, `toggleNoteSchedulePause`, `toggleNoteSelection`, `toggleNotesCrossCourse`, `toggleQaDrawer`, `toggleQaWebSearch`, `toggleReaderBookmark`, `toggleReaderComments`, `toggleReaderFilterImportant`, `toggleReaderNightMode`, `toggleReaderPencilMode`, `toggleShowArchivedCourses`, `toggleStudySideCollapse`, `unfileLibraryItem`, `uploadCustomSourcePdf`, `uploadLectureSource`, `viewCourseDetail`, `wizardStepBy`
+`$`, `Enter`, `Mod`, `_refreshUnfiledSub`, `addSingleArtifact`, `addTextSourceUi`, `addUrlSourceUi`, `applyMindmapPreset`, `applyNotesSearch`, `askTutorAbout`, `browseFolder`, `browseFolderUp`, `bundleSelectedNotesToSource`, `changeNotesMasteryFilter`, `clearFinishedNoteSchedule`, `clearOfflineData`, `clearTutor`, `clearVisiblePagePencil`, `closeAddModalSafely`, `closeCopyOptionsModal`, `closeJobOptionsModal`, `closeNamingModal`, `closePromptModal`, `closeUsageModal`, `collectExplanationAsNote`, `configureQaChatStyle`, `confirmAddFolders`, `copyLayoutTuneDiff`, `copyNoteMarkdown`, `copyNotePrompt`, `cycleReaderZoom`, `deleteCourse`, `deleteCourseNote`, `deleteNotebookSource`, `deleteRemoteArtifactUi`, `dismissPendingTextbook`, `downloadAllCourseFilesNow`, `downloadFlashcardsAnki`, `downloadWeaknessAnki`, `event`, `executeReverseImport`, `expandQaToStudioTab`, `exportAllData`, `exportRemoteArtifactUi`, `fileLibraryItem`, `generateCinematicVideoUi`, `generateCramBundle`, `generateCustomReportUi`, `generateFromSelectedSourcesUi`, `generateKeyPoints`, `go`, `goToStep`, `hideSelectedFeatures`, `highlightQaCitationInPdf`, `importDataFile`, `jumpToLastReadPage`, `jumpToQaCitation`, `jumpToReaderPage`, `jumpToStudyLecture`, `loadCourseRemoteArtifacts`, `loadCourseSources`, `loadLearningRecordView`, `loadNoteGenCourses`, `loadNoteScheduleCandidates`, `loadQuizForChapter`, `loadRemoteDevices`, `loadRemoteNotebooksList`, `loadReportInViewer`, `loadSignInStatus`, `loadStitchedNoteContent`, `logoutGeminiWeb`, `markStep`, `nextFlashcard`, `onNoteGenCourseSelect`, `onNoteGenLectureSelect`, `onSubfolderPick`, `openAddCourseForFolder`, `openAddModal`, `openAdoptOutputsFlow`, `openCopyOptionsModal`, `openCourseDisplayNameFlow`, `openCourseProfileFlow`, `openExamSetting`, `openJobOptions`, `openLecture`, `openNamingModal`, `openNotesAndGenerate`, `openOtherNoteFile`, `openPromptEditor`, `openRelocateHandoutsFlow`, `openRenameCourseFlow`, `openTextbookSplitFlow`, `pauseNoteGeneration`, `pauseQueue`, `pickCurrentFolder`, `pickStudyCourse`, `playCramAudioQueue`, `practiseLecture`, `prevFlashcard`, `previewFolders`, `previewNotePrompt`, `previewRemoteNotebookUi`, `pruneOldBackups`, `purgeExpiredDeleted`, `pushCurrentNoteToNotebook`, `pushSingleNoteToSource`, `rateCurrentFlashcard`, `readerZoom`, `refinePrompts`, `refreshCramPack`, `refreshNoteGenStatus`, `regenerateArtifact`, `registerLibraryCourseFromCard`, `registerLibraryCourses`, `registerLibraryFolder`, `reloadActiveQuiz`, `reloadPage`, `removePickedFolder`, `removeReaderBookmark`, `researchSourcesUi`, `resetCourseOptions`, `resetLayoutTunes`, `resetMindmapStyle`, `resetQaConversation`, `resolveMistake`, `resumeNoteGeneration`, `resumeQueue`, `resumeQuota`, `retryFailedJobs`, `retryJob`, `retryRemoteArtifactUi`, `retryWrongOnly`, `revealChoices`, `reviseRemoteSlideUi`, `revokeRemoteDevice`, `runDbCheck`, `saveArtifactSelection`, `saveCourseOptions`, `saveGeminiRetention`, `saveLearningGoals`, `saveNoteMemo`, `savePrompt`, `saveSingleQaMessage`, `selectChoice`, `selectGeneratedChapter`, `selectNotesTagPill`, `selectStudyLecture`, `sendMindmapCmd`, `sendQaQuestion`, `sendTutor`, `setConfidence`, `setCoursePaused`, `setHideChoices`, `setMindmapStyleOption`, `setPreset`, `setupCourse`, `showMistake`, `shuffleFlashcards`, `startGeminiWebLogin`, `startMixedReview`, `startMockTimer`, `startNoteChapterGeneration`, `startNoteSchedule`, `startNotebookLogin`, `startQueue`, `startReviewSession`, `stepQuizQuestion`, `stepStudyLecture`, `submitCopyOptions`, `submitQuizAttempt`, `suggestRemoteReportsUi`, `summarizeQaConversation`, `switchAddMode`, `switchStudyTab`, `syncFromNotebookLM`, `syncRemoteArtifactsNow`, `toggleAdvancedTools`, `toggleArtifactGroup`, `toggleBmMenu`, `toggleCourseArchived`, `toggleCramMode`, `toggleFlipCard`, `toggleKpViewMode`, `toggleLayoutGuides`, `toggleLayoutTuneMode`, `toggleMindmapStylePop`, `toggleMultiPref`, `toggleNoteMastery`, `toggleNoteSchedulePause`, `toggleNoteSelection`, `toggleNotesCrossCourse`, `toggleQaDrawer`, `toggleQaWebSearch`, `toggleReaderBookmark`, `toggleReaderComments`, `toggleReaderFilterImportant`, `toggleReaderNightMode`, `toggleReaderPencilMode`, `toggleShowArchivedCourses`, `toggleStudySideCollapse`, `unfileLibraryItem`, `uploadCustomSourcePdf`, `uploadLectureSource`, `viewCourseDetail`, `wizardStepBy`

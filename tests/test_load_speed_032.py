@@ -59,7 +59,7 @@ class LoadSpeedTest(unittest.TestCase):
         self.assertEqual(res.headers.get("content-encoding"), "gzip")
         self.assertIn("javascript", res.headers["content-type"])
         for name in (files[0], files[-1], "studio-literature.js"):
-            self.assertIn(f"/* ---- {name} ---- */", res.text)
+            self.assertIn(f"/*! ---- {name} ---- */", res.text)  # marker kept by the minifier (SPEC-036 R8)
         self.assertEqual(self.client.get("/static/bundle.js").headers["cache-control"], "no-cache")
 
     def test_versioned_files_are_immutable_and_gzipped(self) -> None:

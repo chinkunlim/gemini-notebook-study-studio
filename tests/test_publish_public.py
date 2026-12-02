@@ -68,6 +68,37 @@ class PublicCopyTest(unittest.TestCase):
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
             self.assertIn("MIT License", (Path(tmp) / "LICENSE").read_text(encoding="utf-8"))
 
+    @unittest.skipUnless(
+        (ROOT / ".agents" / "public_release.json").is_file(), "only meaningful in the private repository"
+    )
+    def test_public_copy_has_its_own_folders_name_and_no_broken_links(self) -> None:
+        """SPEC-036 S6: separate data and sign-in folders, the public name, and no links to removed files."""
+        # names are built from parts so the publishing rename does not rewrite this test itself
+        public, private = "gemini-notebook-study-studio", "notebooklm-batch" + "-studio"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pp.prepare("HEAD", root)
+            env = (root / ".env.example").read_text(encoding="utf-8")
+            self.assertIn("projects-data/" + public, env)
+            self.assertIn(".config/" + public, env)
+            settings = (root / "src" / "notebooklm_batch_studio" / "config" / "settings.py").read_text(
+                encoding="utf-8"
+            )
+            self.assertNotIn("projects-data/" + private, settings)
+            readme = (root / "README.md").read_text(encoding="utf-8")
+            self.assertTrue(readme.startswith("# " + public))
+            self.assertIn("cd " + public, readme)
+            broken = []
+            for md in root.rglob("*.md"):
+                for m in pp.LINK.finditer(md.read_text(encoding="utf-8")):
+                    target = m.group(2)
+                    if (
+                        not target.startswith(("http", "mailto:", "javascript:"))
+                        and not (md.parent / target).exists()
+                    ):
+                        broken.append(f"{md.relative_to(root)} -> {target}")
+            self.assertEqual(broken, [])
+
     def test_tests_run_before_anything_is_pushed(self) -> None:
         """S6: main() verifies the copy (full tests) before publishing, and verify runs the test suite."""
         source = (ROOT / "scripts" / "publish_public.py").read_text(encoding="utf-8")

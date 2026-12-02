@@ -83,6 +83,26 @@ class FirstRunE2ETest(unittest.TestCase):
         self.assertNotIn("LK", body)
         self.assertNotIn("，", greeting)  # no name in the greeting by default
 
+    def test_usage_is_saved_when_the_tab_closes(self) -> None:
+        """SPEC-036 S10: page switches counted before closing the tab reach the server (pagehide)."""
+        import json
+        import urllib.request
+
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(self.server.url + "/")
+            page.wait_for_load_state("networkidle")
+            page.click('.dock-btn[data-view="review"]')
+            page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+            page.wait_for_timeout(800)
+            browser.close()
+        with urllib.request.urlopen(self.server.url + "/api/usage") as res:
+            names = [f["name"] for f in json.loads(res.read())["features"]]
+        self.assertIn("view:review", names)
+
 
 if __name__ == "__main__":
     unittest.main()

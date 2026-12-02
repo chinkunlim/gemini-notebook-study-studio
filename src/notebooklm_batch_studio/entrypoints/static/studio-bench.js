@@ -102,9 +102,18 @@ function ensureLoaded(name, fn) {
   loadedFor[name] = key;
   fn();
 }
-/** Load the lecture PDF reader (it lives in the notes item, or in its own card in 雙欄). */
+/** The reader was asked for while 研讀工作室 was not on screen; open it when the page is shown. */
+let readerPending = false;
+/** Load the lecture PDF reader (it lives in the notes item, or in its own card in 雙欄). The PDF and
+ * pdf.js (1.7 MB) load only while 研讀工作室 is on screen (SPEC-036 R8). */
 function ensureReader() {
+  if (typeof currentView !== 'undefined' && currentView !== 'studio') { readerPending = true; return; }
+  readerPending = false;
   if (typeof loadReader === 'function') ensureLoaded('notes', loadReader);
+}
+/** Open a reader that waited for 研讀工作室 to be shown. */
+function ensurePendingReader() {
+  if (readerPending) ensureReader();
 }
 /** Put every feature panel back in its hidden home (so moving them never destroys their state). */
 function parkPanels() {

@@ -5,6 +5,11 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-02
+
+### Added
+- feat: full data export and import between installations (`data-export` / `data-import`, HTTP, MCP and 學習紀錄 → 搬移資料): manifest with SHA-256, new installations only, database migrated and stored paths moved to the new DATA_DIR; seventh review — public copy uses its own data and sign-in folders, correct README name and links, labelled inputs, pdf.js loaded only with the reader (first load 3.1 → 1.4 MB), minified script bundle, SQLite foreign keys, usage saved on tab close, WebKit tests, optional login auto-start, SECURITY.md, cryptography 51 / pypdf 7 / watchdog 7 (SPEC-036, ADR-026, ISSUE-098, ISSUE-099) (by `@claude-code`)
+
 ## [0.1.2] - 2026-12-02
 
 ### Fixed

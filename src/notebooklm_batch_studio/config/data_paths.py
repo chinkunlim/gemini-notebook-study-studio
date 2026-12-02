@@ -32,6 +32,15 @@ class MaintenancePathsMixin:
         return self.data_dir / "deleted"
 
     @property
+    def exports_dir(self) -> Path:
+        """Full data exports written by the web page and MCP (SPEC-036).
+
+        Returns:
+            `<data_dir>/exports`.
+        """
+        return self.data_dir / "exports"
+
+    @property
     def backups_dir(self) -> Path:
         """Database backups written by `scripts/update.sh` before migrating (Refs: SPEC-017).
 

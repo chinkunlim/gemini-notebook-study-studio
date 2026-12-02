@@ -5,11 +5,23 @@
    currentStudyCourse, activeStudyLectureNo, escHtml, showToast, askConfirm. Quote matching and marking are
    in studio-reader-marks.js; the shared reader state is in studio-reader-state.js. */
 
-import * as pdfjsLib from '/static/vendor/pdfjs/pdf.min.mjs';
 import { reader } from '/static/studio-reader-state.js';
 import { findQuotePdfPage, highlightPage, norm } from '/static/studio-reader-marks.js';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/pdf.worker.min.mjs';
+/** @type {any} pdf.js, imported the first time a PDF opens (SPEC-036 R8: not on every page load). */
+let pdfjsLib = null;
+
+/**
+ * Import pdf.js once.
+ * @returns {Promise<any>} The pdf.js module
+ */
+async function loadPdfjs() {
+  if (!pdfjsLib) {
+    pdfjsLib = await import('/static/vendor/pdfjs/pdf.min.mjs');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/pdf.worker.min.mjs';
+  }
+  return pdfjsLib;
+}
 
 /**
  * Stop observing pages of the previous document (called when leaving the tab).
@@ -84,7 +96,7 @@ async function loadReader() {
   renderReaderShell(box, code, no, pdfUrl);
   loadKeyPoints(code, no);
   try {
-    const doc = await pdfjsLib.getDocument(pdfUrl).promise;
+    const doc = await (await loadPdfjs()).getDocument(pdfUrl).promise;
     if (token !== reader.token) return;
     reader.doc = doc;
     await layoutPages(token);

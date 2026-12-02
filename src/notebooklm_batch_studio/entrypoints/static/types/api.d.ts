@@ -4521,6 +4521,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/data/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Data Exports
+         * @description Export files available to import or download.
+         *
+         *     Args:
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         `{"exports": [...], "folder": DATA_DIR/exports}`.
+         */
+        get: operations["list_data_exports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/data/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export All Data
+         * @description Export all study data into DATA_DIR/exports.
+         *
+         *     Args:
+         *         req: Optional sections.
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         Path, file count, bytes and sections of the new export.
+         */
+        post: operations["export_all_data"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/data/exports/{name}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Data Export
+         * @description Download one export written by this installation.
+         *
+         *     Args:
+         *         name: File name in DATA_DIR/exports.
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         The file.
+         *
+         *     Raises:
+         *         HTTPException: 404 for anything else.
+         */
+        get: operations["download_data_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/data/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Data Import
+         * @description Describe an export and whether this installation can receive it.
+         *
+         *     Args:
+         *         path: One of the files from GET /api/data/exports.
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         Size, courses, versions, and `can_import` with reasons.
+         */
+        get: operations["preview_data_import"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/data/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import All Data
+         * @description Import an export into this new installation (confirm required; the queue is paused first).
+         *
+         *     Args:
+         *         req: Export path and confirmation.
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         Files copied, paths rewritten, and the post-import check.
+         *
+         *     Raises:
+         *         HTTPException: 400 without confirm or for a bad file; 409 when this installation has courses.
+         */
+        post: operations["import_all_data"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4924,6 +5064,32 @@ export interface components {
             kind: string;
         };
         /**
+         * ExportRequest
+         * @description Optional sections of an export.
+         *
+         *     Attributes:
+         *         include_deleted: Also deleted/.
+         *         include_logs: Also logs/.
+         *         include_sign_in: Also sign-in folders (Google session; keep the file private).
+         */
+        ExportRequest: {
+            /**
+             * Include Deleted
+             * @default false
+             */
+            include_deleted: boolean;
+            /**
+             * Include Logs
+             * @default false
+             */
+            include_logs: boolean;
+            /**
+             * Include Sign In
+             * @default false
+             */
+            include_sign_in: boolean;
+        };
+        /**
          * FileItemRequest
          * @description Body for moving an unfiled or course file into a course category.
          */
@@ -5078,6 +5244,23 @@ export interface components {
              * @default false
              */
             overwrite: boolean;
+        };
+        /**
+         * ImportRequest
+         * @description Which export to import.
+         *
+         *     Attributes:
+         *         path: One of the files from GET /api/data/exports.
+         *         confirm: Must be true.
+         */
+        ImportRequest: {
+            /** Path */
+            path: string;
+            /**
+             * Confirm
+             * @default false
+             */
+            confirm: boolean;
         };
         /**
          * JobPromptRequest
@@ -11456,6 +11639,162 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_data_exports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    export_all_data: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_data_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_data_import: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_all_data: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

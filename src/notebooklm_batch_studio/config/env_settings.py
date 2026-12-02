@@ -93,3 +93,15 @@ def core_settings(data_dir: Path) -> dict[str, Any]:
         "notify_on_complete": _flag(read_env("NOTIFY_ON_COMPLETE", "true")),
         "watch_in_web": _flag(read_env("WATCH_IN_WEB", "true")),
     }
+
+
+def environment_with(**overrides: str) -> dict[str, str]:
+    """A copy of this process's environment with some variables replaced (for child processes).
+
+    Args:
+        **overrides: Variables to set, e.g. `DATABASE_URL="sqlite:///..."`.
+
+    Returns:
+        Environment mapping.
+    """
+    return {**os.environ, **overrides}

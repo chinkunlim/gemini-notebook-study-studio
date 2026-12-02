@@ -141,6 +141,8 @@ function showView(view) {
   if (view === 'notesgen' && window.initNoteGenPanel) window.initNoteGenPanel();
   if (view === 'record' && window.loadLearningRecordView) window.loadLearningRecordView();
   if (view === 'record' && window.loadInsightsCards) window.loadInsightsCards(); // SPEC-031
+  if (view === 'record' && window.loadDataTransferCard) window.loadDataTransferCard(); // SPEC-036
+  if (view === 'studio' && typeof ensurePendingReader === 'function') ensurePendingReader(); // SPEC-036 R8
   if (view === 'custom' && window.loadSignInStatus) window.loadSignInStatus();
   if (view === 'custom' && window.loadBackupsCard) window.loadBackupsCard();
   if (view === 'custom' && window.loadRemoteDevices) window.loadRemoteDevices(); // SPEC-033 R9

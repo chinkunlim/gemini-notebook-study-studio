@@ -1,4 +1,4 @@
-# notebooklm-batch-studio
+# gemini-notebook-study-studio
 
 [![CI](https://github.com/chinkunlim/gemini-notebook-study-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/chinkunlim/gemini-notebook-study-studio/actions/workflows/ci.yml)
 
@@ -32,7 +32,7 @@
 1. 取得程式（已在本機則略過）：
 
 ```bash
-git clone <repo-url> && cd notebooklm-batch-studio
+git clone https://github.com/chinkunlim/gemini-notebook-study-studio.git && cd gemini-notebook-study-studio
 ```
 
 2. 檢查並修復環境（啟用 git hooks、建立 `.env`、建立 `DATA_DIR`、檢查 uv）：
@@ -45,7 +45,7 @@ python3 scripts/agentctl.py doctor --fix
 
 ```bash
 # 預設位置例如：
-DATA_DIR=/Users/username/Desktop/projects-data/notebooklm-batch-studio
+DATA_DIR=/Users/username/Desktop/projects-data/gemini-notebook-study-studio
 HTTP_PORT=8768
 # 選用：文獻下載用的圖書館（OpenAthens）帳號與學校設定；只放圖書館帳密，不放 Google 密碼（ADR-013）
 LIBRARY_EMAIL=
@@ -74,6 +74,35 @@ EBSCO_PROFILE=
 ```bash
 ./scripts/update.sh
 ```
+
+**【搬到新電腦或新版本：匯出全部資料 → 匯入】**（SPEC-036）
+
+舊的安裝匯出（課程、講義、產出、測驗、複習、筆記、文獻、偏好設定，一個 `.tar.gz` 檔）：
+
+```bash
+uv run notebooklm-batch-studio data-export
+```
+
+- 預設寫到 `DATA_DIR/exports/`，可加 `--to <資料夾>`；`--with-deleted`、`--with-logs` 一起帶走 deleted 與紀錄檔；`--with-sign-in` 連 Gemini Notebook 登入資料一起帶走（含 Google 工作階段，檔案請自己保管）。
+- 網頁：「學習紀錄 → 搬移資料」按「匯出全部資料」，可直接下載。
+
+新的安裝（全新、還沒有課程）把檔案放到「下載項目」或「桌面」後匯入：
+
+```bash
+uv run notebooklm-batch-studio data-import --from ~/Downloads/studio-export-<時間>.tar.gz
+```
+
+- 先關閉新安裝的網頁伺服器（或改用網頁「學習紀錄 → 搬移資料」，從清單選檔案匯入）。
+- 匯入前會顯示課程數與大小並詢問；每個檔案都會比對 SHA-256；資料庫自動遷移到新版；所有路徑改成新安裝的 `DATA_DIR`；最後回報課程、講次、產出數量與缺少的檔案。
+- 只會匯入到還沒有課程的安裝，不會合併或覆寫既有資料；匯入前的資料庫會先備份到 `backups/`。
+
+**【登入時自動啟動（選用）】**：每週備份、監看資料夾、筆記排程與額度續跑只在網頁伺服器開著時執行。要開機登入就自動啟動（只綁 127.0.0.1，當掉會自動重啟）：
+
+```bash
+python3 scripts/autostart.py install
+```
+
+`python3 scripts/autostart.py status` 查看、`uninstall` 移除。
 
 **【更新出問題時回到前一版】**（先關閉網頁伺服器與 MCP）：
 
@@ -110,7 +139,7 @@ uv run notebooklm-batch-studio login
 ```
 
 系統共管理三組獨立的本機登入設定（可於 Web UI「設計與自訂」、HTTP `GET /api/system/sign-ins` 或 MCP `get_sign_in_status` 唯讀檢視狀態，不會讀取 Cookie 或 Token 明文）：
-- **NotebookLM**：`~/.config/notebooklm-batch-studio`（`notebooklm_home`，由 `login --browser` 或網頁「登入」按鈕以真 Chrome 建立）
+- **NotebookLM**：`~/.config/gemini-notebook-study-studio`（`notebooklm_home`，由 `login --browser` 或網頁「登入」按鈕以真 Chrome 建立）
 - **Gemini 網頁（note-studio）**：`<DATA_DIR>/state/gemini_profile`（於網頁「筆記生成 → 登入 Gemini」或 `/api/notes/gemini/login` 建立）
 - **文獻／圖書館瀏覽器**：`<DATA_DIR>/state/literature_browser_profile`（配合 `.env` 的 `LIBRARY_EMAIL` / `LIBRARY_PASSWORD`，下載需認證 PDF 時由瀏覽器建立；以真 Chrome＋CDP 執行，不帶自動化標記，ADR-017）
 
@@ -288,11 +317,11 @@ uv run python scripts/ci_status.py --wait         # 推送後查看 GitHub CI �
 - 本專案以 [MIT 授權](LICENSE) 釋出。
 - 本工具透過 [notebooklm-py](https://pypi.org/project/notebooklm-py/) 使用 Google Gemini Notebook（NotebookLM）的**非官方**介面，與 Google 無關。Google 可能隨時變更服務，使用前請確認符合 Google 的服務條款，並自行承擔帳號與額度的風險。
 - 文獻下載只透過開放取用來源，或你所屬機構授權的管道（例如圖書館 OpenAthens／EBSCO）。下載的 PDF 請依著作權與機構授權條款使用，不要公開散布。
-- 學習資料（講義、筆記、學習紀錄、登入資料）都只存在你自己的電腦（`DATA_DIR` 與 `~/.config/notebooklm-batch-studio`），程式不會上傳到任何第三方，除了你選擇送到 Gemini Notebook 生成的講義。
+- 學習資料（講義、筆記、學習紀錄、登入資料）都只存在你自己的電腦（`DATA_DIR` 與 `~/.config/gemini-notebook-study-studio`），程式不會上傳到任何第三方，除了你選擇送到 Gemini Notebook 生成的講義。
 
 ## 和 AI Agent 一起開發
 
-本專案使用標準 Agent 開發工作流程。使用 Claude Code、Antigravity、Cursor 等工具時，直接以口語對話下達指令：
+本專案使用標準 Agent 開發工作流程。`.agents/` 是開發框架（`agentctl` 指令、git hooks、程式碼審查與規則檔、AI Agent 用的 skills），**只在開發時用到，執行程式不需要它**；一般使用者照「快速開始」安裝即可。使用 Claude Code、Antigravity、Cursor 等工具時，直接以口語對話下達指令：
 
 | 你說 | Agent 會做 |
 |---|---|
@@ -311,7 +340,7 @@ uv run python scripts/ci_status.py --wait         # 推送後查看 GitHub CI �
 ## 文件索引 (Docs Map)
 
 - [`AGENTS.md`](AGENTS.md) — Agent 團隊規則與標準作業流程
-- [`.agents/handoff/LATEST.md`](.agents/handoff/LATEST.md) — 即時交接看板與歷史記錄
+- `.agents/handoff/LATEST.md` — 即時交接看板與歷史記錄
 - [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) — 系統架構圖、五層依賴與核心流程
 - [`docs/architecture/PROJECT_TREE.md`](docs/architecture/PROJECT_TREE.md) — 完整目錄樹與檔案標記
 - [`docs/specs/SPECS.md`](docs/specs/SPECS.md) — 需求規格書總表（SPEC-001 ~ SPEC-015）

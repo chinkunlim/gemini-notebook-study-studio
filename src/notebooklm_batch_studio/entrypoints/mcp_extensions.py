@@ -25,6 +25,7 @@ from notebooklm_batch_studio.adapters.note_driver_factory import (
     build_note_upload_fn,
 )
 from notebooklm_batch_studio.config.settings import AppConfig
+from notebooklm_batch_studio.entrypoints.mcp_data_transfer import register_data_transfer_tools
 from notebooklm_batch_studio.entrypoints.mcp_gemini_auth import register_gemini_auth_tools
 from notebooklm_batch_studio.entrypoints.mcp_insights import register_insights_tools
 from notebooklm_batch_studio.entrypoints.mcp_literature import LiteratureToolDeps, register_literature_tools
@@ -149,6 +150,7 @@ def register_literature_and_note_tools(mcp: MCPServer, cfg: AppConfig, resolved:
     register_study_library_tools(mcp, cfg, session_factory)
     register_maintenance_tools(mcp, cfg)
     register_remote_device_tools(mcp, session_factory)  # SPEC-033 R9
+    register_data_transfer_tools(mcp, cfg)  # SPEC-036 R4
     register_insights_tools(mcp, cfg, session_factory)  # SPEC-031
     register_textbook_tools(mcp, cfg, session_factory)
     register_note_schedule_tools(mcp, cfg, session_factory)

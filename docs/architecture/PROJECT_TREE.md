@@ -144,6 +144,7 @@ notebooklm-batch-studio/
 │   │   ├── 023-device-sessions-bundle-shared-engine-release-statuses.md
 │   │   ├── 024-test-isolation-guard-and-release-updates.md
 │   │   ├── 025-private-dev-repo-public-release-copy.md
+│   │   ├── 026-full-data-export-import.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -257,6 +258,8 @@ notebooklm-batch-studio/
 │   │   ├── 095-restore-by-file-copy-undone-by-wal.md
 │   │   ├── 096-personal-data-in-public-repo.md
 │   │   ├── 097-first-run-stuck-loading.md
+│   │   ├── 098-public-copy-shared-data-folder.md
+│   │   ├── 099-first-load-pdfjs-and-unlabeled-inputs.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── product/
@@ -297,6 +300,7 @@ notebooklm-batch-studio/
 │   │   ├── 033-fourth-review-fixes.md
 │   │   ├── 034-fifth-review-fixes.md
 │   │   ├── 035-public-release-and-first-run.md
+│   │   ├── 036-data-export-import-and-seventh-review.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -336,6 +340,7 @@ notebooklm-batch-studio/
 │   │   ├── demo-mock.js
 │   │   └── demo-overrides.js
 │   ├── agentctl.py                         # [單一入口] 轉呼叫 .agents/bin/agentctl.py
+│   ├── autostart.py
 │   ├── build_demo.py
 │   ├── build_mac_app.sh
 │   ├── ci_status.py
@@ -368,6 +373,7 @@ notebooklm-batch-studio/
 │       │   │   ├── literature_models.py
 │       │   │   ├── literature_repository.py
 │       │   │   ├── mappers.py
+│       │   │   ├── migrate.py
 │       │   │   ├── models.py
 │       │   │   ├── notes_repository.py
 │       │   │   ├── preferences_repository.py
@@ -479,6 +485,7 @@ notebooklm-batch-studio/
 │       │   │   ├── artifacts.py
 │       │   │   ├── course_identity.py
 │       │   │   ├── courses.py
+│       │   │   ├── data_transfer.py
 │       │   │   ├── fonts.py
 │       │   │   ├── gemini_auth.py
 │       │   │   ├── insights.py
@@ -759,6 +766,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-core.js
 │       │   │   ├── studio-course-detail.js
 │       │   │   ├── studio-cram.js
+│       │   │   ├── studio-data-transfer.js
 │       │   │   ├── studio-escape.js
 │       │   │   ├── studio-focus.js
 │       │   │   ├── studio-fonts.js
@@ -826,6 +834,7 @@ notebooklm-batch-studio/
 │       │   ├── cli.py
 │       │   ├── cli_backup.py
 │       │   ├── cli_consolidate.py
+│       │   ├── cli_data.py
 │       │   ├── cli_literature.py
 │       │   ├── cli_watch.py
 │       │   ├── composition.py
@@ -841,6 +850,7 @@ notebooklm-batch-studio/
 │       │   ├── mcp_course_identity.py
 │       │   ├── mcp_course_option_tools.py
 │       │   ├── mcp_course_settings.py
+│       │   ├── mcp_data_transfer.py
 │       │   ├── mcp_extensions.py
 │       │   ├── mcp_fonts.py
 │       │   ├── mcp_gemini_auth.py
@@ -932,7 +942,9 @@ notebooklm-batch-studio/
 │       │   ├── course_rename_files.py
 │       │   ├── course_settings.py
 │       │   ├── cram_service.py
+│       │   ├── data_import.py
 │       │   ├── data_retention.py
+│       │   ├── data_transfer.py
 │       │   ├── db_health.py
 │       │   ├── db_restore.py
 │       │   ├── feature_usage.py
@@ -996,6 +1008,7 @@ notebooklm-batch-studio/
 │   │   ├── test_dashboard_e2e.py
 │   │   ├── test_first_run_e2e.py
 │   │   ├── test_study_flow_e2e.py
+│   │   ├── test_webkit_e2e.py
 │   │   └── test_workflows_e2e.py
 │   ├── fixtures/
 │   │   ├── notebooklm/
@@ -1020,6 +1033,7 @@ notebooklm-batch-studio/
 │   │   └── test_quota_resume_parser.py
 │   ├── js/
 │   │   ├── actions.test.mjs
+│   │   ├── data-transfer.test.mjs
 │   │   ├── load.mjs
 │   │   ├── mindmap-layout.test.mjs
 │   │   ├── states.test.mjs
@@ -1050,6 +1064,7 @@ notebooklm-batch-studio/
 │   ├── test_auth_status.py
 │   ├── test_auto_schedule.py
 │   ├── test_auto_study_folders.py
+│   ├── test_autostart.py
 │   ├── test_background_alerts.py
 │   ├── test_background_scheduler.py
 │   ├── test_button_routes.py
@@ -1062,6 +1077,8 @@ notebooklm-batch-studio/
 │   ├── test_course_parser.py
 │   ├── test_course_reregistration.py
 │   ├── test_coverage_floors.py
+│   ├── test_data_transfer.py
+│   ├── test_data_transfer_api.py
 │   ├── test_db.py
 │   ├── test_debt_ceilings.py
 │   ├── test_domain_and_queue.py
@@ -1162,5 +1179,6 @@ notebooklm-batch-studio/
 ├── opencode.json                           # [AI 工具] OpenCode 的專案設定（MCP）
 ├── package.json                            # [Node 設定] 版本、scripts、packageManager (pnpm 版本)
 ├── pyproject.toml                          # [PEP 621 單一真相來源] Python 中繼資料、依賴分組、pytest 與 ruff 設定
-└── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
+├── README.md                               # [唯一 README] 專案入口、快速開始與文件索引
+└── SECURITY.md
 ```

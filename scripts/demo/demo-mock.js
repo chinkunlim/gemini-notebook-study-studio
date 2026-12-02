@@ -471,7 +471,7 @@ function demoStudyLibraryRoute(path, q) {
   if (path === '/api/study/unfiled') return demoJson({ kind: q.get('kind') || 'all', files: [] });
   if (path === '/api/system/sign-ins') {
     return demoJson({ sign_ins: [
-      { name: 'Gemini Notebook (notebooklm-py)', state: 'ready', location: '~/.config/notebooklm-batch-studio', how_to_sign_in: '示範版已模擬連線就緒' },
+      { name: 'Gemini Notebook (notebooklm-py)', state: 'ready', location: '~/.config/gemini-notebook-study-studio', how_to_sign_in: '示範版已模擬連線就緒' },
       { name: 'Gemini 網頁版（note-studio）', state: 'missing', location: 'DATA_DIR/state/gemini_profile', how_to_sign_in: '請於本機版點擊「登入 Gemini」' },
       { name: '文獻／圖書館瀏覽器', state: 'missing', location: 'DATA_DIR/state/literature_browser_profile', how_to_sign_in: '請於本機版設定圖書館帳密' },
     ] });

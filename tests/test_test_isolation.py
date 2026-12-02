@@ -1,7 +1,7 @@
 """SPEC-034 R1/R2 (S1, S2): tests never reach the network, the real sign-in folder or the real DATA_DIR.
 
 Found in the fifth review: 55 of 79 test files built configs whose sign-in folder defaulted to the
-user's real `~/.config/notebooklm-batch-studio`, and the add-course preview test tried Google 12 times.
+user's real `~/.config/gemini-notebook-study-studio`, and the add-course preview test tried Google 12 times.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from notebooklm_batch_studio.config.settings import AppConfig
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1]
-REAL_HOME = Path("~/.config/notebooklm-batch-studio").expanduser()
+REAL_HOME = Path("~/.config/gemini-notebook-study-studio").expanduser()
 
 
 class TestIsolationTest(unittest.TestCase):
@@ -40,7 +40,7 @@ class TestIsolationTest(unittest.TestCase):
 
     def test_no_test_hard_codes_the_real_sign_in_folder(self) -> None:
         """S2: no test file names the real sign-in folder (except this check)."""
-        pattern = re.compile(r"\.config/notebooklm-batch-studio")
+        pattern = re.compile(r"\.config/gemini-notebook-study-studio")
         offenders = [
             str(p.relative_to(ROOT))
             for p in (ROOT / "tests").rglob("*.py")

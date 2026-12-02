@@ -10,6 +10,7 @@ declare function seek(t: number): void;
 interface Window {
   recordUsage?: (name: string) => void;
   loadRemoteDevices?: () => Promise<void>;
+  loadDataTransferCard?: () => Promise<void>;
 }
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;

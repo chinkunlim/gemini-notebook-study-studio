@@ -60,7 +60,9 @@ def make_book(path: Path, pages: int, outline: list[tuple[int, str, int]]) -> No
         writer.add_blank_page(width=200, height=200)
     parents: dict[int, object] = {}
     for level, title, page in outline:
-        parents[level] = writer.add_outline_item(title, page - 1, parent=parents.get(level - 1))
+        parents[level] = writer.add_outline_item(
+            title=title, page_number=page - 1, parent=parents.get(level - 1)
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as fh:
         writer.write(fh)

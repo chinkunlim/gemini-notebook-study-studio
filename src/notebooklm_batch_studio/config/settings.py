@@ -28,7 +28,7 @@ from notebooklm_batch_studio.config.study_layout import (
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DATA_DIR = "../../projects-data/notebooklm-batch-studio"
+DEFAULT_DATA_DIR = "../../projects-data/gemini-notebook-study-studio"
 SCRATCH_KINDS: tuple[str, ...] = ("literature", "notes", "outputs", "uploads", "unarchived")
 
 
@@ -72,7 +72,7 @@ def load_dotenv_file(path: Path) -> None:
                 os.environ.setdefault(key, value)
 
 
-DEFAULT_NOTEBOOKLM_HOME = "~/.config/notebooklm-batch-studio"
+DEFAULT_NOTEBOOKLM_HOME = "~/.config/gemini-notebook-study-studio"
 
 
 def default_data_dir() -> Path:
@@ -130,16 +130,10 @@ class AppConfig(MaintenancePathsMixin):
     timeout_seconds: int = 15
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "gemma4:latest"
-    data_dir: Path = field(
-        default_factory=lambda: resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
-    )
+    data_dir: Path = field(default_factory=lambda: default_data_dir())
     database_url: str = "sqlite://"
     # read when a config is created (SPEC-034 R1): tests point both at a temporary folder
-    notebooklm_home: Path = field(
-        default_factory=lambda: Path(
-            os.environ.get("NOTEBOOKLM_HOME", "~/.config/notebooklm-batch-studio")
-        ).expanduser()
-    )
+    notebooklm_home: Path = field(default_factory=lambda: default_notebooklm_home())
     http_host: str = "127.0.0.1"
     http_port: int = 8768
     http_allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")

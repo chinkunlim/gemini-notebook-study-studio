@@ -277,6 +277,10 @@ class CourseDeletionRulesTests(unittest.TestCase):
 
             result = CourseSettingsService(c_repo, q_repo, self.cfg).delete_course("115-1_CP90000")
             self.assertIsNone(c_repo.get_course("115-1_CP90000"))
+            # SPEC-036 S9: foreign keys are enforced on file databases and nothing is left orphaned
+            with self.engine.connect() as con:
+                self.assertEqual(con.exec_driver_sql("PRAGMA foreign_keys").scalar(), 1)
+                self.assertEqual(con.exec_driver_sql("PRAGMA foreign_key_check").fetchall(), [])
             self.assertTrue(nlm_guide.is_file())
             self.assertTrue(user_note.is_file())
             self.assertEqual(

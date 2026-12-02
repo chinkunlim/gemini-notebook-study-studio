@@ -46,7 +46,7 @@ flowchart TD
 2. **認證狀態測定 (Authentication)**
    - 頁面載入時自動呼叫 `GET /api/status`。
    - 頂部狀態列顯示 `#authBadge`：
-     - **綠色「已連線」**：憑證檔 `~/.config/notebooklm-batch-studio/profiles/default/storage_state.json` 存在且有效。
+     - **綠色「已連線」**：憑證檔 `~/.config/gemini-notebook-study-studio/profiles/default/storage_state.json` 存在且有效。
      - **紅色「未登入 Gemini Notebook」**：指示使用者執行本機登入腳本完成 Google 帳號授權。
 3. **額度儀表監控 (Quota Meter)**
    - 頁面呼叫 `GET /api/notebooklm/quota`。

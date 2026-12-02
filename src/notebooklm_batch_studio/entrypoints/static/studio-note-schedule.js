@@ -46,7 +46,7 @@ async function _nsRenderSkeleton(card) {
   card.innerHTML = `<div class="card-head"><h2 class="h2">筆記排程</h2><span id="nsBanner" class="small muted"></span></div>
     <p class="small muted" data-style="margin-bottom:8px">勾選章節按「開始排程」後，會在背景依序用 Gemini 生成；額度用完會等重置時間到了自動繼續（網頁伺服器要開著）。</p>
     <div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <select id="nsCourse" class="input" data-on-change="loadNoteScheduleCandidates()"><option value="">選擇課程…</option>${opts}</select>
+      <select id="nsCourse" class="input" data-on-change="loadNoteScheduleCandidates()" aria-label="排程的課程"><option value="">選擇課程…</option>${opts}</select>
       <button class="btn btn-primary btn-sm" data-on-click="startNoteSchedule()">開始排程</button>
       <button class="btn btn-soft btn-sm" id="nsPauseBtn" data-on-click="toggleNoteSchedulePause()">暫停排程</button>
       <button class="btn btn-ghost btn-sm" data-on-click="clearFinishedNoteSchedule()">清除已完成</button>

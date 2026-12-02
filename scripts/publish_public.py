@@ -58,6 +58,12 @@ EXCLUDE = (
 # `.agents/public_release.json`, which is never exported (otherwise the lists would publish them).
 PRIVATE_MAP = ROOT / ".agents" / "public_release.json"
 BASE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    # the public version keeps its own data and sign-in folders, so a clone next to the private
+    # project never reads or writes the private project's data (SPEC-036 R5)
+    (r"projects-data/gemini-notebook-study-studio", "projects-data/gemini-notebook-study-studio"),
+    (r"\.config/gemini-notebook-study-studio", ".config/gemini-notebook-study-studio"),
+    (r"(?m)^# notebooklm-batch-studio$", "# gemini-notebook-study-studio"),
+    (r"git clone https://github.com/chinkunlim/gemini-notebook-study-studio.git && cd gemini-notebook-study-studio", f"git clone https://github.com/{PUBLIC_REPO}.git && cd gemini-notebook-study-studio"),
     (re.escape(PRIVATE_SLUG), PUBLIC_REPO),
     (r"chinkunlim\.github\.io/notebooklm-batch-studio", "chinkunlim.github.io/gemini-notebook-study-studio"),
 )
@@ -140,6 +146,45 @@ def prune(dest: Path) -> list[str]:
         else:
             continue
         removed.append(rel)
+    return removed
+
+
+LINK = re.compile(r"\[([^\]]+)\]\(([^)#\s]+)(#[^)]*)?\)")
+
+
+def unlink_missing(dest: Path) -> int:
+    """Turn Markdown links to files that are not in the public copy into plain text.
+
+    Args:
+        dest: Exported tree (after pruning).
+
+    Returns:
+        Number of links removed.
+    """
+    removed = 0
+    for path in dest.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+
+        def keep_or_text(m: re.Match[str], base: Path = path.parent) -> str:
+            """Keep a link whose target exists (or is external); otherwise keep only its text.
+
+            Args:
+                m: Link match.
+                base: Folder of the Markdown file.
+
+            Returns:
+                Replacement text.
+            """
+            nonlocal removed
+            target = m.group(2)
+            if target.startswith(("http:", "https:", "mailto:", "javascript:")) or (base / target).exists():
+                return m.group(0)
+            removed += 1
+            return m.group(1)
+
+        new = LINK.sub(keep_or_text, text)
+        if new != text:
+            path.write_text(new, encoding="utf-8")
     return removed
 
 
@@ -236,6 +281,7 @@ def verify(dest: Path) -> None:
     )
     _run([sys.executable, "scripts/agentctl.py", "tree"], dest)
     _run(["uv", "sync", "--locked", "--quiet"], dest)
+    _run(["uv", "run", "python", "scripts/agentctl.py", "check"], dest)  # the same checks as the public CI
     _run(["uv", "run", "python", "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-b"], dest)
     shutil.rmtree(dest / ".git")
     shutil.rmtree(dest / ".venv", ignore_errors=True)
@@ -254,7 +300,8 @@ def prepare(tag: str, dest: Path) -> dict[str, object]:
     export_tree(tag, dest)
     removed = prune(dest)
     changed = sanitize(dest)
-    return {"removed": removed, "changed": changed, "hits": scan(dest)}
+    unlinked = unlink_missing(dest)
+    return {"removed": removed, "changed": changed, "unlinked": unlinked, "hits": scan(dest)}
 
 
 def publish(tag: str, tree: Path, work: Path) -> None:

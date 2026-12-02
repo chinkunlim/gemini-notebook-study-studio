@@ -217,6 +217,63 @@ class StudyFlowE2ETest(unittest.TestCase):
             browser.close()
         self.assertEqual(problems, [])
 
+    def test_every_visible_input_has_a_label(self) -> None:
+        """SPEC-036 S7: on every page, each visible input, select and textarea has an accessible name."""
+        from playwright.sync_api import sync_playwright
+
+        audit = """() => [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
+          .filter(el => el.offsetParent !== null && el.getAttribute('aria-hidden') !== 'true')
+          .filter(el => !(el.labels && el.labels.length) && !el.getAttribute('aria-label')
+            && !el.getAttribute('aria-labelledby') && !el.title)
+          .map(el => el.id || el.name || el.className)"""
+        missing: list[str] = []
+        with sync_playwright() as p:
+            browser, page, problems = self._open(p)
+            for view in (
+                "overview",
+                "studio",
+                "review",
+                "queue",
+                "record",
+                "custom",
+                "literature",
+                "notesgen",
+            ):
+                page.evaluate("v => go(v)", view)
+                page.locator(f"#view-{view}.on").wait_for(state="attached")
+                page.wait_for_load_state("networkidle")
+                missing += [f"{view}: {x}" for x in page.evaluate(audit)]
+            browser.close()
+        self.assertEqual(missing, [])
+        self.assertEqual(problems, [])
+
+    def test_pdfjs_loads_only_when_the_reader_opens(self) -> None:
+        """SPEC-036 S8: no pdf.js on the first page; it arrives with the reader. The bundle is minified."""
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            urls: list[str] = []
+            page.on("request", lambda r: urls.append(r.url))
+            page.goto(f"http://127.0.0.1:{self.port}/")
+            page.wait_for_load_state("networkidle")
+            before = [u for u in urls if "pdf.min.mjs" in u or "pdf.worker" in u]
+            bundle = next(u for u in urls if "/static/bundle.js" in u)
+            page.click('.dock-btn[data-view="studio"]')
+            page.locator('#view-studio [data-tool="notes"]:visible').first.click()
+            page.locator(".textLayer span, .pdf-page canvas, canvas").first.wait_for(state="attached")
+            after = [u for u in urls if "pdfjs" in u]
+            text = page.evaluate("u => fetch(u).then(r => r.text())", bundle)
+            browser.close()
+        self.assertEqual(before, [])
+        self.assertTrue(any("pdf.min.mjs" in u for u in after))
+        from notebooklm_batch_studio.entrypoints import web_template
+
+        html = (web_template._STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        unminified = web_template.build_bundle(web_template.bundle_files(html))
+        self.assertLess(len(text), len(unminified) * 0.85)  # comments and spacing removed
+
 
 if __name__ == "__main__":
     unittest.main()

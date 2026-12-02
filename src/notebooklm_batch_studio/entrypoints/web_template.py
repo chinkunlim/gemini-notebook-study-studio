@@ -68,6 +68,26 @@ def build_bundle(files: list[str]) -> str:
     return "\n;\n".join(parts) + "\n"
 
 
+def minify(text: str) -> str:
+    """Minify the bundle (comments and extra whitespace only; names stay), SPEC-036 R8.
+
+    The file markers `/*! ---- name ---- */` survive, so errors can still be traced to a source file.
+
+    Args:
+        text: Joined scripts.
+
+    Returns:
+        Minified text, or the input when the minifier is not installed.
+    """
+    try:
+        import rjsmin  # type: ignore[import-untyped]
+    except ImportError:  # pragma: no cover - dependency is declared; keep serving if it is missing
+        logger.warning("rjsmin not installed; serving the bundle unminified")
+        return text
+    marked = re.sub(r"/\* ---- ([\w.-]+) ---- \*/", r"/*! ---- \1 ---- */", text)
+    return str(rjsmin.jsmin(marked, keep_bang_comments=True))
+
+
 def versioned_html(html: str) -> str:
     """Replace the bundle block with one versioned bundle tag and version every other /static/ link.
 
@@ -79,7 +99,7 @@ def versioned_html(html: str) -> str:
     """
     files = bundle_files(html)
     if files:
-        version = hashlib.sha256(build_bundle(files).encode("utf-8")).hexdigest()[:12]
+        version = hashlib.sha256(minify(build_bundle(files)).encode("utf-8")).hexdigest()[:12]
         tag = f'<script src="/static/bundle.js?v={version}" data-files="{" ".join(files)}"></script>\n'
         html = _BUNDLE_BLOCK.sub(lambda _m: tag, html, count=1)
     return _LINK.sub(
@@ -129,7 +149,7 @@ def _cached_bundle(key: tuple[int, ...]) -> str:
     """
     files = bundle_files(_STATIC_DASHBOARD.read_text(encoding="utf-8"))
     logger.info("Script bundle built files=%d", len(files))
-    return build_bundle(files)
+    return minify(build_bundle(files))
 
 
 def get_bundle_js() -> str:

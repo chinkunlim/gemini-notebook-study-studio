@@ -7,10 +7,10 @@
 
 ## 1. 現象
 
-斷網跑測試時，test_new_course_folders 的預覽測試嘗試連線 Google 12 次；79 個測試檔有 55 個的設定指向 ~/.config/notebooklm-batch-studio。
+斷網跑測試時，test_new_course_folders 的預覽測試嘗試連線 Google 12 次；79 個測試檔有 55 個的設定指向 ~/.config/gemini-notebook-study-studio。
 
 - **錯誤訊息**：`tests must not reach the network (tried 142.251.170.100:443)`（加守衛後）；守衛前為實際連線
-- **重現步驟**：在這台 Mac（有 ~/.config/notebooklm-batch-studio）斷網執行測試，記錄對外連線
+- **重現步驟**：在這台 Mac（有 ~/.config/gemini-notebook-study-studio）斷網執行測試，記錄對外連線
 - **影響範圍**：測試可能用使用者的真實帳號、額度與雲端筆記本；也可能讀寫真實 DATA_DIR
 
 ## 2. 根本原因

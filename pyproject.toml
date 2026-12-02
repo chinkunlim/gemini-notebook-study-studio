@@ -1,6 +1,6 @@
 [project]
 name = "notebooklm-batch-studio"
-version = "0.1.2"
+version = "0.1.3"
 description = "Batch-upload PDFs in a folder to Gemini Notebook (NotebookLM), generate per-PDF audio overviews, 30-question quizzes and infographics, rename and download the outputs."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -9,9 +9,9 @@ dependencies = [
     "alembic>=1.13",
     "notebooklm-py[browser]==0.8.6",  # pinned: learning sites use its internal Studio API (PROJECT_RULES, SPEC-025 R2)
     "reportlab>=5.0.1",
-    "pypdf>=6.21.4,<7",
+    "pypdf>=7.2,<8",
     "tomli>=2.5.0",
-    "watchdog>=4.0.0",
+    "watchdog>=7.1,<8",
     "fastapi>=0.158.1",
     "uvicorn>=0.54.0",
     "mcp>=2.3.0",
@@ -21,7 +21,8 @@ dependencies = [
     "markdown>=3.11.2",
     "httpx>=0.28.1",
     "playwright>=1.64.0",
-    "cryptography>=50,<51",
+    "cryptography>=51,<52",
+    "rjsmin>=1.3,<2",
 ]  # add with `uv add <package>` (never `pip install`)
 
 [project.scripts]

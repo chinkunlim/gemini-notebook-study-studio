@@ -23,7 +23,7 @@ NotebookLM 沒有給一般 Pro 帳號用的官方 API，需要自動建立 noteb
 採用 **D**。notebooklm-py 處理大部分步驟；只勾選單一來源、改名、取出 quiz / mind map 內容等若 notebooklm-py 做不到，改用 Playwright。
 兩者都放在 `adapters/` 層，對上層提供同一組介面，換實作不影響 services。
 
-登入：使用者在程式開啟的瀏覽器中**親自登入一次**，程式只沿用登入狀態（存放在 `~/.config/notebooklm-batch-studio/`，權限 600），
+登入：使用者在程式開啟的瀏覽器中**親自登入一次**，程式只沿用登入狀態（存放在 `~/.config/gemini-notebook-study-studio/`，權限 600），
 程式不輸入、不保存 Google 密碼。
 
 ## 4. 影響與代價
@@ -43,6 +43,6 @@ NotebookLM 沒有給一般 Pro 帳號用的官方 API，需要自動建立 noteb
 | 3. Flashcards 擷取 | ✅ 可行 | 66.1s (50 張) | `generate_flashcards` + `download_flashcards` 產出 JSON，包含完整 `front` 與 `back` |
 | 4. Mind map 階層樹 | ✅ 可行 | 10.4s | `generate_mind_map` + `download_mind_map` 產出完整多層階層樹 JSON（`name` 與 `children` 結構） |
 | 5. 產出更名 | ✅ 可行 | ~1.0s | `client.artifacts.rename(nb_id, artifact_id, "[03] Quiz 1-基礎")` 成功在 NotebookLM 內更名 |
-| 6. 憑證隔離保存 | ✅ 可行 | - | 透過 `NOTEBOOKLM_HOME=~/.config/notebooklm-batch-studio` 實現完全隔離，不觸碰使用者密碼 |
+| 6. 憑證隔離保存 | ✅ 可行 | - | 透過 `NOTEBOOKLM_HOME=~/.config/gemini-notebook-study-studio` 實現完全隔離，不觸碰使用者密碼 |
 
 > 2026-12-01 補充：學習網頁的 Studio 列表與下載 cookie 不再使用 notebooklm-py 的私有方法，改由本專案自己實作（ADR-020，方案 C）。其餘決策不變。

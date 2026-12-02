@@ -66,8 +66,8 @@ class PypdfTextbookTools:
             writer.add_page(reader.pages[index])
         parents: dict[int, Any] = {}
         for mark in job.bookmarks:
-            parents[mark.level] = writer.add_outline_item(
-                mark.title, mark.page - 1, parent=parents.get(mark.level - 1)
+            parents[mark.level] = writer.add_outline_item(  # keyword-only since pypdf 7
+                title=mark.title, page_number=mark.page - 1, parent=parents.get(mark.level - 1)
             )
         tmp = job.dest.with_name(f".{job.dest.name}.part")
         with tmp.open("wb") as fh:

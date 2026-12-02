@@ -20,7 +20,7 @@ env_value() {
 
 PORT=$(env_value HTTP_PORT 8768)
 URL="http://127.0.0.1:$PORT"
-DATA_DIR=$(env_value DATA_DIR "$HOME/Desktop/projects-data/notebooklm-batch-studio")
+DATA_DIR=$(env_value DATA_DIR "$HOME/Desktop/projects-data/gemini-notebook-study-studio")
 DATA_DIR="${DATA_DIR/#\~/$HOME}"
 [[ "$DATA_DIR" == /* ]] || DATA_DIR="$PROJECT_DIR/$DATA_DIR"  # .env 可寫相對於專案的路徑
 LOG_DIR="${DATA_DIR:A}/logs"

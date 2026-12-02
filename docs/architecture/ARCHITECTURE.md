@@ -323,7 +323,7 @@ entrypoints ➔ adapters ➔ services ➔ domain ➔ config
 
 ## 4. 安全性與環境隔離 (Security & Isolation)
 
-1. **憑證安全與三組獨立登入**：不讀取亦不儲存使用者 Google 密碼；本機共隔離維護三組登入狀態——**NotebookLM**（`notebooklm_home`，預設 `~/.config/notebooklm-batch-studio`，權限 600）、**Gemini 網頁**（`<DATA_DIR>/state/gemini_profile`，note-studio CDP 登入）、與**文獻／圖書館瀏覽器**（`<DATA_DIR>/state/literature_browser_profile`）。總覽 API（`GET /api/system/sign-ins` / MCP `get_sign_in_status`）僅檢查檔案／資料夾存在性與 `check_auth_status(live_check=False)`，絕不讀取或回傳 Cookie／Token 內容。
+1. **憑證安全與三組獨立登入**：不讀取亦不儲存使用者 Google 密碼；本機共隔離維護三組登入狀態——**NotebookLM**（`notebooklm_home`，預設 `~/.config/gemini-notebook-study-studio`，權限 600）、**Gemini 網頁**（`<DATA_DIR>/state/gemini_profile`，note-studio CDP 登入）、與**文獻／圖書館瀏覽器**（`<DATA_DIR>/state/literature_browser_profile`）。總覽 API（`GET /api/system/sign-ins` / MCP `get_sign_in_status`）僅檢查檔案／資料夾存在性與 `check_auth_status(live_check=False)`，絕不讀取或回傳 Cookie／Token 內容。
 2. **服務綁定**：FastAPI 與 MCP 本機伺服器嚴格僅綁定 `127.0.0.1:8768`，並具備 Host Header 檢查機制，禁止對外網暴露。
 3. **路徑穿越防護**：產出物下載與檢視都限制在該課程的輸出根目錄（有 `study_dir` 時為 `<study_dir>/03 Notes/NotebookLM`，ISSUE-050）或 `needs_review` 隔離區內，課程代號與歸檔目的地亦須通過 `validate_path_segment` 與 `ensure_within_roots`；講義 PDF 閱讀器只提供已註冊講次的檔案，並檢查解析後的路徑必須位於該課程的講義資料夾內（否則回 403），且只讀不改。筆記管線的識別碼與呼叫端路徑只能落在 `DATA_DIR`、`STUDY_ROOT_DIR` 或課程登錄資料夾（ISSUE-045）；文獻 PDF 只從文獻資料夾提供（ISSUE-047）；學習紀錄掃描略過指向 `DATA_DIR` 外的 symlink。
 4. **資料隔離與 `record-only` 防護**：原始講義、中繼資料、產出物、PDF 匯出暫存檔（`DATA_DIR/tmp/`）、整併診斷報告（`DATA_DIR/diagnostics/`）與紀錄檔案全數集中於專案目錄外的 `DATA_DIR`；課程刪除僅移除資料庫紀錄而不刪除 `study/` 檔案；`record-only` 課程禁止排入生成或重新生成（HTTP 422，ISSUE-068）。

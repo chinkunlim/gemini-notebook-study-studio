@@ -1,7 +1,7 @@
 // @ts-check
 /* studio-usage.js — counts which page actions and views are used, only on this computer (SPEC-031 R22).
    Names and counts only (the data-on-* function name, or "view:<page>"), batched and sent to
-   POST /api/usage every minute and when the page is hidden. Nothing is sent anywhere else. */
+   POST /api/usage every minute, when the page is hidden, and when the tab closes. Nothing is sent anywhere else. */
 
 /** @type {Record<string, number>} Counts not yet reported. */
 const usagePending = {};
@@ -43,3 +43,4 @@ function countViewClick(ev) {
 document.addEventListener('click', countViewClick, true);
 setInterval(flushUsage, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushUsage(); });
+window.addEventListener('pagehide', flushUsage); // closing the tab or the app window (SPEC-036 R10)

@@ -240,10 +240,27 @@ def _dispatch_command(args: argparse.Namespace, config: AppConfig) -> int:
         return _handle_mcp(config, getattr(args, "toolset", None))
     if args.command in ("init-data", "db-check"):
         return _handle_data_command(config, args.command)
+    return _dispatch_tool_command(args, config)
+
+
+def _dispatch_tool_command(args: argparse.Namespace, config: AppConfig) -> int:
+    """Run the backup, data-transfer, literature and consolidate commands (imported when used).
+
+    Args:
+        args: Parsed CLI namespace arguments.
+        config: Application configuration.
+
+    Returns:
+        Exit code integer (0 for an unknown command).
+    """
     if args.command in ("backup-export", "backup-restore", "db-restore"):
         from notebooklm_batch_studio.entrypoints.cli_backup import handle_backup_cli
 
         return handle_backup_cli(config, args)
+    if args.command in ("data-export", "data-import"):
+        from notebooklm_batch_studio.entrypoints.cli_data import handle_data_cli
+
+        return handle_data_cli(config, args)
     if args.command == "literature":
         from notebooklm_batch_studio.entrypoints.cli_literature import handle_literature_cli
 
@@ -360,9 +377,11 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("db-check", help="檢查資料庫完整性並備份到 DATA_DIR/backups/（SPEC-031）")
     from notebooklm_batch_studio.entrypoints.cli_backup import add_backup_subparsers
     from notebooklm_batch_studio.entrypoints.cli_consolidate import add_consolidate_subparser
+    from notebooklm_batch_studio.entrypoints.cli_data import add_data_subparsers
     from notebooklm_batch_studio.entrypoints.cli_literature import add_literature_subparser
 
     add_backup_subparsers(subparsers)
+    add_data_subparsers(subparsers)
     add_literature_subparser(subparsers)
     add_consolidate_subparser(subparsers)
     return parser

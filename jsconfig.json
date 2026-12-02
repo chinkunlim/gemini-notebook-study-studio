@@ -21,6 +21,7 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-insights.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-media-session.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-offline.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio-remote-devices.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio-remote-devices.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-data-transfer.js"
   ]
 }

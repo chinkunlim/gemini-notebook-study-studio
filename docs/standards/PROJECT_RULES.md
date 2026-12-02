@@ -54,6 +54,8 @@
 - **資料庫還原一律用 `db-restore`（ISSUE-095）**：不要用複製檔案的方式取代 `app.db`（WAL 會蓋回）；`db-restore` 用 SQLite backup API 並先保留目前的資料庫。
 - **私人開發、公開發布（ADR-025）**：`notebooklm-batch-studio` 是私人 repo；公開版 `gemini-notebook-study-studio` 只由 `uv run python scripts/publish_public.py vX.Y.Z` 發布（發版、推送私人 repo 後執行，會先 `--dry-run` 等級的掃描與完整測試）。範例、測試與文件不要用真實姓名、信箱或真實課程；必須提到時，把字樣加進 `publish_public.py` 的替換與禁用清單。
 - **第一次使用要能用（SPEC-035）**：新功能要在空白安裝（沒有課程、未登入）下也顯示說明而不是「讀取中…」；`tests/e2e/test_first_run_e2e.py` 會擋。
+- **資料搬移（ADR-026）**：新增存了檔案路徑的資料表欄位時，路徑一律放在 `DATA_DIR` 底下，匯入才會自動改寫；新增 `DATA_DIR` 下的資料夾時，判斷是否加入 `services/data_transfer.py` 的匯出清單（`CORE_FOLDERS`），並更新 `tests/test_data_transfer.py`。
+- **網頁腳本載入**：大型函式庫（pdf.js 等）用到時才 `import()`，不要在模組頂端靜態載入；`tests/e2e/test_study_flow_e2e.py` 會檢查首頁沒有載入 pdf.js。
 - **品質隔離門檻**：每份測驗必須達 30 題、全課程模擬考題數不足時，一律進入 `DATA_DIR/needs_review/` 隔離，工作狀態標為 `NEEDS_REVIEW`，並在總結報告中醒目標註。
 
 ## 3. 和通用規範不同的例外（要寫理由）

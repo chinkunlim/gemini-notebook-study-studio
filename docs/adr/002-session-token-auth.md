@@ -25,7 +25,7 @@ NotebookLM 需要 Google 帳號授權以讀取個人筆記本並調用生成功�
 
 1. **安全性原則**：Google 帳號涉及使用者完整個資與資安風險，絕不能在本機以明文儲存主密碼。
 2. **實務可靠性**：Google 登入流程具備硬體金鑰、TOTP、手機簡訊與風險偵測，僅能由使用者於互動視窗中完成。
-3. **隔離保存**：登入完成後所取得的 Cookie 與 Session State 存於 `$HOME/.config/notebooklm-batch-studio/profiles/default/storage_state.json`（檔案權限 600），過期時由系統發出提示導引使用者重新執行 `notebooklm login`。
+3. **隔離保存**：登入完成後所取得的 Cookie 與 Session State 存於 `$HOME/.config/gemini-notebook-study-studio/profiles/default/storage_state.json`（檔案權限 600），過期時由系統發出提示導引使用者重新執行 `notebooklm login`。
 
 ## 4. 影響與代價
 

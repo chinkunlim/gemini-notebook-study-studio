@@ -110,7 +110,9 @@
 | [ISSUE-091](091-wizard-cannot-pick-course-folder.md) | 🟢 已根治 (Resolved) | 加入課程精靈選不到標準結構的課程資料夾 | study/<學期>/<課程>/02 Handouts/ 放講義的課程資料夾顯示 0 個 PDF，沒有「選」按鈕，「選這個資料夾」也不能按。 | TODO |
 | [ISSUE-092](092-wizard-course-number-late-error.md) | 🟢 已根治 (Resolved) | 精靈到最後一步才說資料夾沒有課號 | study/<學期>/ 下名稱不是 CODE__NUM-名稱 的資料夾，預覽顯示有效，按「確認加入」才回 422「沒有課號」；錯誤訊息一閃即逝。 | TODO |
 | [ISSUE-093](093-mcp-errors-not-logged.md) | 🟢 已根治 (Resolved) | MCP 工具與部分服務的例外沒有記 log | 33 處 except Exception 直接回傳錯誤或略過，log 裡看不到原因。 | TODO |
-| [ISSUE-094](094-tests-used-real-sign-in.md) | 🟢 已根治 (Resolved) | 測試使用使用者真實的 Gemini Notebook 登入資料夾並嘗試連線 Google | 斷網跑測試時，test_new_course_folders 的預覽測試嘗試連線 Google 12 次；79 個測試檔有 55 個的設定指向 ~/.config/notebooklm-batch-studio。 | TODO |
+| [ISSUE-094](094-tests-used-real-sign-in.md) | 🟢 已根治 (Resolved) | 測試使用使用者真實的 Gemini Notebook 登入資料夾並嘗試連線 Google | 斷網跑測試時，test_new_course_folders 的預覽測試嘗試連線 Google 12 次；79 個測試檔有 55 個的設定指向 ~/.config/gemini-notebook-study-studio。 | TODO |
 | [ISSUE-095](095-restore-by-file-copy-undone-by-wal.md) | 🟢 已根治 (Resolved) | 複製備份檔取代 app.db 的還原會被 WAL 檔蓋回 | 回復演練：把更新前的備份複製回 app.db 後，資料庫仍是更新後的版本與資料。 | TODO |
 | [ISSUE-096](096-personal-data-in-public-repo.md) | 🟢 已根治 (Resolved) | 公開 repo 含使用者信箱、名字縮寫與真實課程資料 | .env.example 有真實 Gmail；網頁與示範頁寫死使用者縮寫 LK；23 個測試、規格與問題紀錄有五門真實課程的代號與名稱。 | TODO |
 | [ISSUE-097](097-first-run-stuck-loading.md) | 🟢 已根治 (Resolved) | 全新安裝時弱點複習與今日打卡停在「讀取中…」，未登入時主控台有錯誤 | 沒有課程時，弱點複習顯示「讀取錯題中…」、今日打卡顯示「讀取中…」永遠不變；未登入 Gemini Notebook 時額度 API 回 401，主控台出錯，畫面只寫「無法讀取額度」。 | TODO |
+| [ISSUE-098](098-public-copy-shared-data-folder.md) | 🟢 已根治 (Resolved) | 公開版預設資料夾與舊專案相同，clone 在同一層會讀寫舊資料 | 公開版 .env.example 與程式預設 DATA_DIR=../../projects-data/gemini-notebook-study-studio、NOTEBOOKLM_HOME=~/.config/gemini-notebook-study-studio，和私人專案完全一樣。 | TODO |
+| [ISSUE-099](099-first-load-pdfjs-and-unlabeled-inputs.md) | 🟢 已根治 (Resolved) | 首頁一律載入 1.7 MB 的 pdf.js；21 個輸入欄位沒有標籤 | 第一次打開任何頁面就下載 pdf.js 與 worker（首次 3.1 MB）；筆記生成、文獻、問答等 21 個欄位螢幕閱讀器讀不出名稱。 | TODO |

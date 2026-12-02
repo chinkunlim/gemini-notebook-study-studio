@@ -25,7 +25,7 @@
 
 ### 使用者已確認需求（2026-11-24）
 
-1. 學習資料只放在 `DATA_DIR/study/`（例如 `projects-data/notebooklm-batch-studio/study/`）；iCloud 等雲端只做備份，程式不讀寫雲端資料夾。
+1. 學習資料只放在 `DATA_DIR/study/`（例如 `projects-data/gemini-notebook-study-studio/study/`）；iCloud 等雲端只做備份，程式不讀寫雲端資料夾。
 2. 結構固定為 `study/<學期>/<課程資料夾>/<分類>/[子資料夾…]`，學期格式如 `113-1`…`115-1`。
 3. 課程資料夾命名支援校方格式：`CP__90000-細胞生理學`、`GC__90310-和 AI 一起寫程式`、`YY__5061AA-體育 (三)_超慢跑 AA`（保留空白、括號、全形字與底線）。
 4. 學期資料夾允許非課程資料夾（如 `Course Outline`、`專題`）與散檔（`.epub`、`.md`、`.docx`），掃描時列出但不自動當成課程，並支援手動登錄非標準資料夾。

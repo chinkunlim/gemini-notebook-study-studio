@@ -111,7 +111,7 @@
       </div>
       <button type="button" class="btn btn-soft focus-exit" id="focusExit" aria-label="離開專注" title="離開專注 (Esc)"><i class="icon-minimize"></i></button>
       <div class="course-pick" id="coursePick">
-        <select id="studyCourseSelect" class="sr-only" tabindex="-1" aria-hidden="true"><option value="">載入課程中…</option></select>
+        <select id="studyCourseSelect" class="sr-only" tabindex="-1" aria-hidden="true" aria-label="課程"><option value="">載入課程中…</option></select>
         <button class="cp-btn" id="coursePickBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="切換研讀課程">
           <span class="cp-cover" id="cpCover"></span>
           <span class="cp-text"><b id="cpName">載入課程中…</b><span id="cpMeta"></span></span>
@@ -218,7 +218,7 @@
             <div class="study-lec-switch" id="studyLectureSwitcher">
               <button type="button" class="lec-step-btn" id="studyPrevLecBtn" data-on-click="stepStudyLecture(-1)" title="上一講" aria-label="上一講"><i class="icon-chevron-left"></i></button>
               <div class="lec-pick" id="lecPick">
-                <select id="studyLectureSelect" class="sr-only" tabindex="-1" aria-hidden="true" data-on-change="jumpToStudyLecture(this.value)"></select>
+                <select id="studyLectureSelect" class="sr-only" tabindex="-1" aria-hidden="true" data-on-change="jumpToStudyLecture(this.value)" aria-label="講次"></select>
                 <button type="button" class="lec-pick-btn" id="lecPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="切換研讀章節"><span id="lecPickLabel">選擇講次…</span><i class="icon-chevron-down"></i></button>
                 <div class="lec-pop" id="lecPop" role="listbox" aria-label="研讀章節"></div>
               </div>
@@ -454,22 +454,22 @@
         <article class="card" id="noteScheduleCard" data-style="margin-bottom:16px"></article>
         <div class="card" data-style="margin-bottom:16px">
           <div class="row" data-style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
-            <div><label class="small muted">選擇已註冊課程（自動帶入）</label><br><select id="ngCourseSelect" class="input" data-on-change="onNoteGenCourseSelect()" data-style="width:240px"><option value="">（手動填寫或暫存 scratch）</option></select></div>
-            <div><label class="small muted">選擇講次 PDF（自動帶入）</label><br><select id="ngLectureSelect" class="input" data-on-change="onNoteGenLectureSelect()" data-style="width:280px"><option value="">（手動填寫章節）</option></select></div>
+            <div><label class="small muted">選擇已註冊課程（自動帶入）</label><br><select id="ngCourseSelect" class="input" data-on-change="onNoteGenCourseSelect()" data-style="width:240px" aria-label="選擇課程"><option value="">（手動填寫或暫存 scratch）</option></select></div>
+            <div><label class="small muted">選擇講次 PDF（自動帶入）</label><br><select id="ngLectureSelect" class="input" data-on-change="onNoteGenLectureSelect()" data-style="width:280px" aria-label="選擇講次"><option value="">（手動填寫章節）</option></select></div>
             <button class="btn btn-soft btn-sm" data-on-click="loadNoteGenCourses()">重新載入課程</button>
           </div>
           <div class="row" data-style="gap:12px;flex-wrap:wrap;align-items:flex-end">
-            <div><label class="small muted">課程代碼</label><br><input id="ngCourseKey" class="input" placeholder="例如 PSY201" data-style="width:140px"></div>
-            <div><label class="small muted">課程名稱</label><br><input id="ngCourseName" class="input" placeholder="例如 研究方法概論" data-style="width:180px"></div>
-            <div><label class="small muted">章節代號</label><br><input id="ngChapterId" class="input" value="ch01" data-style="width:90px"></div>
-            <div><label class="small muted">章節標題</label><br><input id="ngChapterTitle" class="input" placeholder="例如 科學研究導論" data-style="width:200px"></div>
-            <div><label class="small muted">生成後端</label><br><select id="ngBackend" class="input"><option value="gemini_web">Gemini 網頁版 (預設)</option><option value="notebooklm">Gemini Notebook (備用)</option></select></div>
-            <div><label class="small muted">模型</label><br><input id="ngModel" class="input" value="4 Argon" data-style="width:120px"></div>
+            <div><label class="small muted">課程代碼</label><br><input id="ngCourseKey" class="input" placeholder="例如 PSY201" data-style="width:140px" aria-label="課程代號"></div>
+            <div><label class="small muted">課程名稱</label><br><input id="ngCourseName" class="input" placeholder="例如 研究方法概論" data-style="width:180px" aria-label="課程名稱"></div>
+            <div><label class="small muted">章節代號</label><br><input id="ngChapterId" class="input" value="ch01" data-style="width:90px" aria-label="章節編號"></div>
+            <div><label class="small muted">章節標題</label><br><input id="ngChapterTitle" class="input" placeholder="例如 科學研究導論" data-style="width:200px" aria-label="章節標題"></div>
+            <div><label class="small muted">生成後端</label><br><select id="ngBackend" class="input" aria-label="生成後端"><option value="gemini_web">Gemini 網頁版 (預設)</option><option value="notebooklm">Gemini Notebook (備用)</option></select></div>
+            <div><label class="small muted">模型</label><br><input id="ngModel" class="input" value="4 Argon" data-style="width:120px" aria-label="模型"></div>
           </div>
           <div class="row" data-style="gap:12px;flex-wrap:wrap;margin-top:10px">
-            <div><label class="small muted">章節 PDF 路徑 (Gemini 網頁版用)</label><br><select id="ngPdfPath" class="input" data-style="width:320px"><option value="">（不指定 PDF）</option></select></div>
-            <div><label class="small muted">Notebook ID (備用後端用)</label><br><input id="ngNotebookId" class="input" placeholder="選填：Gemini Notebook ID" data-style="width:220px"></div>
-            <div><label class="small muted">Source IDs (逗號分隔)</label><br><input id="ngSourceIds" class="input" placeholder="選填：單章 source_id" data-style="width:200px"></div>
+            <div><label class="small muted">章節 PDF 路徑 (Gemini 網頁版用)</label><br><select id="ngPdfPath" class="input" data-style="width:320px" aria-label="章節 PDF 路徑"><option value="">（不指定 PDF）</option></select></div>
+            <div><label class="small muted">Notebook ID (備用後端用)</label><br><input id="ngNotebookId" class="input" placeholder="選填：Gemini Notebook ID" data-style="width:220px" aria-label="Notebook ID（備用後端用）"></div>
+            <div><label class="small muted">Source IDs (逗號分隔)</label><br><input id="ngSourceIds" class="input" placeholder="選填：單章 source_id" data-style="width:200px" aria-label="Source IDs（逗號分隔）"></div>
           </div>
           <p id="ngStatusBanner" class="small muted" data-style="margin-top:10px">尚未載入狀態</p>
         </div>
@@ -477,12 +477,12 @@
           <div class="card">
             <div class="card-head"><h2 class="h2">提示詞預覽與手動測試</h2><span class="eyebrow">assets/prompts/modular_specs/*.md</span></div>
             <div class="row" data-style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
-              <select id="ngPromptStep" class="input" data-on-change="previewNotePrompt()"></select>
+              <select id="ngPromptStep" class="input" data-on-change="previewNotePrompt()" aria-label="提示詞步驟"></select>
               <button class="btn btn-soft" data-on-click="previewNotePrompt()">填入章節資料</button>
               <button class="btn btn-soft" data-on-click="copyNotePrompt()">複製提示詞</button>
             </div>
             <p id="ngPromptPath" class="small muted" data-style="margin-bottom:6px"></p>
-            <textarea id="ngPromptPreview" class="input" rows="14" data-style="width:100%;font-family:monospace;font-size:12px" readonly></textarea>
+            <textarea id="ngPromptPreview" class="input" rows="14" data-style="width:100%;font-family:monospace;font-size:12px" readonly aria-label="提示詞預覽"></textarea>
           </div>
           <div class="card">
             <div class="card-head"><h2 class="h2">縫合後單章 .md 原稿</h2><span class="eyebrow">03 Notes/NoteStudio</span></div>
@@ -493,7 +493,7 @@
               <button class="btn btn-soft" data-on-click="pushCurrentNoteToNotebook()">推回 Gemini Notebook</button>
               <span id="ngNoteFilePath" class="small muted"></span>
             </div>
-            <textarea id="ngNoteContent" class="input" rows="15" data-style="width:100%;font-family:monospace;font-size:12px" readonly placeholder="生成完成後可在此預覽縫合後的 .md 原稿..."></textarea>
+            <textarea id="ngNoteContent" class="input" rows="15" data-style="width:100%;font-family:monospace;font-size:12px" readonly placeholder="生成完成後可在此預覽縫合後的 .md 原稿..." aria-label="筆記內容預覽"></textarea>
           </div>
         </div>
       </section>
@@ -603,7 +603,7 @@
               </div>
             </div>
           </div>
-          <textarea id="litInputText" class="input" rows="4" data-style="width:100%;resize:vertical" placeholder="每行一筆：可貼上 APA 參考文獻、DOI、或作者＋標題（中英文皆可）"></textarea>
+          <textarea id="litInputText" class="input" rows="4" data-style="width:100%;resize:vertical" placeholder="每行一筆：可貼上 APA 參考文獻、DOI、或作者＋標題（中英文皆可）" aria-label="要加入的參考文獻（每行一筆）"></textarea>
           <div class="lit-toolbar" data-style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
             <button class="btn btn-primary" id="litStartBtn">加入並開始下載</button>
             <button class="btn btn-soft" id="litIdentifyBtn">僅辨識 APA / DOI</button>
@@ -640,7 +640,7 @@
             </div>
           </div>
           <div data-style="display:flex;gap:8px;align-items:center">
-            <input id="litNbQueryInput" class="input" type="text" data-style="flex:1;height:38px" placeholder="向 Gemini 查詢文獻（例如：有哪些文獻討論自我抽離或情緒調節？請列出作者與重點）" />
+            <input id="litNbQueryInput" class="input" type="text" data-style="flex:1;height:38px" placeholder="向 Gemini 查詢文獻（例如：有哪些文獻討論自我抽離或情緒調節？請列出作者與重點）" aria-label="向 Gemini 文獻總庫提問" />
             <button class="btn btn-primary" id="litNbQueryBtn" data-style="height:38px;padding:0 18px">查詢文獻</button>
           </div>
           <div id="litNbAnswerBox" class="lit-apa-preview" data-style="display:none">
@@ -682,6 +682,7 @@
         <div id="insightsCard"></div>
         <div id="recordContent"><div class="card empty-state">載入學習紀錄中…</div></div>
         <div id="dataCareCard"></div>
+        <div id="dataTransferCard" class="section-gap"></div>
       </section>
 
       <!-- ============ 設計與自訂 ============ -->
@@ -1164,9 +1165,9 @@
     <div class="empty-state small">針對本講或整門課向 Gemini Notebook 發問，多輪追問後可一鍵整理成結構化筆記。</div>
   </div>
   <div class="qa-drawer-foot">
-    <input type="text" id="qaQuickMemoInput" class="qa-field" placeholder="順手記下個人心得（選填，存筆記時一併帶入）">
+    <input type="text" id="qaQuickMemoInput" class="qa-field" placeholder="順手記下個人心得（選填，存筆記時一併帶入）" aria-label="個人心得（選填）">
     <div class="qa-input-row">
-      <textarea id="qaQuestionInput" class="qa-field" rows="2" placeholder="輸入問題…（Enter 送出，Shift+Enter 換行）"></textarea>
+      <textarea id="qaQuestionInput" class="qa-field" rows="2" placeholder="輸入問題…（Enter 送出，Shift+Enter 換行）" aria-label="要問的問題"></textarea>
       <button type="button" class="btn btn-primary" id="qaSendBtn" data-on-click="sendQaQuestion()">發問</button>
     </div>
   </div>
@@ -1213,6 +1214,7 @@
 <script src="/static/studio-notes-library.js"></script>
 <script src="/static/studio-notes-gen.js"></script>
 <script src="/static/studio-insights.js"></script>
+<script src="/static/studio-data-transfer.js"></script>
 <script src="/static/studio-record.js"></script>
 <script src="/static/studio-library.js"></script>
 <script src="/static/studio-pickers.js"></script>

@@ -31,7 +31,7 @@ _ENGINES_LOCK = threading.Lock()
 
 
 def _tune_sqlite(dbapi_conn: Any, _record: Any) -> None:
-    """Switch a new SQLite connection to WAL and set the busy timeout.
+    """Switch a new SQLite connection to WAL, set the busy timeout and enforce foreign keys.
 
     Args:
         dbapi_conn: Raw sqlite3 connection.
@@ -40,6 +40,7 @@ def _tune_sqlite(dbapi_conn: Any, _record: Any) -> None:
     cur = dbapi_conn.cursor()
     cur.execute("PRAGMA journal_mode=WAL")
     cur.execute(f"PRAGMA busy_timeout={SQLITE_BUSY_TIMEOUT_MS}")
+    cur.execute("PRAGMA foreign_keys=ON")  # SQLite leaves foreign keys off unless asked (SPEC-036 R9)
     cur.close()
 
 
