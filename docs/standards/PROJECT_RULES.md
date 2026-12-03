@@ -37,7 +37,7 @@
 - **發版門檻（SPEC-031 R28、SPEC-033 R4）**：`agentctl finish --tag` 出 v0.2 之前，TASK-036 中和真實產出有關的使用者測試（#12、#13、#15）必須已通過；沒通過就不發版。使用者決定暫停的任務用 `agentctl task defer`（不擋發版），等使用者實機驗收的用 `agentctl task wait-user`（擋 minor／major，不擋 patch）；不要為了發版直接改任務卡。
 - **檔案留空間（SPEC-030 R8）**：程式檔（不含 `vendor/`）超過 450 行就依職責拆分，不要等到 500 行警告；名稱說明職責，不用 `_part2`／`_extras`。Python 類別用 mixin（`if TYPE_CHECKING:` 宣告共用屬性）或 Protocol 組合拆，原模組保留對外 import 路徑；網頁腳本拆成新檔並在 `index.html` 原檔前面載入。
 - **網頁不用瀏覽器內建對話框（ISSUE-076）**：一律用頁內 `askText`／`askConfirm`／`askPick`（`studio-pickers.js`、`studio.js`）與 `showToast`；`tests/test_no_native_dialogs.py` 會擋 `prompt`／`confirm`／`alert`。
-- **實機驗收用隔離環境**：`.env` 的 `DATA_DIR` 永遠優先，不能用環境變數改；要用真實介面測試時，以手動組的 `AppConfig`（暫存資料夾、資料庫複本、`auto_start_queue=False`、空的 `notebooklm_home`）在 8770 啟動，不碰真實資料。需要使用者本人操作的測試記在 `.agents/tasks/TASK-036-checklist.md` §5「待你測試」，使用者問「還有什麼要做」時一併提醒。
+- **實機驗收用隔離環境**：`.env` 的 `DATA_DIR` 永遠優先，不能用環境變數改；要用真實介面測試時，以手動組的 `AppConfig`（暫存資料夾、資料庫複本、`auto_start_queue=False`、空的 `notebooklm_home`）在 8770 啟動，不碰真實資料。需要使用者本人操作的測試記在 [`docs/ROADMAP.md`](../ROADMAP.md) §3「待你測試」（去識別化，公開版也有；真實課程細節只寫在私人 repo 的 `.agents/tasks/TASK-036-checklist.md` §5），使用者問「還有什麼要做」時一併提醒。
 - **請求防護（ADR-022）**：會改資料的 HTTP 方法由 `RequestGuardMiddleware` 擋跨站（`Origin`／`Sec-Fetch-Site`）與超量（JSON 2 MB、上傳 100 MB）。新增端點不用另外處理；要開放給其他網頁來源時加進 `HTTP_ALLOWED_ORIGINS`，不要關掉檢查。
 - **錯誤用類型，不用字串判斷（ADR-022）**：services／domain 拋 `InvalidInputError`、`NotFoundError`（404）、`ConflictError`（409），訊息寫給使用者看的中文；路由用 `http_error(exc, 預設狀態碼)` 轉換。新服務在 `entrypoints/composition.py:build_core_services` 組裝一次，HTTP 與 MCP 共用。
 - **資料庫時間一律 UTC**：新的時間欄位用 `adapters/db/base.py` 的 `UTCDateTime`，寫入前不用自己轉時區。

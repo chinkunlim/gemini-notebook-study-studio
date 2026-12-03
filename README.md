@@ -312,6 +312,10 @@ uv run python scripts/ci_status.py --wait         # 推送後查看 GitHub CI �
 
 ---
 
+## 待辦與待驗收
+
+暫停中的功能、需要你本人測試的項目與發版門檻在 [`docs/ROADMAP.md`](docs/ROADMAP.md)。
+
 ## 授權與使用聲明
 
 - 本專案以 [MIT 授權](LICENSE) 釋出。

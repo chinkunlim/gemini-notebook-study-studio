@@ -293,6 +293,27 @@ def verify(dest: Path) -> None:
     shutil.rmtree(dest / ".venv", ignore_errors=True)
 
 
+PUBLIC_GITIGNORE = """
+# Personal working records stay out of the public repository (SPEC-035 follow-up): the agent framework
+# writes task cards, the hand-off board and conversation notes; in this public copy they are local only.
+.agents/tasks/
+.agents/handoff/
+.agents/conversations/
+"""
+
+
+def protect_personal_records(dest: Path) -> None:
+    """Make git ignore task cards, hand-off notes and conversations in the public copy.
+
+    Args:
+        dest: Exported tree.
+    """
+    ignore = dest / ".gitignore"
+    text = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
+    if ".agents/tasks/" not in text:
+        ignore.write_text(text.rstrip("\n") + "\n" + PUBLIC_GITIGNORE, encoding="utf-8")
+
+
 def prepare(tag: str, dest: Path) -> dict[str, object]:
     """Export, prune, sanitize and scan (no tests, no push).
 
@@ -307,6 +328,7 @@ def prepare(tag: str, dest: Path) -> dict[str, object]:
     removed = prune(dest)
     changed = sanitize(dest)
     unlinked = unlink_missing(dest)
+    protect_personal_records(dest)
     return {"removed": removed, "changed": changed, "unlinked": unlinked, "hits": scan(dest)}
 
 
@@ -339,6 +361,21 @@ def publish(tag: str, tree: Path, work: Path) -> None:
     _run(["gh", "release", "create", tag, "--repo", PUBLIC_REPO, "--notes-file", str(notes_file)], work)
 
 
+def published_tags(repo: str = PUBLIC_REPO) -> set[str]:
+    """Tags that already exist on the public repository.
+
+    Args:
+        repo: owner/name.
+
+    Returns:
+        Tag names (empty when the list cannot be read).
+    """
+    done = subprocess.run(
+        ["gh", "api", f"repos/{repo}/tags", "--paginate", "--jq", ".[].name"], capture_output=True, text=True
+    )
+    return set(done.stdout.split()) if done.returncode == 0 else set()
+
+
 def main() -> int:
     """Build, check and (unless --dry-run) publish.
 
@@ -350,6 +387,9 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="build and check only; push nothing")
     parser.add_argument("--yes", action="store_true", help="do not ask before pushing")
     args = parser.parse_args()
+    if not args.dry_run and args.tag in published_tags():
+        print(f"✅ {args.tag} is already published at https://github.com/{PUBLIC_REPO}; nothing to do")
+        return 0
     with tempfile.TemporaryDirectory(prefix="public-release-") as tmp:
         tree = Path(tmp) / "tree"
         tree.mkdir()

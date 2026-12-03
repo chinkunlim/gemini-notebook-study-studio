@@ -66,3 +66,9 @@ docs/demo/index.html
 
 # launchd output of scripts/autostart.py (SPEC-036 R12)
 .launchd-logs/
+
+# Personal working records stay out of the public repository (SPEC-035 follow-up): the agent framework
+# writes task cards, the hand-off board and conversation notes; in this public copy they are local only.
+.agents/tasks/
+.agents/handoff/
+.agents/conversations/

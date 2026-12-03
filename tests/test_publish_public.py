@@ -73,6 +73,10 @@ class PublicCopyTest(unittest.TestCase):
             ):
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
             self.assertIn("MIT License", (Path(tmp) / "LICENSE").read_text(encoding="utf-8"))
+            ignored = (Path(tmp) / ".gitignore").read_text(encoding="utf-8")
+            for rel in (".agents/tasks/", ".agents/handoff/", ".agents/conversations/"):
+                self.assertIn(rel, ignored)  # personal records never committed in the public copy
+            self.assertTrue((Path(tmp) / "docs" / "ROADMAP.md").is_file())
 
     @unittest.skipUnless(
         (ROOT / ".agents" / "public_release.json").is_file(), "only meaningful in the private repository"
@@ -112,6 +116,22 @@ class PublicCopyTest(unittest.TestCase):
         self.assertLess(main.index("verify(tree)"), main.index("publish(args.tag"))
         verify = source[source.index("def verify(") : source.index("def prepare(")]
         self.assertIn('"unittest", "discover", "-s", "tests", "-t", "."', verify)
+
+
+class AlreadyPublishedTest(unittest.TestCase):
+    """Running the same release again ends cleanly instead of failing at `git commit`."""
+
+    def test_existing_tag_is_reported_as_done(self) -> None:
+        """When the public repository already has the tag, main() returns 0 before building anything."""
+        from unittest import mock
+
+        with (
+            mock.patch.object(pp, "published_tags", return_value={"v9.9.9"}),
+            mock.patch.object(pp, "prepare") as prepare,
+            mock.patch("sys.argv", ["publish_public.py", "v9.9.9", "--yes"]),
+        ):
+            self.assertEqual(pp.main(), 0)
+        prepare.assert_not_called()
 
 
 class PagesWorkflowTest(unittest.TestCase):
