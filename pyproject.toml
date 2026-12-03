@@ -1,6 +1,6 @@
 [project]
 name = "notebooklm-batch-studio"
-version = "0.1.3"
+version = "0.1.4"
 description = "Batch-upload PDFs in a folder to Gemini Notebook (NotebookLM), generate per-PDF audio overviews, 30-question quizzes and infographics, rename and download the outputs."
 readme = "README.md"
 requires-python = ">=3.11"

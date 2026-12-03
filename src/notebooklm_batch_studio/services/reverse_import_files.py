@@ -68,7 +68,10 @@ def derive_course_code(title: str, existing_codes: set[str]) -> str:
         Unique course code string.
     """
     ascii_tokens = re.findall(r"[A-Za-z0-9]+", title.upper())
-    base = "".join(ascii_tokens)[:12] or f"NB_{hashlib.sha1(title.encode('utf-8')).hexdigest()[:6].upper()}"
+    base = (
+        "".join(ascii_tokens)[:12]
+        or f"NB_{hashlib.sha1(title.encode('utf-8'), usedforsecurity=False).hexdigest()[:6].upper()}"
+    )
     candidate = base
     idx = 2
     while candidate in existing_codes:

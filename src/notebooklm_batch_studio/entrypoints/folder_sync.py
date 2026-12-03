@@ -21,6 +21,7 @@ from notebooklm_batch_studio.adapters.system_notify import send_notification
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.models import CourseStatus
 from notebooklm_batch_studio.services.background_scheduler import BackgroundScheduler
+from notebooklm_batch_studio.services.data_transfer import retire_old_exports
 from notebooklm_batch_studio.services.db_health import check_database
 from notebooklm_batch_studio.services.lecture_files import LectureFileChecker
 from notebooklm_batch_studio.services.literature.manager import LiteratureManager
@@ -118,6 +119,7 @@ def weekly_db_health(config: AppConfig, send: Sender, session_factory: Any = Non
         """Check integrity, back up, clean old device records, and notify when something is wrong."""
         if session_factory is not None:
             RemoteDeviceRepository(session_factory).purge()
+        retire_old_exports(config)  # full-data exports older than 30 days move to deleted/ (SPEC-036)
         result = check_database(config)
         if not result["ok"]:
             send(

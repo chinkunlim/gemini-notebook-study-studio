@@ -31,6 +31,19 @@ class MaintenancePathsMixin:
         """
         return self.data_dir / "deleted"
 
+    def private_files(self) -> list[Path]:
+        """Files readable by the owner only: the project `.env` and the SQLite database files.
+
+        Returns:
+            Paths (some may not exist).
+        """
+        files = [Path(__file__).resolve().parents[3] / ".env"]
+        url = str(self.database_url)  # type: ignore[attr-defined]
+        if url.startswith("sqlite:///"):
+            db = Path(url.removeprefix("sqlite:///"))
+            files += [db, db.with_name(db.name + "-wal"), db.with_name(db.name + "-shm")]
+        return files
+
     @property
     def exports_dir(self) -> Path:
         """Full data exports written by the web page and MCP (SPEC-036).

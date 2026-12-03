@@ -37,7 +37,9 @@ def _alembic(args: list[str], url: str) -> subprocess.CompletedProcess[str]:
         Finished process.
     """
     env = {**os.environ, "DATABASE_URL": url}
-    return subprocess.run([sys.executable, "-m", "alembic", *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, "-m", "alembic", *args], cwd=ROOT, env=env, capture_output=True, text=True
+    )
 
 
 def _configured_sqlite() -> Path | None:
@@ -79,7 +81,9 @@ def main() -> int:
         if done.returncode:
             print(f"❌ migrations failed on a copy of the configured database:\n{done.stdout}{done.stderr}")
             return 1
-        print(f"✅ migrations apply to a copy of the configured database ({real.name}); the original was not changed")
+        print(
+            f"✅ migrations apply to a copy of the configured database ({real.name}); the original was not changed"
+        )
     return 0
 
 

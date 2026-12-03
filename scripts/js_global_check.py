@@ -40,17 +40,23 @@ def main() -> int:
     if not tsc.exists():
         print("找不到 tsc：請先執行 pnpm install")
         return 1
-    out = subprocess.run([str(tsc), "-p", "jsconfig.all.json"], cwd=ROOT, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [str(tsc), "-p", "jsconfig.all.json"], cwd=ROOT, capture_output=True, text=True
+    ).stdout
     errors = re.findall(r"^(\S+)\(\d+,\d+\): error (TS\d+): (.*)$", out, re.MULTILINE)
     fatal = [e for e in errors if e[1] in FATAL]
     for path, code, msg in fatal:
         print(f"❌ {path}: {code} {msg}")
     others = Counter(code for _, code, _ in errors if code not in FATAL)
     notes = sum(others.values())
-    print(f"{'✅' if not fatal else '❌'} {len(fatal)} missing names / modules / wrong argument counts; "
-          f"{notes} other type notes in untyped scripts ({dict(others.most_common(4))})")
+    print(
+        f"{'✅' if not fatal else '❌'} {len(fatal)} missing names / modules / wrong argument counts; "
+        f"{notes} other type notes in untyped scripts ({dict(others.most_common(4))})"
+    )
     if notes > MAX_OTHER_NOTES:  # SPEC-033 R10: the count may only go down
-        print(f"❌ type notes rose to {notes} (ceiling {MAX_OTHER_NOTES}); type the new code or fix old notes")
+        print(
+            f"❌ type notes rose to {notes} (ceiling {MAX_OTHER_NOTES}); type the new code or fix old notes"
+        )
         return 1
     return 1 if fatal else 0
 

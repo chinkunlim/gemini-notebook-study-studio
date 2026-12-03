@@ -25,7 +25,7 @@ from notebooklm_batch_studio.adapters.fonts.google_fonts import GoogleFontsClien
 from notebooklm_batch_studio.adapters.literature.factory import AdapterLiteratureRuntime
 from notebooklm_batch_studio.adapters.locks import RunLock
 from notebooklm_batch_studio.adapters.note_driver_factory import build_gemini_auth_service
-from notebooklm_batch_studio.adapters.private_dir import secure_tree
+from notebooklm_batch_studio.adapters.private_dir import secure_private_files, secure_tree
 from notebooklm_batch_studio.adapters.system_notify import send_notification
 from notebooklm_batch_studio.config.logging_setup import install_token_redaction, setup_logging
 from notebooklm_batch_studio.config.settings import AppConfig, load_config
@@ -115,6 +115,7 @@ def _build_lifespan(service: BatchStudioService, cfg: AppConfig) -> Callable[[Fa
         """
         scheduler = getattr(_app.state, "note_scheduler", None)
         secure_tree(cfg.notebooklm_home)  # sign-in folder: folders 700, files 600 (SPEC-035 R5)
+        secure_private_files(cfg.data_dir, cfg.private_files())  # .env, database: 600; DATA_DIR: 700
         stop_background = start_background(_app, cfg)  # SPEC-028/029
         if cfg.auto_start_queue:
             logger.info("AUTO_START_QUEUE is on: starting the job queue and the note schedule")

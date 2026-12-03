@@ -96,3 +96,27 @@ def secure_tree(root: Path) -> int:
     if changed:
         logger.info("Restricted %d paths in the sign-in folder to 700/600: %s", changed, root)
     return changed
+
+
+def secure_private_files(data_dir: Path, files: list[Path]) -> int:
+    """Owner-only access for the data folder (700) and secret or personal files (600), SPEC-036 review.
+
+    Args:
+        data_dir: DATA_DIR (only the folder itself; its contents keep their modes).
+        files: Files such as `.env`, `app.db` and its `-wal` / `-shm` companions (missing ones skipped).
+
+    Returns:
+        Number of paths tightened.
+    """
+    changed = 0
+    try:
+        if data_dir.is_dir():
+            changed += _tighten(data_dir, PRIVATE_DIR_MODE)
+        for path in files:
+            if path.is_file() and not path.is_symlink():
+                changed += _tighten(path, PRIVATE_FILE_MODE)
+    except OSError as exc:
+        logger.warning("Could not restrict permissions: %s", exc)
+    if changed:
+        logger.info("Restricted %d private paths to owner-only access", changed)
+    return changed

@@ -116,3 +116,5 @@
 | [ISSUE-097](097-first-run-stuck-loading.md) | 🟢 已根治 (Resolved) | 全新安裝時弱點複習與今日打卡停在「讀取中…」，未登入時主控台有錯誤 | 沒有課程時，弱點複習顯示「讀取錯題中…」、今日打卡顯示「讀取中…」永遠不變；未登入 Gemini Notebook 時額度 API 回 401，主控台出錯，畫面只寫「無法讀取額度」。 | TODO |
 | [ISSUE-098](098-public-copy-shared-data-folder.md) | 🟢 已根治 (Resolved) | 公開版預設資料夾與舊專案相同，clone 在同一層會讀寫舊資料 | 公開版 .env.example 與程式預設 DATA_DIR=../../projects-data/gemini-notebook-study-studio、NOTEBOOKLM_HOME=~/.config/gemini-notebook-study-studio，和私人專案完全一樣。 | TODO |
 | [ISSUE-099](099-first-load-pdfjs-and-unlabeled-inputs.md) | 🟢 已根治 (Resolved) | 首頁一律載入 1.7 MB 的 pdf.js；21 個輸入欄位沒有標籤 | 第一次打開任何頁面就下載 pdf.js 與 worker（首次 3.1 MB）；筆記生成、文獻、問答等 21 個欄位螢幕閱讀器讀不出名稱。 | TODO |
+| [ISSUE-100](100-import-archive-hardening.md) | 🟢 已根治 (Resolved) | 匯入檔可塞入解壓縮炸彈、未列出的項目與惡意資料表名稱 | 匯入先把整個壓縮檔解開才檢查；每個檔案整份讀進記憶體算雜湊；路徑穿越與 symlink 雖被 tarfile 擋下，但以 500 錯誤呈現；匯入資料庫的資料表名稱直接放進 SQL。 | TODO |
+| [ISSUE-101](101-private-file-permissions-and-public-dependabot.md) | 🟢 已根治 (Resolved) | .env、資料庫與資料夾權限過寬；匯出檔會一直累積；公開 repo 的 Dependabot PR 會被下次發布覆蓋 | .env 644、app.db 644、DATA_DIR 755；DATA_DIR/exports 的完整匯出（可能含登入資料）沒有保留期限；公開 repo 出現 Dependabot PR，但每次發布都會用私人 repo 的檔案取代。 | TODO |

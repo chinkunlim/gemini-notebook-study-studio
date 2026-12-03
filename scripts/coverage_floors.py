@@ -59,7 +59,11 @@ def measured() -> dict[str, float]:
     """
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "coverage.json"
-        subprocess.run([sys.executable, "-m", "coverage", "json", "-q", "--fail-under=0", "-o", str(out)], cwd=ROOT, check=True)
+        subprocess.run(
+            [sys.executable, "-m", "coverage", "json", "-q", "--fail-under=0", "-o", str(out)],
+            cwd=ROOT,
+            check=True,
+        )
         files = json.loads(out.read_text(encoding="utf-8"))["files"]
     result = {}
     for name, info in files.items():

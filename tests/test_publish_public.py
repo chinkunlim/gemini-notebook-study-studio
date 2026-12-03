@@ -64,7 +64,13 @@ class PublicCopyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             summary = pp.prepare("HEAD", Path(tmp))
             self.assertEqual(summary["hits"], [])
-            for rel in (".agents/tasks", ".agents/handoff", "CLAUDE.md", "docs/superpowers"):
+            for rel in (
+                ".agents/tasks",
+                ".agents/handoff",
+                "CLAUDE.md",
+                "docs/superpowers",
+                ".github/dependabot.yml",
+            ):
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
             self.assertIn("MIT License", (Path(tmp) / "LICENSE").read_text(encoding="utf-8"))
 

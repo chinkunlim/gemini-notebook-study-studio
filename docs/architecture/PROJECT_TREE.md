@@ -68,10 +68,9 @@ notebooklm-batch-studio/
 │   ├── mcp_config.json                     # [AI 工具] Antigravity 的專案 MCP 設定
 │   └── project.toml                        # [專案設定・各專案自訂] 語言、分層、品質門檻、指令、業務規則
 ├── .github/                                # 【自動化護欄層】CI、PR 範本與 Copilot 入口
-│   ├── workflows/                          # CI/CD 自動化檢查工作流程
-│   │   ├── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
-│   │   └── pages.yml
-│   └── dependabot.yml
+│   └── workflows/                          # CI/CD 自動化檢查工作流程
+│       ├── ci.yml                          # 金鑰掃描、目錄樹檢查、程式審查與離線測試
+│       └── pages.yml
 ├── .vscode/
 │   ├── extensions.json
 │   ├── launch.json
@@ -260,6 +259,8 @@ notebooklm-batch-studio/
 │   │   ├── 097-first-run-stuck-loading.md
 │   │   ├── 098-public-copy-shared-data-folder.md
 │   │   ├── 099-first-load-pdfjs-and-unlabeled-inputs.md
+│   │   ├── 100-import-archive-hardening.md
+│   │   ├── 101-private-file-permissions-and-public-dependabot.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── product/

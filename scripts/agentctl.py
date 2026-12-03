@@ -10,6 +10,7 @@ Usage:
     python3 scripts/agentctl.py status
     python3 scripts/agentctl.py --help
 """
+
 from __future__ import annotations
 
 from pathlib import Path

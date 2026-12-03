@@ -47,6 +47,9 @@ EXCLUDE = (
     ".cursor",
     ".windsurf",
     ".github/copilot-instructions.md",
+    # version-update PRs belong to the private repository: every publish replaces the public files, so a
+    # PR merged there would be overwritten; the public repository keeps Dependabot security alerts
+    ".github/dependabot.yml",
     "CLAUDE.md",
     "GEMINI.md",
     "docs/superpowers",
@@ -63,7 +66,10 @@ BASE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     (r"projects-data/gemini-notebook-study-studio", "projects-data/gemini-notebook-study-studio"),
     (r"\.config/gemini-notebook-study-studio", ".config/gemini-notebook-study-studio"),
     (r"(?m)^# notebooklm-batch-studio$", "# gemini-notebook-study-studio"),
-    (r"git clone https://github.com/chinkunlim/gemini-notebook-study-studio.git && cd gemini-notebook-study-studio", f"git clone https://github.com/{PUBLIC_REPO}.git && cd gemini-notebook-study-studio"),
+    (
+        r"git clone https://github.com/chinkunlim/gemini-notebook-study-studio.git && cd gemini-notebook-study-studio",
+        f"git clone https://github.com/{PUBLIC_REPO}.git && cd gemini-notebook-study-studio",
+    ),
     (re.escape(PRIVATE_SLUG), PUBLIC_REPO),
     (r"chinkunlim\.github\.io/notebooklm-batch-studio", "chinkunlim.github.io/gemini-notebook-study-studio"),
 )

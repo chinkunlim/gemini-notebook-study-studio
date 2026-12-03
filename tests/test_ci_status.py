@@ -12,6 +12,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1]
+DEPENDABOT = ROOT / ".github" / "dependabot.yml"
 _spec = importlib.util.spec_from_file_location("ci_status", ROOT / "scripts" / "ci_status.py")
 assert _spec and _spec.loader
 ci_status = importlib.util.module_from_spec(_spec)
@@ -70,9 +71,10 @@ class BranchScopeTest(unittest.TestCase):
         self.assertTrue(ci_status.still_waiting([{**done, "status": "in_progress"}], "h"))
         self.assertFalse(ci_status.still_waiting([done], "h"))
 
+    @unittest.skipUnless(DEPENDABOT.is_file(), "no dependabot.yml in the public copy")
     def test_dependabot_skips_majors_and_pinned_httpx(self) -> None:
         """Major updates and httpx >= 0.29 (capped by notebooklm-py) are ignored."""
-        cfg = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        cfg = DEPENDABOT.read_text(encoding="utf-8")
         self.assertIn("version-update:semver-major", cfg)
         self.assertIn('dependency-name: "httpx"', cfg)
 

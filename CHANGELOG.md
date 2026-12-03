@@ -5,6 +5,11 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-02
+
+### Fixed
+- fix(security): import checks every archive entry against the manifest before unpacking (no traversal, links, unlisted files or size bombs), hashes in chunks, quotes SQL identifiers and answers 400 for unsafe files; .env and database files 600 and DATA_DIR 700 at server start; exports older than 30 days move to deleted/; the public copy leaves out dependabot.yml (ISSUE-100, ISSUE-101) (by `@claude-code`)
+
 ## [0.1.3] - 2026-12-02
 
 ### Added

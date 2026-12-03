@@ -81,8 +81,57 @@ def preview_import(config: AppConfig, archive: Path, known_revisions: set[str]) 
     }
 
 
+def _check_members(tar: tarfile.TarFile, files: dict[str, Any], free_bytes: int) -> list[tarfile.TarInfo]:
+    """Check every archive entry against the manifest before anything is unpacked.
+
+    Only regular files listed in the manifest, with exactly the listed size, are accepted (plus the
+    manifest itself); links, devices, unlisted names and oversized content are refused. This stops
+    path tricks and decompression bombs before they touch the disk.
+
+    Args:
+        tar: Open archive.
+        files: Manifest file table.
+        free_bytes: Free space where the files will be unpacked.
+
+    Returns:
+        The entries to unpack.
+
+    Raises:
+        InvalidInputError: For an entry that is not a listed regular file of the listed size, or when the
+            content does not fit on the disk.
+    """
+    members = []
+    for member in tar.getmembers():
+        if member.name == "manifest.json" or member.isdir():
+            continue
+        listed = files.get(member.name)
+        if not member.isfile() or listed is None or int(listed.get("size", -1)) != member.size:
+            raise InvalidInputError(f"匯出檔含有不允許的項目：{member.name}")
+        members.append(member)
+    total = sum(m.size for m in members)
+    if total * 2 > free_bytes:  # staged copy + final copy
+        raise InvalidInputError(f"磁碟空間不足：需要約 {total * 2 // 1_000_000} MB")
+    return members
+
+
+def _sha256_file(path: Path) -> str:
+    """SHA-256 of a file, read in chunks (no whole-file loads).
+
+    Args:
+        path: File.
+
+    Returns:
+        Hex digest.
+    """
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _extract_verified(archive: Path, files: dict[str, Any], dest: Path) -> None:
-    """Extract every listed file and check its SHA-256.
+    """Check the entries, unpack the listed files, and compare each SHA-256 with the manifest.
 
     Args:
         archive: Export file.
@@ -90,16 +139,19 @@ def _extract_verified(archive: Path, files: dict[str, Any], dest: Path) -> None:
         dest: Staging folder.
 
     Raises:
-        InvalidInputError: When a file is missing or its content differs from the manifest.
+        InvalidInputError: When an entry is not allowed, a file is missing, or content differs.
     """
-    with tarfile.open(archive, "r:gz") as tar:
-        tar.extractall(dest, filter="data")
+    try:
+        with tarfile.open(archive, "r:gz") as tar:
+            members = _check_members(tar, files, shutil.disk_usage(dest).free)
+            tar.extractall(dest, members=members, filter="data")
+    except (tarfile.TarError, OSError) as exc:
+        raise InvalidInputError(f"匯出檔無法安全解開：{exc}") from exc
     for name, meta in files.items():
         path = dest / name
         if not path.is_file():
             raise InvalidInputError(f"匯出檔缺少檔案：{name}")
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != meta.get("sha256"):
+        if _sha256_file(path) != meta.get("sha256"):
             raise InvalidInputError(f"匯出檔已損壞或被修改：{name}")
 
 
@@ -142,7 +194,7 @@ def _old_prefixes(manifest: dict[str, Any]) -> list[str]:
     variants = {source}
     if source.startswith("/private/"):
         variants.add(source.removeprefix("/private"))
-    elif source.startswith(("/var/", "/tmp/")):
+    elif source.startswith(("/var/", "/tmp/")):  # nosec B108 - text prefixes, no file is created
         variants.add("/private" + source)
     return sorted((v for v in variants if v), key=len, reverse=True)
 
@@ -166,6 +218,18 @@ def rewrite_paths(db: Path, state_dir: Path, old: list[str], new: str) -> int:
     return changed
 
 
+def _ident(name: str) -> str:
+    """Quote an SQL identifier taken from an imported database (doubles embedded quotes).
+
+    Args:
+        name: Table or column name.
+
+    Returns:
+        Safely quoted identifier.
+    """
+    return '"' + str(name).replace('"', '""') + '"'
+
+
 def _rewrite_table(con: sqlite3.Connection, table: str, old: list[str], new: str) -> int:
     """Replace the old prefixes in every text column of one table.
 
@@ -179,9 +243,10 @@ def _rewrite_table(con: sqlite3.Connection, table: str, old: list[str], new: str
         Number of values changed.
     """
     changed = 0
-    cols = [c[1] for c in con.execute(f'PRAGMA table_info("{table}")') if _is_text(c[2])]
-    for col, prefix in ((c, p) for c in cols for p in old):
-        sql = f'UPDATE "{table}" SET "{col}" = replace("{col}", ?, ?) WHERE instr("{col}", ?) > 0'
+    t = _ident(table)
+    cols = [c[1] for c in con.execute(f"PRAGMA table_info({t})") if _is_text(c[2])]  # nosec B608
+    for col, prefix in ((_ident(c), p) for c in cols for p in old):
+        sql = f"UPDATE {t} SET {col} = replace({col}, ?, ?) WHERE instr({col}, ?) > 0"  # nosec B608
         changed += con.execute(sql, (prefix, new, prefix)).rowcount
     return changed
 
@@ -226,7 +291,7 @@ def _count(con: sqlite3.Connection, table: str) -> int:
     Returns:
         Row count.
     """
-    return int(con.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
+    return int(con.execute(f"SELECT COUNT(*) FROM {_ident(table)}").fetchone()[0])  # nosec B608
 
 
 def _check(db: Path) -> dict[str, Any]:

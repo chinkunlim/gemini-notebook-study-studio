@@ -375,3 +375,38 @@ def resolve_candidate(config: AppConfig, path: str, home: Path | None = None) ->
         if row["path"] == wanted:
             return Path(wanted)
     raise InvalidInputError("只能匯入清單中的匯出檔（資料夾 exports、下載項目或桌面）")
+
+
+EXPORT_KEEP_DAYS = 30
+
+
+def retire_old_exports(
+    config: AppConfig, days: int = EXPORT_KEEP_DAYS, now: float | None = None
+) -> list[str]:
+    """Move exports older than `days` from DATA_DIR/exports to deleted/exports (weekly check).
+
+    Exports are full copies of the study data (sometimes with sign-in), so they should not pile up;
+    they are moved, never deleted, and the 90-day clean-up of deleted/ asks before removing them.
+
+    Args:
+        config: Application configuration.
+        days: Age limit.
+        now: Current time as a timestamp (tests pass one).
+
+    Returns:
+        Names of the moved files.
+    """
+    folder = export_folder(config)
+    if not folder.is_dir():
+        return []
+    limit = (now if now is not None else datetime.now(UTC).timestamp()) - days * 86400
+    target = config.deleted_dir / "exports"
+    moved = []
+    for path in sorted(folder.glob(EXPORT_NAME)):
+        if path.stat().st_mtime < limit:
+            target.mkdir(parents=True, exist_ok=True)
+            path.rename(target / path.name)
+            moved.append(path.name)
+    if moved:
+        logger.info("Moved %d old exports to %s", len(moved), target)
+    return moved

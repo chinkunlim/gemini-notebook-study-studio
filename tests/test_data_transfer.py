@@ -184,6 +184,105 @@ class DataTransferTest(unittest.TestCase):
         full_names = set(read_manifest(Path(full["path"]))["files"])
         self.assertTrue(any("gemini_profile" in n for n in full_names))
 
+    def _crafted(
+        self, name: str, info: tarfile.TarInfo, data: bytes | None, listed: dict[str, int] | None
+    ) -> Path:
+        """Copy the real export and add one crafted entry (and optionally list it in the manifest).
+
+        Args:
+            name: Output file name.
+            info: Entry to add.
+            data: Its content.
+            listed: Manifest size to record for it (None = not listed).
+
+        Returns:
+            Crafted archive.
+        """
+        import io
+
+        out = Path(self.tmp.name) / name
+        manifest = read_manifest(self.archive)
+        if listed is not None:
+            manifest["files"][info.name] = {"sha256": "0" * 64, "size": listed["size"]}
+        with tarfile.open(self.archive, "r:gz") as src, tarfile.open(out, "w:gz") as dst:
+            for member in src.getmembers():
+                if member.name != "manifest.json":
+                    dst.addfile(member, src.extractfile(member))
+            dst.addfile(info, io.BytesIO(data) if data is not None else None)
+            raw = json.dumps(manifest).encode()
+            m = tarfile.TarInfo("manifest.json")
+            m.size = len(raw)
+            dst.addfile(m, io.BytesIO(raw))
+        return out
+
+    def test_s2_unsafe_entries_are_refused_before_unpacking(self) -> None:
+        """S2: path traversal, links, unlisted files and size mismatches (bombs) stop the import cleanly."""
+        root = Path(self.tmp.name)
+        traversal = tarfile.TarInfo("data/../../escaped.txt")
+        traversal.size = 3
+        link = tarfile.TarInfo("data/study/link")
+        link.type, link.linkname = tarfile.SYMTYPE, "/etc"
+        unlisted = tarfile.TarInfo("data/study/extra.bin")
+        unlisted.size = 4
+        bomb = tarfile.TarInfo("data/study/bomb.bin")
+        bomb.size = 2_000_000
+        cases = [
+            ("traversal.tar.gz", traversal, b"pwn", None),
+            ("link.tar.gz", link, None, None),
+            ("unlisted.tar.gz", unlisted, b"data", None),
+            ("bomb.tar.gz", bomb, b"\0" * bomb.size, {"size": 10}),
+        ]
+        for i, (name, info, data, listed) in enumerate(cases):
+            target = _config(root / f"new-attack-{i}")
+            with self.assertRaises(InvalidInputError, msg=name):
+                import_all(
+                    target, self._crafted(name, info, data, listed), upgrade_to_head, known_revisions()
+                )
+            self.assertEqual(_rows(target, "SELECT COUNT(*) FROM courses"), [(0,)], name)
+            self.assertFalse((root / "escaped.txt").exists())
+
+    def test_hostile_table_names_cannot_inject_sql(self) -> None:
+        """A table name with quotes and SQL in an imported database is quoted, not executed."""
+        from notebooklm_batch_studio.services.data_import import rewrite_paths
+
+        db = Path(self.tmp.name) / "hostile.db"
+        with sqlite3.connect(db) as con:
+            con.execute("CREATE TABLE keep (v TEXT)")
+            con.execute('CREATE TABLE "x""; DROP TABLE keep; --" (v TEXT)')
+            con.execute('INSERT INTO "x""; DROP TABLE keep; --" VALUES (\'/old/data/f\')')
+        changed = rewrite_paths(db, Path(self.tmp.name) / "no-state", ["/old/data"], "/new/data")
+        with sqlite3.connect(db) as con:
+            self.assertTrue(con.execute("SELECT 1 FROM sqlite_master WHERE name='keep'").fetchone())
+            self.assertEqual(
+                con.execute('SELECT v FROM "x""; DROP TABLE keep; --"').fetchone()[0], "/new/data/f"
+            )
+        self.assertEqual(changed, 1)
+
+    def test_old_exports_move_to_deleted_and_files_are_private(self) -> None:
+        """Old exports (30+ days) move to deleted/exports; secret files and DATA_DIR go owner-only."""
+        import os
+        import time
+
+        from notebooklm_batch_studio.adapters.private_dir import secure_private_files
+        from notebooklm_batch_studio.services.data_transfer import retire_old_exports
+
+        b = _config(Path(self.tmp.name) / "retire")
+        b.exports_dir.mkdir(parents=True)
+        old, new = b.exports_dir / "studio-export-1.tar.gz", b.exports_dir / "studio-export-2.tar.gz"
+        old.write_bytes(b"x")
+        new.write_bytes(b"y")
+        os.utime(old, (time.time() - 40 * 86400,) * 2)
+        self.assertEqual(retire_old_exports(b), ["studio-export-1.tar.gz"])
+        self.assertTrue((b.deleted_dir / "exports" / old.name).is_file())
+        self.assertTrue(new.is_file())
+        env = Path(self.tmp.name) / "retire" / ".env"
+        env.write_text("HTTP_API_TOKEN=x")
+        os.chmod(env, 0o644)
+        os.chmod(b.data_dir, 0o755)
+        secure_private_files(b.data_dir, [env, Path(b.database_url.removeprefix("sqlite:///"))])
+        self.assertEqual(oct(env.stat().st_mode & 0o777), "0o600")
+        self.assertEqual(oct(b.data_dir.stat().st_mode & 0o777), "0o700")
+
     def test_icloud_and_non_exports_are_refused(self) -> None:
         """iCloud destinations and files that are not exports are refused."""
         with self.assertRaises(InvalidInputError):
