@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import logging
 import plistlib
 import shutil
@@ -11,6 +13,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +48,28 @@ class AutostartTest(unittest.TestCase):
             path.write_bytes(plistlib.dumps(autostart.build_plist(Path(tmp), uv="/opt/uv")))
             done = subprocess.run(["plutil", "-lint", str(path)], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_install_prints_configured_http_port(self) -> None:
+        """install() prints the configured HTTP port rather than a hardcoded 8768."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            agent_path = tmp_path / "LaunchAgents" / "local.app.web.plist"
+            plist_data = autostart.build_plist(tmp_path, uv="/opt/uv", log_dir=tmp_path / "logs")
+            buf = io.StringIO()
+            ok = subprocess.CompletedProcess(["launchctl"], 0, "", "")
+            fake_cfg = SimpleNamespace(http_port=8778)
+            with (
+                mock.patch.object(autostart, "AGENT", agent_path),
+                mock.patch.object(autostart, "build_plist", return_value=plist_data),
+                mock.patch.object(autostart, "_launchctl", return_value=ok),
+                mock.patch("notebooklm_batch_studio.config.settings.load_config", return_value=fake_cfg),
+                contextlib.redirect_stdout(buf),
+            ):
+                rc = autostart.install()
+        self.assertEqual(rc, 0)
+        out = buf.getvalue()
+        self.assertIn("http://127.0.0.1:8778/", out)
+        self.assertNotIn("8768", out)
 
 
 if __name__ == "__main__":

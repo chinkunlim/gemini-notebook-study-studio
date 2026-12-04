@@ -1,6 +1,6 @@
 # ADR-025：開發 repo 改私人，公開版為每個版本去識別化後的單一 commit
 
-- **狀態**：Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **狀態**：Superseded by ADR-027 <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **日期**：2026-12-02
 - **Agent**：`claude-code`
 - **任務**：`-`

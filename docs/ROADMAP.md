@@ -4,12 +4,12 @@
 > 不寫真實課程、姓名或帳號。實際的課程細節只記在私人 repo 的任務卡。
 > Agent 開工時先讀這份；使用者問「還有什麼要做」時，連同「待你測試」一起提醒。
 
-最後更新：2026-12-03（v0.1.4）
+最後更新：2026-12-05（v0.1.5）
 
 ## 1. 發版門檻
 
 - **v0.2** 要等第 3 節的 #12、#13、#15 通過（和真實產出有關的使用者測試）。在那之前只發 v0.1.x 修補版。
-- 發版：`python3 scripts/agentctl.py finish --tag --bump patch`；公開版用 `uv run python scripts/publish_public.py vX.Y.Z`（只在私人開發 repo 執行）。
+- 發版：執行 `python3 scripts/agentctl.py finish --tag --bump patch`，經使用者同意後推送 `main` 與標籤（`git push origin main --follow-tags`），再用 `python3 scripts/release_tag.py notes vX.Y.Z > notes.md && gh release create vX.Y.Z --notes-file notes.md` 建立 GitHub Release（詳見 ADR-027）。
 
 ## 2. 暫停中的功能（使用者決定，等使用者說要做再開始）
 

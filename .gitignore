@@ -11,6 +11,11 @@ service-account*.json
 
 # === Per-machine generated files (rebuilt by `agentctl doctor --fix` / `agentctl sync`) ===
 .claude/skills
+.cursor/
+.windsurf/
+.github/copilot-instructions.md
+CLAUDE.md
+GEMINI.md
 .agents/cache/
 .skills-cache/
 

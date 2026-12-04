@@ -90,8 +90,11 @@ def install() -> int:
     if done.returncode != 0:
         print(f"❌ 載入失敗：{done.stderr.strip()}")
         return 1
+    from notebooklm_batch_studio.config.settings import load_config
+
+    port = load_config().http_port
     print(f"✅ 已設定登入時自動啟動：{AGENT}")
-    print("   網頁：http://127.0.0.1:8768/（關閉自動啟動：python3 scripts/autostart.py uninstall）")
+    print(f"   網頁：http://127.0.0.1:{port}/（關閉自動啟動：python3 scripts/autostart.py uninstall）")
     return 0
 
 

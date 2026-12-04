@@ -5,6 +5,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+### Chore
+- chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
+
 ## [0.1.5] - 2026-12-03
 
 ### Changed

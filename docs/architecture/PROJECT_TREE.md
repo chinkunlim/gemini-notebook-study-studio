@@ -144,6 +144,7 @@ notebooklm-batch-studio/
 │   │   ├── 024-test-isolation-guard-and-release-updates.md
 │   │   ├── 025-private-dev-repo-public-release-copy.md
 │   │   ├── 026-full-data-export-import.md
+│   │   ├── 027-develop-in-public-repo.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
