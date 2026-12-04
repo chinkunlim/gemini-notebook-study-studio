@@ -52,7 +52,7 @@
 - **測試不碰真實資料、登入與網路（ADR-024）**：測試一律用 `uv run python -m unittest discover -s tests -t . -b`（`-t .` 讓 `tests/__init__.py` 守衛先載入）。守衛把 `DATA_DIR`、`NOTEBOOKLM_HOME` 指向暫存資料夾、不讀專案 `.env`、擋掉非本機連線；需要外部服務的測試一律用 fake（`tests/dummy_client.py`），不要設 `NBS_ALLOW_NETWORK=1` 送進 CI。
 - **發版與 GitHub Release（SPEC-034 R4）**：`agentctl finish --tag` 後，經使用者同意推送 commit 與標籤，再用 `python3 scripts/release_tag.py notes vX.Y.Z > notes.md && gh release create vX.Y.Z --notes-file notes.md` 建立 Release 頁面。`scripts/update.sh` 預設更新到最新標籤，所以標籤推上去使用者才會拿到。
 - **資料庫還原一律用 `db-restore`（ISSUE-095）**：不要用複製檔案的方式取代 `app.db`（WAL 會蓋回）；`db-restore` 用 SQLite backup API 並先保留目前的資料庫。
-- **私人開發、公開發布（ADR-025）**：`notebooklm-batch-studio` 是私人 repo；公開版 `gemini-notebook-study-studio` 只由 `uv run python scripts/publish_public.py vX.Y.Z` 發布（發版、推送私人 repo 後執行，會先 `--dry-run` 等級的掃描與完整測試）。範例、測試與文件不要用真實姓名、信箱或真實課程；必須提到時，把字樣加進 `publish_public.py` 的替換與禁用清單。
+- **公開開發與去識別化（ADR-027，取代 ADR-025）**：自 v0.1.5 起開發與發版直接在公開 repo `gemini-notebook-study-studio` 進行，私人 repo 已封存。範例、測試與文件一律維持去識別化，禁止寫入真實姓名、信箱或真實課程。
 - **第一次使用要能用（SPEC-035）**：新功能要在空白安裝（沒有課程、未登入）下也顯示說明而不是「讀取中…」；`tests/e2e/test_first_run_e2e.py` 會擋。
 - **資料搬移（ADR-026）**：新增存了檔案路徑的資料表欄位時，路徑一律放在 `DATA_DIR` 底下，匯入才會自動改寫；新增 `DATA_DIR` 下的資料夾時，判斷是否加入 `services/data_transfer.py` 的匯出清單（`CORE_FOLDERS`），並更新 `tests/test_data_transfer.py`。
 - **網頁腳本載入**：大型函式庫（pdf.js 等）用到時才 `import()`，不要在模組頂端靜態載入；`tests/e2e/test_study_flow_e2e.py` 會檢查首頁沒有載入 pdf.js。

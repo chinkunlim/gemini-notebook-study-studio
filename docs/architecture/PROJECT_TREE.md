@@ -355,7 +355,6 @@ notebooklm-batch-studio/
 │   ├── isolated_server.py
 │   ├── js_global_check.py
 │   ├── launch_app.sh
-│   ├── publish_public.py
 │   ├── release_tag.py
 │   ├── rollback_drill.py
 │   ├── spec_trace.py
@@ -1128,7 +1127,7 @@ notebooklm-batch-studio/
 │   ├── test_port_check.py
 │   ├── test_preferences.py
 │   ├── test_private_tree.py
-│   ├── test_publish_public.py
+│   ├── test_public_repo_hygiene.py
 │   ├── test_qa_drawer_focus.py
 │   ├── test_qa_notes_api.py
 │   ├── test_qa_notes_db.py

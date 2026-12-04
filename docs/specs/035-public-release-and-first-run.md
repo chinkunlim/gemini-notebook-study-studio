@@ -38,8 +38,8 @@
 - [x] **S2** Given 全新安裝（無課程、未登入），When 打開每個頁面，Then 沒有「讀取中…」殘留、主控台沒有錯誤，額度區顯示登入提示。
 - [x] **S3** Given 登入資料夾有 755 資料夾與 644 檔案，When 修正權限，Then 全部變成 700／600。
 - [x] **S4** Given README，Then 頁面數與工作台項目數和程式一致。
-- [x] **S5** Given 匯出的公開版，Then 掃描不到禁用字樣，排除的路徑不存在，且有 LICENSE。
-- [x] **S6** Given 匯出的公開版，Then 在匯出目錄執行完整測試通過。
+- [x] ~~S5~~（由 ADR-027 取代：開發已搬至公開 repo，已移除 `scripts/publish_public.py`）
+- [x] ~~S6~~（由 ADR-027 取代：開發已搬至公開 repo，直接在公開 repo 執行完整測試）
 - [x] **S7** Given 公開 repo 的 workflow，Then 有建置並部署示範頁的 Pages 工作。
 
 ## 6. 未決問題
