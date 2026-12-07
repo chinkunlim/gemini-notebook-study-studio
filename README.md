@@ -276,6 +276,12 @@ python3 scripts/agentctl.py check
 uv run python -m unittest discover -s tests -t . -b -v
 ```
 
+改程式時的快速檢查（跳過 `tests/e2e` 瀏覽器測試，約一半時間；commit 前仍要跑上面的完整測試）：
+
+```bash
+uv run python scripts/test_fast.py
+```
+
 其他檢查（SPEC-031）：
 
 ```bash

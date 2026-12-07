@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "notebooklm_batch_studio"
-MAX_MIXINS = 29
+MAX_MIXINS = 20
 MAX_SERVICE_BROAD_EXCEPTS = 34
 
 

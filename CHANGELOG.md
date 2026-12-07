@@ -8,6 +8,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
 - chore: remove unused publish_public script and update spec checks (by `@antigravity`)
+- chore: act on audit follow-ups (mixin ceiling, quick tests, Pages retry, superseded scenarios) (by `@claude-code`)
 
 ## [0.1.5] - 2026-12-03
 

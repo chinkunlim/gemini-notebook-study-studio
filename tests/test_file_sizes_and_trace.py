@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -54,6 +55,59 @@ class SpecTraceTest(unittest.TestCase):
         statuses = spec_trace.spec_status(ROOT / "docs" / "specs")
         self.assertEqual(statuses[24], "Draft")
         self.assertEqual(statuses[25], "Implemented")
+
+
+def _load_spec_trace():  # type: ignore[no-untyped-def]
+    """Import scripts/spec_trace.py as a module.
+
+    Returns:
+        The spec_trace module.
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import spec_trace
+    finally:
+        sys.path.pop(0)
+    return spec_trace
+
+
+class SupersededScenarioTest(unittest.TestCase):
+    """Retired scenarios are read from a marker, not hidden from the regex."""
+
+    SPEC = (
+        "# SPEC-099\n\n## 5. 驗收標準\n\n"
+        "- [x] **S1** Given a, Then b.\n"
+        "- [x] **S2** [Superseded by ADR-027] Given c, Then d.\n"
+        "- [x] ~~S3~~（由 ADR-026 取代）\n"
+        "- [x] **S4** Given e, Then f.\n"
+    )
+
+    def _spec_dir(self, tmp: str) -> Path:
+        """Write one sample spec into a temporary folder.
+
+        Args:
+            tmp: Temporary folder.
+
+        Returns:
+            The folder holding the spec.
+        """
+        folder = Path(tmp)
+        (folder / "099-sample.md").write_text(self.SPEC, encoding="utf-8")
+        return folder
+
+    def test_superseded_scenarios_are_not_required(self) -> None:
+        """A `[Superseded by ADR-NNN]` or struck-through id is left out of the required list."""
+        trace = _load_spec_trace()
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(trace.spec_scenarios(self._spec_dir(tmp)), {99: ["S1", "S4"]})
+
+    def test_superseded_scenarios_name_the_replacing_adr(self) -> None:
+        """Each retired id is reported with the ADR that replaced it."""
+        trace = _load_spec_trace()
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(
+                trace.spec_retired(self._spec_dir(tmp)), {99: {"S2": "ADR-027", "S3": "ADR-026"}}
+            )
 
 
 if __name__ == "__main__":

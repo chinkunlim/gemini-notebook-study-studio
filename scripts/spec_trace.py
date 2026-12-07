@@ -7,6 +7,10 @@ scenario when a test file (Python under tests/, or tests/js/*.mjs) mentions the 
 an Implemented spec before SPEC-030 must be referenced by at least one test (spec level, SPEC-032
 R28). Draft and Approved specs are reported only.
 
+A scenario replaced by a later decision is retired, not deleted: mark its line `**S5** [Superseded by
+ADR-027] ...` (or the older `~~S5~~（由 ADR-027 取代）`). Retired ids are not required to have tests and
+are listed with the ADR that replaced them.
+
 Usage:
     uv run python scripts/spec_trace.py          # report, exit 1 when an enforced spec has a gap
     uv run python scripts/spec_trace.py --all    # also list covered scenarios
@@ -27,6 +31,46 @@ ENFORCED_FROM = 30
 SCENARIO = re.compile(r"\*\*(S\d+)\*\*")
 SPEC_FILE = re.compile(r"^(\d{3})-.+\.md$")
 STATUS = re.compile(r"\*\*狀態\*\*：\s*([A-Za-z]+)")
+STRUCK = re.compile(r"~~(S\d+)~~")
+RETIRED_MARK = re.compile(r"\[Superseded\b|取代")
+ADR_REF = re.compile(r"ADR-\d{3}")
+
+
+def _retired_in(text: str) -> dict[str, str]:
+    """Retired scenario ids in one spec's text.
+
+    Args:
+        text: Spec Markdown.
+
+    Returns:
+        Scenario id -> replacing ADR (`ADR-027`; empty when the line names none).
+    """
+    out: dict[str, str] = {}
+    for line in text.splitlines():
+        struck = STRUCK.search(line)
+        bold = SCENARIO.search(line)
+        sid = struck.group(1) if struck else bold.group(1) if bold and RETIRED_MARK.search(line) else None
+        if sid:
+            adr = ADR_REF.search(line)
+            out[sid] = adr.group(0) if adr else ""
+    return out
+
+
+def spec_retired(spec_dir: Path) -> dict[int, dict[str, str]]:
+    """Retired scenarios per spec number.
+
+    Args:
+        spec_dir: docs/specs.
+
+    Returns:
+        Spec number -> {scenario id -> replacing ADR}; specs without retired ids are left out.
+    """
+    out: dict[int, dict[str, str]] = {}
+    for path in sorted(spec_dir.glob("*.md")):
+        m = SPEC_FILE.match(path.name)
+        if m and (retired := _retired_in(path.read_text(encoding="utf-8"))):
+            out[int(m.group(1))] = retired
+    return out
 
 
 def spec_scenarios(spec_dir: Path) -> dict[int, list[str]]:
@@ -36,14 +80,16 @@ def spec_scenarios(spec_dir: Path) -> dict[int, list[str]]:
         spec_dir: docs/specs.
 
     Returns:
-        Spec number -> scenario ids in order (specs without ids are left out).
+        Spec number -> required scenario ids in order (retired ids and specs without ids are left out).
     """
     out: dict[int, list[str]] = {}
     for path in sorted(spec_dir.glob("*.md")):
         m = SPEC_FILE.match(path.name)
         if not m:
             continue
-        ids = list(dict.fromkeys(SCENARIO.findall(path.read_text(encoding="utf-8"))))
+        text = path.read_text(encoding="utf-8")
+        retired = _retired_in(text)
+        ids = [s for s in dict.fromkeys(SCENARIO.findall(text)) if s not in retired]
         if ids:
             out[int(m.group(1))] = ids
     return out
@@ -125,6 +171,20 @@ def covered(tests_dir: Path, number: int, ids: list[str]) -> dict[str, list[str]
     return hits
 
 
+def _retired_note(retired: dict[str, str]) -> str:
+    """Suffix listing a spec's retired scenarios for the report line.
+
+    Args:
+        retired: Scenario id -> replacing ADR.
+
+    Returns:
+        `; retired S5 (ADR-027), ...` or an empty string.
+    """
+    if not retired:
+        return ""
+    return "; retired " + ", ".join(f"{s} ({adr or 'no ADR named'})" for s, adr in retired.items())
+
+
 def main() -> int:
     """Print the trace and fail when an enforced spec has an uncovered scenario.
 
@@ -135,6 +195,7 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="also list covered scenarios")
     args = parser.parse_args()
     gaps = 0
+    retired = spec_retired(ROOT / "docs" / "specs")
     for number, ids in spec_scenarios(ROOT / "docs" / "specs").items():
         hits = covered(ROOT / "tests", number, ids)
         missing = [s for s in ids if not hits[s]]
@@ -146,6 +207,7 @@ def main() -> int:
             print(
                 f"{mark} SPEC-{number:03d}: {len(ids) - len(missing)}/{len(ids)} scenarios have tests"
                 + (f"; missing {', '.join(missing)}" if missing else "")
+                + _retired_note(retired.get(number, {}))
             )
         else:
             refs = len(referencing_tests(ROOT / "tests", number))
