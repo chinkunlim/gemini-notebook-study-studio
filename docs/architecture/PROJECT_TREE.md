@@ -514,6 +514,8 @@ notebooklm-batch-studio/
 │       │   │   └── textbooks.py
 │       │   ├── static/
 │       │   │   ├── types/
+│       │   │   │   ├── strict/
+│       │   │   │   │   └── script-lets.d.ts
 │       │   │   │   ├── api.d.ts
 │       │   │   │   ├── globals.d.ts
 │       │   │   │   └── pdfjs.d.ts

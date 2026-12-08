@@ -33,10 +33,8 @@ declare function closeUsageModal(): void;
 declare function closeNamingModal(): void;
 declare function closePromptModal(): void;
 declare function closeCopyOptionsModal(): void;
-declare var pickedFolders: Array<any>;
 // Study/navigation helpers defined across studio.js, studio-nav.js, studio-shell.js, studio-bench.js,
 // studio-batch.js, studio-today.js, studio-learning.js, studio-study-panels.js, studio-prefs.js, studio-record.js.
-declare var currentPlan: any;
 declare function go(view: string): void;
 declare function fetchCourses(): Promise<void>;
 declare function renderCoursePicker(): void;

@@ -15,6 +15,7 @@
   },
   "files": [
     "src/notebooklm_batch_studio/entrypoints/static/types/globals.d.ts",
+    "src/notebooklm_batch_studio/entrypoints/static/types/strict/script-lets.d.ts",
     "src/notebooklm_batch_studio/entrypoints/static/studio-core.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-app.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-notes-tab.js",
