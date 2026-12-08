@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-course-detail.js — one course on 批次排程: its detail panel and actions (pause, clear preferences, delete, regenerate an artifact) (split from studio-batch.js, SPEC-030 R8). */
 
 /**
@@ -40,9 +41,9 @@ function courseActionsHtml(code, paused, status = 'active') {
  */
 async function viewCourseDetail(code, silent = false) {
   activeCourseCode = code;
-  const content = document.getElementById('detailContent');
-  document.getElementById('courseDetailSection').style.display = 'block';
-  document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.toggle('on', b.dataset.code === code));
+  const content = /** @type {HTMLElement} */ (document.getElementById('detailContent'));
+  /** @type {HTMLElement} */ (document.getElementById('courseDetailSection')).style.display = 'block';
+  document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.code === code));
   if (!silent) {
     content.innerHTML = '<p class="loading-line">載入中…</p>';
     loadCourseOptions(code);
@@ -53,22 +54,22 @@ async function viewCourseDetail(code, silent = false) {
   try {
     const res = await fetch(`/api/courses/${code}`);
     const data = await res.json();
-    document.getElementById('detailTitle').textContent = `${data.name || code}（${code}）`;
+    /** @type {HTMLElement} */ (document.getElementById('detailTitle')).textContent = `${data.name || code}（${code}）`;
     // Keep the groups the user opened or closed when the page refreshes itself.
-    const openState = new Map([...content.querySelectorAll('details.job-group')].map(d => [d.querySelector('summary span').textContent, d.open]));
+    const openState = new Map([...content.querySelectorAll('details.job-group')].map(d => [d.querySelector('summary span')?.textContent || '', /** @type {HTMLDetailsElement} */ (d).open]));
     content.innerHTML = renderStatusBar(data.jobs || [], data.paused, code) + jobGroupsHtml(data, code);
     if (silent) {
       content.querySelectorAll('details.job-group').forEach(d => {
-        const key = d.querySelector('summary span').textContent;
-        if (openState.has(key)) d.open = openState.get(key);
+        const key = d.querySelector('summary span')?.textContent || '';
+        if (openState.has(key)) /** @type {HTMLDetailsElement} */ (d).open = Boolean(openState.get(key));
       });
       if (typeof loadCourseSources === 'function') loadCourseSources(code);
       if (typeof loadCourseRemoteArtifacts === 'function') loadCourseRemoteArtifacts(code);
     }
-    document.getElementById('detailCourseActions').innerHTML = courseActionsHtml(code, data.paused, data.status);
+    /** @type {HTMLElement} */ (document.getElementById('detailCourseActions')).innerHTML = courseActionsHtml(code, data.paused, data.status);
     renderActiveJobs(data.jobs || [], code);
   } catch (e) {
-    content.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml(e.message)}</p>`;
+    content.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml(e instanceof Error ? e.message : String(e))}</p>`;
   }
 }
 
@@ -86,7 +87,7 @@ async function setCoursePaused(code, paused) {
     await viewCourseDetail(code, true);
     await fetchCourses();
   } catch (e) {
-    showToast('操作失敗：' + e.message, 'error');
+    showToast('操作失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -133,7 +134,7 @@ async function deleteCourse(code) {
     await fetchCourses();
     await initStudyPortal();
   } catch (e) {
-    showToast('刪除失敗：' + e.message, 'error');
+    showToast('刪除失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -159,6 +160,6 @@ async function regenerateArtifact(code, lectureNo, artifactType, opts) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('重新生成失敗：' + e.message, 'error');
+    showToast('重新生成失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }

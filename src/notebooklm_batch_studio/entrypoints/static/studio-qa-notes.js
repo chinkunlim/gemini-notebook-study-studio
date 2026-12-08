@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-qa-notes.js — turn the ⌘J drawer conversation into QA notes: save one answer, summarize the conversation, collect explanations, open the notes tab, chat style (split from studio-qa-drawer.js, SPEC-030 R8). */
 
 /**
@@ -9,7 +10,7 @@ async function saveSingleQaMessage(idx) {
   const msg = qaState.messages[idx];
   if (!msg || typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return;
   const title = (msg.question || '探索提問筆記').slice(0, 40);
-  const memo = (document.getElementById('qaQuickMemoInput')?.value || '').trim();
+  const memo = (/** @type {HTMLInputElement | null} */ (document.getElementById('qaQuickMemoInput'))?.value || '').trim();
   const body = msg.question ? `## 問題\n${msg.question}\n\n## 解答\n${msg.text}` : msg.text;
   await persistQaNote({
     title,
@@ -30,7 +31,7 @@ async function summarizeQaConversation() {
     showToast('請先至少提問一輪再整理精華', 'info', 2200);
     return;
   }
-  const btn = document.getElementById('qaSummarizeBtn');
+  const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('qaSummarizeBtn'));
   if (btn) btn.disabled = true;
   try {
     const res = await fetch(`/api/courses/${currentStudyCourse.code}/qa/summarize`, {
@@ -44,7 +45,7 @@ async function summarizeQaConversation() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
-    const memo = (document.getElementById('qaQuickMemoInput')?.value || '').trim();
+    const memo = (/** @type {HTMLInputElement | null} */ (document.getElementById('qaQuickMemoInput'))?.value || '').trim();
     await persistQaNote({
       title: data.title || '對話精華筆記',
       content_markdown: data.markdown || '',
@@ -54,7 +55,7 @@ async function summarizeQaConversation() {
       personal_memo: memo,
     });
   } catch (err) {
-    showToast(`整理精華失敗：${err.message}`, 'error');
+    showToast(`整理精華失敗：${err instanceof Error ? err.message : String(err)}`, 'error');
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -79,7 +80,7 @@ async function persistQaNote(payload) {
     if (typeof loadCourseNotes === 'function') loadCourseNotes();
     return data;
   } catch (err) {
-    showToast(`儲存筆記失敗：${err.message}`, 'error');
+    showToast(`儲存筆記失敗：${err instanceof Error ? err.message : String(err)}`, 'error');
     return null;
   }
 }
@@ -94,7 +95,7 @@ async function collectExplanationAsNote(btn) {
   if (!box) return;
   const card = box.closest('.q-card, #mistakeDetail') || box.parentElement;
   const qTitle = card?.querySelector('.q-title')?.textContent?.trim() || '測驗詳解筆記';
-  const clone = box.cloneNode(true);
+  const clone = /** @type {HTMLElement} */ (box.cloneNode(true));
   clone.querySelector('.explain-head')?.remove();
   const explainText = (clone.innerText || clone.textContent || '').trim();
   const lec = typeof activeStudyLectureNo !== 'undefined' ? activeStudyLectureNo : null;
@@ -118,7 +119,7 @@ function expandQaToStudioTab() {
   if (typeof setChoice === 'function') setChoice('studioPane', 'study', false);
   const pane = document.getElementById('paneStudy');
   if (pane && pane.dataset.layout === 'split' && pane.classList.contains('side-collapsed')) {
-    pane.querySelector(':scope > .col-resizer .col-toggle')?.click();
+    /** @type {HTMLElement | null} */ (pane.querySelector(':scope > .col-resizer .col-toggle'))?.click();
   }
   if (typeof selectTool === 'function') selectTool('qa_notes');
   if (pane && pane.dataset.layout !== 'split') {
@@ -132,9 +133,9 @@ function expandQaToStudioTab() {
  */
 async function configureQaChatStyle() {
   if (typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return;
-  const goal = document.getElementById('qaChatGoalSelect')?.value || 'default';
-  const responseLength = document.getElementById('qaChatLenSelect')?.value || 'default';
-  const customEl = document.getElementById('qaChatCustomPrompt');
+  const goal = /** @type {HTMLSelectElement | null} */ (document.getElementById('qaChatGoalSelect'))?.value || 'default';
+  const responseLength = /** @type {HTMLSelectElement | null} */ (document.getElementById('qaChatLenSelect'))?.value || 'default';
+  const customEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('qaChatCustomPrompt'));
   if (customEl) customEl.style.display = goal === 'custom' ? '' : 'none';
   const customPrompt = goal === 'custom' && customEl ? customEl.value.trim() : null;
   if (goal === 'custom' && !customPrompt) { customEl?.focus(); return; }
@@ -147,6 +148,6 @@ async function configureQaChatStyle() {
     if (!res.ok) throw new Error(res.statusText);
     showToast('已套用對話角色與篇幅設定', 'success', 1800);
   } catch (err) {
-    showToast(`套用設定失敗：${err.message}`, 'error');
+    showToast(`套用設定失敗：${err instanceof Error ? err.message : String(err)}`, 'error');
   }
 }

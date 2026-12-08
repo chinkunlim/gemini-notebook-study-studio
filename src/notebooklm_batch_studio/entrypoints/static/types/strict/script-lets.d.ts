@@ -8,3 +8,6 @@ declare const TAB_NAMES: Record<string, string>;  // studio-learning.js
 declare var deck: Array<any>;  // studio-bench.js
 declare var deckIdx: number;  // studio-bench.js
 declare function fmt(seconds: number): string;  // studio-player.js (const)
+declare var copyOptionsSourceCode: string | null;  // studio-settings.js (let)
+declare var layoutGuidesHooked: boolean;  // studio-cram.js (let)
+declare const qaState: { messages: Array<any>; conversationId: string | null; [key: string]: any };  // studio-qa-drawer.js

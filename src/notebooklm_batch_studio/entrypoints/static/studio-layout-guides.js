@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-layout-guides.js — layout guide overlay for checking the page layout: draw labelled boxes, highlight and copy an element's path (split from studio-cram.js, SPEC-030 R8). */
 
 /**
@@ -45,7 +46,9 @@ function renderLayoutGuides() {
   }
   const sel = '.dock,.topbar,.subbar,.resizable,.col,.gutter,.card,#cramPanel,.seg,.study-lec-switch,.reader-bar,.split-stage-head,.panel-head,.reader-layout,#keyPointList,#readerPages,#splitStage,#reportContentContainer,.report-frame,#quizContainer,#quizPager,#quizActionBar,#flashcardsViewerContainer,#tutorContainer,#qaNotesContainer,.empty-state,button,select,input,.tile,.dock-btn';
   const els = [...document.querySelectorAll(sel)].filter(isGuideElementVisible);
+  /** @type {Record<string, string>} */
   const colors = { button: '#db2777', select: '#9333ea', input: '#9333ea', aside: '#2563eb', header: '#e11d48', article: '#0284c7' };
+  /** @type {Array<{x: number, y: number}>} */
   const placed = [];
   layer.innerHTML = els.map(el => {
     const r = el.getBoundingClientRect();
@@ -115,8 +118,9 @@ function copyGuideLabelAt(e) {
   const app = document.getElementById('app');
   const layer = document.getElementById('layoutGuideLayer');
   if (!app?.classList.contains('layout-guides') || !layer) return;
-  if (e.target.closest('#layoutGuideHud, #btnLayoutGuides')) return;
-  const hits = [...layer.querySelectorAll('.lg-box')].filter(box => {
+  const target = /** @type {Element | null} */ (e.target);
+  if (target?.closest('#layoutGuideHud, #btnLayoutGuides')) return;
+  const hits = [...layer.querySelectorAll('.lg-box')].map(b => /** @type {HTMLElement} */ (b)).filter(box => {
     const r = box.getBoundingClientRect();
     return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   });

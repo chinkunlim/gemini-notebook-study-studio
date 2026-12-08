@@ -85,6 +85,16 @@ declare function courseApi(path: string): string;
 declare function lecLabel(no: number | null): string;
 declare function openAddModal(): void;
 declare function renderQuizQuestions(quiz: Record<string, any>, variant: string): void;
+// Layout / QA / course detail helpers defined in studio-layout-tune.js, studio-qa-drawer.js, studio-nav.js, studio-bench.js, studio-settings.js, studio-sources.js, studio-remote-artifacts.js.
+declare function guideFullPathFor(el: Element): string;
+declare function guideViewportBucket(): string;
+declare function selectedQaLectureNo(): number | null;
+declare function showView(view: string): void;
+declare function selectTool(id: string): void;
+declare function loadCourseOptions(code: string): Promise<void>;
+declare function loadArtifactSelection(code: string): Promise<void>;
+declare function loadCourseSources(code: string): Promise<void>;
+declare function loadCourseRemoteArtifacts(code: string): Promise<void>;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;
