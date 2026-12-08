@@ -54,6 +54,11 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-media-session.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-offline.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-remote-devices.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio-data-transfer.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio-data-transfer.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-literature-rows.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-layout-tune.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-focus.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-wizard.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-quiz.js"
   ]
 }

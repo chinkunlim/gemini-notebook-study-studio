@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Row rendering, archive menu, and sort/filter helpers for the Literature Collection table (SPEC-012).
  * Split out of studio-literature.js; functions are pure and take the view state they need as
@@ -6,7 +7,7 @@
 (function () {
   'use strict';
 
-  const { statusBadgeClass, shortStatusLabel, escapeHtml, getSelectVal, renderExpandRowHtml, caretSvg } = window.LitUi;
+  const { statusBadgeClass, shortStatusLabel, escapeHtml, getSelectVal, renderExpandRowHtml, caretSvg } = window.LitUi || {};
   const CATEGORIES = ['01 Materials', '02 Handouts', '03 Notes', '04 Homework', '05 Assignments'];
   /**
    * Return configured study categories when loaded from `/api/study/layout`.
@@ -18,7 +19,7 @@
 
   /**
    * Build custom `.lit-select-opt` buttons for the available courses.
-   * @param {Array<object>} courses Cached course list.
+   * @param {Array<Record<string, any>>} courses Cached course list.
    * @param {string} selectedCode Currently selected course code.
    * @param {string} emptyLabel Label for the empty option.
    * @returns {string} HTML options string.
@@ -34,16 +35,17 @@
 
   /**
    * Render the inline archive popover menu inside the `歸檔位置` cell when open.
-   * @param {object} item Serialized literature item.
-   * @param {object} st View state (`openArchiveKey`, `courses`).
+   * @param {Record<string, any>} item Serialized literature item.
+   * @param {Record<string, any>} st View state (`openArchiveKey`, `courses`).
    * @returns {string} HTML markup for the archive menu, or empty string.
    */
   function renderArchiveMenu(item, st) {
     if (st.openArchiveKey !== item.key) return '';
     const defCourse = item.course_code || getSelectVal('litCourseSelectWrap') || '';
     const defCat = item.target_category || getSelectVal('litCategorySelectWrap') || '01 Materials';
-    const defSub = item.target_subfolder || document.getElementById('litSubfolderInput')?.value || 'Literature_Review';
-    const courseObj = st.courses.find(c => c.code === defCourse);
+    const subInput = /** @type {HTMLInputElement | null} */ (document.getElementById('litSubfolderInput'));
+    const defSub = item.target_subfolder || subInput?.value || 'Literature_Review';
+    const courseObj = st.courses.find((/** @type {Record<string, any>} */ c) => c.code === defCourse);
     const courseLabel = courseObj ? `${courseObj.term ? `[${courseObj.term}] ` : ''}${courseObj.name} (${courseObj.code})` : '請選擇科目…';
     const catOpts = getCategories().map(c => `<button type="button" class="lit-select-opt${c === defCat ? ' on' : ''}" data-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
     const key = escapeHtml(item.key);
@@ -67,8 +69,8 @@
 
   /**
    * Render the right-hand `歸檔位置` cell with inline archive/re-archive controls.
-   * @param {object} item Serialized literature item.
-   * @param {object} st View state (`openArchiveKey`, `courses`).
+   * @param {Record<string, any>} item Serialized literature item.
+   * @param {Record<string, any>} st View state (`openArchiveKey`, `courses`).
    * @returns {string} HTML `<td>` content.
    */
   function renderTargetCell(item, st) {
@@ -93,8 +95,8 @@
 
   /**
    * Render the action buttons (PDF, Review, refresh, retry, re-identify, delete) of one row.
-   * @param {object} item Serialized literature item.
-   * @param {object} st View state (`expandedPdfKey`, `expandedReviewKey`).
+   * @param {Record<string, any>} item Serialized literature item.
+   * @param {Record<string, any>} st View state (`expandedPdfKey`, `expandedReviewKey`).
    * @returns {string} HTML for the `.lit-actions` box.
    */
   function renderRowActions(item, st) {
@@ -119,8 +121,8 @@
 
   /**
    * Render one table row (plus optional expanded PDF / Review row) for a tracked literature item.
-   * @param {object} item Serialized literature item.
-   * @param {object} st View state (`selectedKeys`, `expandedPdfKey`, `expandedReviewKey`, `openArchiveKey`, `courses`).
+   * @param {Record<string, any>} item Serialized literature item.
+   * @param {Record<string, any>} st View state (`selectedKeys`, `expandedPdfKey`, `expandedReviewKey`, `openArchiveKey`, `courses`).
    * @returns {string} HTML `<tr>` markup.
    */
   function renderItemRow(item, st) {
@@ -148,8 +150,8 @@
 
   /**
    * Compare two items by one column key.
-   * @param {object} a First item.
-   * @param {object} b Second item.
+   * @param {Record<string, any>} a First item.
+   * @param {Record<string, any>} b Second item.
    * @param {string} col Column key (`seq` | `status` | `apa` | `target`).
    * @returns {number} Comparison result.
    */
@@ -162,9 +164,9 @@
 
   /**
    * Sort visible literature items using multi-condition sort rules.
-   * @param {Array<object>} items Literature items with `_seq` assigned.
-   * @param {Array<object>} sortRules Ordered `{col, dir}` rules.
-   * @returns {Array<object>} Sorted copy.
+   * @param {Array<Record<string, any>>} items Literature items with `_seq` assigned.
+   * @param {Array<{col: string, dir: string}>} sortRules Ordered `{col, dir}` rules.
+   * @returns {Array<Record<string, any>>} Sorted copy.
    */
   function sortItems(items, sortRules) {
     return [...items].sort((a, b) => {
@@ -178,7 +180,7 @@
 
   /**
    * Extract the display/filter key for a filterable table column.
-   * @param {object} item Serialized literature item.
+   * @param {Record<string, any>} item Serialized literature item.
    * @param {string} col Column key (`seq` | `status` | `target`).
    * @returns {string} Display label used in column checkboxes.
    */
@@ -191,7 +193,7 @@
   /**
    * Format the sort indicator badge HTML for a column key.
    * @param {string} col Column key.
-   * @param {Array<object>} sortRules Ordered `{col, dir}` rules.
+   * @param {Array<{col: string, dir: string}>} sortRules Ordered `{col, dir}` rules.
    * @returns {string} Badge HTML or empty string.
    */
   function sortBadgeHtml(col, sortRules) {

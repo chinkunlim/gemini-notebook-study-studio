@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-quiz.js — 測驗 in the study studio: pick a quiz variant, show one question at a time, grade and submit an attempt (split from studio-app.js, SPEC-030 R8). */
 
 /**
@@ -6,15 +7,15 @@
  */
 function availableQuizzes() {
   const isCourse = activeStudyLectureNo === null;
-  return QUIZ_KINDS[isCourse ? 'course' : 'lecture'].map(([type, label]) => {
+  return (QUIZ_KINDS[isCourse ? 'course' : 'lecture'] || []).map((/** @type {Array<string>} */ [type, label]) => {
     const job = (currentStudyCourse.jobs || [])
-      .filter(j => j.artifact_type === type && j.status === 'done' && j.output_file
+      .filter((/** @type {Record<string, any>} */ j) => j.artifact_type === type && j.status === 'done' && j.output_file
         && (isCourse ? j.lecture_no === null : j.lecture_no === activeStudyLectureNo))
-      .sort((a, b) => (b.version || 1) - (a.version || 1))[0];
+      .sort((/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => (b.version || 1) - (a.version || 1))[0];
     // The quiz files are named "<variant>[_vN]_quiz.json"; that prefix selects the newest version.
     const variant = job ? job.output_file.split('/').pop().replace(/_quiz\.json$/, '') : null;
     return { type, label, variant, version: job ? job.version || 1 : null };
-  }).filter(k => k.variant);
+  }).filter((/** @type {Record<string, any>} */ k) => k.variant);
 }
 
 /**
@@ -60,11 +61,16 @@ async function loadQuizForChapter(variant) {
   const kinds = availableQuizzes();
   if (!variant || !kinds.some(k => k.variant === variant)) variant = kinds.length ? kinds[0].variant : null;
   activeQuizVariant = variant;
-  document.getElementById('quizKindButtons').innerHTML = kinds.map(k =>
-    `<button type="button" class="reader-pill-btn${k.variant === variant ? ' on' : ''}" data-on-click="loadQuizForChapter(${jsAttr(k.variant)})">${k.label}${k.version > 1 ? ` v${k.version}` : ''}</button>`).join('');
-  const container = document.getElementById('quizContainer');
-  document.getElementById('quizScoreHeader').textContent = '';
-  document.getElementById('quizActionBar').style.display = 'none';
+  const kindBtns = document.getElementById('quizKindButtons');
+  if (kindBtns) {
+    kindBtns.innerHTML = kinds.map(k =>
+      `<button type="button" class="reader-pill-btn${k.variant === variant ? ' on' : ''}" data-on-click="loadQuizForChapter(${jsAttr(k.variant)})">${k.label}${k.version > 1 ? ` v${k.version}` : ''}</button>`).join('');
+  }
+  const container = /** @type {HTMLElement} */ (document.getElementById('quizContainer'));
+  const scoreHeader = document.getElementById('quizScoreHeader');
+  if (scoreHeader) scoreHeader.textContent = '';
+  const actionBar = document.getElementById('quizActionBar');
+  if (actionBar) actionBar.style.display = 'none';
   container.innerHTML = '<p class="loading-line">正在載入題目與解析…</p>';
   if (!variant) {
     container.innerHTML = `<div class="empty-state">這個範圍還沒有完成的測驗。<br>可到「批次排程」的「產出內容」勾選後生成。<br><button class="btn btn-soft" data-on-click="go('queue')">前往批次排程</button></div>`;
@@ -81,11 +87,11 @@ function showQuizQuestion(idx) {
   const cards = [...document.querySelectorAll('#quizContainer .q-card')];
   if (!cards.length) return;
   currentQuizIndex = Math.max(0, Math.min(cards.length - 1, idx));
-  cards.forEach((c, i) => { c.hidden = i !== currentQuizIndex; });
+  cards.forEach((c, i) => { (/** @type {HTMLElement} */ (c)).hidden = i !== currentQuizIndex; });
   const meta = document.getElementById('quizPagerMeta');
   if (meta) meta.textContent = `第 ${currentQuizIndex + 1} / ${cards.length} 題`;
-  const prev = document.getElementById('quizPrevBtn');
-  const next = document.getElementById('quizNextBtn');
+  const prev = /** @type {HTMLButtonElement | null} */ (document.getElementById('quizPrevBtn'));
+  const next = /** @type {HTMLButtonElement | null} */ (document.getElementById('quizNextBtn'));
   if (prev) prev.disabled = currentQuizIndex === 0;
   if (next) next.disabled = currentQuizIndex >= cards.length - 1;
 }
@@ -100,24 +106,24 @@ function stepQuizQuestion(delta) {
 
 /**
  * Draw every question of a quiz (choices reshuffled on every attempt).
- * @param {{questions: Array}} quiz Quiz data
+ * @param {{questions: Array<Record<string, any>>}} quiz Quiz data
  * @param {string} variant Quiz variant (unused here; kept for add-ons that wrap this function)
  */
 function renderQuizQuestions(quiz, variant) {
-  const container = document.getElementById('quizContainer');
+  const container = /** @type {HTMLElement} */ (document.getElementById('quizContainer'));
   container.innerHTML = '';
   currentQuizAnswers = {};
   currentQuizIndex = 0;
   quizSubmitted = false;
   clearTimeout(quizAutoTimer);
   // New choice order on every attempt (first try, full retake and wrong-only retake).
-  quiz.questions = quiz.questions.map(q => shuffleQuestion(q));
+  quiz.questions = quiz.questions.map(q => shuffleQuestion(/** @type {{choices?: Array<any>, answer_index: number}} */ (q)));
   quiz.questions.forEach((q, qIdx) => {
     const card = document.createElement('div');
     card.className = 'q-card';
     card.dataset.qidx = String(qIdx);
-    const choices = (q.choices || []).map((c, cIdx) => {
-      const choiceText = c.text !== undefined ? c.text : c;
+    const choices = (q.choices || []).map((/** @type {Record<string, any> | string} */ c, /** @type {number} */ cIdx) => {
+      const choiceText = typeof c === 'object' && c !== null && c.text !== undefined ? c.text : c;
       return `<div class="choice-btn" id="choice-${qIdx}-${cIdx}" data-on-click="selectChoice(${qIdx}, ${cIdx})"><b>${String.fromCharCode(65 + cIdx)}.</b>${escHtml(choiceText)}</div>`;
     }).join('');
     card.innerHTML = `
@@ -136,7 +142,8 @@ function renderQuizQuestions(quiz, variant) {
     <button type="button" class="btn btn-soft btn-sm" id="quizNextBtn" data-on-click="stepQuizQuestion(1)">下一題 →</button>
   </div>`);
   showQuizQuestion(0);
-  document.getElementById('quizActionBar').style.display = 'flex';
+  const actionBar = document.getElementById('quizActionBar');
+  if (actionBar) actionBar.style.display = 'flex';
   updateQuizProgress();
 }
 
@@ -164,22 +171,26 @@ function selectChoice(qIdx, cIdx) {
  */
 function updateQuizProgress() {
   const questions = (currentQuizData.quiz && currentQuizData.quiz.questions) || (currentQuizData.json_data && currentQuizData.json_data.questions);
-  document.getElementById('quizProgressText').textContent = `已作答 ${Object.keys(currentQuizAnswers).length} / ${questions.length} 題`;
+  const el = document.getElementById('quizProgressText');
+  if (el) el.textContent = `已作答 ${Object.keys(currentQuizAnswers).length} / ${questions.length} 題`;
 }
 
 /**
  * Reveal answer explanations, highlight right/wrong DOM choices, and tally score and mistakes.
- * @param {Array<object>} questions Current quiz questions
- * @returns {{score: number, mistakes: Array<object>, wrongIndexes: Array<number>}} Graded summary
+ * @param {Array<Record<string, any>>} questions Current quiz questions
+ * @returns {{score: number, mistakes: Array<Record<string, any>>, wrongIndexes: Array<number>}} Graded summary
  */
 function gradeQuizQuestionsDom(questions) {
   let score = 0;
-  const mistakes = [], wrongIndexes = [];
+  /** @type {Array<Record<string, any>>} */
+  const mistakes = [];
+  /** @type {Array<number>} */
+  const wrongIndexes = [];
   questions.forEach((q, qIdx) => {
     const selected = currentQuizAnswers[qIdx] !== undefined ? currentQuizAnswers[qIdx] : -1;
     const correct = q.answer_index, expEl = document.getElementById(`explanation-${qIdx}`);
     if (expEl) expEl.style.display = 'block';
-    (q.choices || []).forEach((c, cIdx) => {
+    (q.choices || []).forEach((/** @type {Record<string, any> | string} */ c, /** @type {number} */ cIdx) => {
       const el = document.getElementById(`choice-${qIdx}-${cIdx}`);
       if (el && cIdx === correct) el.classList.add('correct');
       else if (el && cIdx === selected) el.classList.add('wrong');
@@ -188,7 +199,7 @@ function gradeQuizQuestionsDom(questions) {
     else {
       wrongIndexes.push(qIdx);
       mistakes.push({
-        question_text: q.question, choices: q.choices.map(c => (c.text !== undefined ? c.text : c)),
+        question_text: q.question, choices: q.choices.map((/** @type {Record<string, any> | string} */ c) => (typeof c === 'object' && c !== null && c.text !== undefined ? c.text : c)),
         correct_index: correct, selected_index: selected, explanation: q.explanation || '',
         confidence: (window.quizConfidence || {})[qIdx] || null,
       });
@@ -204,14 +215,15 @@ function gradeQuizQuestionsDom(questions) {
 async function submitQuizAttempt() {
   quizSubmitted = true;
   clearTimeout(quizAutoTimer);
-  document.querySelectorAll('#quizContainer .q-card').forEach(c => { c.hidden = false; });
+  document.querySelectorAll('#quizContainer .q-card').forEach(c => { (/** @type {HTMLElement} */ (c)).hidden = false; });
   const pager = document.getElementById('quizPager');
   if (pager) pager.style.display = 'none';
   const questions = (currentQuizData.quiz && currentQuizData.quiz.questions) || (currentQuizData.json_data && currentQuizData.json_data.questions);
   const total = questions.length;
   const { score, mistakes, wrongIndexes } = gradeQuizQuestionsDom(questions);
   const pct = Math.round((score / total) * 100);
-  document.getElementById('quizScoreHeader').textContent = `得分 ${score} / ${total}（${pct}%）`;
+  const scoreHeader = document.getElementById('quizScoreHeader');
+  if (scoreHeader) scoreHeader.textContent = `得分 ${score} / ${total}（${pct}%）`;
   renderQuizResult(score, total, wrongIndexes);
   const code = currentStudyCourse.code;
   try {

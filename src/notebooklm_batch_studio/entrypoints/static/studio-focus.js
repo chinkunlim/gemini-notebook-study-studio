@@ -1,9 +1,11 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — focus timer (Pomodoro): focus, short break, and a long break after a few rounds.
    Starting it makes a timer ring fly into the Dock, where it counts down as a ring or as digits (設計與自訂 →
    專注習慣). Habits (lengths, rounds, display, auto-start) are remembered preferences "pomo.*"; the 今日策略
    slider only changes today ("focusToday"). A running round survives a page reload ("pomo.state").
    Loaded after studio-shell.js (load, save, go, showToast, announce, handlers, persisted). */
 
+/** @type {Record<string, number>} */
 const POMO_DEFAULTS = { focus: 25, short: 5, long: 15, rounds: 4 };
 const POMO_ARC = 2 * Math.PI * 20;
 /** Current round: phase focus | short | long; left / total in seconds; endAt (ms) while running. */
@@ -58,6 +60,7 @@ function savePomo() {
 /** Show the timer everywhere: Dock ring or digits, the control card, the start buttons and the tab title. */
 function renderPomo() {
   const active = pomo.total > 0;
+  /** @type {Record<string, string>} */
   const names = { focus: '專注', short: '短休息', long: '長休息' };
   $('#focusWrap').classList.toggle('show', active);
   $('#focusWrap').classList.toggle('break', pomo.phase !== 'focus');
@@ -136,8 +139,8 @@ function phaseDone() {
 function flyTimer(from) {
   const slot = $('#dockFocus'), a = from.getBoundingClientRect(), b = slot.getBoundingClientRect();
   if (lowMotion() || !a.width || !b.width) return;
-  const chip = $('#focusRing').cloneNode(true);
-  chip.removeAttribute('id'); chip.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  const chip = /** @type {HTMLElement} */ ($('#focusRing').cloneNode(true));
+  chip.removeAttribute('id'); chip.querySelectorAll('[id]').forEach((/** @type {Element} */ n) => n.removeAttribute('id'));
   chip.classList.add('fly-timer');
   chip.style.cssText = `left:${b.left + b.width / 2 - 24}px;top:${b.top + b.height / 2 - 24}px;`;
   document.body.append(chip);
@@ -176,7 +179,7 @@ function pomoButton(btn) {
  */
 function setFocusPop(open) {
   $('#focusPop').classList.toggle('open', open);
-  $('#dockFocus').setAttribute('aria-expanded', open);
+  $('#dockFocus').setAttribute('aria-expanded', String(open));
 }
 
 /** Stop the timer completely (the Dock slot goes away). */
@@ -188,8 +191,8 @@ function stopPomo() {
 
 /** Show the remembered habits in the 專注習慣 card. */
 function applyFocusHabits() {
-  $$('[data-habit]').forEach(r => { r.value = habit(r.dataset.habit); });
-  $$('[data-habit-val]').forEach(b => { b.textContent = habit(b.dataset.habitVal); });
+  $$('[data-habit]').forEach((/** @type {HTMLInputElement} */ r) => { r.value = String(habit(r.dataset.habit || '')); });
+  $$('[data-habit-val]').forEach((/** @type {HTMLElement} */ b) => { b.textContent = String(habit(b.dataset.habitVal || '')); });
   renderPomo();
 }
 
@@ -206,21 +209,22 @@ function restorePomo() {
   } else renderPomo();
 }
 
-handlers.pomoStyle = v => { pomoStyle = v; renderPomo(); };
+handlers.pomoStyle = (/** @type {string} */ v) => { pomoStyle = v; renderPomo(); };
 persisted.push('pomoStyle');
-$('#btnFocusStart').addEventListener('click', e => pomoButton(e.currentTarget));
-$('#btnPomodoro').addEventListener('click', e => pomoButton(e.currentTarget));
-$('#dockFocus').addEventListener('click', e => { e.stopPropagation(); setFocusPop(!$('#focusPop').classList.contains('open')); });
-document.addEventListener('click', e => { if (!e.target.closest('.dock-focus-wrap')) setFocusPop(false); });
+$('#btnFocusStart').addEventListener('click', (/** @type {MouseEvent} */ e) => pomoButton(/** @type {HTMLElement} */ (e.currentTarget)));
+$('#btnPomodoro').addEventListener('click', (/** @type {MouseEvent} */ e) => pomoButton(/** @type {HTMLElement} */ (e.currentTarget)));
+$('#dockFocus').addEventListener('click', (/** @type {MouseEvent} */ e) => { e.stopPropagation(); setFocusPop(!$('#focusPop').classList.contains('open')); });
+document.addEventListener('click', e => { if (!(/** @type {Element | null} */ (e.target))?.closest('.dock-focus-wrap')) setFocusPop(false); });
 $('#fpToggle').addEventListener('click', () => setPomoRunning(!pomo.running));
 $('#fpPlus').addEventListener('click', () => { pomo.left += 300; pomo.total += 300; setPomoRunning(pomo.running); });
 $('#fpSkip').addEventListener('click', () => { pomo.left = 0; pomo.endAt = Date.now(); phaseDone(); });
 $('#fpStop').addEventListener('click', stopPomo);
 $('#fpHabits').addEventListener('click', () => { setFocusPop(false); go('custom'); setTimeout(() => $('#habitCard').scrollIntoView({ behavior: 'smooth', block: 'center' }), 420); });
-$$('[data-habit]').forEach(r => r.addEventListener('input', () => {
-  save(`pomo.${r.dataset.habit}`, r.value);
-  $(`[data-habit-val="${r.dataset.habit}"]`).textContent = r.value;
-  if (r.dataset.habit === 'focus') applyTodayChoices();
+$$('[data-habit]').forEach((/** @type {HTMLInputElement} */ r) => r.addEventListener('input', () => {
+  const key = r.dataset.habit || '';
+  save(`pomo.${key}`, r.value);
+  $(`[data-habit-val="${key}"]`).textContent = r.value;
+  if (key === 'focus') applyTodayChoices();
   if (!pomo.running && pomo.left === pomo.total && pomo.total) setPhase(pomo.phase);
   renderPomo();
 }));

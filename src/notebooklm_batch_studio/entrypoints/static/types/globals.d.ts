@@ -15,7 +15,10 @@ interface Window {
   STUDY_CATEGORY_NAMES?: Record<string, string>;
   currentMistakes?: Array<Record<string, any>>;
   LitUi?: Record<string, any>;
+  LitRows?: Record<string, any>;
   LitActions?: Record<string, any>;
+  quizConfidence?: Record<number, any>;
+  STUDY_CATEGORIES?: Record<string, string>;
   loadLiteratureView?: () => Promise<void>;
   initNoteGenPanel?: () => Promise<void>;
   loadInsightsCards?: () => Promise<void>;
@@ -128,3 +131,13 @@ declare function renderKeyPointList(...args: any[]): any;
 declare function jumpToPoint(...args: any[]): any;
 declare function generateKeyPoints(...args: any[]): any;
 declare function stopReader(...args: any[]): any;
+// Layout guides, settings, textbook, actions, reader-highlights, and learning helpers.
+declare function guideLabelFor(el: Element): string;
+declare function renderLayoutGuides(scope?: Element | null): void;
+declare function renderOptionField(key: string, meta: Record<string, any>, ctx?: any): string;
+declare function collectOptions(selector: string): Record<string, any>;
+declare function getSelectedArtifacts(): { chapterArts: Array<string>; courseArts: Array<string>; language: string };
+declare function loadNewCourseFolders(): Promise<void>;
+declare function removeClosest(el: Element | null, selector: string): void;
+declare function highlightQaCitationInPdf(citedText: string): Promise<void>;
+declare function confidenceSummary(wrong: Array<number>, total: number): any;

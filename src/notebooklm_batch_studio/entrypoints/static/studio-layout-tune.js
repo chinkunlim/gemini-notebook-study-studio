@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — WYSIWYG Layout Tune Mode.
  * Lets users directly drag-resize panel widths and heights per viewport (desktop / tablet / mobile),
@@ -5,6 +6,7 @@
  */
 
 let _tuneActive = false;
+/** @type {{ el: HTMLElement, startX: number, startY: number, startW: number, startH: number } | null} */
 let _tuneDragState = null;
 
 /**
@@ -24,7 +26,7 @@ function guideViewportBucket() {
  * @returns {string} Full breadcrumb selector path
  */
 function guideFullPathFor(el) {
-  const labelFn = typeof guideLabelFor === 'function' ? guideLabelFor : node => node.tagName.toLowerCase();
+  const labelFn = typeof guideLabelFor === 'function' ? guideLabelFor : (/** @type {Element} */ node) => node.tagName.toLowerCase();
   const parts = [labelFn(el)];
   let cur = el.parentElement;
   let hops = 0;
@@ -51,7 +53,7 @@ function _tuneStorageKey() {
 
 /**
  * Load saved layout overrides for the active viewport.
- * @returns {object} Map of selector path to { width, height }
+ * @returns {Record<string, { width?: number, height?: number }>} Map of selector path to { width, height }
  */
 function _loadTuneMap() {
   try {
@@ -63,7 +65,7 @@ function _loadTuneMap() {
 
 /**
  * Persist layout overrides for the active viewport.
- * @param {object} map Map of selector path to { width, height }
+ * @param {Record<string, { width?: number, height?: number }>} map Map of selector path to { width, height }
  */
 function _saveTuneMap(map) {
   try {
@@ -80,7 +82,7 @@ function _saveTuneMap(map) {
 function applySavedLayoutTunes() {
   const map = _loadTuneMap();
   Object.entries(map).forEach(([sel, dims]) => {
-    const el = document.querySelector(sel);
+    const el = /** @type {HTMLElement | null} */ (document.querySelector(sel));
     if (!el || !dims) return;
     if (dims.width) el.style.width = `${dims.width}px`;
     if (dims.height) el.style.minHeight = `${dims.height}px`;
@@ -111,7 +113,8 @@ function toggleLayoutTuneMode() {
  */
 function _mountTuneHandles() {
   const targets = document.querySelectorAll('.card[id], #splitStage, #cramPanel, #paneCourses .card, #paneStudy .card');
-  targets.forEach(el => {
+  targets.forEach(node => {
+    const el = /** @type {HTMLElement} */ (node);
     if (!el.id || !el.offsetParent) return;
     el.classList.add('tune-box');
     const handle = document.createElement('button');
@@ -159,9 +162,8 @@ function _startTuneDrag(e, el) {
 function _onTuneDragMove(e) {
   if (!_tuneDragState) return;
   const { el, startX, startY, startW, startH } = _tuneDragState;
-  const snap = v => Math.max(120, Math.round(v / 8) * 8);
-  const nextW = snap(startW + (e.clientX - startX));
-  const nextH = snap(startH + (e.clientY - startY));
+  const nextW = Math.max(120, Math.round((startW + (e.clientX - startX)) / 8) * 8);
+  const nextH = Math.max(120, Math.round((startH + (e.clientY - startY)) / 8) * 8);
   el.style.width = `${nextW}px`;
   el.style.minHeight = `${nextH}px`;
 }
@@ -207,7 +209,7 @@ function copyLayoutTuneDiff() {
 function resetLayoutTunes() {
   const map = _loadTuneMap();
   Object.keys(map).forEach(sel => {
-    const el = document.querySelector(sel);
+    const el = /** @type {HTMLElement | null} */ (document.querySelector(sel));
     if (el) {
       el.style.width = '';
       el.style.minHeight = '';

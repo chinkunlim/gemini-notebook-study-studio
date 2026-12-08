@@ -1,5 +1,4 @@
 // Top-level let/const globals from untyped scripts, declared only for the strict // @ts-check program (jsconfig.json). Kept out of jsconfig.all.json so they do not collide with the real declarations.
-declare var pickedFolders: Array<any>;  // studio-wizard.js
 declare var currentPlan: any;  // studio.js
 declare function $(selector: string, root?: ParentNode): any;  // studio-shell.js (const)
 declare function $$(selector: string, root?: ParentNode): Array<any>;  // studio-shell.js (const)
@@ -21,3 +20,7 @@ declare var pinnedIds: Array<string>;  // studio-bench.js
 declare var order: Array<string>;  // studio-bench.js
 declare function miniClass(): string;  // studio-player.js (const)
 declare function lowMotion(): boolean;  // studio-shell.js (const)
+declare const handlers: Record<string, Function>;  // studio-shell.js
+declare const persisted: Array<string>;  // studio-shell.js
+declare const OPTION_LABELS: Record<string, any>;  // studio-settings.js
+declare const COURSE_FIELD_LABELS: Record<string, any>;  // studio-settings.js
