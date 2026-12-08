@@ -71,6 +71,11 @@ declare function loadSubfolderOptions(
 ): Promise<void>;
 declare function loadLearningRecordView(term?: string): Promise<void>;
 declare function viewCourseDetail(code: string, silent?: boolean): Promise<void>;
+// Batch / queue / shell helpers defined in studio-note-schedule.js, studio-shell.js, studio-queue.js.
+declare function fmtResumeTime(iso: string): string;
+declare function animateRings(scope: Element | null): void;
+declare function setQueueButtonsVisible(start: boolean, pause: boolean, resume: boolean): void;
+declare function addArtifactBarHtml(code: string, key: number | string, list: Array<any>): string;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;

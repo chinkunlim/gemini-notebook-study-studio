@@ -1,11 +1,16 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — 批次排程 page: login / queue / quota status, the course list, one course's
    jobs grouped by lecture (prompt, settings, download, regenerate) and the 進行中 column.
    Uses globals from studio-app.js (escHtml, pad2, lectureName, currentCoursesList, renderCourseDirectory,
    initStudyPortal) and studio-settings.js (loadCourseOptions, loadArtifactSelection).
    Moved out to keep files small (SPEC-030 R8): studio-course-detail.js (one course's detail panel and actions). */
 
+/** @typedef {import('./types/api').components['schemas']['StatusResponse']} StatusResponse */
+/** @typedef {import('./types/api').components['schemas']['CourseSummaryResponse']} CourseSummaryResponse */
+
 /* ================= 批次排程 (admin) ================= */
 
+/** @type {string | null} */
 let lastQueueDigest = null;
 
 /**
@@ -20,7 +25,7 @@ async function syncLiveCourseProgress(digest) {
   if (!changed) return;
   if (window.StudioBus) window.StudioBus.emit('queue:changed', digest);
   await fetchCourses();
-  if (activeCourseCode && document.getElementById('courseDetailSection').style.display !== 'none') {
+  if (activeCourseCode && /** @type {HTMLElement} */ (document.getElementById('courseDetailSection')).style.display !== 'none') {
     await viewCourseDetail(activeCourseCode, true);
   }
   if (currentStudyCourse && typeof loadStudyCourseData === 'function') {
@@ -35,12 +40,13 @@ async function syncLiveCourseProgress(digest) {
 async function fetchStatus() {
   try {
     const res = await fetch('/api/status');
+    /** @type {StatusResponse} */
     const data = await res.json();
-    const auth = document.getElementById('authBadge');
-    const ok = data.auth && data.auth.authenticated;
+    const auth = /** @type {HTMLElement} */ (document.getElementById('authBadge'));
+    const ok = Boolean(data.auth && data.auth.authenticated);
     auth.dataset.state = ok ? 'ok' : 'bad';
     auth.innerHTML = `<i class="dot"></i>${ok ? '已連線' : '未登入 Gemini Notebook'}`;
-    const queue = document.getElementById('queueBadge');
+    const queue = /** @type {HTMLElement} */ (document.getElementById('queueBadge'));
     const counts = data.queue_counts || {};
     if (data.queue_running) {
       queue.textContent = `佇列 ${counts.running || 0} 項生成中、${counts.pending || 0} 項等待`;
@@ -68,8 +74,8 @@ async function fetchStatus() {
  * @returns {Promise<void>}
  */
 async function fetchQuota() {
-  const badge = document.getElementById('quotaBadge');
-  const ring = document.getElementById('quotaRing');
+  const badge = /** @type {HTMLElement} */ (document.getElementById('quotaBadge'));
+  const ring = /** @type {HTMLElement} */ (document.getElementById('quotaRing'));
   /**
    * Update the quota ring and its text on the batch page.
    * @param {number|null} pct Remaining percent (null = unknown)
@@ -77,10 +83,10 @@ async function fetchQuota() {
    * @param {string} text Explanation under it
    */
   const setRing = (pct, title, text) => {
-    ring.dataset.p = pct === null ? 0 : Math.max(0, Math.min(100, Math.round(pct)));
-    document.getElementById('quotaPct').textContent = pct === null ? '—' : Math.round(pct);
-    document.getElementById('quotaTitle').textContent = title;
-    document.getElementById('quotaText').textContent = text;
+    ring.dataset.p = String(pct === null ? 0 : Math.max(0, Math.min(100, Math.round(pct))));
+    /** @type {HTMLElement} */ (document.getElementById('quotaPct')).textContent = String(pct === null ? '—' : Math.round(pct));
+    /** @type {HTMLElement} */ (document.getElementById('quotaTitle')).textContent = title;
+    /** @type {HTMLElement} */ (document.getElementById('quotaText')).textContent = text;
     if (typeof animateRings === 'function') animateRings(ring.parentElement);
   };
   try {
@@ -107,6 +113,7 @@ async function fetchQuota() {
  * @returns {void}
  */
 function showQuotaWindows(badge, setRing, data) {
+    /** @type {Record<string, string>} */
     const names = { five_hour: '5 小時', weekly: '每週' };
     const windows = data.windows || [];
     const parts = windows.map(w => `${names[w.kind] || w.kind} ${Math.round(w.remaining_percent)}%`);
@@ -140,7 +147,7 @@ function showQuotaSignedOut(badge, setRing, detail) {
 /**
  * One course row on 批次排程: name, progress, status notes and the set-up button when needed.
  * Field names follow GET /api/courses (counts / total_jobs / lecture_count). Refs: ISSUE-020
- * @param {object} c Course summary
+ * @param {CourseSummaryResponse} c Course summary
  * @returns {string} HTML
  */
 function courseRowHtml(c) {
@@ -173,9 +180,10 @@ function courseRowHtml(c) {
 async function fetchCourses() {
   try {
     const res = await fetch('/api/courses');
+    /** @type {Array<CourseSummaryResponse>} */
     const courses = await res.json();
     currentCoursesList = courses;
-    const container = document.getElementById('courseContainer');
+    const container = /** @type {HTMLElement} */ (document.getElementById('courseContainer'));
     if (!courses || courses.length === 0) {
       container.innerHTML = `<li>${stateHtml('empty', '還沒有課程。點選放講義 PDF 的資料夾就能加入。', { label: '加入課程', call: 'openAddModal()' })}</li>`;
       renderCourseDirectory(); renderCoursePicker();
@@ -186,11 +194,14 @@ async function fetchCourses() {
   } catch (e) {
     console.error('Fetch courses failed:', e);
     const container = document.getElementById('courseContainer');
-    if (container && !container.querySelector('button[data-code]')) container.innerHTML = `<li>${stateHtml('error', `讀不到課程清單：${e.message}`, { label: '再試一次', call: 'fetchCourses()' })}</li>`;
+    const msg = e instanceof Error ? e.message : String(e);
+    if (container && !container.querySelector('button[data-code]')) container.innerHTML = `<li>${stateHtml('error', `讀不到課程清單：${msg}`, { label: '再試一次', call: 'fetchCourses()' })}</li>`;
   }
 }
 
-/** Status names and badge styles for jobs. */
+/** Status names and badge styles for jobs.
+ * @type {Record<string, {text: string, cls: string}>}
+ */
 const STATUS_LABELS = {
   done: { text: '完成', cls: 'badge-success' },
   pending: { text: '排隊中', cls: 'badge-neutral' },
@@ -207,20 +218,21 @@ const STATUS_LABELS = {
  */
 function formatResume(iso) {
   const t = new Date(iso);
-  const mins = Math.max(0, Math.round((t - new Date()) / 60000));
+  const mins = Math.max(0, Math.round((t.getTime() - Date.now()) / 60000));
   const hhmm = t.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
   return mins > 0 ? `預計 ${hhmm} 自動繼續（約 ${mins} 分鐘後）` : '額度已重置，即將自動繼續';
 }
 
 /**
  * Counts per status, plus when paused or waiting jobs continue.
- * @param {Array<object>} jobs Jobs of the course
+ * @param {Array<Record<string, any>>} jobs Jobs of the course
  * @param {boolean} paused Whether the course is paused
  * @param {string} [code] Course code for bulk failed-job retry button
  * @returns {string} HTML
  */
 function renderStatusBar(jobs, paused, code) {
   const activeJobs = jobs.filter(j => j.status !== 'skipped');
+  /** @type {Record<string, number>} */
   const counts = {};
   activeJobs.forEach(j => { counts[j.status] = (counts[j.status] || 0) + 1; });
   const order = ['done', 'running', 'pending', 'quota_wait', 'needs_review', 'failed'];
@@ -257,16 +269,18 @@ function hueFor(type) {
 
 /**
  * Show the running and waiting jobs of a course in the 進行中 column.
- * @param {Array<object>} jobs Jobs of the course
+ * @param {Array<Record<string, any>>} jobs Jobs of the course
  * @param {string} code Course code
  */
 function renderActiveJobs(jobs, code) {
+  /** @type {Record<string, number>} */
   const rank = { running: 0, pending: 1, quota_wait: 2, failed: 3, needs_review: 4 };
   const list = jobs.filter(j => j.status in rank).sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 8);
+  /** @type {Record<string, number>} */
   const width = { running: 50, pending: 4, quota_wait: 4, failed: 100, needs_review: 100 };
-  document.getElementById('activeJobs').innerHTML = list.length ? list.map(j => {
+  /** @type {HTMLElement} */ (document.getElementById('activeJobs')).innerHTML = list.length ? list.map(j => {
     const scope = j.lecture_no === null ? '整門課' : lectureName(j.lecture_no);
-    const st = STATUS_LABELS[j.status] || { text: j.status };
+    const st = STATUS_LABELS[j.status] || { text: j.status, cls: '' };
     const hue = j.status === 'failed' ? '--danger' : hueFor(j.artifact_type);
     const retryBtn = (j.status === 'failed' || j.status === 'needs_review')
       ? `<button class="btn btn-ghost btn-sm" data-on-click="retryJob(${jsAttr(j.id)}, ${jsAttr(code)})">重試</button>` : '';
@@ -276,9 +290,9 @@ function renderActiveJobs(jobs, code) {
 
 /**
  * One job row: name, version, status, prompt / settings buttons, download and regenerate.
- * @param {object} j Job
+ * @param {Record<string, any>} j Job
  * @param {string} code Course code
- * @param {object} versionsBySlot Newest version per "lecture|type"
+ * @param {Record<string, number>} versionsBySlot Newest version per "lecture|type"
  * @param {boolean} [isRecordOnly=false] Whether course runs in record-only mode (Refs: ISSUE-068)
  * @returns {string} HTML
  */
@@ -286,8 +300,8 @@ function jobRowHtml(j, code, versionsBySlot, isRecordOnly = false) {
   const st = STATUS_LABELS[j.status] || { text: j.status, cls: '' };
   const scope = j.lecture_no ? `L${pad2(j.lecture_no)}` : '全課程';
   const target = j.rel_path || (j.output_file ? j.output_file.split('/').pop() : null);
-  const dlName = target ? target.split('/').pop() : null;
-  const dlLink = target ? `<a href="/api/artifacts/${code}/download/${encodeURI(target)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">${escHtml(dlName.split('.').pop().toUpperCase())}</a>` : '—';
+  const dlName = target ? (target.split('/').pop() || '') : '';
+  const dlLink = target ? `<a href="/api/artifacts/${code}/download/${encodeURI(target)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">${escHtml((dlName.split('.').pop() || '').toUpperCase())}</a>` : '—';
   const hasOwn = j.style_options ? ' ✱' : '';
   const total = versionsBySlot[`${j.lecture_no}|${j.artifact_type}`] || 1;
   const ver = `<span class="badge ${j.version > 1 ? 'badge-warning' : ''}">v${j.version || 1}</span>` +
@@ -311,33 +325,40 @@ function jobRowHtml(j, code, versionsBySlot, isRecordOnly = false) {
 
 /**
  * Every job grouped by lecture (whole course last); groups that need attention or are busy start open.
- * @param {object} data Course from GET /api/courses/{code}
+ * @param {Record<string, any>} data Course from GET /api/courses/{code}
  * @param {string} code Course code
  * @returns {string} HTML
  */
 function jobGroupsHtml(data, code) {
   const jobs = data.jobs || [];
+  /** @type {Record<string, number>} */
   const versionsBySlot = {};
-  jobs.forEach(j => {
+  jobs.forEach((/** @type {any} */ j) => {
     const slot = `${j.lecture_no}|${j.artifact_type}`;
     versionsBySlot[slot] = Math.max(versionsBySlot[slot] || 0, j.version || 1);
   });
   const tableHead = '<table><thead><tr><th data-style="width:30%">產物</th><th>版本</th><th>狀態</th><th>Prompt / 設定</th><th>檔案</th><th></th></tr></thead><tbody>';
+  /** @type {Map<number | string, Array<Record<string, any>>>} */
   const groups = new Map();
-  (data.lectures || []).forEach(l => groups.set(l.no, []));
+  (data.lectures || []).forEach((/** @type {any} */ l) => groups.set(l.no, []));
   groups.set('course', []);
-  jobs.filter(j => j.status !== 'skipped').forEach(j => {
+  jobs.filter((/** @type {any} */ j) => j.status !== 'skipped').forEach((/** @type {any} */ j) => {
     const key = j.lecture_no === null ? 'course' : j.lecture_no;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(j);
+    let bucket = groups.get(key);
+    if (!bucket) {
+      bucket = [];
+      groups.set(key, bucket);
+    }
+    bucket.push(j);
   });
   const isRecordOnly = data.profile === 'record-only'; // Refs: ISSUE-068
-  const topicOf = no => ((data.lectures || []).find(l => l.no === no) || {}).topic || '';
-  return [...groups.entries()].sort((a, b) => (a[0] === 'course') - (b[0] === 'course') || a[0] - b[0]).map(([key, list]) => {
+  /** @param {number | string} no Lecture number or 'course' */
+  const topicOf = no => ((data.lectures || []).find((/** @type {any} */ l) => l.no === no) || {}).topic || '';
+  return [...groups.entries()].sort((a, b) => Number(a[0] === 'course') - Number(b[0] === 'course') || Number(a[0]) - Number(b[0])).map(([key, list]) => {
     const done = list.filter(j => j.status === 'done').length;
     const attention = list.some(j => ['failed', 'needs_review'].includes(j.status));
     const busy = list.some(j => ['running', 'pending', 'quota_wait'].includes(j.status));
-    const title = key === 'course' ? '整門課' : `第 ${pad2(key)} 講・${escHtml(topicOf(key))}`;
+    const title = key === 'course' ? '整門課' : `第 ${pad2(Number(key))} 講・${escHtml(topicOf(key))}`;
     const badge = attention ? 'badge-danger' : !list.length ? '' : done === list.length ? 'badge-success' : 'badge-warning';
     const body = list.length ? `${tableHead}${list.map(j => jobRowHtml(j, code, versionsBySlot, isRecordOnly)).join('')}</tbody></table>` : '<p class="small muted">目前尚未排入此範圍的產出項目。</p>';
     const addBar = !isRecordOnly && typeof addArtifactBarHtml === 'function' ? addArtifactBarHtml(code, key, list) : '';

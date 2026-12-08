@@ -20,6 +20,7 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-app.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-notes-tab.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-library.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-batch.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-states.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-usage.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-a11y.js",
