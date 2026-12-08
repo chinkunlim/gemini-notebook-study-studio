@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-boot.js — runs in <head> before the first paint: applies the remembered palette, light/dark
    mode, style and glass setting from localStorage so the page never flashes the wrong theme.
    Moved out of an inline <script> so the CSP can forbid inline scripts (SPEC-030 R4). */

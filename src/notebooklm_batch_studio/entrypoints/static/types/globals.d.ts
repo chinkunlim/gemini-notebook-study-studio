@@ -76,6 +76,15 @@ declare function fmtResumeTime(iso: string): string;
 declare function animateRings(scope: Element | null): void;
 declare function setQueueButtonsVisible(start: boolean, pause: boolean, resume: boolean): void;
 declare function addArtifactBarHtml(code: string, key: number | string, list: Array<any>): string;
+// Shell / learning / quiz helpers defined in studio-shell.js, studio-focus.js, studio-learning.js, studio-quiz.js, studio-player.js.
+declare function notify(msg: string): void;
+declare function todayFocus(): number;
+declare function resumePlace(): void;
+declare function switchStudyTab(tab: string): void;
+declare function courseApi(path: string): string;
+declare function lecLabel(no: number | null): string;
+declare function openAddModal(): void;
+declare function renderQuizQuestions(quiz: Record<string, any>, variant: string): void;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;

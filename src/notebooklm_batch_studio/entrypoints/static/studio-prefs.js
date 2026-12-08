@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-prefs.js — dashboard preferences (split from studio-shell.js, SPEC-030 R8): recorded on this
    computer through /api/preferences (SQLite in DATA_DIR, ADR-009), cached in localStorage ("v05.*") so the
    first paint has the right palette, and sent to the server in small batches. */
@@ -5,8 +6,11 @@
 /* Preferences are recorded on this computer (GET / PUT /api/preferences, SQLite in DATA_DIR, ADR-009).
    This visit reads them from memory; localStorage ("v05.*") is only a cache so the first paint already
    has the right palette. Changes are sent to the server in small batches. */
+/** @type {Record<string, string>} */
 const mem = {};
-let prefQueue = {}, prefTimer = 0;
+/** @type {Record<string, string | null>} */
+let prefQueue = {};
+let prefTimer = 0;
 // nothing is sent until the recorded preferences have arrived (or the server did not answer), and not
 // while preferences are being applied, so a stale browser cache never overwrites the recorded copy
 let prefsReady = false, prefMute = false;
@@ -17,7 +21,7 @@ let prefsReady = false, prefMute = false;
  * @returns {string} Safe key
  */
 function prefKey(key) {
-  return String(key).replace(/[^A-Za-z0-9._:-]/g, c => '_' + c.codePointAt(0).toString(16)).slice(0, 120);
+  return String(key).replace(/[^A-Za-z0-9._:-]/g, c => '_' + (c.codePointAt(0) ?? 0).toString(16)).slice(0, 120);
 }
 
 /**
@@ -95,8 +99,14 @@ async function syncPreferences() {
   }
   prefsReady = true;
   if (!server) return false;  // server not answering: keep using the browser cache
+  /** @type {Record<string, string>} */
   let local = {};
-  try { Object.keys(localStorage).filter(k => k.startsWith('v05.')).forEach(k => { local[k.slice(4)] = localStorage.getItem(k); }); } catch (e) { local = {}; }
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('v05.')).forEach(k => {
+      const v = localStorage.getItem(k);
+      if (v !== null) local[k.slice(4)] = v;
+    });
+  } catch (e) { local = {}; }
   if (!Object.keys(server).length && Object.keys(local).length) {
     Object.entries(local).forEach(([k, v]) => queuePref(prefKey(k), v));
     flushPrefs(false);

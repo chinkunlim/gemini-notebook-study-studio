@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-styles.js — applies data-style="prop:value; …" as the element's inline style (SPEC-031 R18).
    The CSP forbids style="" attributes in markup (style-src 'self'), but styles set from script (CSSOM)
    are allowed, so markup carries data-style and this loader copies it into el.style as soon as the
@@ -11,9 +12,10 @@
    * @param {Element} el Element with data-style
    */
   function applyDataStyle(el) {
+    var styledEl = /** @type {HTMLElement & { __appliedStyle?: string }} */ (el);
     var src = el.getAttribute('data-style') || '';
-    if (el.__appliedStyle === src) return;
-    el.__appliedStyle = src;
+    if (styledEl.__appliedStyle === src) return;
+    styledEl.__appliedStyle = src;
     src.split(';').forEach(function (decl) {
       var i = decl.indexOf(':');
       if (i < 1) return;
@@ -22,7 +24,7 @@
       var important = /!important$/i.test(value);
       if (important) value = value.replace(/!important$/i, '').trim();
       if (!ALLOWED.test(prop) || /url\(|@import|expression\(/i.test(value)) return;
-      el.style.setProperty(prop, value, important ? 'important' : '');
+      styledEl.style.setProperty(prop, value, important ? 'important' : '');
     });
     el.setAttribute('data-styled', '');
   }

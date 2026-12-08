@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-tutor.js — 家教 tutor chat and mixed review in the study studio (split from studio-learning.js, SPEC-030 R8). */
 
 /**
@@ -5,19 +6,20 @@
  * @returns {Promise<void>}
  */
 async function startMixedReview() {
-  const jobs = (currentStudyCourse.jobs || []).filter(j => j.status === 'done' && j.lecture_no !== null
+  const jobs = (currentStudyCourse.jobs || []).filter((/** @type {any} */ j) => j.status === 'done' && j.lecture_no !== null
     && /^quiz_\d$/.test(j.artifact_type) && j.output_file);
   if (!jobs.length) { showToast('還沒有任何一講的測驗可以混合。', 'warning'); return; }
   showToast('正在從各講抽題…', 'info', 2000);
+  /** @type {Array<any>} */
   const pool = [];
-  await Promise.all(jobs.map(async j => {
+  await Promise.all(jobs.map(async (/** @type {any} */ j) => {
     const variant = j.output_file.split('/').pop().replace(/_quiz\.json$/, '');
     try {
       const res = await fetch(courseApi(`/lectures/${j.lecture_no}/quiz/${encodeURIComponent(variant)}?with_answers=true`));
       if (!res.ok) return;
       const data = await res.json();
       const qs = (data.quiz || data.json_data || {}).questions || [];
-      qs.forEach(q => pool.push({ ...q, source: lecLabel(j.lecture_no) }));
+      qs.forEach((/** @type {any} */ q) => pool.push({ ...q, source: lecLabel(j.lecture_no) }));
     } catch (e) { /* skip this quiz */ }
   }));
   if (!pool.length) { showToast('抽不到題目。', 'warning'); return; }
@@ -25,7 +27,7 @@ async function startMixedReview() {
   const quiz = { title: '混合複習', questions: pool.slice(0, 20) };
   activeQuizVariant = 'mixed_review';
   currentQuizData = { quiz, json_data: quiz };
-  document.getElementById('quizScoreHeader').textContent = '';
+  /** @type {HTMLElement} */ (document.getElementById('quizScoreHeader')).textContent = '';
   document.querySelectorAll('#quizKindButtons button').forEach(b => b.classList.toggle('on', b.classList.contains('mixed-btn')));
   renderQuizQuestions(quiz, 'mixed_review');
   showToast(`從 ${new Set(pool.map(q => q.source)).size} 講抽出 ${quiz.questions.length} 題，交卷後看各講答對率。`, 'success');
@@ -36,7 +38,7 @@ async function startMixedReview() {
  * @returns {Promise<void>}
  */
 async function loadTutor() {
-  const box = document.getElementById('tutorContainer');
+  const box = /** @type {HTMLElement} */ (document.getElementById('tutorContainer'));
   if (!currentStudyCourse) return;
   const lec = activeStudyLectureNo;
   const headNote = document.getElementById('tutorHeadNote');
@@ -60,7 +62,7 @@ async function loadTutor() {
 
 /**
  * Draw the conversation bubbles.
- * @param {Array<object>} messages Messages with role, text and html
+ * @param {Array<Record<string, any>>} messages Messages with role, text and html
  */
 function renderTutorLog(messages) {
   const log = document.getElementById('tutorLog');
@@ -76,15 +78,16 @@ function renderTutorLog(messages) {
  * @returns {Promise<void>}
  */
 async function sendTutor(preset) {
-  const input = document.getElementById('tutorText');
+  const input = /** @type {HTMLTextAreaElement} */ (document.getElementById('tutorText'));
   const text = (preset || input.value).trim();
   if (!text) return;
-  const log = document.getElementById('tutorLog');
+  const log = /** @type {HTMLElement} */ (document.getElementById('tutorLog'));
   if (log.querySelector('.muted')) log.innerHTML = '';
   log.insertAdjacentHTML('beforeend', `<div class="bubble student">${escHtml(text)}</div><div class="bubble tutor typing">家教正在思考…</div>`);
   log.scrollTop = log.scrollHeight;
   input.value = '';
-  document.getElementById('tutorSend').disabled = true;
+  const sendBtn = /** @type {HTMLButtonElement} */ (document.getElementById('tutorSend'));
+  sendBtn.disabled = true;
   try {
     const res = await fetch(courseApi('/study/tutor'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -92,11 +95,13 @@ async function sendTutor(preset) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-    log.querySelector('.typing').outerHTML = `<div class="bubble tutor">${data.html || escHtml(data.text)}</div>`;
+    const typing = /** @type {HTMLElement} */ (log.querySelector('.typing'));
+    typing.outerHTML = `<div class="bubble tutor">${data.html || escHtml(data.text)}</div>`;
   } catch (e) {
-    log.querySelector('.typing').outerHTML = `<div class="bubble tutor error">沒有回應：${escHtml(e.message)}</div>`;
+    const typing = /** @type {HTMLElement} */ (log.querySelector('.typing'));
+    typing.outerHTML = `<div class="bubble tutor error">沒有回應：${escHtml(e instanceof Error ? e.message : String(e))}</div>`;
   } finally {
-    document.getElementById('tutorSend').disabled = false;
+    sendBtn.disabled = false;
     log.scrollTop = log.scrollHeight;
   }
 }

@@ -1,3 +1,4 @@
+// @ts-check
 /* sw.js — offline study (SPEC-031 R19, limits added by SPEC-032 R18). Network first for every
    same-origin GET; answers are kept so that, with no connection, the page and what was already opened
    (lecture PDFs, quizzes, flashcards, key points, the study plan) still work.
@@ -9,6 +10,7 @@
    Served at /sw.js so it covers the whole page. */
 const PAGE_CACHE = 'studio-pages-v2';
 const FILE_CACHE = 'studio-files-v2';
+/** @type {Record<string, number>} */
 const LIMITS = { [PAGE_CACHE]: 300, [FILE_CACHE]: 40 };
 const SKIP = [/^\/api\/notebooklm\//, /^\/api\/notes\/gemini\//, /^\/api\/usage$/, /^\/mcp/];
 const FILE_RE = /\.(pdf|png|jpe?g|webp|svg|woff2)(\?|$)|\/source\.pdf|\/download\//;
@@ -58,13 +60,16 @@ async function precacheShell() {
   await Promise.all([...new Set(assets)].map(url => cache.add(url).catch(() => undefined)));
 }
 
-self.addEventListener('install', event => event.waitUntil(precacheShell().then(() => self.skipWaiting())));
-self.addEventListener('activate', event => {
+/** @type {any} */
+const _swSelf = self;
+
+_swSelf.addEventListener('install', (/** @type {any} */ event) => event.waitUntil(precacheShell().then(() => _swSelf.skipWaiting())));
+_swSelf.addEventListener('activate', (/** @type {any} */ event) => {
   event.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => !(k in LIMITS)).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => _swSelf.clients.claim()));
 });
-self.addEventListener('message', event => {
+_swSelf.addEventListener('message', (/** @type {any} */ event) => {
   if (event.data && event.data.type === 'clear-offline') event.waitUntil(clearOffline());
 });
 
@@ -103,6 +108,6 @@ async function networkFirst(req) {
   }
 }
 
-self.addEventListener('fetch', event => {
+_swSelf.addEventListener('fetch', (/** @type {any} */ event) => {
   if (cacheable(event.request)) event.respondWith(networkFirst(event.request));
 });

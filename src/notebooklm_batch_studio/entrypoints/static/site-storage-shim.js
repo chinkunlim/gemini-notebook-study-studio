@@ -1,3 +1,4 @@
+// @ts-check
 /*nbs-site-storage*/
 /**
  * Storage adapter injected inline at the top of every learning site (SPEC-021, ADR-016).
@@ -8,6 +9,7 @@
  * Not loaded by the app itself; `entrypoints/http/learning_site.py` reads and inlines it.
  */
 (function () {
+  /** @type {Record<string, string>} */
   var saved = {};
   var tag = '#nbs-site=';
   if (location.hash.indexOf(tag) === 0) {
@@ -17,20 +19,20 @@
 
   /**
    * Build a Storage-like object over a plain object.
-   * @param {object} data Key/value strings
-   * @param {Function} persist Called after every change
+   * @param {Record<string, string>} data Key/value strings
+   * @param {() => void} persist Called after every change
    * @returns {object} Object with the Storage methods and `length`
    */
   function makeStorage(data, persist) {
     var api = {
-      getItem: function (k) {
+      getItem: function (/** @type {string} */ k) {
         k = String(k);
         return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null;
       },
-      setItem: function (k, v) { data[String(k)] = String(v); persist(); },
-      removeItem: function (k) { delete data[String(k)]; persist(); },
+      setItem: function (/** @type {string} */ k, /** @type {string} */ v) { data[String(k)] = String(v); persist(); },
+      removeItem: function (/** @type {string} */ k) { delete data[String(k)]; persist(); },
       clear: function () { Object.keys(data).forEach(function (k) { delete data[k]; }); persist(); },
-      key: function (i) { var keys = Object.keys(data); return i < keys.length ? keys[i] : null; },
+      key: function (/** @type {number} */ i) { var keys = Object.keys(data); return i < keys.length ? keys[i] : null; },
     };
     Object.defineProperty(api, 'length', { get: function () { return Object.keys(data).length; } });
     return api;

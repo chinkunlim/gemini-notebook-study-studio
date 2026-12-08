@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file studio-hl-colors.js
  * @description User-customizable PDF highlight colors (設計與自訂 → 講義螢光筆顏色).
@@ -34,7 +35,7 @@ function applyHighlightColors() {
   const rootEl = document.documentElement;
   Object.entries(colors).forEach(([k, hex]) => {
     rootEl.style.setProperty(`--hl-${k}`, hex);
-    const input = document.getElementById(`hlColor-${k}`);
+    const input = /** @type {HTMLInputElement | null} */ (document.getElementById(`hlColor-${k}`));
     if (input) input.value = hex;
   });
 }
@@ -64,7 +65,10 @@ function resetHighlightColors() {
 }
 
 document.querySelectorAll('#hlColorsCard input[data-hl-key]').forEach(inp => {
-  inp.addEventListener('input', e => setHighlightColor(e.target.dataset.hlKey, e.target.value));
+  inp.addEventListener('input', e => {
+    const target = /** @type {HTMLInputElement} */ (e.target);
+    if (target.dataset.hlKey) setHighlightColor(target.dataset.hlKey, target.value);
+  });
 });
 document.getElementById('btnResetHlColors')?.addEventListener('click', resetHighlightColors);
 applyHighlightColors();

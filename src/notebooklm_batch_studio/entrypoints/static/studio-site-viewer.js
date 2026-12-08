@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Learning-site viewer (SPEC-021, ADR-016): frames a Gemini-generated site from the sandboxed
  * `/api/artifacts/{code}/site/...` route and keeps its progress.
@@ -30,7 +31,7 @@ function renderLearningSite(container, code, path) {
   container.innerHTML = `<div class="row small muted" data-style="flex-wrap:wrap;margin-bottom:var(--s3)">
       <a class="reader-pill-btn" href="${escHtml(url)}" target="_blank" rel="noopener">新分頁開啟（作答進度不保存）</a></div>
     <iframe class="report-frame" data-site="1" sandbox="allow-scripts allow-modals allow-downloads" title="學習網頁"></iframe>`;
-  const frame = container.querySelector('iframe[data-site]');
+  const frame = /** @type {HTMLIFrameElement} */ (container.querySelector('iframe[data-site]'));
   const key = `${code}/${path}`;
   frame.dataset.siteKey = key;
   frame.src = `${url}#nbs-site=${encodeURIComponent(readSiteProgress(key))}`;
@@ -41,7 +42,7 @@ function renderLearningSite(container, code, path) {
  * @param {MessageEvent} event Message from a framed site
  */
 function onSiteStorageMessage(event) {
-  const frame = document.querySelector('iframe[data-site]');
+  const frame = /** @type {HTMLIFrameElement | null} */ (document.querySelector('iframe[data-site]'));
   if (!frame || event.source !== frame.contentWindow) return;
   const data = event.data;
   if (!data || data.type !== 'nbs-site-storage' || !data.items || typeof data.items !== 'object') return;

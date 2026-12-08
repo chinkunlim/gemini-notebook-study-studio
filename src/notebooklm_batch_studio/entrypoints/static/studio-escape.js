@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — HTML / inline-handler escaping helpers shared by every page script.
    Loaded first, so escHtml and jsAttr are global before any renderer runs (Refs: ISSUE-046). */
 

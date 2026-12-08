@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-today.js — 研讀總覽 today area: greeting and clock, today's choices, the continue card and today's Leitner review cards (split from studio-bench.js, SPEC-030 R8). */
 
 /** Greeting for the time of day with the user's initials. */
@@ -21,7 +22,7 @@ function applyTodayChoices() {
   const goal = load('goal', '1');
   $$('#goalOptions button').forEach(x => x.classList.toggle('on', x.dataset.goal === goal));
   const focusMin = typeof todayFocus === 'function' ? todayFocus() : 25;
-  $('#focusRange').value = focusMin; $('#focusMin').textContent = focusMin;
+  $('#focusRange').value = String(focusMin); $('#focusMin').textContent = String(focusMin);
 }
 
 /** The "continue where you stopped" card: last lecture and page, with the audio position. */
@@ -67,12 +68,13 @@ function renderLeitner(box, items) {
 /** Load the cards due now; fill the review deck, both review-box charts and the overview label. */
 async function loadReviewCards() {
   if (!currentStudyCourse) return;
+  /** @type {Array<any>} */
   let due = [];
   try {
     const res = await fetch(`/api/courses/${currentStudyCourse.code}/study/reviews/due`);
     due = res.ok ? await res.json() : [];
   } catch (e) { due = []; }
-  deck = due.filter(d => d.kind === 'flashcard');
+  deck = due.filter((/** @type {any} */ d) => d.kind === 'flashcard');
   deckIdx = 0;
   renderLeitner($('#reviewLeitner'), due);
   renderLeitner($('#dueLeitner'), due);
