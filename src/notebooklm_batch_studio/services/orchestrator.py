@@ -112,6 +112,7 @@ class BatchStudioService:
             self.queue_provider,
             self.execute_job,
         )
+        self.queue_control.start_queue_hook = lambda: self.start_queue()
         self.remote_ops = RemoteCourseOps(
             self.config, self.notebooklm_client, self.queue_repo, self.course_repo, ollama_client
         )

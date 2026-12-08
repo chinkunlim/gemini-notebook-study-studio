@@ -101,7 +101,7 @@ class OldLayoutRetiredTests(unittest.TestCase):
                 )
             )
             svc = BatchStudioService(c_repo, QueueRepository(session), mock.MagicMock(), self.cfg)
-            out = svc._save_uploaded_base64_pdf("115-1_CP90000", "x.pdf", b64)
+            out = svc.sources.uploads._save_uploaded_base64_pdf("115-1_CP90000", "x.pdf", b64)
             self.assertTrue(out.is_relative_to(course_dir / "02 Handouts" / "_uploaded"))
             self.assertFalse(self.cfg.courses_input_dir.exists())
 

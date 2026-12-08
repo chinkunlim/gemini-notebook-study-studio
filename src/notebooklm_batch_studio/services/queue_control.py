@@ -57,6 +57,7 @@ class QueueControl:
         self.execute_job = execute_job_fn
         self.worker_pool: WorkerPool | None = None
         self.course_complete_hook: CourseCompleteHook | None = None
+        self.start_queue_hook: Callable[[], bool] | None = None
         self._is_queue_running = False
 
     def check_auth_status(self) -> dict[str, Any]:
@@ -158,7 +159,7 @@ class QueueControl:
         if ok:
             if job is not None and self.worker_pool is not None:
                 self.worker_pool.blocked_quota_types.discard(job.artifact_type)
-            self.start_queue()
+            (self.start_queue_hook or self.start_queue)()
         return ok
 
     def retry_course_failed_jobs(
@@ -183,7 +184,7 @@ class QueueControl:
         )
         if self.worker_pool is not None:
             self.worker_pool.blocked_quota_types.clear()
-        self.start_queue()
+        (self.start_queue_hook or self.start_queue)()
         logger.info("Re-queued %d failed job(s) for course=%s", count, course_code or "*")
         return int(count)
 
