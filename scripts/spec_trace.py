@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 ENFORCED_FROM = 30
 SCENARIO = re.compile(r"\*\*(S\d+)\*\*")
+STRUCTURED_TAG = re.compile(r"@spec\s+SPEC-(\d{3})\s+((?:S\d+(?:\s*,\s*|\s+)?)+)")
 SPEC_FILE = re.compile(r"^(\d{3})-.+\.md$")
 STATUS = re.compile(r"\*\*狀態\*\*：\s*([A-Za-z]+)")
 STRUCK = re.compile(r"~~(S\d+)~~")
@@ -148,6 +149,30 @@ def spec_level_gaps(spec_dir: Path, tests_dir: Path) -> list[int]:
     ]
 
 
+def _file_hits(text: str, number: int, ids: list[str]) -> set[str]:
+    """Scenario ids covered by one test file, preferring structured `@spec` tags.
+
+    Args:
+        text: File contents.
+        number: Spec number.
+        ids: Required scenario ids.
+
+    Returns:
+        Matched scenario ids.
+    """
+    structured = [
+        sid
+        for spec_no, raw_ids in STRUCTURED_TAG.findall(text)
+        if int(spec_no) == number
+        for sid in re.findall(r"\bS\d+\b", raw_ids)
+    ]
+    if structured:
+        return set(structured) & set(ids)
+    if f"SPEC-{number:03d}" not in text:
+        return set()
+    return {s for s in ids if re.search(rf"\b{s}\b", text)}
+
+
 def covered(tests_dir: Path, number: int, ids: list[str]) -> dict[str, list[str]]:
     """Which test files cover each scenario of one spec.
 
@@ -159,15 +184,16 @@ def covered(tests_dir: Path, number: int, ids: list[str]) -> dict[str, list[str]
     Returns:
         Scenario id -> test files (relative paths) that mention it.
     """
-    tag = f"SPEC-{number:03d}"
     hits: dict[str, list[str]] = {s: [] for s in ids}
     for path in sorted([*tests_dir.rglob("*.py"), *tests_dir.rglob("*.mjs")]):
         text = path.read_text(encoding="utf-8", errors="ignore")
-        if tag not in text:
+        matched = _file_hits(text, number, ids)
+        if not matched:
             continue
+        rel = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
         for s in ids:
-            if re.search(rf"\b{s}\b", text):
-                hits[s].append(str(path.relative_to(ROOT)))
+            if s in matched:
+                hits[s].append(rel)
     return hits
 
 

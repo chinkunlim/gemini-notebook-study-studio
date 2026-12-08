@@ -38,5 +38,17 @@ class PagesRetryTest(unittest.TestCase):
         self.assertIn("if: steps.deployment.outcome == 'failure'", text)
 
 
+class CiParallelE2eAndAuditTest(unittest.TestCase):
+    """@spec SPEC-037 S4: CI runs E2E in a parallel job and audits pnpm dependencies."""
+
+    def test_ci_has_parallel_e2e_job_and_pnpm_audit(self) -> None:
+        """ci.yml defines both `check:` and `e2e:` jobs and runs `pnpm audit`."""
+        text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("\n  check:\n", text)
+        self.assertIn("\n  e2e:\n", text)
+        self.assertIn("tests/e2e", text)
+        self.assertIn("pnpm audit", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -53,7 +53,8 @@ class TestIsolationTest(unittest.TestCase):
         toml = (ROOT / ".agents" / "project.toml").read_text(encoding="utf-8")
         ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("discover -s tests -t .", toml)
-        self.assertIn("discover -s tests -t .", ci)
+        self.assertIn("scripts/test_fast.py", ci)
+        self.assertIn("discover -s tests/e2e -t .", ci)
 
 
 if __name__ == "__main__":

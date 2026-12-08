@@ -303,6 +303,7 @@ notebooklm-batch-studio/
 │   │   ├── 034-fifth-review-fixes.md
 │   │   ├── 035-public-release-and-first-run.md
 │   │   ├── 036-data-export-import-and-seventh-review.md
+│   │   ├── 037-eighth-review-hardening-and-ux.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

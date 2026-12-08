@@ -42,7 +42,7 @@ class CiStatusTest(unittest.TestCase):
         """CI installs the browser for the Playwright tests and runs unittest with -b; Pages skips Jekyll."""
         ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("playwright install --with-deps chromium", ci)
-        self.assertIn("discover -s tests -t . -b", ci)
+        self.assertIn("discover -s tests/e2e -t . -b", ci)
         self.assertTrue((ROOT / "docs" / ".nojekyll").exists())
 
 

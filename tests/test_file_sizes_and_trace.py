@@ -110,5 +110,23 @@ class SupersededScenarioTest(unittest.TestCase):
             )
 
 
+class StructuredSpecTagTest(unittest.TestCase):
+    """@spec SPEC-037 S3: structured `@spec SPEC-NNN S#` tags prevent false-positive scenario hits."""
+
+    def test_structured_spec_tag_matches_only_tagged_scenarios(self) -> None:
+        """A file with `@spec SPEC-099 S1, S3` covers S1 and S3, not an incidental S2 token."""
+        trace = _load_spec_trace()
+        with tempfile.TemporaryDirectory() as tmp:
+            tests_dir = Path(tmp)
+            (tests_dir / "test_sample.py").write_text(
+                '"""@spec SPEC-099 S1, S3"""\n# S2 is mentioned in another context\n',
+                encoding="utf-8",
+            )
+            hits = trace.covered(tests_dir, 99, ["S1", "S2", "S3"])
+        self.assertTrue(hits["S1"])
+        self.assertTrue(hits["S3"])
+        self.assertEqual(hits["S2"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

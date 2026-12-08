@@ -36,24 +36,14 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type-check the // @ts-check dashboard scripts (SPEC-031 R16)
         run: pnpm exec tsc -p jsconfig.json
-      - name: Cache the Playwright browser (SPEC-032 R31)
-        id: pw-cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-webkit-${{ runner.os }}-${{ hashFiles('uv.lock') }}
-      - name: Install headless Chromium for browser tests (SPEC-031 R1)
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: uv run playwright install --with-deps chromium webkit
-      - name: System libraries for the cached Chromium
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: uv run playwright install-deps chromium webkit
+      - name: Audit frontend dev dependencies (SPEC-037 R3)
+        run: pnpm audit --audit-level=high
       - name: Directory tree is committed and up to date
         run: uv run python scripts/agentctl.py tree --check
       - name: Framework checks (comments, layers, secrets, deps, lint, types)
         run: uv run python scripts/agentctl.py check
-      - name: Tests with coverage (SPEC-031 R6/R7; includes end-to-end and JS unit tests)
-        run: uv run coverage run -m unittest discover -s tests -t . -b -v
+      - name: Fast unit & integration tests with coverage (SPEC-031 R6/R7, SPEC-037 R3)
+        run: uv run coverage run scripts/test_fast.py -v
       - name: Coverage report and threshold (SPEC-032; fail_under in pyproject.toml)
         run: uv run coverage report --skip-covered --sort=cover | tail -25
       - name: Per-module coverage floors (SPEC-033 R6)
@@ -71,3 +61,27 @@ jobs:
       - name: Agent attribution audit (warning only)
         continue-on-error: true
         run: uv run python scripts/agentctl.py audit --verify
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5 — uv installs the Python from .python-version
+        with:
+          enable-cache: true
+      - name: Install Python dependencies (.venv)
+        run: if [ -f uv.lock ]; then uv sync --locked; else uv sync; fi
+      - name: Cache the Playwright browser (SPEC-032 R31)
+        id: pw-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - name: Install headless Chromium and WebKit for browser tests (SPEC-031 R1)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: uv run playwright install --with-deps chromium webkit
+      - name: System libraries for the cached browsers
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: uv run playwright install-deps chromium webkit
+      - name: Browser end-to-end tests (SPEC-031 R1, SPEC-037 R3)
+        run: uv run python -m unittest discover -s tests/e2e -t . -b -v

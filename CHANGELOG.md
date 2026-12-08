@@ -5,6 +5,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+### Added
+- feat(ci,spec): add SPEC-037, structured @spec tags, parallel e2e job and pnpm audit (by `@antigravity`)
+
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)
 - refactor: type-check studio-app.js with // @ts-check (by `@antigravity`)
