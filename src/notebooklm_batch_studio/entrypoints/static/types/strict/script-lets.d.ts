@@ -1,2 +1,1 @@
-// Remaining untyped classic script-let globals (removed once studio-study-panels.js is typed).
-declare var currentReportGroup: Array<string>;  // studio-study-panels.js
+// All dashboard scripts are now type-checked in jsconfig.json; no untyped script-let globals remain.

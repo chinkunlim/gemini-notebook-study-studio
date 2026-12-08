@@ -13,6 +13,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(js): enable ts-check for player, qa-drawer, queue, settings, and shell (by `@antigravity`)
 - feat(js): enable ts-check for actions, bench, cram, learning, and record (by `@antigravity`)
 - feat(js): enable ts-check for remote-artifacts, start, textbook, and studio (by `@antigravity`)
+- feat(js): complete ts-check across all 69 static JS files and zero global type notes (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

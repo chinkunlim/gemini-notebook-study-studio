@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — course material reader (ES module).
    Shows the lecture's own PDF with pdf.js (pages render when scrolled into view) and highlights the
    key points Gemini Notebook picked: each point carries a verbatim quote and page, found in the page's
@@ -17,7 +18,8 @@ let pdfjsLib = null;
  */
 async function loadPdfjs() {
   if (!pdfjsLib) {
-    pdfjsLib = await import('/static/vendor/pdfjs/pdf.min.mjs');
+    const pdfjsUrl = '/static/vendor/pdfjs/pdf.min.mjs';
+    pdfjsLib = await import(pdfjsUrl);
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/pdf.worker.min.mjs';
   }
   return pdfjsLib;
@@ -83,7 +85,7 @@ function renderReaderShell(box, code, no, pdfUrl) {
  */
 async function loadReader() {
   const box = document.getElementById('readerContainer');
-  if (!currentStudyCourse) return;
+  if (!box || !currentStudyCourse) return;
   if (activeStudyLectureNo === null) {
     box.innerHTML = '<div class="empty-state">講義是一講一份：請先在「課程目錄」選一講。</div>';
     return;
@@ -101,8 +103,11 @@ async function loadReader() {
     reader.doc = doc;
     await layoutPages(token);
   } catch (e) {
-    document.getElementById('readerPages').innerHTML =
-      `<div class="empty-state">讀不到這一講的 PDF：${escHtml(e.message)}<br>（課程資料夾裡的檔案可能被移動或改名了）</div>`;
+    const pagesEl = document.getElementById('readerPages');
+    if (pagesEl) {
+      pagesEl.innerHTML =
+        `<div class="empty-state">讀不到這一講的 PDF：${escHtml((/** @type {Error} */ (e)).message)}<br>（課程資料夾裡的檔案可能被移動或改名了）</div>`;
+    }
   }
 }
 
@@ -122,7 +127,7 @@ async function loadKeyPoints(code, no) {
   }
   renderKeyPointList();
   const key = `${code}:${no}`;
-  const lec = (currentStudyCourse?.lectures || []).find(item => item.no === no);
+  const lec = (currentStudyCourse?.lectures || []).find((/** @type {Record<string, any>} */ item) => item.no === no);
   if (!reader.points.length && !reader.autoTried.has(key) && lec && lec.source_id) {
     reader.autoTried.add(key);
     generateKeyPoints(false, true);
@@ -135,14 +140,15 @@ async function loadKeyPoints(code, no) {
  */
 function renderKeyPointList() {
   const list = document.getElementById('keyPointList');
-  if (!list || !currentStudyCourse) return;
+  if (!list || !currentStudyCourse || activeStudyLectureNo === null) return;
   const code = currentStudyCourse.code;
   const no = activeStudyLectureNo;
   const userPts = typeof loadReaderLocal === 'function' ? loadReaderLocal(code, no).userHighlights : [];
+  /** @type {Array<Record<string, any>>} */
   const allPts = [
     ...reader.points.map((p, i) => ({ ...p, _idx: i, _user: false })),
-    ...userPts.map(u => ({ ...u, _user: true })),
-  ].sort((a, b) => (a.page || 999) - (b.page || 999));
+    ...userPts.map((/** @type {Record<string, any>} */ u) => ({ ...u, _user: true })),
+  ].sort((/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => (a.page || 999) - (b.page || 999));
   if (!allPts.length) {
     list.innerHTML = `<div class="kp-empty">
         <p>正在自動整理講義重點，或可手動點擊下方按鈕：</p>
@@ -183,7 +189,7 @@ async function generateKeyPoints(force, auto = false) {
     if (!ok) return;
   }
   const list = document.getElementById('keyPointList');
-  list.innerHTML = '<div class="kp-empty">Gemini Notebook 正在閱讀講義、挑選重點（約 20–60 秒）…</div>';
+  if (list) list.innerHTML = '<div class="kp-empty">Gemini Notebook 正在閱讀講義、挑選重點（約 20–60 秒）…</div>';
   const code = currentStudyCourse.code;
   try {
     const res = await fetch(`/api/courses/${encodeURIComponent(code)}/lectures/${activeStudyLectureNo}/key-points`, {
@@ -193,11 +199,11 @@ async function generateKeyPoints(force, auto = false) {
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
     reader.points = data.points || [];
     renderKeyPointList();
-    document.querySelectorAll('.reader-page[data-rendered="1"]').forEach(page => highlightPage(Number(page.dataset.page)));
+    document.querySelectorAll('.reader-page[data-rendered="1"]').forEach(page => highlightPage(Number((/** @type {HTMLElement} */ (page)).dataset.page)));
     showToast(`找到 ${reader.points.length} 個重點`, 'success');
     if (typeof loadSideKeypoints === 'function') loadSideKeypoints();
   } catch (e) {
-    showToast(`產生重點失敗：${e.message}`, 'error');
+    showToast(`產生重點失敗：${(/** @type {Error} */ (e)).message}`, 'error');
     renderKeyPointList();
   }
 }
@@ -208,7 +214,8 @@ async function generateKeyPoints(force, auto = false) {
  * @returns {Promise<void>}
  */
 async function layoutPages(token) {
-  const pages = document.getElementById('readerPages');
+  const pages = /** @type {(HTMLElement & { _scrollHooked?: boolean, _resizeObs?: ResizeObserver, _lastWidth?: number }) | null} */ (document.getElementById('readerPages'));
+  if (!pages) return;
   pages.innerHTML = '';
   const first = await reader.doc.getPage(1);
   const base = first.getViewport({ scale: 1 });
@@ -223,12 +230,23 @@ async function layoutPages(token) {
     page.innerHTML = `<span class="reader-page-no">${n} / ${reader.doc.numPages}</span>`;
     pages.appendChild(page);
   }
-  reader.observer = new IntersectionObserver(entries => {
+  _attachReaderObservers(pages, token);
+}
+
+/**
+ * Attach intersection, scroll, resize, and pencil observers to #readerPages.
+ * @param {HTMLElement & { _scrollHooked?: boolean, _resizeObs?: ResizeObserver, _lastWidth?: number }} pages Scroll container
+ * @param {number} token Document generation token
+ */
+function _attachReaderObservers(pages, token) {
+  const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting && entry.target.dataset.rendered !== '1') renderPage(Number(entry.target.dataset.page), token);
+      const target = /** @type {HTMLElement} */ (entry.target);
+      if (entry.isIntersecting && target.dataset.rendered !== '1') renderPage(Number(target.dataset.page), token);
     });
   }, { root: pages, rootMargin: '600px 0px' });
-  pages.querySelectorAll('.reader-page').forEach(el => reader.observer.observe(el));
+  reader.observer = obs;
+  pages.querySelectorAll('.reader-page').forEach(el => obs.observe(el));
   if (typeof initReaderPencilLayers === 'function' && currentStudyCourse) {
     initReaderPencilLayers(currentStudyCourse.code, activeStudyLectureNo || 1);
   }
@@ -237,24 +255,26 @@ async function layoutPages(token) {
     pages.addEventListener('scroll', () => requestAnimationFrame(() => syncActivePageComments()), { passive: true });
   }
   watchReaderResize(pages);
-  if (typeof updateReaderPageTracking === 'function' && currentStudyCourse) {
+  if (typeof updateReaderPageTracking === 'function' && currentStudyCourse && activeStudyLectureNo !== null) {
     const code = currentStudyCourse.code;
     const no = activeStudyLectureNo;
-    reader.pageObserver = new IntersectionObserver(entries => {
+    const pgObs = new IntersectionObserver(entries => {
       const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (vis.length) updateReaderPageTracking(code, no, Number(vis[0].target.dataset.page));
+      if (vis.length) updateReaderPageTracking(code, no, Number((/** @type {HTMLElement} */ (vis[0].target)).dataset.page));
     }, { root: pages, threshold: [0.35, 0.65] });
-    pages.querySelectorAll('.reader-page').forEach(el => reader.pageObserver.observe(el));
+    reader.pageObserver = pgObs;
+    pages.querySelectorAll('.reader-page').forEach(el => pgObs.observe(el));
   }
 }
 
 /**
  * Re-layout PDF pages and textLayer highlights whenever #readerPages width changes (e.g. fullscreen or column resize).
- * @param {HTMLElement} pages Scroll container element (#readerPages)
+ * @param {HTMLElement & { _resizeObs?: ResizeObserver, _lastWidth?: number }} pages Scroll container element (#readerPages)
  */
 function watchReaderResize(pages) {
   if (pages._resizeObs || typeof ResizeObserver !== 'function') return;
   pages._lastWidth = pages.clientWidth;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   pages._resizeObs = new ResizeObserver(() => {
     const w = pages.clientWidth;
@@ -277,7 +297,7 @@ function watchReaderResize(pages) {
  * @returns {Promise<void>}
  */
 async function renderPage(n, token) {
-  const holder = document.getElementById(`readerPage-${n}`);
+  const holder = /** @type {(HTMLElement & { _textDivs?: Array<HTMLElement> }) | null} */ (document.getElementById(`readerPage-${n}`));
   if (!holder || token !== reader.token) return;
   holder.dataset.rendered = '1';
   const page = await reader.doc.getPage(n);
@@ -330,15 +350,16 @@ async function jumpToPoint(i) {
     const dy = center ? (er.top - pr.top - (pr.height - er.height) / 2) : (er.top - pr.top);
     pages.scrollBy({ top: dy, behavior: 'smooth' });
   };
-  let target = page.querySelector(`[data-kp="${i}"]`);
+  let target = /** @type {HTMLElement | null} */ (page.querySelector(`[data-kp="${i}"]`));
   scrollToEl(target || page, !!target);
   for (let tries = 0; tries < 10 && !target; tries++) {
     await new Promise(r => setTimeout(r, 140));
-    target = page.querySelector(`[data-kp="${i}"]`);
+    target = /** @type {HTMLElement | null} */ (page.querySelector(`[data-kp="${i}"]`));
   }
   const els = page.querySelectorAll(`[data-kp="${i}"]`);
-  if (els.length) scrollToEl(els[0], true);
-  els.forEach(el => {
+  if (els.length) scrollToEl(/** @type {HTMLElement} */ (els[0]), true);
+  els.forEach(node => {
+    const el = /** @type {HTMLElement} */ (node);
     el.classList.remove('kp-flash');
     void el.offsetWidth;  // restart the animation
     el.classList.add('kp-flash');
@@ -352,7 +373,8 @@ async function jumpToPoint(i) {
 function applyReaderScale(next) {
   reader.scale = Math.min(2.0, Math.max(1.25, Number(next.toFixed(2))));
   try { localStorage.setItem('v05.readerScale', String(reader.scale)); } catch (e) { /* ignore */ }
-  document.getElementById('readerZoomLabel').textContent = `${Math.round(reader.scale * 100)}%`;
+  const lbl = document.getElementById('readerZoomLabel');
+  if (lbl) lbl.textContent = `${Math.round(reader.scale * 100)}%`;
   if (!reader.doc) return;
   stopReader();
   layoutPages(reader.token);

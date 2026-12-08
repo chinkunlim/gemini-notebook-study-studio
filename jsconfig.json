@@ -4,6 +4,15 @@
     "target": "ES2022",
     "module": "ES2022",
     "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "/static/studio-reader-state.js": [
+        "src/notebooklm_batch_studio/entrypoints/static/studio-reader-state.js"
+      ],
+      "/static/studio-reader-marks.js": [
+        "src/notebooklm_batch_studio/entrypoints/static/studio-reader-marks.js"
+      ]
+    },
     "lib": [
       "ES2022",
       "DOM",
@@ -80,6 +89,12 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-remote-artifacts.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-start.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-textbook.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-study-panels.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-reader-state.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-reader-highlights.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-reader-marks.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-reader-notes.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-reader.js"
   ]
 }

@@ -23,8 +23,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-# Ceiling for the remaining type notes in untyped scripts (2026-12-08: 625). Lower it when notes are fixed.
-MAX_OTHER_NOTES = 625
+# Ceiling for the remaining type notes in untyped scripts (all 69 static JS files now typed: 0).
+MAX_OTHER_NOTES = 0
 
 ROOT = Path(__file__).resolve().parents[1]
 FATAL = {"TS2304", "TS2552", "TS2307", "TS2554", "TS2555"}

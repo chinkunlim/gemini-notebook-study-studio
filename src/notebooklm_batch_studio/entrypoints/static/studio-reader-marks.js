@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-reader-marks.js — finds each key point's quote in a page's text layer and marks it
    (ES module, split from studio-reader.js, SPEC-030 R8). Text is normalised so a quote matches regardless
    of line breaks, punctuation or curly quotes; points not found are flagged in the key point list. */
@@ -21,7 +22,9 @@ export function norm(text) {
  */
 export function collectPageText(divs) {
   let text = '';
+  /** @type {Array<number>} */
   const starts = [];
+  /** @type {Array<number>} */
   const ends = [];
   divs.forEach(d => {
     let piece = norm(d.textContent);
@@ -41,14 +44,14 @@ export function collectPageText(divs) {
  * @param {number} n Page number
  */
 export function highlightPage(n) {
-  const holder = document.getElementById(`readerPage-${n}`);
+  const holder = /** @type {(HTMLElement & { _textDivs?: Array<HTMLElement> }) | null} */ (document.getElementById(`readerPage-${n}`));
   const divs = holder && holder._textDivs;
   if (!divs || !divs.length) return;
   divs.forEach(d => d.classList.remove('kp-hl', 'kp-i1', 'kp-i2', 'kp-i3', 'kp-i4', 'kp-i5'));
   // Concatenate the page text and remember where each text piece starts and ends. A word hyphenated
   // at a line end ("mar-" + "riage") is joined, so quotes match the way Gemini Notebook writes them.
   const { text, starts, ends } = collectPageText(divs);
-  const userPts = (typeof loadReaderLocal === 'function' && currentStudyCourse)
+  const userPts = (typeof loadReaderLocal === 'function' && currentStudyCourse && activeStudyLectureNo !== null)
     ? loadReaderLocal(currentStudyCourse.code, activeStudyLectureNo).userHighlights : [];
   const qaPts = Array.isArray(window._qaCitationHighlights) ? window._qaCitationHighlights : [];
   [...reader.points, ...userPts, ...qaPts].forEach((p, i) => {
@@ -86,7 +89,12 @@ export function highlightPage(n) {
  */
 export function markMissingPoints() {
   const total = reader.doc ? reader.doc.numPages : 0;
-  const drawn = n => !!document.getElementById(`readerPage-${n}`)?._textDivs;
+  /**
+   * Check whether page n has already rendered its text-layer spans.
+   * @param {number} n 1-based page number
+   * @returns {boolean} True when text spans exist
+   */
+  const drawn = n => !!(/** @type {(HTMLElement & { _textDivs?: Array<HTMLElement> }) | null} */ (document.getElementById(`readerPage-${n}`)))?._textDivs;
   reader.points.forEach((p, i) => {
     if (p.foundOn) return;
     const pages = p.page ? [p.page - 1, p.page, p.page + 1].filter(n => n >= 1 && n <= total)
@@ -97,7 +105,7 @@ export function markMissingPoints() {
 
 /**
  * Find the real 1-based PDF page containing a key point's quote near an estimated page.
- * @param {object} p Key point object with quote
+ * @param {Record<string, any>} p Key point object with quote
  * @param {number} guess Initial estimated PDF page number
  * @returns {Promise<number>} Matching PDF page number or guess
  */
@@ -110,7 +118,7 @@ export async function findQuotePdfPage(p, guess) {
   for (const n of cand) {
     const pg = await reader.doc.getPage(n);
     const tc = await pg.getTextContent();
-    const txt = norm(tc.items.map(it => it.str).join(' ')).replace(/-\s+/g, '');
+    const txt = norm(tc.items.map((/** @type {Record<string, any>} */ it) => it.str).join(' ')).replace(/-\s+/g, '');
     if (txt.includes(needle)) { p.foundOn = n; return n; }
   }
   return guess;

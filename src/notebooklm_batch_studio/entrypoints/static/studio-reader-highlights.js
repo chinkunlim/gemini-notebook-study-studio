@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-reader-highlights.js — highlights in the course material reader: your own PDF highlights, the selection action menu, and jumping to Q&A citations (split from studio-reader-notes.js, SPEC-030 R8). */
 
 /**
@@ -28,10 +29,10 @@ async function saveUserPdfHighlight(code, no, page, quote) {
  */
 function deleteUserPdfHighlight(code, no, id) {
   const st = loadReaderLocal(code, no);
-  saveReaderLocal(code, no, { userHighlights: st.userHighlights.filter(h => h.id !== id) });
+  saveReaderLocal(code, no, { userHighlights: st.userHighlights.filter((/** @type {Record<string, any>} */ h) => h.id !== id) });
   if (typeof renderKeyPointList === 'function') renderKeyPointList();
   document.querySelectorAll('.reader-page[data-rendered="1"]').forEach(el => {
-    if (typeof highlightPage === 'function') highlightPage(Number(el.dataset.page));
+    if (typeof highlightPage === 'function') highlightPage(Number((/** @type {HTMLElement} */ (el)).dataset.page));
   });
 }
 
@@ -48,7 +49,7 @@ async function runPdfSelectionAction(act, ctx, pageNo, text) {
     saveUserPdfHighlight(ctx.code, ctx.no, pageNo, text);
   } else if (act === 'ask') {
     if (typeof toggleQaDrawer === 'function') toggleQaDrawer(true);
-    const inp = document.getElementById('qaQuestionInput');
+    const inp = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById('qaQuestionInput'));
     if (inp) { inp.value = `請用白話與重點解釋講義這段：\n「${text.slice(0, 400)}」`; inp.focus(); }
   } else if (act === 'note' && typeof persistQaNote === 'function') {
     await persistQaNote({
@@ -72,13 +73,13 @@ function registerQaCitations(refs) {
   refs.forEach((r, idx) => {
     const raw = String(r?.cited_text || '').replace(/^\[\d+\]\s*/, '').trim();
     if (raw.length < 6) return;
-    if (list.some(x => x.quote === raw)) return;
+    if (list.some((/** @type {Record<string, any>} */ x) => x.quote === raw)) return;
     const pgMatch = raw.match(/(?:p\.?|page|第)\s*(\d+)/i);
     list.push({ id: `qa-${Date.now()}-${idx}`, quote: raw, page: pgMatch ? Number(pgMatch[1]) : 0, importance: 5 });
   });
   window._qaCitationHighlights = list;
   document.querySelectorAll('.reader-page[data-rendered="1"]').forEach(el => {
-    if (typeof highlightPage === 'function') highlightPage(Number(el.dataset.page));
+    if (typeof highlightPage === 'function') highlightPage(Number((/** @type {HTMLElement} */ (el)).dataset.page));
   });
 }
 
@@ -93,7 +94,7 @@ async function highlightQaCitationInPdf(citedText) {
   if (typeof selectTool === 'function') selectTool('notes'); // open 講義 (selectBenchItem never existed; SPEC-032 R13)
   registerQaCitations([{ cited_text: raw }]);
   const doc = typeof window.getReaderDoc === 'function' ? window.getReaderDoc() : null;
-  const normFn = typeof window.normPdfText === 'function' ? window.normPdfText : s => String(s).toLowerCase().trim();
+  const normFn = typeof window.normPdfText === 'function' ? window.normPdfText : (/** @type {string} */ s) => String(s).toLowerCase().trim();
   const needle = normFn(raw).slice(0, 26);
   const pgHint = raw.match(/(?:p\.?|page|第)\s*(\d+)/i);
   let targetPage = pgHint ? Number(pgHint[1]) : 0;
@@ -105,11 +106,11 @@ async function highlightQaCitationInPdf(citedText) {
     for (const n of order) {
       const pg = await doc.getPage(n);
       const tc = await pg.getTextContent();
-      const txt = normFn(tc.items.map(it => it.str).join(' ')).replace(/-\s+/g, '');
+      const txt = normFn(tc.items.map((/** @type {Record<string, any>} */ it) => it.str).join(' ')).replace(/-\s+/g, '');
       if (txt.includes(needle)) { targetPage = n; break; }
     }
   }
-  const entry = (window._qaCitationHighlights || []).find(x => x.quote === raw);
+  const entry = (window._qaCitationHighlights || []).find((/** @type {Record<string, any>} */ x) => x.quote === raw);
   if (entry && targetPage) { entry.page = targetPage; entry.foundOn = targetPage; }
   if (targetPage && typeof jumpToReaderPage === 'function') {
     jumpToReaderPage(targetPage);
@@ -119,7 +120,7 @@ async function highlightQaCitationInPdf(citedText) {
       const hits = pageEl ? pageEl.querySelectorAll('.kp-hl.kp-i5') : [];
       if (hits.length) {
         hits[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        hits.forEach(el => { el.classList.remove('kp-flash'); void el.offsetWidth; el.classList.add('kp-flash'); });
+        hits.forEach(el => { el.classList.remove('kp-flash'); void (/** @type {HTMLElement} */ (el)).offsetWidth; el.classList.add('kp-flash'); });
       }
     }, 260);
     return;

@@ -22,6 +22,9 @@ interface Window {
   registerQaCitations?: (refs: Array<any>) => void;
   highlightQaCitationInPdf?: (text: string) => void;
   jumpToPdfPage?: (page: number) => void;
+  _qaCitationHighlights?: Array<Record<string, any>>;
+  getReaderDoc?: () => any;
+  normPdfText?: (s: string) => string;
   loadLiteratureView?: () => Promise<void>;
   initNoteGenPanel?: () => Promise<void>;
   loadInsightsCards?: () => Promise<void>;
@@ -149,9 +152,12 @@ declare function runPdfSelectionAction(act: string, ctx: Record<string, any>, pa
 declare function applyLayout(v: string): void;
 declare function switchStudySidePane(v: string): void;
 declare function markStep(step: string): void;
-declare function loadMultiPrefs(): { aiPrefs: Array<string>; [key: string]: any };
+declare function loadMultiPrefs(): { hiddenTools: Array<string>; aiPrefs: Array<string>; [key: string]: any };
 declare function triggerScopedGenerate(code: string, kind: string, sids: Array<string>, prompt: string): Promise<void>;
 declare function jumpToStudyLecture(val: string): void;
 declare function loadReportInViewer(kind: string): Promise<void>;
 declare function loadFlashcardsViewer(): Promise<void>;
 declare function applyColumns(pane: Element | null): void;
+declare function persistQaNote(payload: Record<string, any>): Promise<void>;
+declare function jumpToReaderPage(page: number): void;
+declare function syncActivePageComments(page: number): void;

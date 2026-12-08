@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — PDF reader annotations, bookmarks, resume position,
    collapsible margin comments, and horizontal splitter.
    Moved out to keep files small (SPEC-030 R8): studio-reader-highlights.js (own highlights, selection menu, Q&A citations). */
@@ -19,7 +20,7 @@ function readerStateKey(code, no) {
  * Load saved reader state (lastPage, bookmarks, userHighlights, commentsCollapsed, splitPct).
  * @param {string} code Course code
  * @param {number} no Lecture number
- * @returns {object} Saved state with safe defaults
+ * @returns {{ lastPage: number, bookmarks: Array<{page: number, label: string}>, userHighlights: Array<Record<string, any>>, commentsCollapsed: boolean, splitPct: number }} Saved state with safe defaults
  */
 function loadReaderLocal(code, no) {
   const def = { lastPage: 1, bookmarks: [], userHighlights: [], commentsCollapsed: false, splitPct: 28 };
@@ -35,8 +36,8 @@ function loadReaderLocal(code, no) {
  * Persist partial updates to per-lecture reader state in localStorage.
  * @param {string} code Course code
  * @param {number} no Lecture number
- * @param {object} patch Fields to merge
- * @returns {object} Updated state
+ * @param {Record<string, any>} patch Fields to merge
+ * @returns {{ lastPage: number, bookmarks: Array<{page: number, label: string}>, userHighlights: Array<Record<string, any>>, commentsCollapsed: boolean, splitPct: number }} Updated state
  */
 function saveReaderLocal(code, no, patch) {
   const next = { ...loadReaderLocal(code, no), ...patch };
@@ -144,7 +145,7 @@ function toggleBmMenu(e) {
 
 document.addEventListener('click', e => {
   const wrap = document.getElementById('bmPick');
-  if (wrap && !wrap.contains(e.target)) {
+  if (wrap && !wrap.contains(/** @type {Node | null} */ (e.target))) {
     wrap.classList.remove('open');
     document.getElementById('bmMenuBtn')?.setAttribute('aria-expanded', 'false');
   }
@@ -210,7 +211,8 @@ function syncActivePageComments(pageNum) {
   let lastBottom = 36;
   let shown = 0;
   list.classList.toggle('kp-all-mode', kpViewMode === 'all');
-  list.querySelectorAll('.kp-item').forEach(item => {
+  list.querySelectorAll('.kp-item').forEach(node => {
+    const item = /** @type {HTMLElement} */ (node);
     if (kpViewMode === 'all') { item.hidden = false; item.style.position = ''; item.style.top = ''; shown++; return; }
     const anchor = document.querySelector(`.reader-page [data-kp-anchor="${item.dataset.kpIdx}"]`);
     if (!anchor) { item.hidden = true; return; }
@@ -237,7 +239,7 @@ function syncActivePageComments(pageNum) {
  */
 function initReaderSplitter(code, no) {
   const splitter = document.getElementById('readerSplitter');
-  const layout = document.querySelector('.reader-layout');
+  const layout = /** @type {HTMLElement | null} */ (document.querySelector('.reader-layout'));
   if (!splitter || !layout) return;
   const st = loadReaderLocal(code, no);
   layout.style.setProperty('--kp-col', `${st.splitPct || 28}%`);
@@ -249,6 +251,10 @@ function initReaderSplitter(code, no) {
   splitter.addEventListener('pointerdown', e => {
     e.preventDefault();
     splitter.setPointerCapture(e.pointerId);
+    /**
+     * Update split column width while dragging.
+     * @param {PointerEvent} ev Pointer move event
+     */
     const move = ev => {
       const r = layout.getBoundingClientRect();
       const pct = Math.max(18, Math.min(48, ((ev.clientX - r.left) / r.width) * 100));
@@ -294,11 +300,12 @@ function toggleReaderFilterImportant() {
     pages.forEach(p => p.classList.remove('is-filtered-out'));
     return;
   }
-  const st = typeof currentStudyCourse !== 'undefined' && currentStudyCourse
+  const st = typeof currentStudyCourse !== 'undefined' && currentStudyCourse && activeStudyLectureNo !== null
     ? loadReaderLocal(currentStudyCourse.code, activeStudyLectureNo) : { bookmarks: [] };
-  const bmSet = new Set(st.bookmarks || []);
+  const bmSet = new Set((st.bookmarks || []).map((/** @type {any} */ b) => (typeof b === 'number' ? b : b.page)));
   let shown = 0;
-  pages.forEach(p => {
+  pages.forEach(node => {
+    const p = /** @type {HTMLElement} */ (node);
     const pgNo = Number(p.dataset.page || 0);
     const hasHit = bmSet.has(pgNo) || !!p.querySelector('.kp-hl');
     p.classList.toggle('is-filtered-out', !hasHit);
