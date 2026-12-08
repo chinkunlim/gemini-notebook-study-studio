@@ -191,7 +191,7 @@ entrypoints ➔ adapters ➔ services ➔ domain ➔ config
 
 ### 2.3 業務服務層 (`services`)
 系統核心邏輯與工作流排程：
-- `orchestrator.py` (`BatchStudioService`) & `course_onboarding.py` (`CourseOnboardingMixin`)：主管課程註冊、預覽估算、來源同步、工作排程、狀態摘要與產出持久化。
+- `orchestrator.py` (`BatchStudioService`) & `course_onboarding.py` (`CourseOnboarding`)：主管課程註冊、預覽估算、來源同步、工作排程、狀態摘要與產出持久化（以組合取代 Mixin）。
 - `artifact_runner.py` & `quiz_runner.py`：細緻化產出管線，負責針對各講次各類型產出物調用 Adapter、30 題測驗多批收集、等待生成完成、依 `artifact_id` 下載改名並處理版本演進（`v2`, `v3`）。
 - `sync_service.py`：雙向同步 Gemini Notebook 遠端產出並匯入既有檔案。
 - `learning_service.py` (`LearningService`)：提供講義 PDF 安全讀取串流、一次性萃取並儲存 Gemini Notebook 講義核心重點、管理蘇格拉底式引導家教的對話推進。

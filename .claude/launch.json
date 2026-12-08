@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "notebooklm-batch-studio", "web"],
+      "port": 8778,
+      "url": "http://127.0.0.1:8778"
+    }
+  ]
+}
