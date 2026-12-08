@@ -1,6 +1,6 @@
 # SPEC-037：第八輪審查強化、UX 引導與技術債歸零
 
-- **狀態**：Approved <!-- Draft | Approved | Implemented | Deprecated -->
+- **狀態**：Implemented <!-- Draft | Approved | Implemented | Deprecated -->
 - **日期**：2026-12-08
 - **相關任務 / ADR**：ADR-019, ADR-021, ADR-027
 

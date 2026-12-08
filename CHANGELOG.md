@@ -31,6 +31,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - refactor(services): replace 5 independent service mixins with composition (SPEC-037 S5) (by `@antigravity`)
 - refactor(services): replace remaining 6 orchestrator mixins with composition and lower MAX_MIXINS to 0 (SPEC-037 S5) (by `@antigravity`)
 
+### Documentation
+- docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
+
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
 - chore: remove unused publish_public script and update spec checks (by `@antigravity`)

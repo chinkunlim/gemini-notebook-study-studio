@@ -46,4 +46,4 @@
 | [034-fifth-review-fixes](034-fifth-review-fixes.md) | Implemented | 第五輪審查全部修正：測試不碰真實帳號與網路、CI 最小權限與 Actions 鎖 SHA、update.sh 依版本標籤、GitHub Release、裝置 session 期限與清除、回復演練、手機底部列捲動提示 | 2026-12-02 審查 |
 | [035-public-release-and-first-run](035-public-release-and-first-run.md) | Implemented | 第六輪審查修正與公開版：範例設定無個資、中性預設名稱、空狀態、未登入提示、登入資料夾權限、README 正確、去識別化發布到公開 repo、CI 產生示範頁、MIT 授權 | 2026-12-02 審查 |
 | [036-data-export-import-and-seventh-review](036-data-export-import-and-seventh-review.md) | Implemented | 完整資料匯出／匯入（換電腦、舊版搬到公開版，路徑自動改寫）與第七輪審查修正：公開版獨立資料夾、說明正確、欄位標籤、pdf.js 延後載入、bundle 最小化、外鍵、使用統計、WebKit 測試、開機自動啟動、SECURITY.md | 2026-12-02 審查 |
-| [037-eighth-review-hardening-and-ux](037-eighth-review-hardening-and-ux.md) | Approved | 第八輪審查強化：首頁新手引導卡、QUOTA_WAIT 倒數 UI、spec_trace 結構化標記、CI 平行 E2E 與 pnpm audit、20 個 Mixin 改組合、剩餘 55 個 JS 全面 // @ts-check | 2026-12-08 |
+| [037-eighth-review-hardening-and-ux](037-eighth-review-hardening-and-ux.md) | Implemented | 第八輪審查強化：首頁新手引導卡、QUOTA_WAIT 倒數 UI、spec_trace 結構化標記、CI 平行 E2E 與 pnpm audit、20 個 Mixin 改組合、剩餘 55 個 JS 全面 // @ts-check | 2026-12-08 |
