@@ -1,12 +1,14 @@
+// @ts-check
 /* studio-quiz-result.js — after a quiz is submitted: score by chapter, review annotations, retry wrong answers, and Gemini Notebook explanations (split from studio.js, SPEC-030 R8). */
 
 /**
  * Build per-chapter accuracy badges HTML when questions carry chapter tags.
- * @param {Array<object>} questions Quiz questions
+ * @param {Array<Record<string, any>>} questions Quiz questions
  * @param {Array<number>} wrong Indexes of wrong answers
  * @returns {string} HTML snippet or empty string
  */
 function buildChapterBreakdown(questions, wrong) {
+  /** @type {Record<string, {ok: number, all: number}>} */
   const byChapter = {};
   questions.forEach((q, i) => {
     const tag = /^(Ch|L)\d+$/i.test(q.source || '') ? q.source : null;
@@ -25,7 +27,7 @@ function buildChapterBreakdown(questions, wrong) {
 
 /**
  * Mark each rendered question with its verdict badge, explanation button, and lock state.
- * @param {Array<object>} questions Quiz questions
+ * @param {Array<Record<string, any>>} questions Quiz questions
  * @param {Array<number>} wrong Indexes of wrong answers
  */
 function annotateQuizQuestions(questions, wrong) {
@@ -44,7 +46,7 @@ function annotateQuizQuestions(questions, wrong) {
 
 /**
  * Return the questions of the quiz currently shown.
- * @returns {Array<object>} Quiz questions
+ * @returns {Array<Record<string, any>>} Quiz questions
  */
 function quizQuestions() {
   return (currentQuizData.quiz && currentQuizData.quiz.questions) || (currentQuizData.json_data && currentQuizData.json_data.questions) || [];
@@ -74,10 +76,10 @@ async function renderQuizResult(score, total, wrong) {
         <button class="btn btn-ghost" data-on-click="reloadActiveQuiz()">整份重做</button>
         ${wrong.length ? `<button class="btn btn-soft" data-on-click="switchStudyTab('mistakes')">看弱點複習</button>` : ''}
       </div></div>`;
-  document.getElementById('quizContainer').prepend(box);
+  /** @type {HTMLElement} */ (document.getElementById('quizContainer')).prepend(box);
   if (typeof decorateQuizResult === 'function') decorateQuizResult(box, score, total, wrong);
   annotateQuizQuestions(questions, wrong);
-  document.getElementById('quizActionBar').style.display = 'none';
+  /** @type {HTMLElement} */ (document.getElementById('quizActionBar')).style.display = 'none';
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -90,19 +92,19 @@ function retryWrongOnly() {
   if (!subset.length) return;
   const quiz = { ...(currentQuizData.quiz || currentQuizData.json_data), questions: subset };
   currentQuizData = { ...currentQuizData, quiz, json_data: quiz };
-  renderQuizQuestions(quiz, activeQuizVariant);
+  renderQuizQuestions(quiz, activeQuizVariant || '');
   showToast(`只重做錯的 ${subset.length} 題`, 'info');
 }
 
 /**
  * Load the explanations already saved for this course, keyed by question text.
- * @returns {Promise<Map<string, object>>} Question text to saved explanation
+ * @returns {Promise<Map<string, Record<string, any>>>} Question text to saved explanation
  */
 async function loadSavedExplanations() {
   try {
     const res = await fetch(`/api/courses/${currentStudyCourse.code}/study/explanations`);
     const items = res.ok ? await res.json() : [];
-    savedExplanations = new Map(items.map(i => [String(i.question || '').trim(), i]));
+    savedExplanations = new Map(items.map((/** @type {any} */ i) => [String(i.question || '').trim(), i]));
   } catch (e) {
     savedExplanations = new Map();
   }
@@ -124,7 +126,7 @@ function explanationBox(html, savedAt, askAgain) {
 
 /**
  * Ask Gemini Notebook (or reuse the saved answer) why a question's answer is correct, and show it.
- * @param {{question: string, choices: Array, answer_index: number, lecture_no: (number|null)}} q Question
+ * @param {{question: string, choices: Array<any>, answer_index: number, lecture_no: (number|null)}} q Question
  * @param {HTMLElement} anchor Element to put the explanation after (replaced when it is a button)
  * @param {boolean} force Ask again even if an explanation is saved
  * @param {string} askAgain JavaScript for the "ask again" button
@@ -132,7 +134,7 @@ function explanationBox(html, savedAt, askAgain) {
  */
 async function askExplanation(q, anchor, force, askAgain) {
   const original = anchor.textContent;
-  if (anchor.tagName === 'BUTTON') { anchor.disabled = true; anchor.textContent = 'Gemini Notebook 回答中…'; }
+  if (anchor.tagName === 'BUTTON') { /** @type {HTMLButtonElement} */ (anchor).disabled = true; anchor.textContent = 'Gemini Notebook 回答中…'; }
   try {
     const res = await fetch(`/api/courses/${currentStudyCourse.code}/study/explain`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -153,8 +155,8 @@ async function askExplanation(q, anchor, force, askAgain) {
     holder.remove();
     if (!data.from_cache) showToast('已向 Gemini Notebook 詢問並儲存，下次直接顯示', 'success', 2500);
   } catch (e) {
-    if (anchor.tagName === 'BUTTON') { anchor.disabled = false; anchor.textContent = original; }
-    showToast('Gemini Notebook 沒有回應：' + e.message, 'error');
+    if (anchor.tagName === 'BUTTON') { /** @type {HTMLButtonElement} */ (anchor).disabled = false; anchor.textContent = original; }
+    showToast('Gemini Notebook 沒有回應：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -162,11 +164,11 @@ async function askExplanation(q, anchor, force, askAgain) {
  * Explain one question of the quiz on screen.
  * @param {number} index Question index
  * @param {HTMLElement} anchor Button or explanation box to replace
- * @param {boolean} force Ask again even if saved
+ * @param {boolean} [force] Ask again even if saved
  * @returns {Promise<void>} Resolves when shown
  */
 function explainQuestion(index, anchor, force = false) {
-  const q = quizQuestions()[index];
+  const q = /** @type {{question: string, choices: Array<any>, answer_index: number} | undefined} */ (quizQuestions()[index]);
   if (!q) return Promise.resolve();
   return askExplanation({ ...q, lecture_no: activeStudyLectureNo }, anchor, force, `explainQuestion(${index}, this, true)`);
 }
@@ -175,7 +177,7 @@ function explainQuestion(index, anchor, force = false) {
  * Explain one question from the mistake notebook.
  * @param {string} mistakeId Mistake id
  * @param {HTMLElement} anchor Button or explanation box to replace
- * @param {boolean} force Ask again even if saved
+ * @param {boolean} [force] Ask again even if saved
  * @returns {Promise<void>} Resolves when shown
  */
 function explainMistake(mistakeId, anchor, force = false) {

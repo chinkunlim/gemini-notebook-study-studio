@@ -13,6 +13,13 @@ interface Window {
   loadDataTransferCard?: () => Promise<void>;
   loadBackupsCard?: () => Promise<void>;
   STUDY_CATEGORY_NAMES?: Record<string, string>;
+  currentMistakes?: Array<Record<string, any>>;
+  LitUi?: Record<string, any>;
+  LitActions?: Record<string, any>;
+  loadLiteratureView?: () => Promise<void>;
+  initNoteGenPanel?: () => Promise<void>;
+  loadInsightsCards?: () => Promise<void>;
+  loadSignInStatus?: () => Promise<void>;
   StudioBus?: {
     on(event: string, fn: (payload?: any) => void): void;
     off(event: string, fn: (payload?: any) => void): void;
@@ -103,6 +110,17 @@ declare function nextFlashcard(): void;
 declare function previewFolders(): Promise<void>;
 declare function sendMindmapCmd(cmd: string, btn?: Element | null, value?: any): void;
 declare function announce(msg: string): void;
+// Quiz / nav / shell / player / bench helpers defined in studio-quiz.js, studio-learning.js, studio-shell.js, studio-player.js, studio-bench.js.
+declare function decorateQuizResult(box: Element, score: number, total: number, wrong: Array<number>): void;
+declare function reloadActiveQuiz(): void;
+declare function placeDockPill(): void;
+declare function sizeMini(el: Element): void;
+declare function paintSkin(c: Element | null, t: number, amp: number): void;
+declare function setDiscPop(open: boolean): void;
+declare function sizeCanvases(): void;
+declare function refreshThumbs(): void;
+declare function ensurePendingReader(): void;
+declare function renderPins(): void;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;

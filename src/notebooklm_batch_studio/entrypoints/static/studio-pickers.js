@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Path pickers (project rule 2026-11-25): every file or folder path on the page is chosen from a list.
  * - `loadSubfolderOptions` / `onSubfolderPick`: <select> of existing subfolders + 「＋ 新增資料夾…」.
@@ -30,24 +31,27 @@ function askText(message, { value = '', okLabel = '確定', multiline = false, p
         <div class="modal-foot"><button type="button" id="askTextCancel" class="btn btn-ghost">取消</button><button type="button" id="askTextOk" class="btn btn-primary">確定</button></div></div>`;
       document.body.appendChild(overlay);
     }
-    document.getElementById('askTextMsg').textContent = message;
-    const host = document.getElementById('askTextField');
+    const overlayEl = /** @type {HTMLElement} */ (overlay);
+    /** @type {HTMLElement} */ (document.getElementById('askTextMsg')).textContent = message;
+    const host = /** @type {HTMLElement} */ (document.getElementById('askTextField'));
     host.innerHTML = multiline ? '<textarea id="askTextInput" class="input" rows="8" data-style="width:100%"></textarea>'
       : '<input id="askTextInput" class="input" type="text" data-style="width:100%">';
-    const input = document.getElementById('askTextInput');
+    const input = /** @type {HTMLInputElement | HTMLTextAreaElement} */ (document.getElementById('askTextInput'));
     input.value = value;
     input.placeholder = placeholder;
-    document.getElementById('askTextOk').textContent = okLabel;
-    const close = result => { overlay.style.display = 'none'; resolve(result); };
+    /** @type {HTMLElement} */ (document.getElementById('askTextOk')).textContent = okLabel;
+    /** @param {string | null} result Dialog return value */
+    const close = result => { overlayEl.style.display = 'none'; resolve(result); };
     // Escape and backdrop clicks go through studio-core's closeModal, which must also answer the caller.
     if (typeof MODAL_CLOSERS !== 'undefined') MODAL_CLOSERS.askTextOverlay = () => close(null);
-    document.getElementById('askTextOk').onclick = () => close(input.value);
-    document.getElementById('askTextCancel').onclick = () => close(null);
-    overlay.onclick = e => { if (e.target === overlay) close(null); };
+    /** @type {HTMLElement} */ (document.getElementById('askTextOk')).onclick = () => close(input.value);
+    /** @type {HTMLElement} */ (document.getElementById('askTextCancel')).onclick = () => close(null);
+    overlayEl.onclick = e => { if (e.target === overlayEl) close(null); };
     input.onkeydown = e => {
-      if (e.key === 'Enter' && !multiline && !e.isComposing) { e.preventDefault(); close(input.value); }
+      const ke = /** @type {KeyboardEvent} */ (e);
+      if (ke.key === 'Enter' && !multiline && !ke.isComposing) { ke.preventDefault(); close(input.value); }
     };
-    overlay.style.display = 'flex';
+    overlayEl.style.display = 'flex';
     input.focus();
     input.select();
   });
@@ -77,6 +81,7 @@ async function _askNewFolderName() {
  */
 async function loadSubfolderOptions(sel, code, category, current) {
   if (!sel) return;
+  /** @type {Array<string>} */
   let names = [];
   if (code && category) {
     try {
@@ -130,19 +135,21 @@ function askPick(message, options, { okLabel = '確定', allowNew = false } = {}
         <div class="actions"><button id="pickCancel" class="btn btn-ghost">取消</button><button id="pickOk" class="btn btn-primary">確定</button></div></div>`;
       document.body.appendChild(overlay);
     }
-    document.getElementById('pickText').textContent = message;
-    const sel = document.getElementById('pickSelect');
+    const overlayEl = /** @type {HTMLElement} */ (overlay);
+    /** @type {HTMLElement} */ (document.getElementById('pickText')).textContent = message;
+    const sel = /** @type {HTMLSelectElement} */ (document.getElementById('pickSelect'));
     sel.innerHTML = options.map(o => `<option value="${escHtml(o.value)}">${escHtml(o.label)}</option>`).join('') +
       (allowNew ? `<option value="${PICK_NEW}">${_PICK_NEW_LABEL}</option>` : '');
     sel.dataset.prev = sel.value;
     sel.onchange = () => { if (allowNew) onSubfolderPick(sel); };
-    const ok = document.getElementById('pickOk');
+    const ok = /** @type {HTMLElement} */ (document.getElementById('pickOk'));
     ok.textContent = okLabel;
-    const close = result => { overlay.style.display = 'none'; resolve(result); };
+    /** @param {string | null} result Dialog return value */
+    const close = result => { overlayEl.style.display = 'none'; resolve(result); };
     ok.onclick = () => close(sel.value && sel.value !== PICK_NEW ? sel.value : null);
-    document.getElementById('pickCancel').onclick = () => close(null);
-    overlay.onclick = e => { if (e.target === overlay) close(null); };
-    overlay.style.display = 'flex';
+    /** @type {HTMLElement} */ (document.getElementById('pickCancel')).onclick = () => close(null);
+    overlayEl.onclick = e => { if (e.target === overlayEl) close(null); };
+    overlayEl.style.display = 'flex';
     sel.focus();
   });
 }
@@ -152,7 +159,7 @@ function askPick(message, options, { okLabel = '確定', allowNew = false } = {}
  * @returns {Promise<void>}
  */
 async function refreshLitSubfolderPicker() {
-  const sel = document.getElementById('litSubfolderInput');
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('litSubfolderInput'));
   if (!sel) return;
   const code = document.getElementById('litCourseSelectWrap')?.getAttribute('data-value') || '';
   const category = document.getElementById('litCategorySelectWrap')?.getAttribute('data-value') || '01 Materials';
@@ -165,7 +172,7 @@ async function refreshLitSubfolderPicker() {
  * @returns {Promise<void>}
  */
 async function refreshLitRowSubfolderPicker(sel) {
-  const key = sel.getAttribute('data-lit-menu-sub');
+  const key = sel.getAttribute('data-lit-menu-sub') || '';
   const scope = sel.parentElement || document;
   const code = scope.querySelector(`[data-lit-menu-course="${CSS.escape(key)}"]`)?.getAttribute('data-value') || '';
   const category = scope.querySelector(`[data-lit-menu-cat="${CSS.escape(key)}"]`)?.getAttribute('data-value') || '01 Materials';
@@ -176,20 +183,20 @@ async function refreshLitRowSubfolderPicker(sel) {
  * Watch the literature course/category pickers and newly rendered archive menus, refreshing subfolder lists.
  */
 function _watchLiteraturePickers() {
-  const toolbar = ['litCourseSelectWrap', 'litCategorySelectWrap'].map(id => document.getElementById(id)).filter(Boolean);
+  const toolbar = ['litCourseSelectWrap', 'litCategorySelectWrap'].map(id => document.getElementById(id)).filter((/** @type {HTMLElement | null} */ el) => Boolean(el));
   const attrObserver = new MutationObserver(() => refreshLitSubfolderPicker());
-  toolbar.forEach(el => attrObserver.observe(el, { attributes: true, attributeFilter: ['data-value'] }));
+  toolbar.forEach(el => { if (el) attrObserver.observe(el, { attributes: true, attributeFilter: ['data-value'] }); });
   refreshLitSubfolderPicker();
   const rowObserver = new MutationObserver(records => {
     for (const r of records) {
       if (r.type === 'attributes') {
-        const row = r.target.parentElement?.querySelector('select[data-lit-menu-sub]');
+        const row = /** @type {HTMLSelectElement | null} */ (/** @type {Node} */ (r.target).parentElement?.querySelector('select[data-lit-menu-sub]'));
         if (row) refreshLitRowSubfolderPicker(row);
         continue;
       }
       r.addedNodes.forEach(node => {
         if (node.nodeType !== 1) return;
-        node.querySelectorAll?.('select[data-lit-menu-sub]').forEach(sel => refreshLitRowSubfolderPicker(sel));
+        /** @type {Element} */ (node).querySelectorAll('select[data-lit-menu-sub]').forEach(sel => refreshLitRowSubfolderPicker(/** @type {HTMLSelectElement} */ (sel)));
       });
     }
   });

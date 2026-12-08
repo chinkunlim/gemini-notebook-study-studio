@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — shell page navigation and flying-record transitions.
  * Loaded immediately after studio-shell.js (relies on $, $$, player, skin, lowMotion, setChoice, moveDockTo, sizeCanvases, animateRings).
@@ -14,12 +15,15 @@ function updateMini() {
   const popOpen = $('#discPop').classList.contains('open');
   $('#discWrap').classList.toggle('show', show || popOpen);
 }
+/** @type {Record<string, string>} */
 const pageNames = { overview: '研讀總覽', studio: '研讀工作室', review: '弱點複習', literature: '文獻收集', notesgen: '筆記生成', queue: '批次排程', record: '學習紀錄', custom: '設計與自訂' };
 /* Page change: the old page fades out, the window returns to the top while nothing is visible, and the
    new page rises in. The Dock never moves; its indicator glides on a soft curve that takes longer for a
    longer distance, so neighbouring pages feel as calm as far ones. */
 const PAGE_OUT_MS = 240;
-let pageTarget = null, pageTimer = 0;
+/** @type {string | null} */
+let pageTarget = null;
+let pageTimer = 0;
 /**
  * Make the Dock indicator glide to a page (duration grows with the distance travelled).
  * @param {string} view Page id
@@ -51,7 +55,7 @@ function go(view) {
     $$('.view.leaving').forEach(v => v.classList.remove('leaving'));
     scrollTo(0, 0);
     const next = pageTarget; pageTarget = null;
-    showView(next);
+    if (next) showView(next);
   }, PAGE_OUT_MS);
 }
 /** The player's disc element for the current visual. */
@@ -59,7 +63,7 @@ const playerDisc = () => (skin === 'vinyl' ? $('#vinyl') : $('#visual .skin.on .
 /**
  * Fly a copy of the record between two places along a random curved path; it spins, lifts with a soft shadow and settles.
  * @param {DOMRect} from Start rectangle
- * @param {DOMRect|object} to End rectangle
+ * @param {DOMRect | {left: number, top: number, width: number, height: number}} to End rectangle
  * @param {DOMRect} big Rectangle of the large end (the player disc)
  * @param {function(): void} onDone Called when it lands
  */
@@ -69,6 +73,7 @@ function flyDisc(from, to, big, onDone) {
   clone.style.cssText += `left:${big.left}px;top:${big.top}px;--d:${d}px;`;
   document.body.append(clone);
   if (skin !== 'vinyl') { sizeMini(clone); paintSkin($('canvas', clone), player.playing ? performance.now() : 0, player.playing ? 1 : 0.28); }
+  /** @param {{left: number, top: number, width: number, height: number}} r Bounding box */
   const c = r => [r.left + r.width / 2, r.top + r.height / 2];
   const [x0, y0] = c(from), [x3, y3] = c(to), [bx, by] = c(big);
   const vx = x3 - x0, vy = y3 - y0, len = Math.hypot(vx, vy) || 1, nx = -vy / len, ny = vx / len;
@@ -76,6 +81,7 @@ function flyDisc(from, to, big, onDone) {
   const p1 = [x0 + vx * 0.2 + nx * bend * side, y0 + vy * 0.2 + ny * bend * side - lift];
   const p2 = [x0 + vx * 0.75 - nx * bend * 0.45 * side * Math.random(), y0 + vy * 0.75 - ny * bend * 0.45 * side - lift * 0.35];
   const s0 = from.width / d, s3 = to.width / d, spin = (skin === 'sine' || skin === 'led' ? 30 : 300 + Math.random() * 240) * side;
+  /** @param {number} t Progress 0..1 */
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const frames = [];
   for (let i = 0; i <= 30; i++) {
@@ -89,7 +95,9 @@ function flyDisc(from, to, big, onDone) {
   const anim = clone.animate(frames, { duration: 950 + Math.random() * 150, easing: 'linear' });
   anim.onfinish = () => { clone.remove(); onDone && onDone(); };
 }
-/** Small bounce when a record lands. */
+/** Small bounce when a record lands.
+ * @param {Element} el Disc element
+ */
 const settle = el => el.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' });
 /** Open the study page with the player visible; the Dock record flies out along a curve and grows into the player's disc. */
 function backToPlayer() {
@@ -156,8 +164,9 @@ function showView(view) {
 
 // Close open .more-menu popovers when clicking outside or choosing a menu action.
 document.addEventListener('click', e => {
+  const target = /** @type {Element | null} */ (e.target);
   document.querySelectorAll('details.more-menu[open]').forEach(menu => {
-    if (!menu.contains(e.target) || e.target.closest('.menu button, .menu a')) {
+    if (!target || !menu.contains(target) || target.closest('.menu button, .menu a')) {
       menu.removeAttribute('open');
     }
   });
@@ -176,9 +185,9 @@ function renderCustomPinChips() {
 }
 
 document.addEventListener('click', e => {
-  const opt = e.target.closest('[data-pin-opt]');
+  const opt = /** @type {HTMLElement | null} */ (/** @type {Element | null} */ (e.target)?.closest('[data-pin-opt]'));
   if (!opt || typeof pinnedIds === 'undefined') return;
-  const id = opt.dataset.pinOpt;
+  const id = opt.dataset.pinOpt || '';
   pinnedIds = pinnedIds.includes(id) ? pinnedIds.filter(x => x !== id) : [...pinnedIds, id];
   if (typeof renderPins === 'function') renderPins();
 });

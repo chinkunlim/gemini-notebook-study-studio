@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-sources.js — Gemini Notebook sources of a course on 批次排程: status badges, source table, upload lecture or custom PDF, delete (split from studio-queue.js, SPEC-030 R8). */
 
 /**
@@ -13,7 +14,7 @@ function sourceStatusBadge(status) {
 
 /**
  * Render the top action toolbar for Gemini Notebook source management.
- * @param {object} data Response from GET /api/courses/{code}/sources
+ * @param {Record<string, any>} data Response from GET /api/courses/{code}/sources
  * @param {string} code Course code
  * @returns {string} HTML toolbar string
  */
@@ -35,7 +36,7 @@ function sourceToolbarHtml(data, code) {
 
 /**
  * Render one row in the remote Gemini Notebook sources table.
- * @param {object} src Source metadata from GET /api/courses/{code}/sources
+ * @param {Record<string, any>} src Source metadata from GET /api/courses/{code}/sources
  * @param {string} code Course code
  * @returns {string} HTML table row
  */
@@ -50,7 +51,7 @@ function remoteSourceRowHtml(src, code) {
 
 /**
  * Render the remote Gemini Notebook sources section.
- * @param {object} data Response from GET /api/courses/{code}/sources
+ * @param {Record<string, any>} data Response from GET /api/courses/{code}/sources
  * @param {string} code Course code
  * @returns {string} HTML snippet
  */
@@ -60,19 +61,19 @@ function remoteSourcesTableHtml(data, code) {
   const rows = data.sources || [];
   if (!rows.length) return '<p class="small muted">遠端筆記本目前沒有來源檔案。</p>';
   return `<table><thead><tr><th>選</th><th>來源名稱</th><th>狀態</th><th>對應講次</th><th>來源 ID</th><th></th></tr></thead><tbody>
-    ${rows.map(s => remoteSourceRowHtml(s, code)).join('')}</tbody></table>`;
+    ${rows.map((/** @type {any} */ s) => remoteSourceRowHtml(s, code)).join('')}</tbody></table>`;
 }
 
 /**
  * Render the local course lectures upload and unlink management table.
- * @param {object} data Response from GET /api/courses/{code}/sources
+ * @param {Record<string, any>} data Response from GET /api/courses/{code}/sources
  * @param {string} code Course code
  * @returns {string} HTML snippet
  */
 function courseLecturesSourcesHtml(data, code) {
   const rows = data.lectures || [];
   if (!rows.length) return '<p class="small muted">尚未掃描到課程講義 PDF。</p>';
-  const body = rows.map(l => {
+  const body = rows.map((/** @type {any} */ l) => {
     const upLabel = l.source_id ? '重傳' : '上傳';
     const rmBtn = l.source_id
       ? `<button type="button" class="btn btn-ghost btn-sm" data-style="color:var(--danger)" data-code="${escAttr(code)}" data-source-id="${escAttr(l.source_id)}" data-title="${escAttr(l.filename)}" data-on-click="deleteNotebookSource(this.dataset.code, this.dataset.sourceId, this.dataset.title)">移除遠端</button>` : '';
@@ -102,7 +103,7 @@ async function loadCourseSources(code) {
       '<h4 class="small muted" data-style="margin:6px 0">遠端筆記本來源</h4>' + remoteSourcesTableHtml(data, code) +
       '<h4 class="small muted" data-style="margin:14px 0 6px">課程資料夾講義</h4>' + courseLecturesSourcesHtml(data, code);
   } catch (e) {
-    box.innerHTML = `<p data-style="color:var(--danger)">來源載入失敗：${escHtml(e.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">來源載入失敗：${escHtml(e instanceof Error ? e.message : String(e))}</p>`;
   }
 }
 
@@ -126,7 +127,7 @@ async function uploadLectureSource(code, lectureNo) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('上傳講義失敗：' + e.message, 'error');
+    showToast('上傳講義失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -168,7 +169,7 @@ async function uploadCustomSourcePdf(code, inputEl) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('上傳 PDF 失敗：' + e.message, 'error');
+    showToast('上傳 PDF 失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   } finally {
     inputEl.value = '';
   }
@@ -193,6 +194,6 @@ async function deleteNotebookSource(code, sourceId, title) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('刪除來源失敗：' + e.message, 'error');
+    showToast('刪除來源失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }

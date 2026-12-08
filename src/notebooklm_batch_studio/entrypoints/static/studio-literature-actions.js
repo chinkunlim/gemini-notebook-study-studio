@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Action handlers for the Literature Collection view (SPEC-012): job banner, Literature Notebook
  * status and buttons, add-and-process, APA 7 copy, and row status actions (unarchive, refresh, retry,
@@ -7,7 +8,7 @@
 (function () {
   'use strict';
 
-  const { litApi, escapeHtml, getSelectVal } = window.LitUi;
+  const { litApi, escapeHtml, getSelectVal } = /** @type {Record<string, any>} */ (window.LitUi);
 
   /**
    * Look up an element by its DOM id.
@@ -20,7 +21,7 @@
 
   /**
    * Render the active or latest literature job status banner.
-   * @param {object} data Response payload from `/api/literature`.
+   * @param {Record<string, any>} data Response payload from `/api/literature`.
    */
   function renderJobBanner(data) {
     const banner = litEl('litJobBanner');
@@ -41,11 +42,11 @@
 
   /**
    * Show Literature Notebook sync counts, the batch Review message, and the notebook link.
-   * @param {object} nbData Response payload from `/api/literature/notebook`.
+   * @param {Record<string, any>} nbData Response payload from `/api/literature/notebook`.
    */
   function renderNotebookStatus(nbData) {
     const st = litEl('litNbStatus');
-    const link = litEl('litNbOpenLink');
+    const link = /** @type {HTMLAnchorElement | null} */ (litEl('litNbOpenLink'));
     const base = `已同步 ${nbData.synced_count}/${nbData.total_with_pdf} 份 PDF · 已生成 ${nbData.reviewed_count} 篇 Review`;
     if (st) st.textContent = nbData.review_message ? `${base} ｜ ${nbData.review_message}` : base;
     if (link) {
@@ -59,15 +60,16 @@
   /**
    * Add pasted entries (if any) and trigger a background fetch or identify run.
    * @param {boolean} identifyOnly When true, only resolve metadata and APA 7.
-   * @param {Function} refresh Callback that reloads the literature view.
+   * @param {() => Promise<void>} refresh Callback that reloads the literature view.
    * @returns {Promise<void>}
    */
   async function handleAddAndProcess(identifyOnly, refresh) {
-    const raw = litEl('litInputText')?.value.trim() || '';
+    const inputEl = /** @type {HTMLTextAreaElement | null} */ (litEl('litInputText'));
+    const raw = inputEl?.value.trim() || '';
     const courseCode = getSelectVal('litCourseSelectWrap') || null;
     const category = getSelectVal('litCategorySelectWrap') || '01 Materials';
-    const subfolder = litEl('litSubfolderInput')?.value.trim() || 'Literature_Review';
-    const interactive = Boolean(litEl('litInteractiveCheck')?.checked);
+    const subfolder = /** @type {HTMLInputElement | null} */ (litEl('litSubfolderInput'))?.value.trim() || 'Literature_Review';
+    const interactive = Boolean(/** @type {HTMLInputElement | null} */ (litEl('litInteractiveCheck'))?.checked);
 
     if (raw) {
       await litApi('/api/literature/add', {
@@ -75,7 +77,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: raw, course_code: courseCode, category, subfolder }),
       });
-      litEl('litInputText').value = '';
+      if (inputEl) inputEl.value = '';
     }
 
     await litApi('/api/literature/process', {
@@ -118,23 +120,23 @@
 
   /**
    * Bind Gemini Literature Notebook sync, batch review, and Q&A search buttons.
-   * @param {Function} refreshLiterature Callback that reloads the literature view.
+   * @param {() => Promise<void>} refreshLiterature Callback that reloads the literature view.
    */
   function bindNotebookEvents(refreshLiterature) {
     litEl('litNbSyncBtn')?.addEventListener('click', async () => {
       const btn = litEl('litNbSyncBtn');
       if (btn) btn.textContent = '同步中…';
       try { await litApi('/api/literature/notebook/sync', { method: 'POST' }); await refreshLiterature(); }
-      catch (e) { showToast(e.message, 'error', 7000); } finally { if (btn) btn.textContent = '同步 PDF 至 Gemini'; }
+      catch (e) { showToast(e instanceof Error ? e.message : String(e), 'error', 7000); } finally { if (btn) btn.textContent = '同步 PDF 至 Gemini'; }
     });
     litEl('litBatchReviewBtn')?.addEventListener('click', async () => {
       try {
         await litApi('/api/literature/reviews/batch', { method: 'POST' });
         await refreshLiterature();
-      } catch (e) { showToast(e.message, 'error', 7000); }
+      } catch (e) { showToast(e instanceof Error ? e.message : String(e), 'error', 7000); }
     });
     litEl('litNbQueryBtn')?.addEventListener('click', async () => {
-      const q = litEl('litNbQueryInput')?.value.trim();
+      const q = /** @type {HTMLInputElement | null} */ (litEl('litNbQueryInput'))?.value.trim();
       if (!q) return;
       const btn = litEl('litNbQueryBtn');
       if (btn) btn.textContent = '查詢中…';
@@ -144,7 +146,7 @@
         });
         const box = litEl('litNbAnswerBox'), body = litEl('litNbAnswerBody');
         if (box && body) { body.textContent = res.answer || '（無回覆）'; box.style.display = 'block'; }
-      } catch (e) { showToast(e.message, 'error', 7000); } finally { if (btn) btn.textContent = '查詢文獻'; }
+      } catch (e) { showToast(e instanceof Error ? e.message : String(e), 'error', 7000); } finally { if (btn) btn.textContent = '查詢文獻'; }
     });
     litEl('litNbAnswerClose')?.addEventListener('click', () => {
       const box = litEl('litNbAnswerBox');
@@ -155,10 +157,12 @@
   /**
    * Handle status-changing row actions (unarchive, refresh, retry, reidentify, delete).
    * @param {HTMLElement} target Clicked button element.
-   * @param {Function} refresh Reloads the literature list afterwards.
+   * @param {() => Promise<void>} refresh Reloads the literature list afterwards.
    * @returns {Promise<void>}
    */
   async function handleStatusAction(target, refresh) {
+    /** Return whether interactive mode is checked. */
+    const interactiveChecked = () => Boolean(/** @type {HTMLInputElement | null} */ (litEl('litInteractiveCheck'))?.checked);
     const unarchiveKey = target.getAttribute('data-lit-unarchive');
     if (unarchiveKey) {
       await litApi(`/api/literature/${encodeURIComponent(unarchiveKey)}/unarchive`, { method: 'POST' });
@@ -168,7 +172,7 @@
     if (refreshKey) {
       await litApi(`/api/literature/${encodeURIComponent(refreshKey)}/refresh`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ interactive: Boolean(litEl('litInteractiveCheck')?.checked) }),
+        body: JSON.stringify({ interactive: interactiveChecked() }),
       });
       return refresh();
     }
@@ -176,7 +180,7 @@
     if (retryKey) {
       await litApi(`/api/literature/${encodeURIComponent(retryKey)}/retry`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ interactive: Boolean(litEl('litInteractiveCheck')?.checked) }),
+        body: JSON.stringify({ interactive: interactiveChecked() }),
       });
       return refresh();
     }
