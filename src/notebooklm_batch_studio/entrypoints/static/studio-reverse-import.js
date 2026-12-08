@@ -1,9 +1,11 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — optional reverse import from existing remote Gemini Notebooks.
  * Lets users browse remote notebooks, preview sources/artifacts, optionally import as a local course,
  * and download all sources & artifacts locally to DATA_DIR.
  */
 
+/** @type {Array<Record<string, any>>} */
 let _remoteNotebooksCache = [];
 
 /**
@@ -43,13 +45,13 @@ async function loadRemoteNotebooksList() {
       : '<p class="small muted">目前雲端沒有筆記本。</p>';
   } catch (err) {
     if (statusEl) statusEl.textContent = '';
-    box.innerHTML = `<p data-style="color:var(--danger)">讀取遠端筆記本失敗：${escHtml(err.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">讀取遠端筆記本失敗：${escHtml(err instanceof Error ? err.message : String(err))}</p>`;
   }
 }
 
 /**
  * Render one remote notebook row with optional link badge and preview button.
- * @param {object} nb Remote notebook metadata
+ * @param {Record<string, any>} nb Remote notebook metadata
  * @returns {string} HTML string
  */
 function renderRemoteNotebookRow(nb) {
@@ -78,13 +80,13 @@ async function previewRemoteNotebookUi(notebookId) {
     if (!res.ok) throw new Error(data.detail || res.statusText);
     pane.innerHTML = renderRemotePreviewHtml(data);
   } catch (err) {
-    pane.innerHTML = `<p data-style="color:var(--danger)">預覽失敗：${escHtml(err.message)}</p>`;
+    pane.innerHTML = `<p data-style="color:var(--danger)">預覽失敗：${escHtml(err instanceof Error ? err.message : String(err))}</p>`;
   }
 }
 
 /**
  * Render the remote notebook preview & import configuration form.
- * @param {object} data Preview payload with notebook, sources, and artifacts
+ * @param {Record<string, any>} data Preview payload with notebook, sources, and artifacts
  * @returns {string} HTML string
  */
 function renderRemotePreviewHtml(data) {
@@ -92,7 +94,7 @@ function renderRemotePreviewHtml(data) {
   const sources = data.sources || [];
   const artifacts = data.artifacts || [];
   const srcChecks = sources.length
-    ? sources.map(s => `<label class="cbox"><input type="checkbox" name="ri_src" value="${escAttr(s.id)}" checked>${escHtml(s.title || s.id)} <span class="small muted">(${escHtml(s.kind || 'source')})</span></label>`).join('')
+    ? sources.map((/** @type {any} */ s) => `<label class="cbox"><input type="checkbox" name="ri_src" value="${escAttr(s.id)}" checked>${escHtml(s.title || s.id)} <span class="small muted">(${escHtml(s.kind || 'source')})</span></label>`).join('')
     : '<p class="small muted">（無來源）</p>';
   return `<div class="stack" data-style="gap:10px">
     <div class="row" data-style="gap:10px;flex-wrap:wrap">
@@ -127,20 +129,20 @@ function renderRemotePreviewHtml(data) {
  * @returns {Promise<void>} Resolves when import completes
  */
 async function executeReverseImport(notebookId) {
-  const term = (document.getElementById('riTerm')?.value || '').trim();
+  const term = (/** @type {HTMLInputElement | null} */ (document.getElementById('riTerm'))?.value || '').trim();
   if (!term) {
     showToast('請先填寫學期（例如 113-2）', 'warning');
     return;
   }
-  const srcIds = Array.from(document.querySelectorAll('input[name="ri_src"]:checked')).map(el => el.value);
+  const srcIds = Array.from(document.querySelectorAll('input[name="ri_src"]:checked')).map(el => /** @type {HTMLInputElement} */ (el).value);
   const payload = {
     term,
-    course_no: (document.getElementById('riCourseNo')?.value || '').trim(),
-    course_name: (document.getElementById('riCourseName')?.value || '').trim() || null,
-    course_code: (document.getElementById('riCourseCode')?.value || '').trim() || null,
-    record_only: Boolean(document.getElementById('riRecordOnly')?.checked ?? true),
-    download_sources: Boolean(document.getElementById('riDownloadSources')?.checked),
-    download_artifacts: Boolean(document.getElementById('riDownloadArtifacts')?.checked),
+    course_no: (/** @type {HTMLInputElement | null} */ (document.getElementById('riCourseNo'))?.value || '').trim(),
+    course_name: (/** @type {HTMLInputElement | null} */ (document.getElementById('riCourseName'))?.value || '').trim() || null,
+    course_code: (/** @type {HTMLInputElement | null} */ (document.getElementById('riCourseCode'))?.value || '').trim() || null,
+    record_only: Boolean(/** @type {HTMLInputElement | null} */ (document.getElementById('riRecordOnly'))?.checked ?? true),
+    download_sources: Boolean(/** @type {HTMLInputElement | null} */ (document.getElementById('riDownloadSources'))?.checked),
+    download_artifacts: Boolean(/** @type {HTMLInputElement | null} */ (document.getElementById('riDownloadArtifacts'))?.checked),
     source_ids: srcIds,
   };
   showToast('正在匯入筆記本並下載檔案到本地…', 'info', 2500);
@@ -161,6 +163,6 @@ async function executeReverseImport(notebookId) {
     if (typeof fetchCourses === 'function') await fetchCourses();
     if (typeof initStudyPortal === 'function') await initStudyPortal();
   } catch (err) {
-    showToast(`匯入失敗：${err.message}`, 'error');
+    showToast(`匯入失敗：${err instanceof Error ? err.message : String(err)}`, 'error');
   }
 }

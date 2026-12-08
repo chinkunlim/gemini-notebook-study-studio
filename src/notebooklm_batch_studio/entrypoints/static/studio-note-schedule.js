@@ -1,9 +1,11 @@
+// @ts-check
 /**
  * 筆記排程 (SPEC-020): approve chapters once, then Gemini notes are generated in the background one by one.
  * When Gemini's quota runs out the schedule waits for the reset time shown here and continues by itself.
  * Uses escHtml / jsAttr (studio-escape.js), showToast / askConfirm (studio.js).
  */
 
+/** @type {Record<string, string>} */
 const _NS_STATUS = {
   pending: '等待中', running: '生成中', quota_wait: '等待額度', done: '完成', failed: '失敗',
 };
@@ -24,7 +26,7 @@ function fmtResumeTime(iso) {
  * Call a schedule endpoint and return its JSON (throws the server's `detail`).
  * @param {string} url Full endpoint path under /api/notes/schedule
  * @param {object} [body] JSON body for POST
- * @returns {Promise<object>} Parsed response
+ * @returns {Promise<Record<string, any>>} Parsed response
  */
 async function _nsApi(url, body) {
   const opts = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
@@ -41,8 +43,8 @@ async function _nsApi(url, body) {
  */
 async function _nsRenderSkeleton(card) {
   const courses = await fetch('/api/courses').then(r => r.json()).catch(() => []);
-  const opts = (courses || []).filter(c => c.status !== 'archived')
-    .map(c => `<option value="${escHtml(c.code)}">${escHtml(c.code)}　${escHtml(c.name)}</option>`).join('');
+  const opts = (courses || []).filter((/** @type {any} */ c) => c.status !== 'archived')
+    .map((/** @type {any} */ c) => `<option value="${escHtml(c.code)}">${escHtml(c.code)}　${escHtml(c.name)}</option>`).join('');
   card.innerHTML = `<div class="card-head"><h2 class="h2">筆記排程</h2><span id="nsBanner" class="small muted"></span></div>
     <p class="small muted" data-style="margin-bottom:8px">勾選章節按「開始排程」後，會在背景依序用 Gemini 生成；額度用完會等重置時間到了自動繼續（網頁伺服器要開著）。</p>
     <div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
@@ -61,20 +63,20 @@ async function _nsRenderSkeleton(card) {
  * @returns {Promise<void>}
  */
 async function loadNoteScheduleCandidates() {
-  const code = document.getElementById('nsCourse')?.value;
+  const code = /** @type {HTMLSelectElement | null} */ (document.getElementById('nsCourse'))?.value;
   const host = document.getElementById('nsCandidates');
   if (!host) return;
   if (!code) { host.innerHTML = ''; return; }
   try {
     const data = await _nsApi(`/api/notes/schedule/candidates/${encodeURIComponent(code)}`);
-    host.innerHTML = (data.chapters || []).map(c => {
+    host.innerHTML = (data.chapters || []).map((/** @type {any} */ c) => {
       const busy = c.scheduled && !['done', 'failed'].includes(c.scheduled);
       const note = busy ? `（${_NS_STATUS[c.scheduled] || c.scheduled}）` : (c.has_note ? '（已有筆記）' : '');
       return `<label class="small"><input type="checkbox" class="ns-pick" value="${c.lecture_no}" ${!c.has_note && !busy ? 'checked' : ''} ${busy ? 'disabled' : ''}>
         L${String(c.lecture_no).padStart(2, '0')} ${escHtml(c.title)}${note}</label>`;
     }).join('') || '<span class="small muted">這門課沒有講次。</span>';
   } catch (e) {
-    host.innerHTML = `<span class="small muted">${escHtml(e.message)}</span>`;
+    host.innerHTML = `<span class="small muted">${escHtml(e instanceof Error ? e.message : String(e))}</span>`;
   }
 }
 
@@ -83,8 +85,8 @@ async function loadNoteScheduleCandidates() {
  * @returns {Promise<void>}
  */
 async function startNoteSchedule() {
-  const code = document.getElementById('nsCourse')?.value;
-  const nos = [...document.querySelectorAll('.ns-pick:checked')].map(el => Number(el.value));
+  const code = /** @type {HTMLSelectElement | null} */ (document.getElementById('nsCourse'))?.value;
+  const nos = [...document.querySelectorAll('.ns-pick:checked')].map(el => Number(/** @type {HTMLInputElement} */ (el).value));
   if (!code || !nos.length) { showToast('請先選課程並勾選章節', 'error'); return; }
   const msg = `排程生成 ${nos.length} 章的 Gemini 筆記？\n\n會在背景依序進行，可隨時暫停；額度用完會等重置時間自動繼續。`;
   if (!(await askConfirm(msg, { okLabel: `開始排程 ${nos.length} 章` }))) return;
@@ -94,7 +96,7 @@ async function startNoteSchedule() {
     await loadNoteSchedule();
     await loadNoteScheduleCandidates();
   } catch (e) {
-    showToast('排程失敗：' + e.message, 'error');
+    showToast('排程失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -108,7 +110,7 @@ async function toggleNoteSchedulePause() {
     await _nsApi(paused ? '/api/notes/schedule/resume' : '/api/notes/schedule/pause', {});
     await loadNoteSchedule();
   } catch (e) {
-    showToast('操作失敗：' + e.message, 'error');
+    showToast('操作失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -122,13 +124,13 @@ async function clearFinishedNoteSchedule() {
     showToast(`已清除 ${res.removed} 筆`, 'success');
     await loadNoteSchedule();
   } catch (e) {
-    showToast('清除失敗：' + e.message, 'error');
+    showToast('清除失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
 /**
  * Draw the schedule status line and item list.
- * @param {object} data Schedule status from the server
+ * @param {Record<string, any>} data Schedule status from the server
  */
 function _nsRenderStatus(data) {
   const banner = document.getElementById('nsBanner');
@@ -138,11 +140,11 @@ function _nsRenderStatus(data) {
   if (banner) {
     banner.textContent = data.next_resume_at
       ? `Gemini 額度已滿，預計 ${fmtResumeTime(data.next_resume_at)} 繼續`
-      : (data.paused ? '排程已暫停' : (items.some(i => ['pending', 'running'].includes(i.status)) ? '排程進行中' : ''));
+      : (data.paused ? '排程已暫停' : (items.some((/** @type {any} */ i) => ['pending', 'running'].includes(i.status)) ? '排程進行中' : ''));
   }
   const host = document.getElementById('nsItems');
   if (!host) return;
-  host.innerHTML = items.map(i => {
+  host.innerHTML = items.map((/** @type {any} */ i) => {
     const extra = i.status === 'quota_wait' && i.resume_at ? `・預計 ${fmtResumeTime(i.resume_at)} 繼續` : (i.last_error && i.status === 'failed' ? `・${escHtml(i.last_error).slice(0, 80)}` : '');
     return `<div>${escHtml(i.course_key)} ${escHtml(i.chapter_id)} ${escHtml(i.chapter_title)}　<b>${_NS_STATUS[i.status] || escHtml(i.status)}</b>${extra}</div>`;
   }).join('') || '<span class="muted">目前沒有排程。</span>';

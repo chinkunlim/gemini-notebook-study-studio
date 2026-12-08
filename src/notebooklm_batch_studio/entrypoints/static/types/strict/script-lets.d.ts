@@ -11,3 +11,5 @@ declare function fmt(seconds: number): string;  // studio-player.js (const)
 declare var copyOptionsSourceCode: string | null;  // studio-settings.js (let)
 declare var layoutGuidesHooked: boolean;  // studio-cram.js (let)
 declare const qaState: { messages: Array<any>; conversationId: string | null; [key: string]: any };  // studio-qa-drawer.js
+declare const root: HTMLElement;  // studio-shell.js
+declare const TOOLS: Array<{ id: string; name: string; [key: string]: any }>;  // studio-shell.js

@@ -95,6 +95,14 @@ declare function loadCourseOptions(code: string): Promise<void>;
 declare function loadArtifactSelection(code: string): Promise<void>;
 declare function loadCourseSources(code: string): Promise<void>;
 declare function loadCourseRemoteArtifacts(code: string): Promise<void>;
+// Extras / designer / wizard helpers defined in studio-queue.js, studio-mindmap-designer.js, studio-quiz.js, studio-study-panels.js, studio-wizard.js.
+declare function escAttr(value: unknown): string;
+declare function applyMindmapPreset(presetId: string): void;
+declare function submitQuizAttempt(): Promise<void>;
+declare function nextFlashcard(): void;
+declare function previewFolders(): Promise<void>;
+declare function sendMindmapCmd(cmd: string, btn?: Element | null, value?: any): void;
+declare function announce(msg: string): void;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;

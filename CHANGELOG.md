@@ -18,6 +18,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - refactor: type-check studio-batch.js with // @ts-check and api.d.ts (by `@antigravity`)
 - refactor: type-check 10 utility and study JS files with // @ts-check (by `@antigravity`)
 - refactor: type-check 5 modal, notes, layout, and course-detail JS files (by `@antigravity`)
+- refactor: type-check 5 reverse-import, schedule, habit, extras, and fonts JS files (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

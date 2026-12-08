@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — font choice (設計與自訂 → 字型, ADR-009).
    Built-in Noto Sans / Serif TC (bundled in static/vendor, offline), the Mac's own PingFang / Songti,
    and Google Fonts the user downloads to this computer (GET / POST / DELETE /api/fonts). The choices
@@ -10,6 +11,7 @@ const BUILTIN_FONTS = [
   { id: 'mac-sans', name: '蘋方 PingFang TC（Mac 系統）', stack: '"PingFang TC", -apple-system, system-ui, sans-serif' },
   { id: 'mac-serif', name: '宋體 Songti TC（Mac 系統）', stack: '"Songti TC", "STSong", serif' },
 ];
+/** @type {Array<{slug: string, family: string, files: number, bytes: number}>} */
 let downloadedFonts = [];
 
 /**
@@ -56,7 +58,7 @@ function applyFontChoices() {
   if (head.id === 'auto') root.style.removeProperty('--font-head'); else root.style.setProperty('--font-head', fontStack(head));
   renderFontControls();
   if (typeof sendMindmapCmd === 'function') {
-    const hrefs = [...document.querySelectorAll('link[id^="font-css-"], link[href*="noto-"]')].map(l => l.href);
+    const hrefs = [...document.querySelectorAll('link[id^="font-css-"], link[href*="noto-"]')].map(l => /** @type {HTMLLinkElement} */ (l).href);
     sendMindmapCmd('applyFont', null, {
       body: fontStack(body),
       head: head.id === 'auto' ? '' : fontStack(head),
@@ -67,7 +69,7 @@ function applyFontChoices() {
 
 /**
  * The ready-made heading + body pairings (like Office theme fonts), plus two for every downloaded font.
- * @returns {Array<{id: string, name: string, head: {id: string, family?: string}, body: {id: string, family?: string}}>} Pairings
+ * @returns {Array<{id: string, name: string, note: string, head: {id: string, family?: string}, body: {id: string, family?: string}}>} Pairings
  */
 function fontPairs() {
   const pairs = [
@@ -90,7 +92,9 @@ function fontPairs() {
 function renderFontControls() {
   const body = fontChoice('fontBody', 'noto-sans'), head = fontChoice('fontHead', 'auto');
   // a pairing preview's heading: the style's own heading font for 預設
+  /** @param {{id: string, family?: string}} c Font choice */
   const headStack = c => (c.id === 'auto' ? (root.dataset.style === 'editorial' ? fontStack({ id: 'noto-serif' }) : fontStack(body)) : fontStack(c));
+  /** @param {string} v CSS font stack */
   const quote = v => v.replace(/'/g, '');
   $('#fontPairs').innerHTML = fontPairs().map(p => {
     const on = p.head.id === head.id && p.body.id === body.id;
@@ -169,7 +173,7 @@ async function downloadGoogleFont() {
     await loadFonts();
     showToast(`已下載 ${data.family}，已加進上面的字型搭配`, 'success');
   } catch (e) {
-    showToast(e.message, 'error', 8000);
+    showToast(e instanceof Error ? e.message : String(e), 'error', 8000);
   } finally {
     btn.disabled = false; btn.textContent = '下載';
   }
@@ -188,9 +192,9 @@ async function deleteFont(slug) {
   applyFontChoices();
 }
 
-$('#fontBody').addEventListener('change', e => chooseFont('fontBody', e.target.value));
-$('#fontHead').addEventListener('change', e => chooseFont('fontHead', e.target.value));
+$('#fontBody').addEventListener('change', (/** @type {Event} */ e) => chooseFont('fontBody', /** @type {HTMLSelectElement} */ (e.target).value));
+$('#fontHead').addEventListener('change', (/** @type {Event} */ e) => chooseFont('fontHead', /** @type {HTMLSelectElement} */ (e.target).value));
 $('#gfGet').addEventListener('click', downloadGoogleFont);
-$('#gfName').addEventListener('keydown', e => { if (e.key === 'Enter') downloadGoogleFont(); });
-$('#fontList').addEventListener('click', e => { const b = e.target.closest('[data-font-del]'); if (b) deleteFont(b.dataset.fontDel); });
-$('#fontPairs').addEventListener('click', e => { const b = e.target.closest('[data-pair]'); if (b) choosePair(b.dataset.pair); });
+$('#gfName').addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') downloadGoogleFont(); });
+$('#fontList').addEventListener('click', (/** @type {Event} */ e) => { const b = /** @type {Element} */ (e.target).closest('[data-font-del]'); if (b) deleteFont(/** @type {HTMLElement} */ (b).dataset.fontDel || ''); });
+$('#fontPairs').addEventListener('click', (/** @type {Event} */ e) => { const b = /** @type {Element} */ (e.target).closest('[data-pair]'); if (b) choosePair(/** @type {HTMLElement} */ (b).dataset.pair || ''); });

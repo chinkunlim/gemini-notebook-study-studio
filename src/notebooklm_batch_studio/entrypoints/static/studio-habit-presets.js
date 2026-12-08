@@ -1,8 +1,10 @@
+// @ts-check
 /**
  * @file studio-habit-presets.js
  * @description Starter study-habit presets (for new learners) and multi-select tool/AI preferences.
  */
 
+/** @type {Record<string, {label: string, focus: number, quizAdvance: string, pace: string, speed: string, layout: string, style: string, mmPreset: string, aiPrefs: string[], hiddenTools: string[]}>} */
 const HABIT_STARTERS = {
   starter: {
     label: '新手引導（預設）',
@@ -105,7 +107,7 @@ function toggleMultiPref(group, id, checked) {
     if (checked) set.add(id); else set.delete(id);
     prefs.aiPrefs = [...set];
     if (id === 'web_search') {
-      const box = document.getElementById('qaWebSearchToggle');
+      const box = /** @type {HTMLInputElement | null} */ (document.getElementById('qaWebSearchToggle'));
       if (box) box.checked = checked;
       try { localStorage.setItem('v05.qaWebSearch', checked ? '1' : '0'); } catch (e) { /* ignore */ }
     }
@@ -134,8 +136,9 @@ function applyMultiPrefs() {
       `<label class="multi-chip"><input type="checkbox" ${aiSet.has(o.id) ? 'checked' : ''} data-on-change="toggleMultiPref('ai',${jsAttr(o.id)},this.checked)"><span>${o.label}</span></label>`
     )).join('');
   }
-  document.querySelectorAll('#benchTiles .tile[data-tool]').forEach(el => {
-    el.hidden = hiddenSet.has(el.dataset.tool);
+  document.querySelectorAll('#benchTiles .tile[data-tool]').forEach(node => {
+    const el = /** @type {HTMLElement} */ (node);
+    el.hidden = hiddenSet.has(el.dataset.tool || '');
   });
 }
 
@@ -148,7 +151,7 @@ function applyHabitStarter(id) {
   if (!s) return;
   if (typeof save === 'function') save('habitStarter', id);
   document.querySelectorAll('#habitStarterCards [data-starter]').forEach(btn => {
-    btn.classList.toggle('on', btn.dataset.starter === id);
+    btn.classList.toggle('on', /** @type {HTMLElement} */ (btn).dataset.starter === id);
   });
   if (typeof setChoice === 'function') {
     setChoice('quizAdvance', s.quizAdvance);
@@ -157,7 +160,7 @@ function applyHabitStarter(id) {
     setChoice('layout', s.layout);
     setChoice('style', s.style);
   }
-  const focusInput = document.querySelector('#habitCard input[data-habit="focus"]');
+  const focusInput = /** @type {HTMLInputElement | null} */ (document.querySelector('#habitCard input[data-habit="focus"]'));
   if (focusInput) {
     focusInput.value = String(s.focus);
     focusInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -168,6 +171,6 @@ function applyHabitStarter(id) {
 }
 
 document.querySelectorAll('#habitStarterCards [data-starter]').forEach(btn => {
-  btn.addEventListener('click', () => applyHabitStarter(btn.dataset.starter));
+  btn.addEventListener('click', () => applyHabitStarter(/** @type {HTMLElement} */ (btn).dataset.starter || ''));
 });
 applyMultiPrefs();

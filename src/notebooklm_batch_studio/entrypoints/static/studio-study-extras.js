@@ -1,9 +1,11 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — mock-exam timer, spaced-review flashcards, audio resume, and add-course wizard.
  * Loaded immediately after studio.js (relies on currentStudyCourse, activeStudyLectureNo, submitQuizAttempt,
  * currentFlashcards, currentFlashcardIdx, nextFlashcard, prefLoad, prefSave, previewFolders, showToast).
  */
 
+/** @type {ReturnType<typeof setInterval> | null} */
 let mockTimer = null;
 
 /**
@@ -13,7 +15,7 @@ let mockTimer = null;
 function startMockTimer(questionCount) {
   stopMockTimer();
   let left = Math.round(questionCount * 1.5 * 60);
-  const bar = document.getElementById('quizActionBar');
+  const bar = /** @type {HTMLElement} */ (document.getElementById('quizActionBar'));
   let el = document.getElementById('mockTimer');
   if (!el) {
     el = document.createElement('span');
@@ -24,8 +26,9 @@ function startMockTimer(questionCount) {
   /** Update the countdown once a second; submit when time is up. */
   const tick = () => {
     const m = Math.floor(left / 60), s = left % 60;
-    el.textContent = `剩 ${m}:${String(s).padStart(2, '0')}`;
-    el.classList.toggle('low', left <= 300);
+    const timerEl = /** @type {HTMLElement} */ (el);
+    timerEl.textContent = `剩 ${m}:${String(s).padStart(2, '0')}`;
+    timerEl.classList.toggle('low', left <= 300);
     if (left <= 0) { stopMockTimer(); showToast('時間到，自動交卷', 'warning'); submitQuizAttempt(); }
     left -= 1;
   };
@@ -91,12 +94,13 @@ async function rateCurrentFlashcard(remembered) {
 /* ---------- Audio: remember the position per course and lecture ---------- */
 /**
  * Remember where the student stopped in an audio track and continue there next time.
- * @param {HTMLAudioElement} audio The player
+ * @param {HTMLAudioElement & { _resume?: Array<[string, EventListener]> }} audio The player
  * @param {string} key Storage key for this course and lecture
  */
 function attachAudioResume(audio, key) {
   if (!audio) return;
   (audio._resume || []).forEach(([ev, fn]) => audio.removeEventListener(ev, fn));
+  /** @type {any} */
   let saved = null;
   try { saved = JSON.parse(prefLoad(key, 'null')); } catch (e) { saved = null; }
   let last = 0;
@@ -126,7 +130,7 @@ const WIZARD_LABELS = ['① 選資料夾', '② 選內容', '③ 設定', '④ �
  * @param {number} step Step 1-4
  */
 function wizardGo(step) {
-  if (step === 2 && !(document.getElementById('folderPaths').value || '').trim()) {
+  if (step === 2 && !(/** @type {HTMLTextAreaElement} */ (document.getElementById('folderPaths')).value || '').trim()) {
     showToast('請先選一個課程資料夾', 'warning');
     return;
   }
@@ -136,13 +140,14 @@ function wizardGo(step) {
     return;
   }
   wizardStep = Math.max(1, Math.min(4, step));
-  document.querySelectorAll('#addModal [data-step]').forEach(el => {
+  document.querySelectorAll('#addModal [data-step]').forEach(node => {
+    const el = /** @type {HTMLElement} */ (node);
     el.style.display = Number(el.dataset.step) === wizardStep ? '' : 'none';
   });
-  document.getElementById('wizardSteps').innerHTML = WIZARD_LABELS.map((label, i) =>
+  /** @type {HTMLElement} */ (document.getElementById('wizardSteps')).innerHTML = WIZARD_LABELS.map((label, i) =>
     `<span class="${i + 1 === wizardStep ? 'active' : i + 1 < wizardStep ? 'done' : ''}">${label}</span>`).join('');
-  document.getElementById('wizardBack').style.visibility = wizardStep > 1 ? 'visible' : 'hidden';
-  document.getElementById('wizardNext').style.display = wizardStep < 4 ? '' : 'none';
+  /** @type {HTMLElement} */ (document.getElementById('wizardBack')).style.visibility = wizardStep > 1 ? 'visible' : 'hidden';
+  /** @type {HTMLElement} */ (document.getElementById('wizardNext')).style.display = wizardStep < 4 ? '' : 'none';
   if (wizardStep === 4) previewFolders();
 }
 
