@@ -7,6 +7,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ### Added
 - feat(ci,spec): add SPEC-037, structured @spec tags, parallel e2e job and pnpm audit (by `@antigravity`)
+- feat(ui): add first-run onboarding card and live QUOTA_WAIT countdown (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

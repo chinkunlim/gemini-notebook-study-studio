@@ -797,6 +797,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-notes-library.js
 │       │   │   ├── studio-notes-tab.js
 │       │   │   ├── studio-offline.js
+│       │   │   ├── studio-onboarding.js
 │       │   │   ├── studio-pencil.js
 │       │   │   ├── studio-pickers.js
 │       │   │   ├── studio-player.js
@@ -1042,6 +1043,7 @@ notebooklm-batch-studio/
 │   │   ├── data-transfer.test.mjs
 │   │   ├── load.mjs
 │   │   ├── mindmap-layout.test.mjs
+│   │   ├── onboarding_and_countdown.test.mjs
 │   │   ├── states.test.mjs
 │   │   └── sw.test.mjs
 │   ├── literature/

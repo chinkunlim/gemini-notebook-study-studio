@@ -12,6 +12,24 @@
 
 /** @type {string | null} */
 let lastQueueDigest = null;
+/** @type {ReturnType<typeof setInterval> | null} */
+let _quotaCountdownTimer = null;
+
+/**
+ * Format a live countdown string for a future quota reset ISO timestamp (SPEC-037 S2).
+ * @param {string} iso Target ISO timestamp
+ * @param {number} [nowMs] Reference epoch milliseconds (defaults to Date.now())
+ * @returns {string} Human-readable remaining countdown
+ */
+function formatQuotaCountdown(iso, nowMs = Date.now()) {
+  const diffSec = Math.max(0, Math.floor((new Date(iso).getTime() - nowMs) / 1000));
+  if (diffSec === 0) return '即將探測恢復';
+  const hrs = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+  const padS = String(secs).padStart(2, '0');
+  return hrs > 0 ? `剩 ${hrs} 小時 ${mins} 分 ${padS} 秒` : `剩 ${mins} 分 ${padS} 秒`;
+}
 
 /**
  * Refresh course summaries and active views whenever queue progress changes (ISSUE-036).
@@ -31,6 +49,25 @@ async function syncLiveCourseProgress(digest) {
   if (currentStudyCourse && typeof loadStudyCourseData === 'function') {
     await loadStudyCourseData(currentStudyCourse.code, true);
   }
+}
+
+/**
+ * Start a 1-second live countdown inside the queue badge while waiting for quota reset.
+ * @param {HTMLElement} queue Queue badge element
+ * @param {string} baseText Base queue status text
+ * @param {string} resumeAt ISO timestamp when quota resets
+ * @returns {void}
+ */
+function _startQuotaCountdown(queue, baseText, resumeAt) {
+  /**
+   * Update the badge text with the latest remaining countdown.
+   * @returns {void}
+   */
+  const updateCountdown = () => {
+    queue.textContent = `${baseText}・額度已滿，預計 ${fmtResumeTime(resumeAt)} 繼續（${formatQuotaCountdown(resumeAt)}）`;
+  };
+  updateCountdown();
+  _quotaCountdownTimer = setInterval(updateCountdown, 1000);
 }
 
 /**
@@ -59,9 +96,14 @@ async function fetchStatus() {
       queue.textContent = `佇列閒置（已完成 ${counts.done || 0} 項）`;
       setQueueButtonsVisible(true, false, false);
     }
-    if (counts.quota_wait > 0 && data.quota_resume_at && typeof fmtResumeTime === 'function') {
-      queue.textContent += `・額度已滿，預計 ${fmtResumeTime(data.quota_resume_at)} 繼續`; // SPEC-020
+    if (_quotaCountdownTimer) {
+      clearInterval(_quotaCountdownTimer);
+      _quotaCountdownTimer = null;
     }
+    if (counts.quota_wait > 0 && data.quota_resume_at && typeof fmtResumeTime === 'function') {
+      _startQuotaCountdown(queue, queue.textContent || '', data.quota_resume_at);
+    }
+    if (window.StudioBus) window.StudioBus.emit('status:updated', data);
     const digest = `${!!data.queue_running}:${counts.done || 0}:${counts.running || 0}:${counts.pending || 0}:${counts.quota_wait || 0}:${counts.failed || 0}`;
     await syncLiveCourseProgress(digest);
   } catch (e) {
