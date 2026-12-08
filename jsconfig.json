@@ -76,6 +76,10 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-bench.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-cram.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-learning.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio-record.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio-record.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-remote-artifacts.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-start.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-textbook.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio.js"
   ]
 }

@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — Remote artifacts management panel: lists remote Gemini Notebook
    artifacts, highlights which version is currently active on the study page to prevent accidental
    deletion, and supports syncing back to web UI or deleting remote/local artifacts. */
@@ -16,11 +17,11 @@ async function loadCourseRemoteArtifacts(code) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
     const items = data.artifacts || [];
-    const activeN = items.filter(a => a.is_latest_active).length;
+    const activeN = items.filter((/** @type {Record<string, any>} */ a) => a.is_latest_active).length;
     if (sum) sum.textContent = `遠端 ${items.length} 件產出物 · 目前使用中 ${activeN} 件`;
     box.innerHTML = remoteArtifactsToolbarHtml(code) + remoteArtifactsTableHtml(items, code);
   } catch (err) {
-    box.innerHTML = `<p data-style="color:var(--danger)">雲端產出物載入失敗：${escHtml(err.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">雲端產出物載入失敗：${escHtml((/** @type {Error} */ (err)).message)}</p>`;
   }
 }
 
@@ -43,7 +44,7 @@ function remoteArtifactsToolbarHtml(code) {
 
 /**
  * Render the remote artifacts table with active-version badges.
- * @param {Array<object>} items Annotated remote artifact objects
+ * @param {Array<Record<string, any>>} items Annotated remote artifact objects
  * @param {string} code Course code
  * @returns {string} HTML table string
  */
@@ -55,7 +56,7 @@ function remoteArtifactsTableHtml(items, code) {
 
 /**
  * Render one row in the remote artifacts table.
- * @param {object} art Annotated remote artifact
+ * @param {Record<string, any>} art Annotated remote artifact
  * @param {string} code Course code
  * @returns {string} HTML row string
  */
@@ -93,7 +94,7 @@ async function syncRemoteArtifactsNow(code) {
     await loadCourseRemoteArtifacts(code);
     viewCourseDetail(code, true); // was loadCourseDetails, which never existed (SPEC-032 R13)
   } catch (err) {
-    showToast(`同步失敗：${err.message}`, 'error');
+    showToast(`同步失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -120,7 +121,7 @@ async function downloadAllCourseFilesNow(code) {
     await loadCourseRemoteArtifacts(code);
     viewCourseDetail(code, true); // was loadCourseDetails, which never existed (SPEC-032 R13)
   } catch (err) {
-    showToast(`本地下載失敗：${err.message}`, 'error');
+    showToast(`本地下載失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -130,7 +131,7 @@ async function downloadAllCourseFilesNow(code) {
  * @returns {Promise<void>} Resolves when deleted or cancelled
  */
 async function deleteRemoteArtifactUi(btn) {
-  const { code, id: artifactId, title, active, ver: versionLabel } = btn.dataset;
+  const { code = '', id: artifactId = '', title = '', active = '', ver: versionLabel = '' } = btn.dataset;
   const isActive = active === '1';
   const warn = isActive
     ? `⚠️ 注意：「${title}」是研讀頁面【目前正在使用的版本 ${versionLabel}】！\n刪除後將一併移除本機對應檔案，確定要從 Google Notebook 刪除嗎？`
@@ -145,7 +146,7 @@ async function deleteRemoteArtifactUi(btn) {
     await loadCourseRemoteArtifacts(code);
     viewCourseDetail(code, true); // was loadCourseDetails, which never existed (SPEC-032 R13)
   } catch (err) {
-    showToast(`刪除失敗：${err.message}`, 'error');
+    showToast(`刪除失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -161,15 +162,15 @@ async function suggestRemoteReportsUi(code) {
     if (!res.ok) throw new Error(data.detail || res.statusText);
     const items = data.suggestions || [];
     if (!items.length) { showToast('目前沒有建議報告', 'info'); return; }
-    const text = items.map((s, i) => `${i + 1}. ${s.title} (${s.audience_level || 'general'})\n   ${s.description || ''}`).join('\n\n');
-    const options = items.map((s, i) => ({ value: String(i), label: `${i + 1}. ${s.title}` }));
+    const text = items.map((/** @type {Record<string, any>} */ s, /** @type {number} */ i) => `${i + 1}. ${s.title} (${s.audience_level || 'general'})\n   ${s.description || ''}`).join('\n\n');
+    const options = items.map((/** @type {Record<string, any>} */ s, /** @type {number} */ i) => ({ value: String(i), label: `${i + 1}. ${s.title}` }));
     const pick = await askPick(`${text}\n\n要直接生成哪一份自訂報告？`, options, { okLabel: '生成報告' });
     const idx = pick === null ? -1 : Number(pick);
     if (idx >= 0 && idx < items.length) {
       await triggerScopedGenerate(code, 'custom_report', null, items[idx].prompt || items[idx].title);
     }
   } catch (err) {
-    showToast(`取得 AI 建議報告失敗：${err.message}`, 'error');
+    showToast(`取得 AI 建議報告失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -187,7 +188,7 @@ async function _askLectureScope(code, message) {
   } catch (e) {
     console.warn('Could not list lectures:', e);
   }
-  const options = [{ value: 'all', label: '全課程' }, ...lectures.map(l => ({ value: String(l.no), label: `第 ${l.no} 講　${l.topic || l.filename || ''}` }))];
+  const options = [{ value: 'all', label: '全課程' }, ...lectures.map((/** @type {Record<string, any>} */ l) => ({ value: String(l.no), label: `第 ${l.no} 講　${l.topic || l.filename || ''}` }))];
   const pick = await askPick(message, options, { okLabel: '下一步' });
   return pick === null ? null : (pick === 'all' ? '' : pick);
 }
@@ -213,7 +214,7 @@ async function generateCinematicVideoUi(code) {
     showToast(`已觸發電影感影片生成 (${data.artifact_id || 'ok'})`, 'success', 2600);
     await loadCourseRemoteArtifacts(code);
   } catch (err) {
-    showToast(`生成電影感影片失敗：${err.message}`, 'error');
+    showToast(`生成電影感影片失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -223,7 +224,7 @@ async function generateCinematicVideoUi(code) {
  * @returns {Promise<void>} Resolves when revision finishes
  */
 async function reviseRemoteSlideUi(btn) {
-  const { code, id } = btn.dataset;
+  const { code = '', id = '' } = btn.dataset;
   const idxRaw = await askText('要微調第幾頁投影片（從 0 開始）？', { value: '0', okLabel: '下一步' });
   if (idxRaw === null) return;
   const prompt = await askText('請輸入該頁投影片的微調指令：', { multiline: true, okLabel: '微調' });
@@ -238,7 +239,7 @@ async function reviseRemoteSlideUi(btn) {
     showToast('已送出投影片微調', 'success', 2400);
     await loadCourseRemoteArtifacts(code);
   } catch (err) {
-    showToast(`微調投影片失敗：${err.message}`, 'error');
+    showToast(`微調投影片失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -248,7 +249,7 @@ async function reviseRemoteSlideUi(btn) {
  * @returns {Promise<void>} Resolves when export finishes
  */
 async function exportRemoteArtifactUi(btn) {
-  const { code, id, title, kind } = btn.dataset;
+  const { code = '', id = '', title = '', kind = '' } = btn.dataset;
   const exportKind = kind.includes('table') ? 'data_table' : 'report';
   const docTitle = await askText('請輸入匯出至 Google Docs / Sheets 的標題：', { value: title || id, okLabel: '匯出' });
   if (!docTitle || !docTitle.trim()) return;
@@ -261,7 +262,7 @@ async function exportRemoteArtifactUi(btn) {
     if (!res.ok) throw new Error(data.detail || res.statusText);
     showToast(`已匯出至 Google ${exportKind === 'data_table' ? 'Sheets' : 'Docs'}`, 'success', 2600);
   } catch (err) {
-    showToast(`匯出失敗：${err.message}`, 'error');
+    showToast(`匯出失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -271,7 +272,7 @@ async function exportRemoteArtifactUi(btn) {
  * @returns {Promise<void>} Resolves when retry request finishes
  */
 async function retryRemoteArtifactUi(btn) {
-  const { code, id, title } = btn.dataset;
+  const { code = '', id = '', title = '' } = btn.dataset;
   if (!(await askConfirm(`確定要遠端重試「${title}」嗎？`, { okLabel: '確認重試' }))) return;
   try {
     const res = await fetch(`/api/courses/${code}/remote-artifacts/${encodeURIComponent(id)}/retry`, {
@@ -282,7 +283,7 @@ async function retryRemoteArtifactUi(btn) {
     showToast(`已重試「${title}」`, 'success', 2200);
     await loadCourseRemoteArtifacts(code);
   } catch (err) {
-    showToast(`重試失敗：${err.message}`, 'error');
+    showToast(`重試失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -306,7 +307,7 @@ async function addUrlSourceUi(code) {
     showToast(`已加入網址來源「${data.title || url.trim()}」`, 'success', 2400);
     if (typeof loadCourseSources === 'function') await loadCourseSources(code);
   } catch (err) {
-    showToast(`加入網址來源失敗：${err.message}`, 'error');
+    showToast(`加入網址來源失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -330,7 +331,7 @@ async function addTextSourceUi(code) {
     showToast(`已加入純文字來源「${data.title || title.trim()}」`, 'success', 2400);
     if (typeof loadCourseSources === 'function') await loadCourseSources(code);
   } catch (err) {
-    showToast(`加入純文字來源失敗：${err.message}`, 'error');
+    showToast(`加入純文字來源失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
@@ -355,24 +356,24 @@ async function researchSourcesUi(code) {
     if (!res.ok) throw new Error(data.detail || res.statusText);
     await importSelectedResearch(code, data);
   } catch (err) {
-    showToast(`網路研究失敗：${err.message}`, 'error');
+    showToast(`網路研究失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
 /**
  * Confirm and import discovered web research sources into the course notebook.
  * @param {string} code Course code
- * @param {object} data Research response containing task_id, summary, and sources
+ * @param {Record<string, any>} data Research response containing task_id, summary, and sources
  * @returns {Promise<void>} Resolves when import completes or is skipped
  */
 async function importSelectedResearch(code, data) {
   const found = (data.sources || []).slice(0, 5);
   if (!found.length) { showToast('未搜尋到可匯入的網路來源', 'info'); return; }
-  const preview = found.map((s, i) => `${i + 1}. ${s.title || s.url}`).join('\n');
+  const preview = found.map((/** @type {Record<string, any>} */ s, /** @type {number} */ i) => `${i + 1}. ${s.title || s.url}`).join('\n');
   if (!(await askConfirm(`搜尋到 ${found.length} 筆來源：\n${preview}\n\n是否全部匯入筆記本？`, { okLabel: '確認匯入' }))) return;
   const res = await fetch(`/api/courses/${code}/sources/research/import`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ task_id: data.task_id, sources: found.map(s => ({ url: s.url, title: s.title || s.url })) }),
+    body: JSON.stringify({ task_id: data.task_id, sources: found.map((/** @type {Record<string, any>} */ s) => ({ url: s.url, title: s.title || s.url })) }),
   });
   const imp = await res.json();
   if (!res.ok) throw new Error(imp.detail || res.statusText);
@@ -397,7 +398,7 @@ async function generateCustomReportUi(code) {
  * @returns {Promise<void>} Resolves when generation request finishes
  */
 async function generateFromSelectedSourcesUi(code) {
-  const picked = [...document.querySelectorAll('.src-pick:checked')].map(el => el.value);
+  const picked = [...document.querySelectorAll('.src-pick:checked')].map(el => (/** @type {HTMLInputElement} */ (el)).value);
   if (!picked.length) { showToast('請先在來源清單勾選至少一個來源', 'info'); return; }
   const kinds = ['custom_report', 'audio', 'video', 'cinematic_video', 'infographic', 'slide_deck', 'quiz', 'flashcards', 'mind_map', 'data_table'];
   const kind = await askPick(`已選 ${picked.length} 個來源。要產生哪一種產出？`, kinds.map(k => ({ value: k, label: k })), { okLabel: '下一步' });
@@ -426,6 +427,6 @@ async function triggerScopedGenerate(code, kind, sourceIds, instructions) {
     showToast(`已依 ${data.source_count || '全部'} 筆來源生成 ${kind} (${data.artifact_id || 'ok'})`, 'success', 2600);
     await loadCourseRemoteArtifacts(code);
   } catch (err) {
-    showToast(`生成失敗：${err.message}`, 'error');
+    showToast(`生成失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }

@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — study and UX layer (loaded after studio-app.js).
    Toasts / confirm dialog, the overview built from the study plan, quiz review, explanations,
    mock-exam timer, spaced review, audio resume and the add-course wizard. Uses globals from
@@ -45,20 +46,29 @@ function askConfirm(message, { okLabel = '確定', danger = false } = {}) {
         <div class="actions"><button id="confirmCancel" class="btn btn-ghost">取消</button><button id="confirmOk" class="btn btn-primary">確定</button></div></div>`;
       document.body.appendChild(overlay);
     }
-    document.getElementById('confirmText').textContent = message;
+    const textEl = document.getElementById('confirmText');
+    if (textEl) textEl.textContent = message;
     const ok = document.getElementById('confirmOk');
-    ok.textContent = okLabel;
-    ok.className = danger ? 'btn btn-danger' : 'btn btn-primary';
-    const close = result => { overlay.style.display = 'none'; resolve(result); };
-    ok.onclick = () => close(true);
-    document.getElementById('confirmCancel').onclick = () => close(false);
+    if (ok) {
+      ok.textContent = okLabel;
+      ok.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+      ok.onclick = () => close(true);
+    }
+    /**
+     * Hide dialog and resolve confirmation promise.
+     * @param {boolean} result True if confirmed
+     */
+    const close = result => { if (overlay) overlay.style.display = 'none'; resolve(result); };
+    const cancelBtn = document.getElementById('confirmCancel');
+    if (cancelBtn) cancelBtn.onclick = () => close(false);
     overlay.onclick = e => { if (e.target === overlay) close(false); };
     overlay.style.display = 'flex';
-    ok.focus();
+    ok?.focus();
   });
 }
 
 /* ---------- 研讀總覽: built from the study plan ---------- */
+/** @type {Record<string, any> | null} */
 let currentPlan = null;
 /**
  * A label without its leading emoji (the server's step names start with one; v05 shows plain text).
@@ -69,6 +79,7 @@ function plainLabel(text) {
   return String(text || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').trim();
 }
 /** Which part of the learning cycle each step belongs to. */
+/** @type {Record<string, string>} */
 const STEP_TAGS = { audio: '輸入', guide: '輸入', flashcards: '間隔' };
 
 /**
@@ -99,27 +110,35 @@ function renderNoCourseStates() {
  */
 async function loadTodayPanel() {
   if (!currentStudyCourse) {
-    document.getElementById('todaySteps').innerHTML = '<li class="small muted">還沒有課程，加入課程後這裡會顯示今日學習循環。</li>'
-      + '<li><button type="button" class="btn btn-primary btn-sm" data-on-click="openAddModal()">加入第一門課</button></li>';
+    setHtmlIfPresent('todaySteps', '<li class="small muted">還沒有課程，加入課程後這裡會顯示今日學習循環。</li>'
+      + '<li><button type="button" class="btn btn-primary btn-sm" data-on-click="openAddModal()">加入第一門課</button></li>');
     renderNoCourseStates();
-    document.getElementById('routeCourse').textContent = '';
-    document.getElementById('masteryRing').dataset.p = 0;
-    document.getElementById('masteryVal').textContent = '0%';
-    document.getElementById('statDone').textContent = '0 / 0';
-    document.getElementById('statAcc').textContent = '—';
-    document.getElementById('examBox').innerHTML = '';
-    document.getElementById('sprintLine').textContent = '到「批次排程」加入課程以開始。';
-    document.getElementById('routeList').innerHTML = '';
+    /**
+     * Set textContent on an element if it exists.
+     * @param {string} id Element id
+     * @param {string} t Text content
+     */
+    const setText = (/** @type {string} */ id, /** @type {string} */ t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    setText('routeCourse', '');
+    const ringEl = document.getElementById('masteryRing');
+    if (ringEl) ringEl.dataset.p = '0';
+    setText('masteryVal', '0%');
+    setText('statDone', '0 / 0');
+    setText('statAcc', '—');
+    setHtmlIfPresent('examBox', '');
+    setText('sprintLine', '到「批次排程」加入課程以開始。');
+    setHtmlIfPresent('routeList', '');
     return;
   }
   try {
     const res = await fetch(`/api/courses/${currentStudyCourse.code}/study/plan`);
     currentPlan = await res.json();
-    if (!res.ok) throw new Error(currentPlan.detail || res.statusText);
+    if (!res.ok) throw new Error(currentPlan?.detail || res.statusText);
   } catch (e) {
-    document.getElementById('todaySteps').innerHTML = `<li class="small muted">讀不到學習計畫：${escHtml(e.message)}</li>`;
+    setHtmlIfPresent('todaySteps', `<li class="small muted">讀不到學習計畫：${escHtml((/** @type {Error} */ (e)).message)}</li>`);
     return;
   }
+  if (!currentPlan) return;
   renderCycle(currentPlan);
   renderMastery(currentPlan);
   renderExamBox(currentPlan);
@@ -130,35 +149,38 @@ async function loadTodayPanel() {
 
 /**
  * 學習循環: the steps of the next lecture to study, then today's reviews.
- * @param {object} p Study plan
+ * @param {Record<string, any>} p Study plan
  */
 function renderCycle(p) {
   const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const focus = p.lectures.find(l => p.next && l.lecture_no === p.next.lecture_no) || p.lectures[0];
-  const steps = focus ? focus.steps.filter(st => st.available) : [];
+  const focus = p.lectures.find((/** @type {Record<string, any>} */ l) => p.next && l.lecture_no === p.next.lecture_no) || p.lectures[0];
+  const steps = focus ? focus.steps.filter((/** @type {Record<string, any>} */ st) => st.available) : [];
   const dueCards = p.due.flashcards, dueMistakes = p.due.mistakes;
-  document.getElementById('todaySteps').innerHTML = (focus ? `<li class="steps-head">${lectureName(focus.lecture_no)}　${escHtml(focus.topic)}</li>` : '') +
-    steps.map(st => `<li class="${st.done ? 'done' : ''}" data-style="cursor:pointer" data-on-click="goToStep(${focus.lecture_no}, ${jsAttr(st.step)})"><span class="check">${tick}</span><span class="step-text">${escHtml(plainLabel(st.label))}</span><span class="tag">${STEP_TAGS[st.step] || '提取'}</span></li>`).join('') +
+  setHtmlIfPresent('todaySteps', (focus ? `<li class="steps-head">${lectureName(focus.lecture_no)}　${escHtml(focus.topic)}</li>` : '') +
+    steps.map((/** @type {Record<string, any>} */ st) => `<li class="${st.done ? 'done' : ''}" data-style="cursor:pointer" data-on-click="goToStep(${focus.lecture_no}, ${jsAttr(st.step)})"><span class="check">${tick}</span><span class="step-text">${escHtml(plainLabel(st.label))}</span><span class="tag">${STEP_TAGS[st.step] || '提取'}</span></li>`).join('') +
     `<li class="${dueCards ? '' : 'done'}" data-style="cursor:pointer" data-on-click="startReviewSession()"><span class="check">${tick}</span><span class="step-text">複習 ${dueCards} 張到期學習卡</span><span class="tag">間隔</span></li>` +
     (dueMistakes ? `<li data-style="cursor:pointer" data-on-click="switchStudyTab('mistakes')"><span class="check">${tick}</span><span class="step-text">看 ${dueMistakes} 題錯題</span><span class="tag warn">弱點</span></li>` : '') +
-    (!steps.length && !p.next ? '<li class="small muted">這門課的步驟都完成了，做模擬考或複習錯題來檢查自己。</li>' : '');
+    (!steps.length && !p.next ? '<li class="small muted">這門課的步驟都完成了，做模擬考或複習錯題來檢查自己。</li>' : ''));
 }
 
 /**
  * 掌握程度: overall progress, finished lectures and the last 7 days' quiz accuracy.
- * @param {object} p Study plan
+ * @param {Record<string, any>} p Study plan
  */
 function renderMastery(p) {
   const n = p.lectures.length;
-  const avg = n ? Math.round(p.lectures.reduce((a, l) => a + l.percent, 0) / n) : 0;
-  document.getElementById('routeCourse').textContent = p.code;
-  document.getElementById('masteryRing').dataset.p = avg;
-  document.getElementById('masteryVal').textContent = `${avg}%`;
-  document.getElementById('statDone').textContent = `${p.lectures.filter(l => l.percent >= 100).length} / ${n}`;
+  const avg = n ? Math.round(p.lectures.reduce((/** @type {number} */ a, /** @type {Record<string, any>} */ l) => a + l.percent, 0) / n) : 0;
+  const rc = document.getElementById('routeCourse'); if (rc) rc.textContent = p.code;
+  const mr = document.getElementById('masteryRing'); if (mr) mr.dataset.p = String(avg);
+  const mv = document.getElementById('masteryVal'); if (mv) mv.textContent = `${avg}%`;
+  const sd = document.getElementById('statDone'); if (sd) sd.textContent = `${p.lectures.filter((/** @type {Record<string, any>} */ l) => l.percent >= 100).length} / ${n}`;
   const weekAgo = Date.now() - 7 * 86400000;
-  const recent = (studyHistory || []).filter(h => h.total_questions && new Date(h.created_at).getTime() >= weekAgo);
-  document.getElementById('statAcc').textContent = recent.length
-    ? `${Math.round(recent.reduce((a, h) => a + h.score / h.total_questions, 0) / recent.length * 100)}%` : '—';
+  const recent = (studyHistory || []).filter((/** @type {Record<string, any>} */ h) => h.total_questions && new Date(h.created_at).getTime() >= weekAgo);
+  const sa = document.getElementById('statAcc');
+  if (sa) {
+    sa.textContent = recent.length
+      ? `${Math.round(recent.reduce((/** @type {number} */ a, /** @type {Record<string, any>} */ h) => a + h.score / h.total_questions, 0) / recent.length * 100)}%` : '—';
+  }
 }
 
 /**
@@ -178,11 +200,12 @@ function examTip(days) {
 
 /**
  * 考試倒數 in the check-in card, or a date field to set the exam date right here.
- * @param {object} p Study plan
+ * @param {Record<string, any>} p Study plan
  */
 function renderExamBox(p) {
   const box = document.getElementById('examBox');
   const line = document.getElementById('sprintLine');
+  if (!box || !line) return;
   if (p.days_left === null) {
     box.innerHTML = `<span class="field-label">考試倒數</span>
       <p class="small muted" data-style="margin-bottom:8px">在這門課的設定填考試日期，研讀計畫與提醒會跟著倒數。</p>
@@ -209,13 +232,15 @@ function openExamSetting() {
   go('queue');
   setTimeout(() => {
     if (!already) viewCourseDetail(code);
-    document.getElementById('detailOptionsBox').open = true;
+    const optBox = /** @type {HTMLDetailsElement | null} */ (document.getElementById('detailOptionsBox'));
+    if (optBox) optBox.open = true;
     const t0 = Date.now();
     /** Check every 150 ms (up to 4 s) for the exam-date field, then scroll to it and highlight it. */
     const wait = () => {
-      const field = document.querySelector('#detailOptions [data-opt="exam_date"]');
+      const field = /** @type {HTMLElement | null} */ (document.querySelector('#detailOptions [data-opt="exam_date"]'));
       if (!field) { if (Date.now() - t0 < 4000) setTimeout(wait, 150); return; }
       const label = field.closest('.opt-field');
+      if (!label) return;
       label.scrollIntoView({ behavior: 'smooth', block: 'center' });
       label.classList.add('flash-field');
       setTimeout(() => { label.classList.remove('flash-field'); field.focus({ preventScroll: true }); }, 900);
@@ -226,7 +251,7 @@ function openExamSetting() {
 
 /**
  * Once a day, remind about the exam when it is two weeks away or closer.
- * @param {object} p Study plan
+ * @param {Record<string, any>} p Study plan
  */
 function examReminder(p) {
   if (p.days_left === null || p.days_left < 0 || p.days_left > 14) return;
@@ -238,14 +263,19 @@ function examReminder(p) {
 
 /**
  * 章節路線: every lecture with its progress ring, steps (one click away) and a slot for memory strength.
- * @param {object} p Study plan
+ * @param {Record<string, any>} p Study plan
  */
 function renderRoute(p) {
+  /**
+   * Build progress ring HTML for percentage n.
+   * @param {number} n Completion percent
+   * @returns {string} HTML string
+   */
   const ring = n => `<span class="ring" data-p="${n}"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b>${n}</b></span>`;
-  document.getElementById('routeList').innerHTML = p.lectures.map(l => {
+  setHtmlIfPresent('routeList', p.lectures.map((/** @type {Record<string, any>} */ l) => {
     const current = p.next && p.next.lecture_no === l.lecture_no;
     const tag = l.percent >= 100 ? '<span class="tag good">完成</span>' : current ? '<span class="tag">研讀中</span>' : l.percent > 0 ? '<span class="tag warn">進行中</span>' : '<span class="tag">未開始</span>';
-    const chips = l.steps.map(st => {
+    const chips = l.steps.map((/** @type {Record<string, any>} */ st) => {
       const cls = !st.available ? 'na' : (st.done ? 'done' : 'todo');
       const click = st.available ? `data-on-click="goToStep(${l.lecture_no}, ${jsAttr(st.step)})"` : 'disabled';
       return `<button class="step-chip ${cls}" ${click} title="${st.available ? (st.done ? '已完成' : '還沒做') : '尚未生成'}">${st.done ? '✓ ' : ''}${escHtml(plainLabel(st.label))}</button>`;
@@ -253,7 +283,7 @@ function renderRoute(p) {
     return `<div class="route-row ${current ? 'current' : ''}">${ring(l.percent)}
       <button class="route-title" data-on-click="selectStudyLecture(${l.lecture_no}); go('studio')"><span class="path-title">${escHtml(l.topic)}</span><span class="path-meta">${lectureName(l.lecture_no)}　·　完成 ${l.percent}%</span></button>
       <div class="step-chips">${chips}</div><div class="route-mem" data-mem="${l.lecture_no}"></div>${tag}</div>`;
-  }).join('') || '<p class="small muted">這門課還沒有講次。</p>';
+  }).join('') || '<p class="small muted">這門課還沒有講次。</p>');
 }
 
 /**
@@ -262,7 +292,9 @@ function renderRoute(p) {
  * @param {string} step Step key such as 'audio', 'guide', 'quiz_1', 'flashcards'
  */
 function goToStep(lectureNo, step) {
-  const tab = { audio: 'audio', guide: 'reports', flashcards: 'flashcards' }[step] || 'quiz';
+  /** @type {Record<string, string>} */
+  const tabMap = { audio: 'audio', guide: 'reports', flashcards: 'flashcards' };
+  const tab = tabMap[step] || 'quiz';
   selectStudyLecture(lectureNo);
   switchStudyTab(tab);
   if (tab === 'quiz') setTimeout(() => loadQuizForChapter(step), 300);
@@ -285,8 +317,10 @@ async function markStep(step, done = true) {
 }
 
 /* ---------- Quiz: results, retry wrong only, explanations ---------- */
+/** @type {Array<number>} */
 let lastWrongIndexes = [];
 
+/** @type {Map<string, any>} */
 let savedExplanations = new Map();
 
 /* Mock-exam timer, flashcards, audio resume, and add-course wizard live in studio-study-extras.js. */

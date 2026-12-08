@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Textbook tools in the course's advanced menu (SPEC-018): split a 01 Materials textbook into chapter
  * PDFs, and move chapter PDFs that were filed in 02 Handouts into 01 Materials/<book>/.
@@ -8,7 +9,7 @@
  * POST JSON to a textbook endpoint and return the parsed body (throws the server's `detail`).
  * @param {string} url Endpoint URL
  * @param {object} body JSON payload
- * @returns {Promise<object>} Parsed response
+ * @returns {Promise<Record<string, any>>} Parsed response
  */
 async function _tbPost(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -40,12 +41,12 @@ async function openTextbookSplitFlow(code, relativePath) {
     if (!res.ok) throw new Error(data.detail || res.statusText);
     const books = data.textbooks || [];
     if (!books.length) { showToast('01 Materials 頂層沒有 PDF 課本。先把整本課本放進 01 Materials/。', 'info', 6000); return; }
-    let book = relativePath ? books.find(b => b.relative_path === relativePath) : books[0];
+    let book = relativePath ? books.find((/** @type {Record<string, any>} */ b) => b.relative_path === relativePath) : books[0];
     if (!book) return;
     if (!relativePath && books.length > 1) {
-      const options = books.map(b => ({ value: b.relative_path, label: `${b.relative_path}${b.split ? '（已切割過）' : ''}` }));
+      const options = books.map((/** @type {Record<string, any>} */ b) => ({ value: b.relative_path, label: `${b.relative_path}${b.split ? '（已切割過）' : ''}` }));
       const chosen = await askPick('要切割哪一本課本？', options, { okLabel: '預覽章節' });
-      book = books.find(b => b.relative_path === chosen);
+      book = books.find((/** @type {Record<string, any>} */ b) => b.relative_path === chosen);
       if (!book) return;
     }
     const url = `/api/courses/${encodeURIComponent(code)}/textbooks/split`;
@@ -54,14 +55,14 @@ async function openTextbookSplitFlow(code, relativePath) {
     if (preview.needs_folder_choice) {
       // Several textbook folders in this course: the user picks where the chapters go (SPEC-025 R3).
       const suggested = String(preview.output_dir).split('/').pop();
-      const ordered = [...preview.folder_choices].sort((a, b) => (b.name === suggested) - (a.name === suggested));
+      const ordered = [...preview.folder_choices].sort((a, b) => Number(b.name === suggested) - Number(a.name === suggested));
       const options = ordered.map(c => ({ value: c.name, label: `${c.name}（已有 ${c.chapters} 章）${c.name === suggested ? '　建議' : ''}` }));
-      target_folder = await askPick('這門課有多個課本資料夾，要切割到哪一個？', options, { okLabel: '預覽章節' });
+      target_folder = (await askPick('這門課有多個課本資料夾，要切割到哪一個？', options, { okLabel: '預覽章節' })) || '';
       if (!target_folder) return;
       preview = await _tbPost(url, { relative_path: book.relative_path, dry_run: true, target_folder });
     }
-    const rows = preview.chapters.map(c => `${c.status === 'exists' ? '（已存在，略過）' : ''}${c.filename}　p.${c.start}-${c.end}`).join('\n');
-    const todo = preview.chapters.filter(c => c.status === 'create').length;
+    const rows = preview.chapters.map((/** @type {Record<string, any>} */ c) => `${c.status === 'exists' ? '（已存在，略過）' : ''}${c.filename}　p.${c.start}-${c.end}`).join('\n');
+    const todo = preview.chapters.filter((/** @type {Record<string, any>} */ c) => c.status === 'create').length;
     if (!todo) { showToast('所有章節都已切割過，沒有要新增的檔案。', 'info'); return; }
     const msg = `切割「${book.relative_path}」\n輸出到：${preview.output_dir}/\n新增 ${todo} 章（原本整本 PDF 不會動）：\n\n${rows}`;
     if (!(await askConfirm(msg, { okLabel: `切割 ${todo} 章` }))) return;
@@ -70,7 +71,7 @@ async function openTextbookSplitFlow(code, relativePath) {
     await _tbRefresh(code);
     await loadPendingTextbooks();
   } catch (e) {
-    showToast('課本切割失敗：' + e.message, 'error', 7000);
+    showToast('課本切割失敗：' + (/** @type {Error} */ (e)).message, 'error', 7000);
   }
 }
 
@@ -82,11 +83,12 @@ async function openTextbookSplitFlow(code, relativePath) {
 async function _pickBookFolder(code) {
   const enc = encodeURIComponent(code);
   const [subs, books] = await Promise.all([
-    fetch(`/api/courses/${enc}/subfolders?category=${encodeURIComponent('01 Materials')}`).then(r => (r.ok ? r.json() : {})),
-    fetch(`/api/courses/${enc}/textbooks`).then(r => (r.ok ? r.json() : {})),
+    fetch(`/api/courses/${enc}/subfolders?category=${encodeURIComponent('01 Materials')}`).then(r => (r.ok ? r.json() : /** @type {Record<string, any>} */ ({}))),
+    fetch(`/api/courses/${enc}/textbooks`).then(r => (r.ok ? r.json() : /** @type {Record<string, any>} */ ({}))),
   ]);
+  /** @type {Set<string>} */
   const names = new Set(subs.subfolders || []);
-  (books.textbooks || []).forEach(b => names.add(String(b.chapters_folder).split('/').pop()));
+  (books.textbooks || []).forEach((/** @type {Record<string, any>} */ b) => names.add(String(b.chapters_folder).split('/').pop() || ''));
   names.delete('Literature_Review');
   if (!names.size) return _askNewFolderName();
   const options = [...names].sort().map(n => ({ value: n, label: n }));
@@ -106,16 +108,16 @@ async function openRelocateHandoutsFlow(code) {
     const preview = await _tbPost(url, { book_folder: name, dry_run: true });
     const moves = preview.moves || [];
     if (!moves.length) { showToast('02 Handouts 裡沒有要搬的講次 PDF。', 'info'); return; }
-    const conflicts = moves.filter(m => m.status === 'conflict');
-    if (conflicts.length) { showToast(`目的地已有同名檔案，未搬移：\n${conflicts.map(m => m.to).join('\n')}`, 'error', 8000); return; }
-    const list = moves.map(m => `L${m.no}　${m.filename}`).join('\n');
+    const conflicts = moves.filter((/** @type {Record<string, any>} */ m) => m.status === 'conflict');
+    if (conflicts.length) { showToast(`目的地已有同名檔案，未搬移：\n${conflicts.map((/** @type {Record<string, any>} */ m) => m.to).join('\n')}`, 'error', 8000); return; }
+    const list = moves.map((/** @type {Record<string, any>} */ m) => `L${m.no}　${m.filename}`).join('\n');
     const msg = `把 ${moves.length} 個章節 PDF 從 02 Handouts 搬到：\n${preview.destination}/\n\n${list}\n\n講次編號、已上傳的來源與已完成的產出都不會改變。`;
     if (!(await askConfirm(msg, { okLabel: `搬移 ${moves.length} 個檔案` }))) return;
     await _tbPost(url, { book_folder: name, dry_run: false });
     showToast(`已搬到 ${preview.destination}/`, 'success', 6000);
     await _tbRefresh(code);
   } catch (e) {
-    showToast('搬移失敗：' + e.message, 'error', 7000);
+    showToast('搬移失敗：' + (/** @type {Error} */ (e)).message, 'error', 7000);
   }
 }
 
@@ -177,9 +179,9 @@ async function loadPendingTextbooks() {
     if (!res.ok) return;
     const skip = new Set(_dismissedTextbooks());
     const data = await res.json();
-    const rows = (data.pending || []).filter(r => !skip.has(`${r.course_code}|${r.relative_path}`));
-    const ignored = (data.ignored_handouts || []).filter(r => !skip.has(_handoutKey(r)));
-    host.innerHTML = ignored.map(_ignoredHandoutCard).join('') + rows.map(r => {
+    const rows = (data.pending || []).filter((/** @type {Record<string, any>} */ r) => !skip.has(`${r.course_code}|${r.relative_path}`));
+    const ignored = (data.ignored_handouts || []).filter((/** @type {Record<string, any>} */ r) => !skip.has(_handoutKey(/** @type {{course_code: string, files: Array<string>}} */ (r))));
+    host.innerHTML = ignored.map(_ignoredHandoutCard).join('') + rows.map((/** @type {Record<string, any>} */ r) => {
       const name = String(r.relative_path).split('/').pop();
       const info = r.error
         ? `<span class="small muted">${escHtml(r.error)}</span>`
@@ -208,8 +210,8 @@ async function loadNewCourseFolders() {
     const res = await fetch('/api/study/new-course-folders');
     if (!res.ok) return;
     const skip = new Set(_dismissedTextbooks());
-    const rows = ((await res.json()).folders || []).filter(f => !skip.has(`newcourse|${f.path}`));
-    host.innerHTML = rows.map(f => `<article class="card" data-style="margin-bottom:12px"><div class="row" data-style="justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+    const rows = ((await res.json()).folders || []).filter((/** @type {Record<string, any>} */ f) => !skip.has(`newcourse|${f.path}`));
+    host.innerHTML = rows.map((/** @type {Record<string, any>} */ f) => `<article class="card" data-style="margin-bottom:12px"><div class="row" data-style="justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
       <div data-style="min-width:0"><b>偵測到新課程資料夾：${escHtml(f.folder)}</b>（${escHtml(f.term)}）<br>
       <span class="small muted">${f.lecture_count} 份講義 PDF・${f.needs_course_no ? '需要課號（加入時填寫）・' : ''}還沒加入，加入後才會排程</span></div>
       <div class="row" data-style="gap:8px"><button class="btn btn-primary btn-sm" data-on-click="openAddCourseForFolder(${jsAttr(f.path)})">加入課程…</button>
@@ -242,9 +244,14 @@ async function loadLectureFileIssues() {
     const res = await fetch('/api/study/lecture-file-issues');
     if (!res.ok) return;
     const skip = new Set(_dismissedTextbooks());
+    /**
+     * Build deduplication key for a lecture file issue row.
+     * @param {Record<string, any>} i Issue row
+     * @returns {string} Key
+     */
     const key = i => `${i.course_code}|${i.issue}:${i.lecture_no}:${i.sha256}`;
-    const rows = ((await res.json()).issues || []).filter(i => !skip.has(key(i)));
-    host.innerHTML = rows.map(i => {
+    const rows = ((await res.json()).issues || []).filter((/** @type {Record<string, any>} */ i) => !skip.has(key(i)));
+    host.innerHTML = rows.map((/** @type {Record<string, any>} */ i) => {
       const title = i.issue === 'missing' ? '講義遺失' : '講義已更新';
       const hint = i.issue === 'missing'
         ? '這個講次的 PDF 找不到了（被刪除或改名）。放回原位、或改回原檔名即可。'

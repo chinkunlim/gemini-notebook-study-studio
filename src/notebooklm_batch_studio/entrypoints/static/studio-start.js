@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — 設計與自訂 controls (palettes, switches, avatar), keyboard and touch, focus mode,
    resizable columns, one-click reset, and the page start-up (preferences first, then the data).
    Loaded last of the classic scripts. */
@@ -13,7 +14,7 @@ const PALETTES = [
 /* Custom palettes: the user picks background, primary and accent; light and dark tokens are derived */
 /**
  * The user's own palettes as stored in preferences.
- * @returns {Array<object>} Palettes {id, name, bg, primary, accent}
+ * @returns {Array<{id: string, name: string, bg: string, primary: string, accent: string}>} Palettes {id, name, bg, primary, accent}
  */
 function readCustomPalettes() {
   try { return JSON.parse(load('customPalettes', '[]')); } catch (e) { return []; }
@@ -40,6 +41,11 @@ html[data-palette="${p.id}"][data-mode="dark"]{--canvas:${mix(p.primary, '#0d0f0
 const customCSS = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, customCSS];
 const pc = $('#paletteCards'); pc.dataset.opt = 'palette';
+/**
+ * Build swatch preview HTML for a palette's color stops.
+ * @param {Array<string>} c Color stops
+ * @returns {string} HTML string
+ */
 const swatchHTML = c => `<span class="swatch">${c.map(x => `<i data-style="background:${x}"></i>`).join('')}</span>`;
 /** Draw built-in and custom palette cards plus the add card. */
 function renderPalettes() {
@@ -50,17 +56,18 @@ function renderPalettes() {
   $$('.opt-card', pc).forEach(c => c.classList.toggle('on', c.dataset.value === root.dataset.palette));
   save('customPalettes', JSON.stringify(customPalettes));
 }
-pc.addEventListener('click', e => {
-  const del = e.target.closest('[data-del]');
+pc.addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const target = /** @type {Element | null} */ (e.target);
+  const del = /** @type {HTMLElement | null} */ (target?.closest('[data-del]'));
   if (del) {
     customPalettes = customPalettes.filter(p => p.id !== del.dataset.del);
     if (root.dataset.palette === del.dataset.del) setChoice('palette', 'forest');
     renderPalettes(); notify('已刪除自訂配色'); return;
   }
-  if (e.target.closest('[data-add]')) { updatePalPreview(); $('#paletteDialog').showModal(); return; }
-  const c = e.target.closest('.opt-card'); if (c) setChoice('palette', c.dataset.value);
+  if (target?.closest('[data-add]')) { updatePalPreview(); $('#paletteDialog').showModal(); return; }
+  const c = /** @type {HTMLElement | null} */ (target?.closest('.opt-card')); if (c && c.dataset.value) setChoice('palette', c.dataset.value);
 });
-pc.addEventListener('keydown', e => { const c = e.target.closest('div.opt-card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setChoice('palette', c.dataset.value); } });
+pc.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const c = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('div.opt-card')); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (c.dataset.value) setChoice('palette', c.dataset.value); } });
 /**
  * Show the colours being picked in the new-palette dialog preview.
  */
@@ -79,7 +86,9 @@ $('#palSave').addEventListener('click', () => {
 renderPalettes();
 
 /* ---------- Switches ---------- */
+/** @type {Array<() => void>} */
 const SWITCHES = [];
+/** @type {Array<() => void>} */
 const SWITCH_SYNC = [];
 /**
  * Wire a switch to a remembered preference and apply it now.
@@ -128,23 +137,28 @@ function shrinkAvatar(dataUrl) {
       const k = Math.min(1, 256 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
       resolve(c.toDataURL('image/jpeg', 0.85));
     };
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;
   });
 }
-$('#avatarFile').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
+$('#avatarFile').addEventListener('change', (/** @type {Event} */ e) => {
+  const f = (/** @type {HTMLInputElement} */ (e.target)).files?.[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = async () => applyAvatar({ type: 'img', value: await shrinkAvatar(r.result) });
+  r.onload = async () => applyAvatar({ type: 'img', value: await shrinkAvatar(String(r.result || '')) });
   r.readAsDataURL(f);
 });
-$('#avatarInitials').addEventListener('input', e => applyAvatar({ type: 'text', value: e.target.value.trim().toUpperCase().slice(0, 3) }));
-$('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyAvatar({ type: 'icon', value: b.dataset.icon }); });
+$('#avatarInitials').addEventListener('input', (/** @type {Event} */ e) => applyAvatar({ type: 'text', value: (/** @type {HTMLInputElement} */ (e.target)).value.trim().toUpperCase().slice(0, 3) }));
+$('#presets').addEventListener('click', (/** @type {MouseEvent} */ e) => { const b = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('button')); if (b && b.dataset.icon) applyAvatar({ type: 'icon', value: b.dataset.icon }); });
 
 /* ---------- Keyboard ---------- */
+/**
+ * Return the enclosing form input or editable element if any.
+ * @param {Element} el Event target element
+ * @returns {Element|null} Matching input element
+ */
 const typing = el => el.closest('input, textarea, select, [contenteditable="true"]');
 document.addEventListener('keydown', ev => {
   // key events can target the document itself; treat that as the page body
@@ -160,7 +174,9 @@ document.addEventListener('keydown', ev => {
   const grip = e.target.closest('.blk-grip');
   if (grip && e.altKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault();
-    const blk = grip.closest('.blk'), col = blk.parentElement, sibs = $$(':scope > .blk', col), i = sibs.indexOf(blk);
+    const blk = grip.closest('.blk'), col = blk?.parentElement;
+    if (!blk || !col) return;
+    const sibs = $$(':scope > .blk', col), i = sibs.indexOf(blk);
     if (e.key === 'ArrowUp' && i > 0) moveBlock(blk.id, col.id === 'studySide', sibs[i - 1].id);
     if (e.key === 'ArrowDown' && i < sibs.length - 1) moveBlock(blk.id, col.id === 'studySide', sibs[i + 2] ? sibs[i + 2].id : null);
     if (e.key === 'ArrowRight' && col.id === 'studyMain' && $('#paneStudy').dataset.layout !== 'stack') moveBlock(blk.id, true, null);
@@ -181,6 +197,7 @@ document.addEventListener('keydown', ev => {
 });
 
 /* ---------- Glass: drop the blur while scrolling ---------- */
+/** @type {ReturnType<typeof setTimeout> | undefined} */
 let scrollTimer;
 addEventListener('scroll', () => {
   if (root.dataset.glass !== 'on') return;
@@ -190,24 +207,35 @@ addEventListener('scroll', () => {
 
 /* ---------- Touch: long-press to reorder tiles, drag a block by its handle ---------- */
 (() => {
-  let lift = null, timer = 0;
+  /** @type {{el: HTMLElement, kind: string, start: {x: number, y: number}, target?: any, col?: any, before?: any} | null} */
+  let lift = null;
+  /** @type {ReturnType<typeof setTimeout> | number} */
+  let timer = 0;
   /**
    * Finish a touch drag: drop the lifted look and every drop marker.
    */
   const end = () => { clearTimeout(timer); if (lift) { lift.el.classList.remove('lifted'); $$('.drop-target, .drop-before, .drop-end').forEach(x => x.classList.remove('drop-target', 'drop-before', 'drop-end')); } lift = null; };
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return;
-    const tile = e.target.closest('#benchTiles .tile'), grip = e.target.closest('.blk-grip');
+    const target = /** @type {Element | null} */ (e.target);
+    const tile = /** @type {HTMLElement | null} */ (target?.closest('#benchTiles .tile'));
+    const grip = /** @type {HTMLElement | null} */ (target?.closest('.blk-grip'));
     if (!tile && !grip) return;
     const start = { x: e.clientX, y: e.clientY };
     /**
      * Lift the tile or block under the finger (after a long press on a tile, at once on a block handle).
      */
     const begin = () => {
-      lift = { el: tile || grip.closest('.blk'), kind: tile ? 'tile' : 'blk', start };
+      const liftedEl = tile || (/** @type {HTMLElement | null} */ (grip?.closest('.blk')));
+      if (!liftedEl) return;
+      lift = { el: liftedEl, kind: tile ? 'tile' : 'blk', start };
       lift.el.classList.add('lifted'); navigator.vibrate?.(10);
     };
     if (grip) begin(); else timer = setTimeout(begin, 300);
+    /**
+     * Track finger movement during touch drag-and-drop.
+     * @param {PointerEvent} ev Pointer move event
+     */
     const move = ev => {
       if (!lift) { if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) clearTimeout(timer); return; }
       $$('.drop-target, .drop-before, .drop-end').forEach(x => x.classList.remove('drop-target', 'drop-before', 'drop-end'));
@@ -215,7 +243,7 @@ addEventListener('scroll', () => {
       if (lift.kind === 'tile') { const t = under?.closest('#benchTiles .tile'); if (t && t !== lift.el) t.classList.add('drop-target'); lift.target = t; }
       else {
         const col = under?.closest('#studyMain, #studySide'); lift.col = col;
-        if (col) { dragBlk = lift.el.id; const before = blockBefore(col, ev.clientY); lift.before = before; if (before) before.classList.add('drop-before'); else col.classList.add('drop-end'); }
+        if (col) { dragBlk = lift.el.id; const before = blockBefore(/** @type {HTMLElement} */ (col), ev.clientY); lift.before = before; if (before) before.classList.add('drop-before'); else col.classList.add('drop-end'); }
       }
     };
     /**
@@ -223,7 +251,7 @@ addEventListener('scroll', () => {
      */
     const up = () => {
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-      if (lift?.kind === 'tile' && lift.target) moveTool(lift.el.dataset.tool, order.indexOf(lift.target.dataset.tool));
+      if (lift?.kind === 'tile' && lift.target) moveTool(lift.el.dataset.tool || '', order.indexOf(lift.target.dataset.tool));
       if (lift?.kind === 'blk' && lift.col) { moveBlock(lift.el.id, lift.col.id === 'studySide', lift.before && lift.before.id); notify('已移動區塊'); }
       dragBlk = null; end();
     };
@@ -237,7 +265,7 @@ addEventListener('scroll', () => {
 /* ---------- Dialogs, usage guide, focus mode ---------- */
 $$('dialog').forEach(d => {
   $$('[data-close]', d).forEach(b => b.addEventListener('click', () => d.close()));
-  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.addEventListener('click', (/** @type {MouseEvent} */ e) => { if (e.target === d) d.close(); });
 });
 $('#btnHelp').addEventListener('click', () => openUsageModal());
 /**
@@ -258,7 +286,7 @@ document.addEventListener('mousemove', e => {
   const app = $('#app');
   if (!app || !app.classList.contains('focus')) return;
   if (e.clientX <= 18) { app.classList.add('dock-peek'); return; }
-  if (app.classList.contains('dock-peek') && !e.target.closest('.dock')) {
+  if (app.classList.contains('dock-peek') && !(/** @type {Element | null} */ (e.target))?.closest('.dock')) {
     const dock = $('.dock');
     const limit = dock ? dock.getBoundingClientRect().right + 20 : 120;
     if (e.clientX > limit) app.classList.remove('dock-peek');
@@ -268,8 +296,12 @@ document.addEventListener('mousemove', e => {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#app').classList.contains('focus')) setFocus(false); });
 
 /* ---------- Resizable columns (per layout), collapse, restore ---------- */
-/** Key used to remember width / collapse for a resizable area (study uses one per layout). */
-const colKey = el => el.dataset.colKey === 'study' ? el.dataset.layout : el.dataset.colKey;
+/**
+ * Key used to remember width / collapse for a resizable area (study uses one per layout).
+ * @param {HTMLElement} el Resizable container
+ * @returns {string} Storage key suffix
+ */
+const colKey = el => (el.dataset.colKey === 'study' ? el.dataset.layout : el.dataset.colKey) || '';
 /**
  * Apply the remembered width and collapse state to one resizable area.
  * @param {HTMLElement} el Resizable area
@@ -297,15 +329,23 @@ $$('.resizable').forEach(el => {
 });
 $$('.resizable').forEach(el => {
   const rz = $(':scope > .col-resizer', el);
+  /**
+   * Apply and persist the side column percentage width.
+   * @param {number} pct Target percentage
+   */
   const setPct = pct => {
     const k = colKey(el), w = el.getBoundingClientRect().width || 1000;
     const cs = getComputedStyle(el), sideMin = parseFloat(cs.getPropertyValue('--side-min')) || 320, mainMin = parseFloat(cs.getPropertyValue('--main-min')) || 420;
     pct = Math.max(sideMin / w * 100, Math.min((w - mainMin - 32) / w * 100, pct));
     el.style.setProperty('--side-pct', pct.toFixed(1) + '%'); save('col.' + k, Math.round(pct));
   };
-  rz.addEventListener('pointerdown', e => {
-    if (e.target.closest('.col-toggle') || el.classList.contains('side-collapsed')) return;
+  rz.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+    if ((/** @type {Element | null} */ (e.target))?.closest('.col-toggle') || el.classList.contains('side-collapsed')) return;
     rz.setPointerCapture(e.pointerId); rz.classList.add('dragging'); el.classList.add('cols-dragging');
+    /**
+     * Resize columns while dragging the divider.
+     * @param {PointerEvent} ev Pointer move event
+     */
     const move = ev => { const r = el.getBoundingClientRect(); setPct((r.right - ev.clientX) / r.width * 100); requestAnimationFrame(refreshThumbs); };
     /**
      * Finger lifted: move the tile or block to where it was dropped and clean up the listeners.
@@ -314,7 +354,7 @@ $$('.resizable').forEach(el => {
     rz.addEventListener('pointermove', move); rz.addEventListener('pointerup', up);
   });
   rz.addEventListener('dblclick', () => { forget('col.' + colKey(el)); applyColumns(el); sizeCanvases(); notify('欄寬已還原'); });
-  rz.addEventListener('keydown', e => { const d = { ArrowLeft: 2, ArrowRight: -2 }[e.key]; if (!d) return; e.preventDefault(); setPct(parseFloat(el.style.getPropertyValue('--side-pct')) + d); });
+  rz.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const d = (/** @type {Record<string, number>} */ ({ ArrowLeft: 2, ArrowRight: -2 }))[e.key]; if (!d) return; e.preventDefault(); setPct(parseFloat(el.style.getPropertyValue('--side-pct')) + d); });
   $('.col-toggle', rz).addEventListener('click', () => {
     const k = colKey(el); save('collapse.' + k, !el.classList.contains('side-collapsed')); applyColumns(el); updateMini(); updateFab();
     requestAnimationFrame(() => { refreshThumbs(); sizeCanvases(); });
@@ -407,9 +447,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     requestAnimationFrame(() => { refreshThumbs(); sizeCanvases(); renderMiniDiscs(); });
   }
   /* Shortcuts for checking a page: ?view=studio&tool=quiz&pane=courses&review=cards */
-  if (q.get('view')) go(q.get('view'));
-  if (q.get('pane')) setChoice('studioPane', q.get('pane'), false);
-  if (q.get('tool')) selectTool(q.get('tool'));
-  if (q.get('review')) setChoice('reviewTab', q.get('review'), false);
+  const qView = q.get('view'); if (qView) go(qView);
+  const qPane = q.get('pane'); if (qPane) setChoice('studioPane', qPane, false);
+  const qTool = q.get('tool'); if (qTool) selectTool(qTool);
+  const qReview = q.get('review'); if (qReview) setChoice('reviewTab', qReview, false);
   if (load('focusOpen', 'false') === 'true') setFocus(true);
 });
