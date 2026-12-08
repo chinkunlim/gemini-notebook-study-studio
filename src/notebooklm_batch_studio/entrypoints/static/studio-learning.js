@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — learning-psychology layer for the study portal.
    - Forgetting curve: memory strength per lecture on the overview, weakest first (spacing).
    - Habit: study streak and a 4-week heatmap (goal gradient, habit formation).
@@ -33,7 +34,7 @@ function lecLabel(no) {
 /* ---------- Zeigarnik: remember where the student stopped ---------- */
 /**
  * Remember the current place (course, lecture, tab, quiz, answered count) with the recorded preferences.
- * @param {object} extra Fields to merge, e.g. {tab: 'quiz'} or {answered: 12}
+ * @param {Record<string, any>} extra Fields to merge, e.g. {tab: 'quiz'} or {answered: 12}
  */
 function rememberPlace(extra) {
   if (!currentStudyCourse) return;
@@ -52,7 +53,7 @@ function rememberPlace(extra) {
 
 /**
  * Read the remembered place for the current course.
- * @returns {object|null} Saved place or null
+ * @returns {{ course?: string, lecture?: number | null, tab?: string, answered?: number, variant?: string, [key: string]: any } | null} Saved place or null
  */
 function savedPlace() {
   try {
@@ -63,6 +64,7 @@ function savedPlace() {
 }
 
 /** Tab names shown in the resume card. */
+/** @type {Record<string, string>} */
 const TAB_NAMES = { reader: '講義', audio: '語音摘要', quiz: '測驗', mistakes: '錯題', flashcards: '學習卡', reports: '報告', tutor: 'AI 家教', qa_notes: '問答筆記' };
 
 /**
@@ -93,17 +95,21 @@ async function renderMemoryPanel() {
     return;
   }
   renderCheckin(data);
+  /** @type {Record<string, string>} */
   const levels = { strong: '穩固', fading: '開始遺忘', weak: '快忘了' };
-  data.lectures.forEach(l => {
+  data.lectures.forEach((/** @type {Record<string, any>} */ l) => {
     const slot = document.querySelector(`#routeList [data-mem="${l.no}"]`);
     if (!slot) return;
     slot.innerHTML = l.percent === null ? '<span class="mem-val">還沒練習</span>'
       : `<div class="mem-bar ${l.level}" title="距上次練習 ${l.days_since} 天"><span data-style="width:${l.percent}%"></span></div><span class="mem-val ${l.level}">記憶 ${l.percent}% ${levels[l.level]}</span>`;
   });
-  const weakest = data.lectures.filter(l => l.percent !== null && l.level !== 'strong').sort((a, b) => a.percent - b.percent)[0];
-  document.getElementById('weakestBox').innerHTML = weakest
-    ? `<span class="field-label">最需要複習</span><button class="btn btn-soft" data-on-click="selectStudyLecture(${weakest.no}); switchStudyTab('flashcards')">${lecLabel(weakest.no)}　記憶 ${weakest.percent}%</button>`
-    : '<span class="field-label">最需要複習</span><p class="small muted">做完測驗或翻過學習卡後，這裡會指出最快忘記的一講。</p>';
+  const weakest = data.lectures.filter((/** @type {Record<string, any>} */ l) => l.percent !== null && l.level !== 'strong').sort((/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => a.percent - b.percent)[0];
+  const weakBox = document.getElementById('weakestBox');
+  if (weakBox) {
+    weakBox.innerHTML = weakest
+      ? `<span class="field-label">最需要複習</span><button class="btn btn-soft" data-on-click="selectStudyLecture(${weakest.no}); switchStudyTab('flashcards')">${lecLabel(weakest.no)}　記憶 ${weakest.percent}%</button>`
+      : '<span class="field-label">最需要複習</span><p class="small muted">做完測驗或翻過學習卡後，這裡會指出最快忘記的一講。</p>';
+  }
 }
 
 /**
@@ -111,12 +117,20 @@ async function renderMemoryPanel() {
  * @param {{streak: number, studied_today: boolean, heatmap: Array<{date: string, count: number}>}} data Activity data
  */
 function renderCheckin(data) {
-  document.getElementById('streakNum').textContent = data.streak;
+  const streakEl = document.getElementById('streakNum');
+  if (streakEl) streakEl.textContent = String(data.streak);
   const status = document.getElementById('todayStatus');
-  status.classList.toggle('done', data.studied_today);
-  status.innerHTML = data.studied_today ? '<i class="icon-circle-check"></i>今天已打卡' : '<i class="icon-circle"></i>今天還沒開始，做一點點就打卡';
+  if (status) {
+    status.classList.toggle('done', data.studied_today);
+    status.innerHTML = data.studied_today ? '<i class="icon-circle-check"></i>今天已打卡' : '<i class="icon-circle"></i>今天還沒開始，做一點點就打卡';
+  }
   const counts = new Map(data.heatmap.map(d => [d.date, d.count]));
   const today = new Date();
+  /**
+   * Format a Date as YYYY-MM-DD.
+   * @param {Date} d Date object
+   * @returns {string} ISO date string
+   */
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const start = new Date(monday); start.setDate(monday.getDate() - 21);
@@ -130,11 +144,15 @@ function renderCheckin(data) {
     // aria-label and the dot marks (studio-states.css) say the level without relying on colour (SPEC-032 R16)
     cells += `<span class="cal-day h${level}${iso(d) === iso(today) ? ' today' : ''}${future ? ' future' : ''}" role="img" aria-label="${iso(d)}：學習 ${n} 次" title="${iso(d)}：${n} 次">${label}</span>`;
   }
-  document.getElementById('checkinCal').innerHTML = cells;
+  const calEl = document.getElementById('checkinCal');
+  if (calEl) calEl.innerHTML = cells;
   const weekDays = [...Array(7).keys()].filter(i => { const d = new Date(monday); d.setDate(monday.getDate() + i); return (counts.get(iso(d)) || 0) > 0; }).length;
   const total = data.heatmap.reduce((a, d) => a + d.count, 0);
-  document.getElementById('checkinStats').innerHTML = `<div><b class="num">${counts.get(iso(today)) || 0}</b><span>今天學習次數</span></div>
+  const statsEl = document.getElementById('checkinStats');
+  if (statsEl) {
+    statsEl.innerHTML = `<div><b class="num">${counts.get(iso(today)) || 0}</b><span>今天學習次數</span></div>
     <div><b class="num">${weekDays} / 7</b><span>本週學習天數</span></div><div><b class="num">${total}</b><span>近四週次數</span></div>`;
+  }
 }
 
 /* ---------- Metacognition: confidence before answering ---------- */
@@ -146,10 +164,10 @@ window.quizConfidence = {};
  */
 function addConfidenceButtons() {
   window.quizConfidence = {};
-  quizQuestions().forEach((q, i) => {
+  quizQuestions().forEach((/** @type {any} */ q, /** @type {number} */ i) => {
     const exp = document.getElementById(`explanation-${i}`);
     const card = exp && exp.parentElement;
-    if (!card || card.querySelector('.confidence-row')) return;
+    if (!card || !exp || card.querySelector('.confidence-row')) return;
     const row = document.createElement('div');
     row.className = 'confidence-row';
     row.innerHTML = '<span>作答前，你有多確定？</span>' +
@@ -166,23 +184,25 @@ function addConfidenceButtons() {
  * @param {HTMLElement} btn The clicked button
  */
 function setConfidence(i, value, btn) {
+  if (!window.quizConfidence) window.quizConfidence = {};
   window.quizConfidence[i] = value;
-  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  btn.parentElement?.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
 }
 
 /**
  * Count the confidence ratings that matter for review.
  * @param {Array<number>} wrong Indexes answered wrong
  * @param {number} total Question count
- * @returns {object|null} {sure_wrong, guess_right, rated} or null when nothing was rated
+ * @returns {{sure_wrong: number, guess_right: number, rated: number}|null} {sure_wrong, guess_right, rated} or null when nothing was rated
  */
 function confidenceSummary(wrong, total) {
-  const rated = Object.keys(window.quizConfidence).length;
+  const qc = window.quizConfidence || {};
+  const rated = Object.keys(qc).length;
   if (!rated) return null;
   let sureWrong = 0;
   let guessRight = 0;
   for (let i = 0; i < total; i++) {
-    const c = window.quizConfidence[i];
+    const c = qc[i];
     if (c === 'sure' && wrong.includes(i)) sureWrong += 1;
     if (c === 'guess' && !wrong.includes(i)) guessRight += 1;
   }
@@ -190,6 +210,7 @@ function confidenceSummary(wrong, total) {
 }
 
 /* ---------- Peak-end: a result that compares with last time ---------- */
+/** @type {{score: number, total_questions: number, [key: string]: any} | null} */
 let previousAttempt = null;
 
 /**
@@ -202,8 +223,8 @@ async function loadPreviousAttempt() {
     const lec = activeQuizVariant === 'mixed_review' ? '' : `?lecture_no=${activeStudyLectureNo ?? ''}`;
     const res = await fetch(courseApi(`/study/history${lec}`));
     if (!res.ok) return;
-    const same = (await res.json()).filter(a => a.quiz_variant === activeQuizVariant);
-    same.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const same = (await res.json()).filter((/** @type {Record<string, any>} */ a) => a.quiz_variant === activeQuizVariant);
+    same.sort((/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => String(b.created_at).localeCompare(String(a.created_at)));
     previousAttempt = same[0] || null;
   } catch (e) { /* no comparison */ }
 }
@@ -224,7 +245,7 @@ function decorateQuizResult(box, score, total, wrong) {
     lines.push('第一次完成這份測驗。明天再做一次，記得會更牢。');
   }
   const summary = confidenceSummary(wrong, total);
-  const sureWrong = wrong.filter(i => window.quizConfidence[i] === 'sure');
+  const sureWrong = wrong.filter(i => (window.quizConfidence || {})[i] === 'sure');
   if (sureWrong.length) {
     lines.push(`有 ${sureWrong.length} 題你「很確定」卻答錯（第 ${sureWrong.map(i => i + 1).join('、')} 題）：這是最值得弄懂的誤解，看完解析印象會特別深。`);
   }
@@ -251,7 +272,7 @@ function setHideChoices(on) {
  * Hide (or show) every question's choices behind a "show" button.
  */
 function applyHideChoices() {
-  quizQuestions().forEach((q, i) => {
+  quizQuestions().forEach((/** @type {any} */ q, /** @type {number} */ i) => {
     const first = document.getElementById(`choice-${i}-0`);
     const wrap = first && first.parentElement;
     if (!wrap) return;
@@ -295,9 +316,15 @@ function addRecallBox() {
  * @param {function(...*): *} after Called with the same arguments after the original finishes
  */
 function runAfter(name, after) {
-  const original = window[name];
+  const win = /** @type {Record<string, any>} */ (window);
+  const original = win[name];
   if (typeof original !== 'function') return;
-  window[name] = async function (...args) {
+  /**
+   * Invoke the original global function and then run the add-on callback.
+   * @param {...any} args Forwarded arguments
+   * @returns {Promise<any>} Result of the original function
+   */
+  win[name] = async function (...args) {
     const result = await original.apply(this, args);
     try { await after(...args); } catch (e) { console.warn(`${name} add-on failed`, e); }
     return result;
@@ -316,8 +343,9 @@ document.addEventListener('DOMContentLoaded', () => {
     await loadPreviousAttempt();
   });
   runAfter('selectChoice', () => rememberPlace({ tab: 'quiz', answered: Object.keys(currentQuizAnswers).length }));
-  const loadQuiz = window.loadQuizForChapter;
-  window.loadQuizForChapter = variant => (variant === 'mixed_review' ? startMixedReview() : loadQuiz(variant));
+  const win = /** @type {Record<string, any>} */ (window);
+  const loadQuiz = win.loadQuizForChapter;
+  win.loadQuizForChapter = (/** @type {string|null} */ variant) => (variant === 'mixed_review' ? startMixedReview() : loadQuiz(variant));
 });
 
 /**
@@ -325,12 +353,12 @@ document.addEventListener('DOMContentLoaded', () => {
  * @returns {void}
  */
 function syncStudyLectureSwitcher() {
-  const select = document.getElementById('studyLectureSelect');
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById('studyLectureSelect'));
   if (!select) return;
   const course = typeof currentStudyCourse !== 'undefined' ? currentStudyCourse : null;
   if (!course) { select.innerHTML = ''; return; }
   const opts = ['<option value="all">全課程總覽</option>'];
-  (course.lectures || []).forEach(l => {
+  (course.lectures || []).forEach((/** @type {Record<string, any>} */ l) => {
     const label = `L${String(l.no).padStart(2, '0')} ${l.topic || l.title || ''}`.trim();
     opts.push(`<option value="${l.no}">${escHtml(label)}</option>`);
   });
@@ -357,7 +385,7 @@ function jumpToStudyLecture(value) {
 function stepStudyLecture(delta) {
   const course = typeof currentStudyCourse !== 'undefined' ? currentStudyCourse : null;
   if (!course || !course.lectures?.length || typeof selectStudyLecture !== 'function') return;
-  const nos = [null, ...course.lectures.map(l => l.no)];
+  const nos = [null, ...course.lectures.map((/** @type {Record<string, any>} */ l) => l.no)];
   const idx = nos.indexOf(activeStudyLectureNo);
   const nextIdx = Math.max(0, Math.min(nos.length - 1, (idx === -1 ? 0 : idx) + delta));
   selectStudyLecture(nos[nextIdx]);

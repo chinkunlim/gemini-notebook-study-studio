@@ -18,7 +18,7 @@ interface Window {
   LitRows?: Record<string, any>;
   LitActions?: Record<string, any>;
   quizConfidence?: Record<number, any>;
-  STUDY_CATEGORIES?: Record<string, string>;
+  STUDY_CATEGORIES?: Array<string>;
   registerQaCitations?: (refs: Array<any>) => void;
   highlightQaCitationInPdf?: (text: string) => void;
   jumpToPdfPage?: (page: number) => void;
@@ -150,3 +150,8 @@ declare function applyLayout(v: string): void;
 declare function switchStudySidePane(v: string): void;
 declare function markStep(step: string): void;
 declare function loadMultiPrefs(): { aiPrefs: Array<string>; [key: string]: any };
+declare function triggerScopedGenerate(code: string, kind: string, sids: Array<string>, prompt: string): Promise<void>;
+declare function jumpToStudyLecture(val: string): void;
+declare function loadReportInViewer(kind: string): Promise<void>;
+declare function loadFlashcardsViewer(): Promise<void>;
+declare function applyColumns(pane: Element | null): void;

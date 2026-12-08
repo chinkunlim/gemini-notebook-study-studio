@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — the 研讀工作室 workbench and the study pages built around it: item tiles and their
    order / pins / arrangements, moving feature panels into the stage, the three layouts with draggable
    blocks, 本講重點, the overview's continue card, and today's review cards.
@@ -14,6 +15,7 @@ const BENCH = TOOLS.filter(t => t.id !== 'audio');
 function readPins() {
   try { return JSON.parse(load('pins', '["notes","quiz","flash"]')); } catch (e) { return ['notes', 'quiz', 'flash']; }
 }
+/** @type {Array<string>} */
 let pinnedIds = readPins();
 const groups = ['輸入理解', '結構提煉', '主動提取'];
 let currentTool = 'notes';
@@ -35,6 +37,7 @@ function readOrder() {
   } catch (e) { /* stored value unreadable: use the default */ }
   return [...DEFAULT_ORDER];
 }
+/** @type {Array<string>} */
 let order = readOrder();
 $('#triad').innerHTML = groups.map((g, gi) => `<div class="triad-group"><span class="eyebrow">${gi + 1}　${g}</span><div class="chips">${BENCH.filter(t => t.group === gi).map(t => `<button class="chip" data-tool="${t.id}" data-style="--hue:var(${t.hue})">${t.name}</button>`).join('')}</div></div>`).join('');
 /**
@@ -58,17 +61,20 @@ function moveTool(id, to) {
   order.splice(from, 1); order.splice(to, 0, id);
   flip($$('#benchTiles .tile'), () => applyOrder());
 }
+/** @type {string | null} */
 let dragId = null;
 const tilesEl = $('#benchTiles');
 $$('.tile', tilesEl).forEach(t => { t.draggable = true; });
-tilesEl.addEventListener('dragstart', e => { const t = e.target.closest('.tile'); if (!t) return; dragId = t.dataset.tool; t.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
-tilesEl.addEventListener('dragover', e => { const t = e.target.closest('.tile'); if (!t || !dragId) return; e.preventDefault(); $$('.drop-target', tilesEl).forEach(x => x !== t && x.classList.remove('drop-target')); if (t.dataset.tool !== dragId) t.classList.add('drop-target'); });
-tilesEl.addEventListener('drop', e => { const t = e.target.closest('.tile'); e.preventDefault(); if (t && dragId) moveTool(dragId, order.indexOf(t.dataset.tool)); });
+tilesEl.addEventListener('dragstart', (/** @type {DragEvent} */ e) => { const t = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('.tile')); if (!t) return; dragId = t.dataset.tool || null; t.classList.add('dragging'); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId || ''); } });
+tilesEl.addEventListener('dragover', (/** @type {DragEvent} */ e) => { const t = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('.tile')); if (!t || !dragId) return; e.preventDefault(); $$('.drop-target', tilesEl).forEach(x => x !== t && x.classList.remove('drop-target')); if (t.dataset.tool !== dragId) t.classList.add('drop-target'); });
+tilesEl.addEventListener('drop', (/** @type {DragEvent} */ e) => { const t = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('.tile')); e.preventDefault(); if (t && dragId) moveTool(dragId, order.indexOf(t.dataset.tool || '')); });
 tilesEl.addEventListener('dragend', () => { dragId = null; $$('.dragging, .drop-target', tilesEl).forEach(x => x.classList.remove('dragging', 'drop-target')); });
-tilesEl.addEventListener('keydown', e => {
-  const t = e.target.closest('.tile'); if (!t || !e.altKey) return;
-  const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return;
-  e.preventDefault(); const id = t.dataset.tool; moveTool(id, order.indexOf(id) + d); $(`.tile[data-tool="${id}"]`, tilesEl).focus();
+tilesEl.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+  const t = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('.tile')); if (!t || !e.altKey) return;
+  /** @type {Record<string, number>} */
+  const dirs = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+  const d = dirs[e.key]; if (!d) return;
+  e.preventDefault(); const id = t.dataset.tool || ''; moveTool(id, order.indexOf(id) + d); $(`.tile[data-tool="${id}"]`, tilesEl).focus();
 });
 /** Apply the pinned set: mark tiles, list the rest as chips, remember the choice. */
 function renderPins() {
@@ -76,19 +82,20 @@ function renderPins() {
     const on = pinnedIds.includes(t.dataset.tool);
     t.classList.toggle('pinned', on);
   });
-  const rest = order.map(id => BENCH.find(t => t.id === id)).filter(t => !pinnedIds.includes(t.id));
-  $('#moreRow').innerHTML = rest.length ? `<span class="small muted">未釘選　可在「設計與自訂」調整常用項目</span>` + rest.map(t => `<button class="chip${t.id === currentTool ? ' on' : ''}" data-tool="${t.id}" data-status="${toolStatusKind(t.id)}" data-style="--hue:var(${t.hue})">${t.name}</button>`).join('') : '';
+  const rest = order.map(id => BENCH.find(t => t.id === id)).filter((/** @type {any} */ t) => t && !pinnedIds.includes(t.id));
+  $('#moreRow').innerHTML = rest.length ? `<span class="small muted">未釘選　可在「設計與自訂」調整常用項目</span>` + rest.map((/** @type {any} */ t) => `<button class="chip${t.id === currentTool ? ' on' : ''}" data-tool="${t.id}" data-status="${toolStatusKind(t.id)}" data-style="--hue:var(${t.hue})">${t.name}</button>`).join('') : '';
   $('#bench').classList.toggle('no-pins', !BENCH.some(t => pinnedIds.includes(t.id)));
   if (typeof renderCustomPinChips === 'function') renderCustomPinChips();
   save('pins', JSON.stringify(pinnedIds));
 }
-$('#bench').addEventListener('click', e => {
-  const b = e.target.closest('[data-tool]'); if (b) selectTool(b.dataset.tool);
+$('#bench').addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const b = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('[data-tool]')); if (b && b.dataset.tool) selectTool(b.dataset.tool);
 });
-$('#benchTiles').addEventListener('keydown', e => { const t = e.target.closest('.tile'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectTool(t.dataset.tool); } });
+$('#benchTiles').addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const t = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('.tile')); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (t.dataset.tool) selectTool(t.dataset.tool); } });
 
 
 /* Feature panels are loaded once per lecture; switching items back and forth keeps a quiz in progress */
+/** @type {Record<string, string>} */
 let loadedFor = {};
 /**
  * Run a panel loader unless it already ran for the current course and lecture.
@@ -142,13 +149,14 @@ function selectTool(id) {
     st.hidden = false;
     st.style.setProperty('--hue', `var(${t.hue})`);
     if (id === 'notes') { st.append(readerContent); ensureReader(); }
-    else { st.append($('#' + PANEL_FOR[id])); loadToolPanel(id); }
+    else { st.append($('#' + (/** @type {Record<string, string>} */ (PANEL_FOR))[id])); loadToolPanel(id); }
     st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
   }
-  if (REPORT_GROUPS[id]) currentReportGroup = REPORT_GROUPS[id];
+  const rptGroups = /** @type {Record<string, Array<string>>} */ (REPORT_GROUPS);
+  if (rptGroups[id]) currentReportGroup = rptGroups[id];
   // the report viewer is shared: show this item's output again when coming back from another report item
-  if (REPORT_GROUPS[id] && loadedFor.reportShown !== id) { loadedFor.reportShown = id; loadReportInViewer(REPORT_GROUPS[id][0]); }
-  if (currentStudyCourse && typeof rememberPlace === 'function') rememberPlace({ tab: TAB_FOR[id] });
+  if (rptGroups[id] && loadedFor.reportShown !== id) { loadedFor.reportShown = id; loadReportInViewer(rptGroups[id][0]); }
+  if (currentStudyCourse && typeof rememberPlace === 'function') rememberPlace({ tab: (/** @type {Record<string, string>} */ (TAB_FOR))[id] });
   renderPins();
   requestAnimationFrame(refreshThumbs);
 }
@@ -175,7 +183,7 @@ function renderSplitStage(id, t) {
   title.className = 'eyebrow';
   title.textContent = `${typeof lectureName === 'function' ? lectureName(activeStudyLectureNo) : ''}　${t.name}`.trim();
   head.appendChild(title);
-  sp.append(head, $('#' + PANEL_FOR[id]));
+  sp.append(head, $('#' + (/** @type {Record<string, string>} */ (PANEL_FOR))[id]));
   loadToolPanel(id);
 }
 
@@ -199,11 +207,11 @@ function toolStatusKind(id) {
   if (id === 'notes') return activeStudyLectureNo === null ? 'missing' : 'done';
   if (id === 'tutor' || id === 'qa_notes') return 'done';
   const lec = activeStudyLectureNo;
-  const wanted = (TOOL_TYPES[id] || []).map(t => (lec === null ? `course_${t}` : t));
-  const jobs = (currentStudyCourse.jobs || []).filter(j => wanted.includes(j.artifact_type) && (lec === null ? j.lecture_no === null : j.lecture_no === lec));
-  if (jobs.some(j => ['done', 'needs_review'].includes(j.status))) return 'done';
-  if (jobs.some(j => j.status === 'running')) return 'running';
-  if (jobs.some(j => ['pending', 'quota_wait'].includes(j.status))) return 'queued';
+  const wanted = ((/** @type {Record<string, Array<string>>} */ (TOOL_TYPES))[id] || []).map(t => (lec === null ? `course_${t}` : t));
+  const jobs = (currentStudyCourse.jobs || []).filter((/** @type {Record<string, any>} */ j) => wanted.includes(j.artifact_type) && (lec === null ? j.lecture_no === null : j.lecture_no === lec));
+  if (jobs.some((/** @type {Record<string, any>} */ j) => ['done', 'needs_review'].includes(j.status))) return 'done';
+  if (jobs.some((/** @type {Record<string, any>} */ j) => j.status === 'running')) return 'running';
+  if (jobs.some((/** @type {Record<string, any>} */ j) => ['pending', 'quota_wait'].includes(j.status))) return 'queued';
   return 'missing';
 }
 
@@ -240,6 +248,7 @@ function onStudyDataChanged() {
 }
 
 /* ---------- 本講重點: the key points of the lecture; a click opens the notes at that sentence ---------- */
+/** @type {Array<any>} */
 let sidePoints = [];
 /** Load and list the current lecture's key points (most important first). */
 async function loadSideKeypoints() {
@@ -282,14 +291,15 @@ function openNotes(then) {
 function openNotesAndGenerate() {
   openNotes(() => { generateKeyPoints(false).then(() => loadSideKeypoints()); });
 }
-$('#sideKeypoints').addEventListener('click', e => {
-  const li = e.target.closest('li[data-point]'); if (!li) return;
-  const i = +li.dataset.point;
+$('#sideKeypoints').addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const li = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('li[data-point]')); if (!li) return;
+  const i = +(li.dataset.point || 0);
   openNotes(() => jumpToPoint(i));
 });
 
 /** Place the study parts for the chosen layout: 主舞台 (stage) or 雙欄 (split). */
 /* Each layout remembers where its blocks are (users drag the handle on top of a block) */
+/** @type {Record<string, {main: Array<string>, side: Array<string>}>} */
 const BLOCK_DEFAULTS = {
   stage: { main: ['bench'], side: ['playerCard', 'sideInfo'] },
   split: { main: ['readerCard'], side: ['playerCard', 'bench'] },
@@ -327,12 +337,15 @@ function applyLayout(v) {
   requestAnimationFrame(() => { sizeCanvases(); refreshThumbs(); updateSticky(); });
 }
 /* Block drag and drop between and within columns */
+/** @type {string | null} */
 let dragBlk = null;
 document.addEventListener('dragstart', e => {
-  const g = e.target.closest && e.target.closest('.blk-grip'); if (!g) return;
-  const blk = g.closest('.blk'); dragBlk = blk.id; blk.classList.add('blk-dragging');
-  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', blk.id);
-  try { e.dataTransfer.setDragImage(blk, 40, 20); } catch (err) {}
+  const target = /** @type {Element | null} */ (e.target);
+  const g = target?.closest && target.closest('.blk-grip'); if (!g) return;
+  const blk = g.closest('.blk'); if (!blk) return;
+  dragBlk = blk.id; blk.classList.add('blk-dragging');
+  if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', blk.id); }
+  try { e.dataTransfer?.setDragImage(blk, 40, 20); } catch (err) {}
 });
 /**
  * Which block the pointer is above (insert before it), or null for the end of the column.
@@ -351,7 +364,7 @@ function blockBefore(col, y) {
  */
 function moveBlock(id, toSide, beforeId) {
   const v = $('#paneStudy').dataset.layout, b = blocksFor(v);
-  b.main = b.main.filter(x => x !== id); b.side = b.side.filter(x => x !== id);
+  b.main = b.main.filter((/** @type {string} */ x) => x !== id); b.side = b.side.filter((/** @type {string} */ x) => x !== id);
   const target = toSide ? b.side : b.main;
   target.splice(beforeId && target.includes(beforeId) ? target.indexOf(beforeId) : target.length, 0, id);
   if (!b.main.length) b.main = b.side.splice(0, 1);
@@ -359,13 +372,13 @@ function moveBlock(id, toSide, beforeId) {
   flip($$('.blk'), () => applyLayout(v));
 }
 $$('#studyMain, #studySide').forEach(col => {
-  col.addEventListener('dragover', e => {
+  col.addEventListener('dragover', (/** @type {DragEvent} */ e) => {
     if (!dragBlk) return; e.preventDefault();
     $$('.drop-before, .drop-end').forEach(x => x.classList.remove('drop-before', 'drop-end'));
     const before = blockBefore(col, e.clientY);
     if (before) before.classList.add('drop-before'); else col.classList.add('drop-end');
   });
-  col.addEventListener('drop', e => {
+  col.addEventListener('drop', (/** @type {DragEvent} */ e) => {
     if (!dragBlk) return; e.preventDefault();
     const before = blockBefore(col, e.clientY);
     moveBlock(dragBlk, col.id === 'studySide', before && before.id); notify('已移動區塊');
@@ -383,27 +396,31 @@ new ResizeObserver(updateSticky).observe($('#studySide'));
 /* ---------- 研讀總覽: greeting, today's choices, the continue card ---------- */
 tickClock();
 setInterval(tickClock, 15000);
-$('#goalOptions').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+$('#goalOptions').addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const b = /** @type {HTMLElement | null} */ ((/** @type {Element | null} */ (e.target))?.closest('button')); if (!b) return;
   $$('#goalOptions button').forEach(x => x.classList.toggle('on', x === b));
   save('goal', b.dataset.goal);
 });
 // today only: the habit itself is changed in 設計與自訂 → 專注習慣
-$('#focusRange').addEventListener('input', e => {
-  $('#focusMin').textContent = e.target.value;
-  save('focusToday', JSON.stringify({ date: new Date().toDateString(), min: parseInt(e.target.value, 10) }));
+$('#focusRange').addEventListener('input', (/** @type {Event} */ e) => {
+  const val = (/** @type {HTMLInputElement} */ (e.target)).value;
+  $('#focusMin').textContent = val;
+  save('focusToday', JSON.stringify({ date: new Date().toDateString(), min: parseInt(val, 10) }));
   if (typeof renderPomo === 'function' && !pomo.total) renderPomo();
 });
 
 /* ---------- 今日學習卡 (弱點複習) and the review boxes ---------- */
-let deck = [], deckIdx = 0;
-$('#reviewDeck').addEventListener('click', async e => {
+/** @type {Array<Record<string, any>>} */
+let deck = [];
+let deckIdx = 0;
+$('#reviewDeck').addEventListener('click', async (/** @type {MouseEvent} */ e) => {
   const card = $('#reviewFlash');
-  if (e.target.closest('#reviewFlash')) { card.classList.toggle('flipped'); return; }
-  const btn = e.target.closest('.fc-rate'); if (!btn || !card) return;
+  const target = /** @type {Element | null} */ (e.target);
+  if (target?.closest('#reviewFlash')) { card.classList.toggle('flipped'); return; }
+  const btn = /** @type {HTMLElement | null} */ (target?.closest('.fc-rate')); if (!btn || !card) return;
   const remembered = btn.dataset.rate === '1', c = deck[deckIdx];
   $$('.fc-rate').forEach(b => { b.disabled = true; });
-  await rateCard(c, remembered, c.lecture_no ?? null);
+  await rateCard(/** @type {{front: string, back: string}} */ (c), remembered, c.lecture_no ?? null);
   announce(remembered ? '記得，下次間隔拉長' : '已標為忘記，10 分鐘後再出現');
   /**
    * Show the next due card, rising in.

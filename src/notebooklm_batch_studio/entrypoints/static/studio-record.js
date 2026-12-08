@@ -1,8 +1,10 @@
+// @ts-check
 /**
  * Learning record view, dynamic study layout options, term-grouped filtering, and course lifecycle UI flows (SPEC-014 Task 13).
  * Uses global helpers from studio-escape.js, studio-core.js, studio-app.js, and studio-batch.js.
  */
 
+/** @type {Record<string, string>} */
 const _ROLE_LABELS = {
   materials: '課本 / 文獻',
   handouts: '老師教材',
@@ -11,6 +13,7 @@ const _ROLE_LABELS = {
   assignments: '期中 / 期末報告',
 };
 
+/** @type {Record<string, {text: string, cls: string}>} */
 const _STATUS_BADGE = {
   active: { text: '修課中', cls: 'badge-success' },
   archived: { text: '已封存', cls: 'badge-neutral' },
@@ -21,11 +24,11 @@ let showArchivedCourses = typeof prefLoad === 'function' ? prefLoad('showArchive
 
 /**
  * Filter courses according to archive visibility preference, sorted by term and code.
- * @returns {Array<object>} Ordered visible course objects
+ * @returns {Array<Record<string, any>>} Ordered visible course objects
  */
 function visibleCoursesList() {
   const list = typeof currentCoursesList !== 'undefined' && currentCoursesList ? currentCoursesList : [];
-  const filtered = showArchivedCourses ? list : list.filter(c => c.status !== 'archived');
+  const filtered = showArchivedCourses ? list : list.filter((/** @type {Record<string, any>} */ c) => c.status !== 'archived');
   return [...filtered].sort((a, b) => String(b.term || '').localeCompare(String(a.term || '')) || String(a.code).localeCompare(String(b.code)));
 }
 
@@ -45,7 +48,7 @@ function toggleShowArchivedCourses() {
 
 /**
  * Render `<optgroup>` grouped `<option>` HTML for `#studyCourseSelect`.
- * @param {Array<object>} visible Filtered course objects
+ * @param {Array<Record<string, any>>} visible Filtered course objects
  * @returns {string} Option markup grouped by term
  */
 function renderTermCourseOptionsHtml(visible) {
@@ -56,18 +59,18 @@ function renderTermCourseOptionsHtml(visible) {
     byTerm.get(key).push(c);
   });
   return [...byTerm.entries()].map(([term, list]) =>
-    `<optgroup label="${escHtml(term)}">${list.map(c => `<option value="${escHtml(c.code)}">${escHtml(c.code)}　${escHtml(c.name)}${c.status === 'archived' ? '（已封存）' : ''}</option>`).join('')}</optgroup>`
+    `<optgroup label="${escHtml(term)}">${list.map((/** @type {Record<string, any>} */ c) => `<option value="${escHtml(c.code)}">${escHtml(c.code)}　${escHtml(c.name)}${c.status === 'archived' ? '（已封存）' : ''}</option>`).join('')}</optgroup>`
   ).join('') || '<option value="">（無顯示中的課程）</option>';
 }
 
 /**
  * Render term-grouped course directory list with archived-visibility toggle button.
- * @param {Array<object>} filtered Filtered course list
+ * @param {Array<Record<string, any>>} filtered Filtered course list
  * @returns {string} Directory HTML markup
  */
 function renderGroupedCourseDirectoryHtml(filtered) {
   const all = typeof currentCoursesList !== 'undefined' ? currentCoursesList : [];
-  const archivedCount = all.filter(c => c.status === 'archived').length;
+  const archivedCount = all.filter((/** @type {Record<string, any>} */ c) => c.status === 'archived').length;
   const toggleHtml = archivedCount
     ? `<div data-style="padding:4px 0 8px"><button class="btn btn-ghost btn-sm" data-on-click="toggleShowArchivedCourses()">${showArchivedCourses ? '隱藏已封存課程' : `顯示已封存課程（${archivedCount}）`}</button></div>`
     : '';
@@ -81,7 +84,7 @@ function renderGroupedCourseDirectoryHtml(filtered) {
     byTerm.get(key).push(c);
   });
   return toggleHtml + [...byTerm.entries()].map(([term, list]) =>
-    `<div class="small muted" data-style="padding:6px 4px 2px;font-weight:600">${escHtml(term)}</div>` + list.map(c => {
+    `<div class="small muted" data-style="padding:6px 4px 2px;font-weight:600">${escHtml(term)}</div>` + list.map((/** @type {Record<string, any>} */ c) => {
       const stats = c.counts || {}, total = (c.total_jobs || 0) - (stats.skipped || 0);
       const pct = total > 0 ? Math.round(((stats.done || 0) / total) * 100) : 0;
       const on = typeof currentStudyCourse !== 'undefined' && currentStudyCourse && currentStudyCourse.code === c.code ? ' on' : '';
@@ -113,7 +116,7 @@ async function loadStudyLayoutOptions() {
     const roles = Array.isArray(data.roles) ? data.roles : [];
     const names = data.names || {};
     window.STUDY_CATEGORY_NAMES = names;
-    const list = roles.map(r => names[r]).filter(Boolean);
+    const list = roles.map((/** @type {string} */ r) => names[r]).filter(Boolean);
     if (!list.length) return;
     window.STUDY_CATEGORIES = list;
     const menu = document.getElementById('litCategoryMenu');
@@ -123,13 +126,13 @@ async function loadStudyLayoutOptions() {
     const current = wrap.getAttribute('data-value') || list[0];
     const selected = list.includes(current) ? current : list[0];
     wrap.setAttribute('data-value', selected);
-    menu.innerHTML = roles.map(r => {
+    menu.innerHTML = roles.map((/** @type {string} */ r) => {
       const name = names[r];
       if (!name) return '';
       const on = name === selected ? ' on' : '';
       return `<button type="button" class="lit-select-opt${on}" data-val="${escHtml(name)}">${escHtml(_formatCategoryLabel(r, name))}</button>`;
     }).join('');
-    if (txt) txt.textContent = _formatCategoryLabel(roles.find(r => names[r] === selected), selected);
+    if (txt) txt.textContent = _formatCategoryLabel(roles.find((/** @type {string} */ r) => names[r] === selected) || '', selected);
   } catch (e) {
     console.warn('Could not load study layout:', e);
   }
@@ -152,7 +155,7 @@ async function toggleCourseArchived(code, archived) {
     if (activeCourseCode === code && typeof viewCourseDetail === 'function') await viewCourseDetail(code);
     if (typeof initStudyPortal === 'function') await initStudyPortal();
   } catch (e) {
-    showToast(e.message || '變更封存失敗', 'error');
+    showToast((/** @type {Error} */ (e)).message || '變更封存失敗', 'error');
   }
 }
 
@@ -160,16 +163,16 @@ async function toggleCourseArchived(code, archived) {
  * Format dry-run impact confirmation text for the course rename two-step dialog.
  * @param {string} code Previous course code
  * @param {string} newCode Replacement course code
- * @param {object} preview Dry-run JSON payload from `/rename`
+ * @param {Record<string, any>} preview Dry-run JSON payload from `/rename`
  * @returns {string} Confirmation prompt text
  */
 function _formatRenameConfirmMessage(code, newCode, preview) {
   const tablesSummary = Object.entries(preview.tables || {})
-    .filter(([, n]) => n > 0)
+    .filter(([, n]) => Number(n) > 0)
     .map(([t, n]) => `${t}: ${n}`)
     .join('、') || '0 筆關聯紀錄';
   const filesSummary = Object.entries(preview.files || {})
-    .filter(([, n]) => n > 0)
+    .filter(([, n]) => Number(n) > 0)
     .map(([f, n]) => `${f}: ${n}`)
     .join('、') || '0 個檔案';
   return (
@@ -210,7 +213,7 @@ async function openRenameCourseFlow(code) {
     if (typeof viewCourseDetail === 'function') await viewCourseDetail(newCode);
     if (typeof initStudyPortal === 'function') await initStudyPortal();
   } catch (e) {
-    showToast(e.message || '改代碼失敗', 'error');
+    showToast((/** @type {Error} */ (e)).message || '改代碼失敗', 'error');
   }
 }
 
@@ -220,24 +223,29 @@ async function openRenameCourseFlow(code) {
  */
 function _syncRecordExportLinks(term) {
   const qs = term ? `term=${encodeURIComponent(term)}&` : '';
-  const mdLink = document.getElementById('recordExportMd');
-  const pdfLink = document.getElementById('recordExportPdf');
+  const mdLink = /** @type {HTMLAnchorElement | null} */ (document.getElementById('recordExportMd'));
+  const pdfLink = /** @type {HTMLAnchorElement | null} */ (document.getElementById('recordExportPdf'));
   if (mdLink) mdLink.href = `/api/study/record/export?${qs}format=md`;
   if (pdfLink) pdfLink.href = `/api/study/record/export?${qs}format=pdf`;
 }
 
 /**
  * Render one course card inside a term block of 學習紀錄.
- * @param {object} course CourseRecordView payload
- * @param {object} [layoutMap] Role-to-folder-name mapping returned by `/api/study/record` or `/api/study/layout`
+ * @param {Record<string, any>} course CourseRecordView payload
+ * @param {Record<string, string>} [layoutMap] Role-to-folder-name mapping returned by `/api/study/record` or `/api/study/layout`
  * @returns {string} HTML string
  */
 function _recordCourseHtml(course, layoutMap) {
   const badge = _STATUS_BADGE[course.status] || { text: course.status, cls: 'badge-neutral' };
   const s = course.stats || {};
-  const cats = (course.categories || []).map(cat => {
+  const cats = (course.categories || []).map((/** @type {Record<string, any>} */ cat) => {
+    /**
+     * Render optional unfile action HTML for one file entry.
+     * @param {string} f File path or name
+     * @returns {string} HTML snippet
+     */
     const unfile = f => (typeof libraryUnfileButtonHtml === 'function' ? libraryUnfileButtonHtml(course, f) : '');
-    const fileList = (cat.files || []).map(f => `<li class="small">${escHtml(f)}${unfile(f)}</li>`).join('');
+    const fileList = (cat.files || []).map((/** @type {string} */ f) => `<li class="small">${escHtml(f)}${unfile(f)}</li>`).join('');
     const folderName = (layoutMap && layoutMap[cat.role]) || (window.STUDY_CATEGORY_NAMES && window.STUDY_CATEGORY_NAMES[cat.role]) || cat.role;
     const label = _formatCategoryLabel(cat.role, folderName);
     return `<details class="rec-cat"><summary>${escHtml(label)}（${(cat.files || []).length}）</summary><ul>${fileList}</ul></details>`;
@@ -268,7 +276,7 @@ function _recordCourseHtml(course, layoutMap) {
  * @returns {Promise<void>}
  */
 async function loadLearningRecordView(term) {
-  const filterSel = document.getElementById('recordTermFilter');
+  const filterSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('recordTermFilter'));
   const chosen = term !== undefined ? term : (filterSel ? filterSel.value : '');
   _syncRecordExportLinks(chosen);
   const host = document.getElementById('recordContent');
@@ -284,19 +292,19 @@ async function loadLearningRecordView(term) {
     if (filterSel && !chosen) {
       const prev = filterSel.value;
       filterSel.innerHTML = '<option value="">全部學期</option>' +
-        terms.map(t => `<option value="${escHtml(t.term)}">${escHtml(t.term)}</option>`).join('');
+        terms.map((/** @type {Record<string, any>} */ t) => `<option value="${escHtml(t.term)}">${escHtml(t.term)}</option>`).join('');
       if (prev) filterSel.value = prev;
     }
     if (!terms.length) {
       showState(host, 'empty', '目前尚無學期課程與學習紀錄。先加入一門課吧。', { label: '加入課程', call: 'openAddModal()' });
       return;
     }
-    host.innerHTML = terms.map(t => {
+    host.innerHTML = terms.map((/** @type {Record<string, any>} */ t) => {
       const others = typeof libraryTermActionsHtml === 'function' ? libraryTermActionsHtml(t)
         : ((t.others || []).length ? `<div class="small muted" data-style="margin-top:6px">其他資料夾／檔案：${t.others.map(escHtml).join('、')}</div>` : '');
       return `<section class="rec-term" data-style="margin-bottom:20px">
         <h2 class="h2" data-style="margin-bottom:10px">${escHtml(t.term)}</h2>
-        ${(t.courses || []).map(c => _recordCourseHtml(c, layoutMap)).join('') || '<div class="small muted">此學期尚無課程</div>'}
+        ${(t.courses || []).map((/** @type {Record<string, any>} */ c) => _recordCourseHtml(c, layoutMap)).join('') || '<div class="small muted">此學期尚無課程</div>'}
         ${others}
       </section>`;
     }).join('');
@@ -321,7 +329,7 @@ async function startNotebookLogin(btn) {
     if (!res.ok) throw new Error(data.detail || '登入失敗');
     showToast(data.message, data.status === 'signed_in' ? 'success' : 'error', 7000);
   } catch (e) {
-    showToast('登入失敗：' + e.message, 'error', 7000);
+    showToast('登入失敗：' + (/** @type {Error} */ (e)).message, 'error', 7000);
   } finally {
     btn.disabled = false;
     await loadSignInStatus();
@@ -339,12 +347,13 @@ async function loadSignInStatus() {
     const res = await fetch('/api/system/sign-ins');
     if (!res.ok) throw new Error('無法取得登入狀態');
     const data = await res.json();
+    /** @type {Record<string, {text: string, cls: string}>} */
     const stateBadge = {
       ready: { text: '就緒', cls: 'badge-success' },
       expired: { text: '已過期', cls: 'badge-warning' },
       missing: { text: '尚未登入', cls: 'badge-neutral' },
     };
-    host.innerHTML = (data.sign_ins || []).map(item => {
+    host.innerHTML = (data.sign_ins || []).map((/** @type {Record<string, any>} */ item) => {
       const b = stateBadge[item.state] || { text: item.state, cls: 'badge-neutral' };
       return `<div class="row" data-style="justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);gap:12px">
         <div data-style="min-width:0">
@@ -356,21 +365,21 @@ async function loadSignInStatus() {
       </div>`;
     }).join('') || '<div class="small muted">尚無登入設定項目。</div>';
   } catch (e) {
-    host.innerHTML = `<div class="small muted">${escHtml(e.message || '載入失敗')}</div>`;
+    host.innerHTML = `<div class="small muted">${escHtml((/** @type {Error} */ (e)).message || '載入失敗')}</div>`;
   }
 }
 
 /**
  * Format dry-run preview message for adopting existing local outputs into DB jobs.
  * @param {string} code Target course code
- * @param {object} preview Dry-run JSON payload from `/adopt-outputs`
+ * @param {Record<string, any>} preview Dry-run JSON payload from `/adopt-outputs`
  * @returns {string} Confirmation prompt text
  */
 function _formatAdoptOutputsConfirmMessage(code, preview) {
-  const lines = (preview.lectures || []).map(lec => {
+  const lines = (preview.lectures || []).map((/** @type {Record<string, any>} */ lec) => {
     const scope = lec.lecture_no === null ? '全課程彙整' : `L${String(lec.lecture_no).padStart(2, '0')}`;
-    const createCnt = (lec.matched || []).filter(m => m.status === 'create').length;
-    const skipCnt = (lec.matched || []).filter(m => m.status === 'skip').length;
+    const createCnt = (lec.matched || []).filter((/** @type {Record<string, any>} */ m) => m.status === 'create').length;
+    const skipCnt = (lec.matched || []).filter((/** @type {Record<string, any>} */ m) => m.status === 'skip').length;
     return `${scope}（${lec.folder}）：新增 ${createCnt}、略過 ${skipCnt}`;
   });
   const unmapped = (preview.unmapped_files || []).length;
@@ -413,7 +422,7 @@ async function openAdoptOutputsFlow(code) {
     if (typeof viewCourseDetail === 'function' && activeCourseCode === code) await viewCourseDetail(code, true);
     if (typeof loadLearningRecordView === 'function') await loadLearningRecordView();
   } catch (e) {
-    showToast(e.message || '從既有檔案建立產出紀錄失敗', 'error');
+    showToast((/** @type {Error} */ (e)).message || '從既有檔案建立產出紀錄失敗', 'error');
   }
 }
 

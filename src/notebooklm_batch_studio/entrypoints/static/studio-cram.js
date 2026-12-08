@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — Cramming Mode ("臨時抱佛腳"):
    1. Weak-first / red-yellow-green lecture switcher filter
    2. Multi-lecture scoped cram report & sprint quiz generation
@@ -6,7 +7,9 @@
    Moved out to keep files small (SPEC-030 R8): studio-layout-guides.js (the layout guide overlay). */
 
 let cramModeActive = false;
+/** @type {Record<string, any> | null} */
 let cramPackCache = null;
+/** @type {Array<Record<string, any>>} */
 let cramAudioQueue = [];
 let cramAudioHooked = false;
 
@@ -34,7 +37,7 @@ async function toggleCramMode() {
  * @returns {Array<number>} Sorted selected lecture numbers
  */
 function selectedCramLectures() {
-  return [...document.querySelectorAll('.cram-lec-pick:checked')].map(el => Number(el.value)).sort((a, b) => a - b);
+  return [...document.querySelectorAll('.cram-lec-pick:checked')].map(el => Number((/** @type {HTMLInputElement} */ (el)).value)).sort((a, b) => a - b);
 }
 
 /**
@@ -45,36 +48,39 @@ async function refreshCramPack() {
   const course = typeof currentStudyCourse !== 'undefined' ? currentStudyCourse : null;
   if (!course) return;
   const lecs = selectedCramLectures();
-  const hours = Number(document.getElementById('cramHoursInput')?.value) || 2;
+  const hours = Number((/** @type {HTMLInputElement | null} */ (document.getElementById('cramHoursInput')))?.value) || 2;
   const qs = `hours=${encodeURIComponent(hours)}${lecs.length ? `&lectures=${lecs.join(',')}` : ''}`;
   try {
     const res = await fetch(`/api/courses/${course.code}/study/cram-pack?${qs}`);
     if (!res.ok) throw new Error(res.statusText || `HTTP ${res.status}`);
     cramPackCache = await res.json();
-    renderCramPanel(cramPackCache, lecs);
-    applyCramLectureFilter(cramPackCache);
+    if (cramPackCache) {
+      renderCramPanel(cramPackCache, lecs);
+      applyCramLectureFilter(cramPackCache);
+    }
   } catch (err) {
     const body = document.getElementById('cramPanelBody');
+    const msg = (/** @type {Error} */ (err)).message;
     if (body) {
-      body.innerHTML = `<div class="empty-state">無法載入考前急救包（${escHtml(err.message)}）` +
+      body.innerHTML = `<div class="empty-state">無法載入考前急救包（${escHtml(msg)}）` +
         `<br><button type="button" class="btn btn-soft btn-sm" data-on-click="refreshCramPack()">重新載入</button></div>`;
     }
-    showToast(`載入考前急救包失敗：${err.message}`, 'error');
+    showToast(`載入考前急救包失敗：${msg}`, 'error');
   }
 }
 
 /**
  * Re-populate #studyLectureSelect ordered by cram urgency with red/yellow/green badges.
- * @param {object} pack Cram pack payload
+ * @param {Record<string, any>} pack Cram pack payload
  * @returns {void}
  */
 function applyCramLectureFilter(pack) {
-  const select = document.getElementById('studyLectureSelect');
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById('studyLectureSelect'));
   if (!select || !cramModeActive) return;
-  const onlyWeak = document.getElementById('cramOnlyWeakToggle')?.checked;
-  const rows = (pack.lectures || []).filter(l => !onlyWeak || l.level !== 'strong');
+  const onlyWeak = (/** @type {HTMLInputElement | null} */ (document.getElementById('cramOnlyWeakToggle')))?.checked;
+  const rows = (pack.lectures || []).filter((/** @type {Record<string, any>} */ l) => !onlyWeak || l.level !== 'strong');
   const opts = ['<option value="all">急救總覽</option>'];
-  rows.forEach(l => {
+  rows.forEach((/** @type {Record<string, any>} */ l) => {
     const icon = l.level === 'strong' ? '' : (l.mistake_count > 0 || (l.percent !== null && l.percent < 50) ? '' : '');
     const mem = l.percent === null ? '未練' : `${l.percent}%`;
     const err = l.mistake_count ? `・${l.mistake_count}錯` : '';
@@ -86,7 +92,7 @@ function applyCramLectureFilter(pack) {
 
 /**
  * Render the cramming control panel: pacing, lecture checkboxes, mistakes, and priority notes.
- * @param {object} pack Cram pack payload from backend
+ * @param {Record<string, any>} pack Cram pack payload from backend
  * @param {Array<number>} checkedNos Previously checked lecture numbers
  * @returns {void}
  */
@@ -95,7 +101,7 @@ function renderCramPanel(pack, checkedNos) {
   if (!body) return;
   const exam = pack.days_until_exam !== null && pack.days_until_exam !== undefined
     ? `距離考試還有 <b>${pack.days_until_exam}</b> 天` : '未設考試日期';
-  const checks = (pack.lectures || []).map(l => {
+  const checks = (pack.lectures || []).map((/** @type {Record<string, any>} */ l) => {
     const on = !checkedNos.length || checkedNos.includes(l.no) ? 'checked' : '';
     const icon = l.level === 'strong' ? '' : '️';
     return `<label class="cbox"><input type="checkbox" class="cram-lec-pick" value="${l.no}" ${on} data-on-change="refreshCramPack()">${icon} L${pad2(l.no)} (${l.recommended_minutes}分)</label>`;
@@ -108,7 +114,7 @@ function renderCramPanel(pack, checkedNos) {
 
 /**
  * Render cross-lecture unresolved mistakes list for rapid cram review.
- * @param {Array<object>} mistakes Unresolved mistakes across selected lectures
+ * @param {Array<Record<string, any>>} mistakes Unresolved mistakes across selected lectures
  * @returns {string} HTML string
  */
 function renderCramMistakes(mistakes) {
@@ -123,7 +129,7 @@ function renderCramMistakes(mistakes) {
 
 /**
  * Render high-priority QA notes across selected lectures.
- * @param {Array<object>} notes Saved QA notes sorted by importance
+ * @param {Array<Record<string, any>>} notes Saved QA notes sorted by importance
  * @returns {string} HTML string
  */
 function renderCramNotes(notes) {
@@ -146,7 +152,7 @@ async function generateCramBundle(kind) {
   if (!course || !cramPackCache) return;
   const picked = new Set(selectedCramLectures());
   const sids = (cramPackCache.lectures || [])
-    .filter(l => (!picked.size || picked.has(l.no)) && l.source_id).map(l => l.source_id);
+    .filter((/** @type {Record<string, any>} */ l) => (!picked.size || picked.has(l.no)) && l.source_id).map((/** @type {Record<string, any>} */ l) => l.source_id);
   if (!sids.length) { showToast('勾選的章節尚未上傳至 Gemini Notebook', 'error'); return; }
   const label = kind === 'quiz' ? '考前衝刺測驗' : '考前高頻重點濃縮報告';
   const prompt = kind === 'quiz'
@@ -164,12 +170,12 @@ async function generateCramBundle(kind) {
  */
 function playCramAudioQueue() {
   const course = typeof currentStudyCourse !== 'undefined' ? currentStudyCourse : null;
-  const audioEl = document.getElementById('portalAudio');
+  const audioEl = /** @type {HTMLAudioElement | null} */ (document.getElementById('portalAudio'));
   if (!course || !audioEl || !cramPackCache) return;
   const picked = new Set(selectedCramLectures());
-  const targets = (cramPackCache.lectures || []).filter(l => !picked.size || picked.has(l.no)).map(l => l.no);
-  const jobs = (course.jobs || []).filter(j => j.artifact_type === 'audio' && j.status === 'done' && j.output_path);
-  cramAudioQueue = targets.map(no => jobs.find(j => j.lecture_no === no)).filter(Boolean);
+  const targets = (cramPackCache.lectures || []).filter((/** @type {Record<string, any>} */ l) => !picked.size || picked.has(l.no)).map((/** @type {Record<string, any>} */ l) => l.no);
+  const jobs = (course.jobs || []).filter((/** @type {Record<string, any>} */ j) => j.artifact_type === 'audio' && j.status === 'done' && j.output_path);
+  cramAudioQueue = targets.map((/** @type {number} */ no) => jobs.find((/** @type {Record<string, any>} */ j) => j.lecture_no === no)).filter(Boolean);
   if (!cramAudioQueue.length) { showToast('勾選的章節目前沒有已完成的語音摘要', 'info'); return; }
   if (!cramAudioHooked) {
     cramAudioHooked = true;
@@ -207,7 +213,7 @@ document.addEventListener('keydown', e => {
  * @returns {void}
  */
 function renderLecturePopover() {
-  const select = document.getElementById('studyLectureSelect');
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById('studyLectureSelect'));
   const pop = document.getElementById('lecPop');
   const label = document.getElementById('lecPickLabel');
   if (!select || !pop || !label) return;
@@ -220,7 +226,7 @@ function renderLecturePopover() {
   }).join('');
   pop.querySelectorAll('.lec-pop-item').forEach(btn => {
     btn.addEventListener('click', () => {
-      select.value = btn.dataset.val;
+      select.value = (/** @type {HTMLElement} */ (btn)).dataset.val || '';
       document.getElementById('lecPick')?.classList.remove('open');
       document.getElementById('lecPickBtn')?.setAttribute('aria-expanded', 'false');
       renderLecturePopover();
@@ -234,12 +240,12 @@ document.getElementById('lecPickBtn')?.addEventListener('click', e => {
   const wrap = document.getElementById('lecPick');
   if (!wrap) return;
   const open = wrap.classList.toggle('open');
-  e.currentTarget.setAttribute('aria-expanded', String(open));
+  (/** @type {HTMLElement} */ (e.currentTarget)).setAttribute('aria-expanded', String(open));
 });
 
 document.addEventListener('click', e => {
   const wrap = document.getElementById('lecPick');
-  if (wrap && !wrap.contains(e.target)) {
+  if (wrap && !wrap.contains(/** @type {Node | null} */ (e.target))) {
     wrap.classList.remove('open');
     document.getElementById('lecPickBtn')?.setAttribute('aria-expanded', 'false');
   }
@@ -252,7 +258,7 @@ document.addEventListener('click', e => {
  * @returns {void}
  */
 function toggleStudySideCollapse() {
-  const tg = document.querySelector('#paneStudy > .col-resizer .col-toggle');
+  const tg = /** @type {HTMLElement | null} */ (document.querySelector('#paneStudy > .col-resizer .col-toggle'));
   if (tg) tg.click();
 }
 
@@ -317,7 +323,7 @@ function initStudyStickyWheel() {
   const pane = document.getElementById('paneStudy'), host = document.getElementById('app') || pane;
   if (!pane || !host || pane.dataset.stickyWheelHooked) return;
   pane.dataset.stickyWheelHooked = '1';
-  host.addEventListener('wheel', e => {
+  host.addEventListener('wheel', (/** @type {WheelEvent} */ e) => {
     const target = pane.dataset.layout === 'split' ? pane : (pane.dataset.layout === 'stack' ? document.querySelector('#bench .bench-stage') : null);
     if (!target || !document.getElementById('view-studio')?.classList.contains('on') || pane.hidden || e.ctrlKey) return;
     if (document.querySelector('.lec-pop.open, .bm-pick.open')) return;
@@ -338,16 +344,16 @@ function initStudyStickyWheel() {
  * @returns {void}
  */
 function switchStudySidePane(v) {
-  const mode = v || document.querySelector('[data-seg="studioPane"] .on')?.dataset.value || 'study';
+  const mode = v || (/** @type {HTMLElement | null} */ (document.querySelector('[data-seg="studioPane"] .on')))?.dataset.value || 'study';
   const study = document.getElementById('paneStudy'), courses = document.getElementById('paneCourses'), side = document.getElementById('studySide');
   let host = document.getElementById('sideCatalogHost');
   if (study && side && study.dataset.layout === 'split') {
     if (!host) { host = Object.assign(document.createElement('div'), { id: 'sideCatalogHost', className: 'side-catalog-host' }); side.appendChild(host); }
-    if (courses && !host.children.length) Array.from(courses.children).forEach(ch => host.appendChild(ch));
+    if (courses && !host.children.length) Array.from(courses.children).forEach(ch => host?.appendChild(ch));
     if (courses) courses.hidden = true;
     study.hidden = false;
     study.dataset.sideMode = mode;
-    if (mode === 'courses' && study.classList.contains('side-collapsed')) study.querySelector(':scope > .col-resizer .col-toggle')?.click();
+    if (mode === 'courses' && study.classList.contains('side-collapsed')) (/** @type {HTMLElement | null} */ (study.querySelector(':scope > .col-resizer .col-toggle')))?.click();
   } else {
     if (courses && host && host.children.length) Array.from(host.children).forEach(ch => courses.appendChild(ch));
     if (study) { delete study.dataset.sideMode; study.hidden = mode !== 'study'; }

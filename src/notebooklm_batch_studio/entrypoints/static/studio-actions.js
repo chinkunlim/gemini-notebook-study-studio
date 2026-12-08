@@ -1,3 +1,4 @@
+// @ts-check
 /* studio-actions.js — CSP-safe event wiring for the dashboard (SPEC-030 R1–R3, ADR-013).
    Markup says what to call with data-on-click / data-on-change / data-on-input / data-on-keydown /
    data-on-submit, for example data-on-click="go('queue')". One delegated listener per event reads the
@@ -12,24 +13,30 @@
 const ACTION_EVENTS = ['click', 'change', 'input', 'keydown', 'submit'];
 const EVENT_STATEMENTS = new Set(['event.stopPropagation', 'event.preventDefault']);
 
+/** @typedef {{src: string, i: number, skipSpace: () => void, peek: () => string | undefined, eat: (ch: string) => boolean, fail: (msg: string) => never, expect: (ch: string) => void}} ActionReader */
+
 /**
  * Small cursor over an action string.
  * @param {string} src Action text
- * @returns {object} Reader with peek / eat / expect / skipSpace / fail
+ * @returns {ActionReader} Reader with peek / eat / expect / skipSpace / fail
  */
 function actionReader(src) {
-  const r = { src, i: 0 };
-  r.skipSpace = () => { while (r.i < src.length && /\s/.test(src[r.i])) r.i += 1; };
-  r.peek = () => { r.skipSpace(); return src[r.i]; };
-  r.eat = ch => { if (r.peek() === ch) { r.i += 1; return true; } return false; };
-  r.fail = msg => { throw new Error(`${msg} at ${r.i} in ${JSON.stringify(src)}`); };
-  r.expect = ch => { if (!r.eat(ch)) r.fail(`expected "${ch}"`); };
+  /** @type {ActionReader} */
+  const r = {
+    src,
+    i: 0,
+    skipSpace: () => { while (r.i < src.length && /\s/.test(src[r.i])) r.i += 1; },
+    peek: () => { r.skipSpace(); return src[r.i]; },
+    eat: ch => { if (r.peek() === ch) { r.i += 1; return true; } return false; },
+    fail: msg => { throw new Error(`${msg} at ${r.i} in ${JSON.stringify(src)}`); },
+    expect: ch => { if (!r.eat(ch)) r.fail(`expected "${ch}"`); },
+  };
   return r;
 }
 
 /**
  * Read a dotted identifier such as `go`, `event.preventDefault` or `this.dataset.code`.
- * @param {object} r Reader
+ * @param {ActionReader} r Reader
  * @returns {string} The identifier ('' when none)
  */
 function readActionName(r) {
@@ -42,11 +49,12 @@ function readActionName(r) {
 
 /**
  * Read a quoted string literal with backslash escapes.
- * @param {object} r Reader positioned on the opening quote
+ * @param {ActionReader} r Reader positioned on the opening quote
  * @returns {string} The string value
  */
 function readActionString(r) {
   const quote = r.src[r.i];
+  /** @type {Record<string, string>} */
   const escapes = { n: '\n', t: '\t', r: '\r' };
   let out = '';
   r.i += 1;
@@ -70,12 +78,13 @@ function readActionString(r) {
 
 /**
  * Read a comma separated list until `close`, each item read by `readItem`.
- * @param {object} r Reader after the opening bracket
+ * @param {ActionReader} r Reader after the opening bracket
  * @param {string} close Closing character
  * @param {Function} readItem Reads one item
- * @returns {Array} Items
+ * @returns {Array<any>} Items
  */
 function readActionList(r, close, readItem) {
+  /** @type {Array<any>} */
   const items = [];
   if (r.eat(close)) return items;
   do { items.push(readItem(r)); } while (r.eat(','));
@@ -85,8 +94,8 @@ function readActionList(r, close, readItem) {
 
 /**
  * Read one `{ key: value }` pair of an object literal.
- * @param {object} r Reader
- * @returns {Array} [key, valueSpec]
+ * @param {ActionReader} r Reader
+ * @returns {Array<any>} [key, valueSpec]
  */
 function readActionPair(r) {
   r.skipSpace();
@@ -97,12 +106,13 @@ function readActionPair(r) {
 }
 
 /** Identifiers an argument may be: element / event references and keyword literals. */
+/** @type {Record<string, any>} */
 const ACTION_WORDS = { true: { lit: true }, false: { lit: false }, null: { lit: null }, this: { ref: [] }, event: { ev: true } };
 
 /**
  * Read one argument and return a spec: {lit}, {arr}, {obj}, {ref: path on this} or {ev}.
- * @param {object} r Reader
- * @returns {object} Argument spec
+ * @param {ActionReader} r Reader
+ * @returns {Record<string, any>} Argument spec
  */
 function readActionArg(r) {
   const ch = r.peek();
@@ -140,7 +150,7 @@ function parseActionScript(src) {
 
 /**
  * Turn an argument spec into its value for this element and event.
- * @param {object} spec From readActionArg
+ * @param {Record<string, any>} spec From readActionArg
  * @param {Element} el Element that carries the attribute
  * @param {Event} ev The DOM event
  * @returns {*} Value
@@ -148,9 +158,9 @@ function parseActionScript(src) {
 function resolveArg(spec, el, ev) {
   if ('lit' in spec) return spec.lit;
   if (spec.ev) return ev;
-  if (spec.arr) return spec.arr.map(a => resolveArg(a, el, ev));
-  if (spec.obj) return Object.fromEntries(spec.obj.map(([k, v]) => [k, resolveArg(v, el, ev)]));
-  return spec.ref.reduce((v, key) => (v == null ? undefined : v[key]), el);
+  if (spec.arr) return spec.arr.map((/** @type {Record<string, any>} */ a) => resolveArg(a, el, ev));
+  if (spec.obj) return Object.fromEntries(spec.obj.map((/** @type {[string, Record<string, any>]} */ [k, v]) => [k, resolveArg(v, el, ev)]));
+  return spec.ref.reduce((/** @type {any} */ v, /** @type {string} */ key) => (v == null ? undefined : v[key]), el);
 }
 
 /** Parsed actions per attribute text, so each string is parsed once. */
@@ -162,7 +172,7 @@ const ACTION_CACHE = new Map();
  * @returns {Function|null} The function or null
  */
 function actionTarget(name) {
-  const fn = typeof window !== 'undefined' ? window[name] : undefined;
+  const fn = typeof window !== 'undefined' ? (/** @type {Record<string, any>} */ (window))[name] : undefined;
   if (typeof fn !== 'function') return null;
   return Function.prototype.toString.call(fn).includes('[native code]') ? null : fn;
 }
@@ -174,10 +184,11 @@ function actionTarget(name) {
  * @returns {boolean} True to run the action
  */
 function actionKeyMatches(el, ev) {
-  const want = el.dataset.onKey;
+  const want = (/** @type {HTMLElement} */ (el)).dataset.onKey;
   if (!want) return true;
   const mod = want.startsWith('Mod+');
-  return ev.key === (mod ? want.slice(4) : want) && (!mod || ev.metaKey || ev.ctrlKey);
+  const kev = /** @type {KeyboardEvent} */ (ev);
+  return kev.key === (mod ? want.slice(4) : want) && (!mod || kev.metaKey || kev.ctrlKey);
 }
 
 /**
@@ -189,7 +200,7 @@ function actionKeyMatches(el, ev) {
 function runAction(el, src, ev) {
   let calls = ACTION_CACHE.get(src);
   if (!calls) {
-    try { calls = parseActionScript(src); } catch (e) { console.warn('[actions] not run:', e.message); return; }
+    try { calls = parseActionScript(src); } catch (e) { console.warn('[actions] not run:', (/** @type {Error} */ (e)).message); return; }
     ACTION_CACHE.set(src, calls);
   }
   for (const call of calls) {
@@ -198,7 +209,7 @@ function runAction(el, src, ev) {
     const fn = actionTarget(call.fn);
     if (!fn) { console.warn(`[actions] ${call.fn} is not a page function`); continue; }
     if (typeof window.recordUsage === 'function') window.recordUsage(call.fn); // SPEC-031 R22
-    fn.apply(el, call.args.map(a => resolveArg(a, el, ev)));
+    fn.apply(el, call.args.map((/** @type {Record<string, any>} */ a) => resolveArg(a, el, ev)));
   }
 }
 
