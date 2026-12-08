@@ -46,4 +46,4 @@
 
 ## 5. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
 
-- mixin 20 個、services 層 `except Exception` 34 處、未型別腳本的型別提示 669 個：重構相關檔案時順手降低，並把上限一起調低。
+- mixin 20 個、services 層 `except Exception` 34 處、未型別腳本的型別提示 625 個：重構相關檔案時順手降低，並把上限一起調低。

@@ -1,8 +1,8 @@
 """SPEC-033 R10 / S10: technical debt may only go down.
 
 Ceilings recorded on 2026-12-02: mixin classes 29, `except Exception` in services 34, untyped-script type
-notes 670 (checked by scripts/js_global_check.py). Lower a ceiling when you remove debt; new code uses
-composition (PROJECT_RULES) and specific exceptions. Engines are shared per database URL.
+notes 625 (updated 2026-12-08, checked by scripts/js_global_check.py). Lower a ceiling when you remove debt;
+new code uses composition (PROJECT_RULES) and specific exceptions. Engines are shared per database URL.
 """
 
 from __future__ import annotations
