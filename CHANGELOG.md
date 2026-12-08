@@ -8,6 +8,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)
 - refactor: type-check studio-app.js with // @ts-check (by `@antigravity`)
+- refactor: type-check studio-notes-tab.js with // @ts-check (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

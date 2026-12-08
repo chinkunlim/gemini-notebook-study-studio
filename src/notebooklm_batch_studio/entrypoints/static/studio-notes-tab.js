@@ -1,7 +1,9 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — Full QA Notes Studio tab: 4-dimension hierarchical tag filtering,
    cross-course keyword search, mastery toggling, Markdown copy, inline personal memo editing,
    and single or bundled PDF push back to Gemini Notebook sources. */
 
+/** @type {{ notes: Array<any>, tagFilter: string, masteryFilter: string, crossCourse: boolean, selectedIds: Set<string> }} */
 const qaNotesState = {
   notes: [],
   tagFilter: '',
@@ -73,8 +75,9 @@ function renderNotesToolbar() {
  * @returns {string} Tag cloud HTML
  */
 function renderNotesTagCloud() {
+  /** @type {Map<string, number>} */
   const counts = new Map();
-  qaNotesState.notes.forEach(n => (n.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+  qaNotesState.notes.forEach(n => (n.tags || []).forEach((/** @type {string} */ t) => counts.set(t, (counts.get(t) || 0) + 1)));
   if (!counts.size) return '';
   const pills = [...counts.entries()].slice(0, 24).map(([tag, cnt]) => {
     const active = qaNotesState.tagFilter === tag ? ' on' : '';
@@ -85,7 +88,7 @@ function renderNotesTagCloud() {
 
 /**
  * Build HTML for a single QA note card with actions, tags, and memo editor.
- * @param {object} note Note record from API
+ * @param {Record<string, any>} note Note record from API
  * @returns {string} Card HTML
  */
 function renderOneNoteCard(note) {
@@ -94,7 +97,7 @@ function renderOneNoteCard(note) {
   const nextStatus = note.mastery_status === 'mastered' ? 'needs_review' : 'mastered';
   const masteryLabel = note.mastery_status === 'mastered' ? '已搞懂' : '待加強';
   const sourceBadge = note.is_uploaded_as_source ? '<span class="tag ok">已回灌來源</span>' : '';
-  const tagsHtml = (note.tags || []).map(t => `<button type="button" class="qa-tag-pill" data-on-click="selectNotesTagPill(${jsAttr(t)})">${escHtml(t)}</button>`).join('');
+  const tagsHtml = (note.tags || []).map((/** @type {string} */ t) => `<button type="button" class="qa-tag-pill" data-on-click="selectNotesTagPill(${jsAttr(t)})">${escHtml(t)}</button>`).join('');
   return `<article class="qa-note-card" data-note-id="${escHtml(note.id)}">
     <div class="qa-note-card-head">
       <label class="row" data-style="gap:8px;align-items:center">
@@ -123,7 +126,7 @@ function renderOneNoteCard(note) {
  * @returns {void}
  */
 function applyNotesSearch() {
-  qaNotesState.tagFilter = document.getElementById('qaNotesSearchInput')?.value || '';
+  qaNotesState.tagFilter = /** @type {HTMLInputElement | null} */ (document.getElementById('qaNotesSearchInput'))?.value || '';
   loadCourseNotes();
 }
 
@@ -209,7 +212,7 @@ async function toggleNoteMastery(code, noteId, status) {
  * @returns {Promise<void>} Resolves when saved
  */
 async function saveNoteMemo(code, noteId) {
-  const memo = document.getElementById(`memo-${noteId}`)?.value || '';
+  const memo = /** @type {HTMLInputElement | null} */ (document.getElementById(`memo-${noteId}`))?.value || '';
   const res = await fetch(`/api/courses/${code}/notes/${noteId}/memo`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },

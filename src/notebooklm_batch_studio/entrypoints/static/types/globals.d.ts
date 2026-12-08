@@ -51,6 +51,8 @@ declare function loadReviewCards(): Promise<void>;
 declare function load(key: string, fallback: any): any;
 declare function setChoice(name: string, value: string, persist?: boolean): void;
 declare function onLectureChanged(): void;
+// QA drawer toggle defined in studio-qa-drawer.js.
+declare function toggleQaDrawer(forceOpen?: boolean | null): void;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;
