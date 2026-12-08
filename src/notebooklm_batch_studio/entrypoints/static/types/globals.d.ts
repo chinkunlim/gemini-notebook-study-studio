@@ -34,6 +34,23 @@ declare function closeNamingModal(): void;
 declare function closePromptModal(): void;
 declare function closeCopyOptionsModal(): void;
 declare var pickedFolders: Array<any>;
+// Study/navigation helpers defined across studio.js, studio-nav.js, studio-shell.js, studio-bench.js,
+// studio-batch.js, studio-today.js, studio-learning.js, studio-study-panels.js, studio-prefs.js, studio-record.js.
+declare var currentPlan: any;
+declare function go(view: string): void;
+declare function fetchCourses(): Promise<void>;
+declare function renderCoursePicker(): void;
+declare function loadTodayPanel(): Promise<void>;
+declare function onStudyDataChanged(): void;
+declare function visibleCoursesList(): Array<any>;
+declare function renderTermCourseOptionsHtml(visible: Array<any>): string;
+declare function renderGroupedCourseDirectoryHtml(filtered: Array<any>): string;
+declare function savedPlace(): { course?: string; lecture?: number | null; [key: string]: any } | null;
+declare function loadWeaknessNotebook(selectId?: string): Promise<void>;
+declare function loadReviewCards(): Promise<void>;
+declare function load(key: string, fallback: any): any;
+declare function setChoice(name: string, value: string, persist?: boolean): void;
+declare function onLectureChanged(): void;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;
