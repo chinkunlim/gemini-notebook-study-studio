@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — settings forms and dialogs: course settings (with the exam date), which outputs
    a course generates, one output's own settings, prompt editor, naming rules, usage guide, and the
    add-course wizard (folder picker, presets, estimate, confirm).
@@ -6,6 +7,7 @@
    Moved out to keep files small (SPEC-030 R8): studio-modals.js (naming, usage, prompt and copy-options dialogs). */
 
 /** Labels for every generation option: [label, choice names | 'number' | 'text' | 'textarea' | null (yes/no)]. */
+/** @type {Record<string, [string, any]>} */
 const OPTION_LABELS = {
   infographic_orientation: ['資訊圖表方向', { landscape: '橫式', portrait: '直式（A4 / iPad）', square: '方形' }],
   infographic_detail: ['資訊圖表詳細程度', { concise: '精簡', standard: '標準', detailed: '詳細' }],
@@ -28,6 +30,7 @@ const OPTION_LABELS = {
   extra_instructions: ['補充指示（加在每一份產出的要求後面，例如「考試以申論題為主」）', 'textarea'],
 };
 /** Course-only fields shown at the top of the course settings. */
+/** @type {Record<string, [string, any]>} */
 const COURSE_FIELD_LABELS = {
   language: ['產出語言', { 'zh-TW': '繁體中文', en: 'English', bilingual: '中英雙語' }],
   exam_date: ['考試日期（用於複習計畫與倒數）', 'date'],
@@ -37,14 +40,19 @@ const COURSE_FIELD_LABELS = {
 /**
  * HTML for one settings field.
  * @param {string} key Option key
- * @param {Array} meta Pair of [label, names] where names is choice map, field kind, or null for boolean
- * @param {{value: *, choices: object, inherit?: *, defaults?: object}} ctx Field value, choices, optional inherit display and defaults
+ * @param {Array<any>} meta Pair of [label, names] where names is choice map, field kind, or null for boolean
+ * @param {{value: *, choices: Record<string, any>, inherit?: *, defaults?: Record<string, any>}} ctx Field value, choices, optional inherit display and defaults
  * @returns {string} HTML
  */
 function renderOptionField(key, meta, ctx) {
   const [label, names] = meta;
   const { value, choices, inherit, defaults } = ctx;
   const dflt = defaults ? defaults[key] : undefined;
+  /**
+   * Append default indicator suffix when value matches the project default.
+   * @param {*} v Option value
+   * @returns {string} Suffix
+   */
   const mark = v => (dflt !== undefined && v === dflt ? '（預設）' : '');
   const inheritOpt = inherit !== undefined ? `<option value="">沿用課程設定（${escHtml(String(inherit))}）</option>` : '';
   if (names === null) {
@@ -68,22 +76,25 @@ function renderOptionField(key, meta, ctx) {
     const range = choices[key] || {};
     return `<label class="opt-field"><span>${label}${dflt !== undefined ? `（預設 ${dflt}）` : ''}</span><input type="number" class="text-input wide" min="${range.min ?? ''}" max="${range.max ?? ''}" data-opt="${key}" data-num="1" value="${value ?? ''}" placeholder="${inherit !== undefined ? '留空就沿用課程設定' : ''}"></label>`;
   }
-  const opts = (choices[key] || []).map(c => `<option value="${c}" ${c === value ? 'selected' : ''}>${names[c] || c}${mark(c)}</option>`).join('');
+  const opts = (choices[key] || []).map((/** @type {string} */ c) => `<option value="${c}" ${c === value ? 'selected' : ''}>${names[c] || c}${mark(c)}</option>`).join('');
   return `<label class="opt-field"><span>${label}</span><select class="select" data-opt="${key}">${inheritOpt}${opts}</select></label>`;
 }
 
 /**
  * Read every settings field inside a container.
  * @param {string} selector CSS selector of the container
- * @returns {object} Option values by key
+ * @returns {Record<string, any>} Option values by key
  */
 function collectOptions(selector) {
+  /** @type {Record<string, any>} */
   const options = {};
-  document.querySelectorAll(`${selector} [data-opt]`).forEach(el => {
+  document.querySelectorAll(`${selector} [data-opt]`).forEach(node => {
+    const el = /** @type {HTMLInputElement} */ (node);
+    /** @type {any} */
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (el.dataset.num) v = v === '' ? '' : parseInt(v, 10);
+    if (el.dataset.num) v = v === '' ? '' : parseInt(String(v), 10);
     if (el.tagName === 'SELECT' && (v === 'true' || v === 'false')) v = v === 'true';
-    options[el.dataset.opt] = v;
+    if (el.dataset.opt) options[el.dataset.opt] = v;
   });
   return options;
 }
@@ -94,18 +105,19 @@ function collectOptions(selector) {
  * @returns {Promise<void>}
  */
 async function loadCourseOptions(code) {
-  const box = document.getElementById('detailOptions');
+  const box = /** @type {HTMLElement} */ (document.getElementById('detailOptions'));
   try {
     const res = await fetch(`/api/courses/${code}/options`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
+    /** @type {Record<string, [string, any]>} */
     const all = { ...COURSE_FIELD_LABELS, ...OPTION_LABELS };
     box.innerHTML = `<div class="settings-grid">
         ${Object.keys(all).map(key => renderOptionField(key, all[key], { value: data.options[key], choices: data.choices, defaults: data.defaults })).join('')}
       </div>
       <div class="sec-foot"><button type="button" class="btn btn-ghost" data-on-click="openCopyOptionsModal(${jsAttr(code)})">套用到其他課程</button><button type="button" class="btn btn-ghost" data-on-click="resetCourseOptions(${jsAttr(code)})">全部恢復預設值</button><button class="btn btn-primary" data-on-click="saveCourseOptions(${jsAttr(code)})">儲存課程設定</button></div>`;
   } catch (e) {
-    box.innerHTML = `<p data-style="color:var(--danger)">設定載入失敗：${escHtml(e.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">設定載入失敗：${escHtml((/** @type {Error} */ (e)).message)}</p>`;
   }
 }
 
@@ -115,7 +127,7 @@ async function loadCourseOptions(code) {
  * @returns {Promise<void>}
  */
 async function loadArtifactSelection(code) {
-  const box = document.getElementById('detailSelection');
+  const box = /** @type {HTMLElement} */ (document.getElementById('detailSelection'));
   try {
     const res = await fetch(`/api/courses/${code}/artifact-types`);
     const data = await res.json();
@@ -132,12 +144,12 @@ async function loadArtifactSelection(code) {
         <span class="row" data-style="gap:6px"><button type="button" class="btn btn-ghost btn-sm" data-on-click="toggleArtifactGroup(${jsAttr(scope)}, true)">全選</button><button type="button" class="btn btn-ghost btn-sm" data-on-click="toggleArtifactGroup(${jsAttr(scope)}, false)">全不選</button></span>
       </div>
       <div class="checks">
-        ${data.choices[scope].map(c => `<label class="cbox" data-style="--hue:var(${hueFor(c.value)})"><input type="checkbox" data-scope="${scope}" value="${c.value}" ${data[scope].includes(c.value) ? 'checked' : ''}><span class="hue-dot"></span>${escHtml(c.label)}</label>`).join('')}
+        ${data.choices[scope].map((/** @type {Record<string, any>} */ c) => `<label class="cbox" data-style="--hue:var(${hueFor(c.value)})"><input type="checkbox" data-scope="${scope}" value="${c.value}" ${data[scope].includes(c.value) ? 'checked' : ''}><span class="hue-dot"></span>${escHtml(c.label)}</label>`).join('')}
       </div></div>`;
     box.innerHTML = grid('chapter', '每份 PDF 各自生成（套用到全部講次）') + grid('course', '全部 PDF 整合生成（整門課）') +
       `<div class="sec-foot"><button class="btn btn-primary" data-on-click="saveArtifactSelection(${jsAttr(code)})">儲存並排入佇列</button></div>`;
   } catch (e) {
-    box.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml(e.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml((/** @type {Error} */ (e)).message)}</p>`;
   }
 }
 
@@ -149,7 +161,7 @@ async function loadArtifactSelection(code) {
  */
 function toggleArtifactGroup(scope, checked) {
   document.querySelectorAll(`#detailSelection input[data-scope="${scope}"]`).forEach(box => {
-    box.checked = checked;
+    (/** @type {HTMLInputElement} */ (box)).checked = checked;
   });
 }
 
@@ -159,7 +171,12 @@ function toggleArtifactGroup(scope, checked) {
  * @returns {Promise<void>}
  */
 async function saveArtifactSelection(code) {
-  const pick = scope => [...document.querySelectorAll(`#detailSelection input[data-scope="${scope}"]:checked`)].map(b => b.value);
+  /**
+   * Collect checked artifact values for a scope group.
+   * @param {string} scope 'chapter' or 'course'
+   * @returns {Array<string>} Selected artifact types
+   */
+  const pick = scope => [...document.querySelectorAll(`#detailSelection input[data-scope="${scope}"]:checked`)].map(b => (/** @type {HTMLInputElement} */ (b)).value);
   try {
     const res = await fetch(`/api/courses/${code}/artifact-types`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -172,7 +189,7 @@ async function saveArtifactSelection(code) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('儲存失敗：' + e.message, 'error');
+    showToast('儲存失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -206,7 +223,7 @@ async function saveCourseOptions(code) {
     showToast('已儲存。之後生成的內容會套用新設定；已生成的內容可按「重新生成」。', 'success');
     if (currentStudyCourse && currentStudyCourse.code === code) loadTodayPanel();
   } catch (e) {
-    showToast('儲存失敗：' + e.message, 'error');
+    showToast('儲存失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -216,14 +233,16 @@ async function saveCourseOptions(code) {
  * @returns {Promise<void>}
  */
 async function openJobOptions(jobId) {
-  document.getElementById('jobOptionsModal').style.display = 'flex';
-  const box = document.getElementById('jobOptionsContent');
+  const modal = document.getElementById('jobOptionsModal');
+  if (modal) modal.style.display = 'flex';
+  const box = /** @type {HTMLElement} */ (document.getElementById('jobOptionsContent'));
   box.innerHTML = '<p class="loading-line">載入中…</p>';
   try {
     const res = await fetch(`/api/jobs/${jobId}/options`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
-    document.getElementById('jobOptionsTitle').textContent = `${data.label} 的設定`;
+    const titleEl = document.getElementById('jobOptionsTitle');
+    if (titleEl) titleEl.textContent = `${data.label} 的設定`;
     /**
      * Readable text for an inherited value (shown in the 沿用課程設定 option).
      * @param {string} key Option key
@@ -237,15 +256,16 @@ async function openJobOptions(jobId) {
       return v || '無';
     };
     box.innerHTML = `<div class="settings-grid">
-        ${data.fields.map(key => {
+        ${data.fields.map((/** @type {string} */ key) => {
           const inherit = key === 'extra_instructions' ? '' : describe(key, data.effective[key]);
           return renderOptionField(key, OPTION_LABELS[key], { value: data.overrides[key], choices: data.choices, inherit, defaults: data.defaults });
         }).join('')}
       </div>
-      ${data.unsupported.map(u => `<p class="hint" data-style="margin-top:10px">${escHtml(u)}</p>`).join('')}`;
-    document.getElementById('btnSaveJobOptions').onclick = () => saveJobOptions(jobId);
+      ${data.unsupported.map((/** @type {string} */ u) => `<p class="hint" data-style="margin-top:10px">${escHtml(u)}</p>`).join('')}`;
+    const saveBtn = document.getElementById('btnSaveJobOptions');
+    if (saveBtn) saveBtn.onclick = () => saveJobOptions(jobId);
   } catch (e) {
-    box.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml(e.message)}</p>`;
+    box.innerHTML = `<p data-style="color:var(--danger)">載入失敗：${escHtml((/** @type {Error} */ (e)).message)}</p>`;
   }
 }
 
@@ -262,11 +282,12 @@ async function saveJobOptions(jobId) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
-    document.getElementById('jobOptionsModal').style.display = 'none';
+    const modal = document.getElementById('jobOptionsModal');
+    if (modal) modal.style.display = 'none';
     showToast('已儲存這一份產出的設定', 'success', 2400);
     if (activeCourseCode) await viewCourseDetail(activeCourseCode, true);
   } catch (e) {
-    showToast('儲存失敗：' + e.message, 'error');
+    showToast('儲存失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -281,16 +302,16 @@ function setPreset(name) {
   const courseBoxes = document.querySelectorAll('input[name="course_art"]');
   if (name === 'full') {
     // Video is the most expensive output (~10% of the 5-hour quota each); tick it by hand when needed.
-    chapBoxes.forEach(b => { b.checked = b.value !== 'video'; });
-    courseBoxes.forEach(b => { b.checked = b.value !== 'course_video'; });
+    chapBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = b.value !== 'video'; });
+    courseBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = b.value !== 'course_video'; });
   } else if (name === 'dual') {
     const dualCh = ['audio', 'quiz_1', 'quiz_2', 'quiz_3', 'study_guide', 'flashcards', 'mind_map', 'infographic', 'reports_concept_explanation'];
     const dualCo = ['course_mock_exam', 'course_mind_map', 'course_audio'];
-    chapBoxes.forEach(b => { b.checked = dualCh.includes(b.value); });
-    courseBoxes.forEach(b => { b.checked = dualCo.includes(b.value); });
+    chapBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = dualCh.includes(b.value); });
+    courseBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = dualCo.includes(b.value); });
   } else if (name === 'quiz') {
-    chapBoxes.forEach(b => { b.checked = ['quiz_1', 'quiz_2', 'quiz_3', 'flashcards'].includes(b.value); });
-    courseBoxes.forEach(b => { b.checked = b.value === 'course_mock_exam'; });
+    chapBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = ['quiz_1', 'quiz_2', 'quiz_3', 'flashcards'].includes(b.value); });
+    courseBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = b.value === 'course_mock_exam'; });
   }
 }
 
@@ -299,17 +320,20 @@ function setPreset(name) {
  * @returns {{chapterArts: Array<string>, courseArts: Array<string>, language: string}} Picks
  */
 function getSelectedArtifacts() {
-  const chapterArts = Array.from(document.querySelectorAll('input[name="chap_art"]:checked')).map(el => el.value);
-  const courseArts = Array.from(document.querySelectorAll('input[name="course_art"]:checked')).map(el => el.value);
-  return { chapterArts, courseArts, language: document.getElementById('courseLanguage').value };
+  const chapterArts = Array.from(document.querySelectorAll('input[name="chap_art"]:checked')).map(el => (/** @type {HTMLInputElement} */ (el)).value);
+  const courseArts = Array.from(document.querySelectorAll('input[name="course_art"]:checked')).map(el => (/** @type {HTMLInputElement} */ (el)).value);
+  const langEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('courseLanguage'));
+  return { chapterArts, courseArts, language: langEl?.value || 'zh-TW' };
 }
 
 /** Open the add-course wizard at step 1. */
 /* Add-course wizard (folder picker, preview estimates, defaults, and submission) lives in studio-wizard.js. */
 
+/** @type {string | null} */
 let copyOptionsSourceCode = null;
 
 /** Close the per-job generation options dialog without saving. */
 function closeJobOptionsModal() {
-  document.getElementById('jobOptionsModal').style.display = 'none';
+  const modal = document.getElementById('jobOptionsModal');
+  if (modal) modal.style.display = 'none';
 }

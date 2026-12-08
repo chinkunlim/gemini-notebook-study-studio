@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — queue controls, remote sync, and prompt refinement actions.
  * Loaded immediately after studio-batch.js (relies on activeCourseCode, currentStudyCourse,
@@ -11,9 +12,12 @@
  * @param {boolean} resume Show 繼續執行 button
  */
 function setQueueButtonsVisible(start, pause, resume) {
-  document.getElementById('btnStartQueue').style.display = start ? '' : 'none';
-  document.getElementById('btnPauseQueue').style.display = pause ? '' : 'none';
-  document.getElementById('btnResumeQueue').style.display = resume ? '' : 'none';
+  const s = document.getElementById('btnStartQueue');
+  const p = document.getElementById('btnPauseQueue');
+  const r = document.getElementById('btnResumeQueue');
+  if (s) s.style.display = start ? '' : 'none';
+  if (p) p.style.display = pause ? '' : 'none';
+  if (r) r.style.display = resume ? '' : 'none';
 }
 
 /**
@@ -32,7 +36,7 @@ async function retryJob(jobId, code) {
     await fetchCourses();
     if (code) await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('重試失敗：' + e.message, 'error');
+    showToast('重試失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -52,7 +56,7 @@ async function retryFailedJobs(code) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('批次重試失敗：' + e.message, 'error');
+    showToast('批次重試失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -63,7 +67,7 @@ async function startQueue() {
     await fetchStatus();
     await fetchCourses();
   } catch (e) {
-    showToast('啟動佇列失敗：' + e.message, 'error');
+    showToast('啟動佇列失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -74,7 +78,7 @@ async function pauseQueue() {
     await fetchStatus();
     await fetchCourses();
   } catch (e) {
-    showToast('暫停佇列失敗：' + e.message, 'error');
+    showToast('暫停佇列失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -85,7 +89,7 @@ async function resumeQueue() {
     await fetchStatus();
     await fetchCourses();
   } catch (e) {
-    showToast('繼續執行失敗：' + e.message, 'error');
+    showToast('繼續執行失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -109,7 +113,7 @@ async function setupCourse(code, event) {
     fetchCourses();
     if (activeCourseCode === code) viewCourseDetail(code);
   } catch (e) {
-    showToast('建立筆記本失敗：' + e.message, 'error');
+    showToast('建立筆記本失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -132,7 +136,7 @@ async function retryUpload(code, lectureNo) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('重試上傳失敗：' + e.message, 'error');
+    showToast('重試上傳失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -150,7 +154,7 @@ async function refinePrompts(code) {
     showToast(`已潤飾 ${data.updated_jobs_count} 項 Prompt`, 'success');
     viewCourseDetail(code);
   } catch (e) {
-    showToast('Prompt 潤飾失敗：' + e.message, 'error');
+    showToast('Prompt 潤飾失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -172,7 +176,7 @@ async function syncFromNotebookLM(code) {
       await loadStudyCourseData(code, true);
     }
   } catch (e) {
-    showToast('同步失敗：' + e.message, 'error');
+    showToast('同步失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -188,7 +192,7 @@ async function resumeQuota() {
     showToast(`已喚醒 ${data.data} 個等待額度的工作，佇列繼續執行。`, 'success');
     await fetchStatus();
   } catch (e) {
-    showToast('喚醒失敗：' + e.message, 'error');
+    showToast('喚醒失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 
@@ -237,7 +241,7 @@ const ARTIFACT_TYPE_CHOICES = {
  * Render an inline picker to add any unqueued artifact type for one lecture or the whole course.
  * @param {string} code Course code
  * @param {string|number} key Group key ('course' or lecture number)
- * @param {Array<object>} list Active (non-skipped) jobs currently in this group
+ * @param {Array<Record<string, any>>} list Active (non-skipped) jobs currently in this group
  * @returns {string} HTML snippet or empty string when all types are present
  */
 function addArtifactBarHtml(code, key, list) {
@@ -261,7 +265,7 @@ function addArtifactBarHtml(code, key, list) {
  */
 async function addSingleArtifact(code, lectureNo) {
   const key = lectureNo === null ? 'course' : lectureNo;
-  const select = document.getElementById(`addArt_${code}_${key}`);
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById(`addArt_${code}_${key}`));
   if (!select || !select.value) return;
   const artifactType = select.value;
   const label = (select.options[select.selectedIndex] || {}).textContent || artifactType;
@@ -278,7 +282,7 @@ async function addSingleArtifact(code, lectureNo) {
     await fetchCourses();
     await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('新增產出失敗：' + e.message, 'error');
+    showToast('新增產出失敗：' + (/** @type {Error} */ (e)).message, 'error');
   }
 }
 

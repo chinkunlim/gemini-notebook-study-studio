@@ -1,11 +1,18 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — the turntable player: plays the lecture's real audio overview, mirrors it in the
    Dock mini player, draws the four visuals (vinyl, sine, ring, LED) on every record size, and runs the
    animation loop only while audio plays. Loaded after studio-shell.js (uses $, setChoice, updateMini, go). */
 
 /* ---------- Player: the turntable plays the lecture's real audio overview ---------- */
 const audio = $('#portalAudio');
+/** @type {{playing: boolean, t: number, dur: number, speed: number, last: number, src: string, track: {src: string, title: string, sub: string, key: string, lecture: number|null, download: string}|null}} */
 const player = { playing: false, t: 0, dur: 0, speed: 1, last: 0, src: '', track: null };
 const ARC = 381.4; // 270° of r=81
+/**
+ * Format seconds as mm:ss.
+ * @param {number} s Seconds
+ * @returns {string} Formatted time
+ */
 const fmt = s => (Number.isFinite(s) ? `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '00:00');
 
 /** Render the time-dependent parts of the player (arc, bead, clocks) here and in the mini player. */
@@ -47,7 +54,7 @@ function applyPlaying(on) {
  */
 function setPlaying(on) {
   if (!player.src) { if (on) showToast('這一講的語音摘要還沒生成，可到「批次排程」確認。', 'warning'); return; }
-  if (on) audio.play().catch(e => showToast('無法播放：' + e.message, 'error'));
+  if (on) audio.play().catch((/** @type {Error} */ e) => showToast('無法播放：' + e.message, 'error'));
   else audio.pause();
 }
 /**
@@ -95,9 +102,9 @@ function loadLectureAudio(force = false) {
   if (!course) { setTrack(null); return; }
   const no = activeStudyLectureNo, isCourse = no === null;
   const job = (course.jobs || [])
-    .filter(j => j.artifact_type === (isCourse ? 'course_audio' : 'audio') && j.output_file && ['done', 'needs_review'].includes(j.status)
+    .filter((/** @type {Record<string, any>} */ j) => j.artifact_type === (isCourse ? 'course_audio' : 'audio') && j.output_file && ['done', 'needs_review'].includes(j.status)
       && (isCourse ? j.lecture_no === null : j.lecture_no === no))
-    .sort((a, b) => (b.version || 1) - (a.version || 1))[0];
+    .sort((/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => (b.version || 1) - (a.version || 1))[0];
   if (!job) { setTrack(null); $('#trackSub').textContent = `${course.code}　·　${lectureName(no)}`; return; }
   const path = job.rel_path || job.output_file.split('/').pop();
   const src = `/api/artifacts/${course.code}/download/${encodeURIComponent(path)}`;
@@ -114,7 +121,7 @@ function loadLectureAudio(force = false) {
  */
 function stepLecture(step) {
   if (!currentStudyCourse) return;
-  const nos = (currentStudyCourse.lectures || []).map(l => l.no);
+  const nos = (currentStudyCourse.lectures || []).map((/** @type {Record<string, any>} */ l) => l.no);
   const now = player.track ? player.track.lecture : activeStudyLectureNo;
   const i = nos.indexOf(now), target = nos[i + step];
   if (target === undefined) { notify(step < 0 ? '已經是第一講' : '已經是最後一講'); return; }
@@ -141,7 +148,7 @@ $('#playBtn').addEventListener('click', () => setPlaying(!player.playing));
  * @param {boolean} open True to open
  */
 function setDiscPop(open) { $('#discPop').classList.toggle('open', open); $('#dockDisc').setAttribute('aria-expanded', open); updateMini(); }
-$('#dockDisc').addEventListener('click', e => { e.stopPropagation(); setDiscPop(!$('#discPop').classList.contains('open')); });
+$('#dockDisc').addEventListener('click', (/** @type {MouseEvent} */ e) => { e.stopPropagation(); setDiscPop(!$('#discPop').classList.contains('open')); });
 $('#dpPlay').addEventListener('click', () => setPlaying(!player.playing));
 [['#dpBack', '#back15'], ['#dpPrev', '#prevSec'], ['#dpNext', '#nextSec'], ['#dpFwd', '#fwd15']].forEach(([a, b]) => $(a).addEventListener('click', () => $(b).click()));
 $('#dpSpeed').addEventListener('click', () => {
@@ -150,18 +157,23 @@ $('#dpSpeed').addEventListener('click', () => {
 });
 (() => {
   // drag or click the progress bar; arrow keys step 15 seconds
-  const sc = $('#dpScrub'), at = x => { const r = $('.dp-track', sc).getBoundingClientRect(); seek(Math.max(0, Math.min(1, (x - r.left) / r.width)) * player.dur); };
-  sc.addEventListener('pointerdown', e => { try { sc.setPointerCapture(e.pointerId); } catch (err) {} sc.classList.add('dragging'); at(e.clientX); });
-  sc.addEventListener('pointermove', e => { if (sc.classList.contains('dragging')) at(e.clientX); });
+  const sc = $('#dpScrub');
+  /**
+   * Seek audio to the time corresponding to horizontal pointer coordinate x.
+   * @param {number} x Client X coordinate
+   */
+  const at = x => { const r = $('.dp-track', sc).getBoundingClientRect(); seek(Math.max(0, Math.min(1, (x - r.left) / r.width)) * player.dur); };
+  sc.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => { try { sc.setPointerCapture(e.pointerId); } catch (err) {} sc.classList.add('dragging'); at(e.clientX); });
+  sc.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => { if (sc.classList.contains('dragging')) at(e.clientX); });
   sc.addEventListener('pointerup', () => sc.classList.remove('dragging'));
-  sc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); seek(player.t + (e.key === 'ArrowLeft' ? -15 : 15)); } });
+  sc.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); seek(player.t + (e.key === 'ArrowLeft' ? -15 : 15)); } });
 })();
 $('#dpGo').addEventListener('click', () => {
   if (player.playing && currentView !== 'studio') { backToPlayer(); return; }
   setDiscPop(false); showView('studio'); setChoice('studioPane', 'study', false);
   const ps = $('#paneStudy'); if (ps.classList.contains('side-collapsed')) $(':scope > .col-resizer .col-toggle', ps).click();
 });
-document.addEventListener('click', e => { if (!e.target.closest('.dock-disc-wrap') && $('#discPop').classList.contains('open')) setDiscPop(false); });
+document.addEventListener('click', e => { if (!(/** @type {Element | null} */ (e.target))?.closest('.dock-disc-wrap') && $('#discPop').classList.contains('open')) setDiscPop(false); });
 $('#back15').addEventListener('click', () => seek(player.t - 15));
 $('#fwd15').addEventListener('click', () => seek(player.t + 15));
 $('#prevSec').addEventListener('click', () => stepLecture(-1));
@@ -175,9 +187,9 @@ const speedMenu = $('#speedMenu');
  * @param {boolean} open True to open
  */
 function setSpeedMenu(open) { speedMenu.classList.toggle('open', open); $('#speedBtn').setAttribute('aria-expanded', open); }
-$('#speedBtn').addEventListener('click', e => { e.stopPropagation(); setSpeedMenu(!speedMenu.classList.contains('open')); });
-speedMenu.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setChoice('speed', b.dataset.v); setSpeedMenu(false); } });
-document.addEventListener('click', e => { if (!e.target.closest('.speed-wrap')) setSpeedMenu(false); });
+$('#speedBtn').addEventListener('click', (/** @type {MouseEvent} */ e) => { e.stopPropagation(); setSpeedMenu(!speedMenu.classList.contains('open')); });
+speedMenu.addEventListener('click', (/** @type {MouseEvent} */ e) => { const b = (/** @type {Element | null} */ (e.target))?.closest('button'); if (b) { setChoice('speed', b.dataset.v || '1'); setSpeedMenu(false); } });
+document.addEventListener('click', e => { if (!(/** @type {Element | null} */ (e.target))?.closest('.speed-wrap')) setSpeedMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setSpeedMenu(false); });
 
 /* Visual switching: segmented pill, click-to-flip, ambient horizon */
@@ -262,7 +274,7 @@ function drawViz(now) {
 }
 /**
  * Paint the glowing multi-wave sine skin on the disc canvas.
- * @param {object} ctx Shared canvas geometry and timing state
+ * @param {{g: CanvasRenderingContext2D, w: number, h: number, cx: number, cy: number, R: number, dpr: number, t: number, amp: number}} ctx Shared canvas geometry and timing state
  */
 function paintSineSkin(ctx) {
   const { g, w, h, cx, cy, R, dpr, t, amp } = ctx;
@@ -283,7 +295,7 @@ function paintSineSkin(ctx) {
 }
 /**
  * Paint the radiating record-label ring skin on the disc canvas.
- * @param {object} ctx Shared canvas geometry and timing state
+ * @param {{g: CanvasRenderingContext2D, w: number, h: number, cx: number, cy: number, R: number, dpr: number, t: number, amp: number}} ctx Shared canvas geometry and timing state
  */
 function paintRingSkin(ctx) {
   const { g, cx, cy, R, dpr, t } = ctx, r0 = R * 0.42, n = 72;
@@ -304,7 +316,7 @@ function paintRingSkin(ctx) {
 }
 /**
  * Paint the circular LED dot-matrix equalizer skin on the disc canvas.
- * @param {object} ctx Shared canvas geometry and timing state
+ * @param {{g: CanvasRenderingContext2D, w: number, h: number, cx: number, cy: number, R: number, dpr: number, t: number, amp: number}} ctx Shared canvas geometry and timing state
  */
 function paintLedSkin(ctx) {
   const { g, cx, cy, R, dpr, t } = ctx;
@@ -329,7 +341,7 @@ function paintLedSkin(ctx) {
  * @param {number} amp Amplitude (1 playing, 0.28 paused)
  */
 function paintSkin(c, t, amp) {
-  const g = c.getContext('2d'), w = c.width, h = c.height;
+  const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), w = c.width, h = c.height;
   g.clearRect(0, 0, w, h);
   const ctx = { g, w, h, cx: w / 2, cy: h / 2, R: w / 2, dpr: w / 144, t, amp };
   if (skin === 'sine') paintSineSkin(ctx);

@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — v05 shell, part 1 (SPEC-009, ADR-008): workbench item data, segmented
    controls and the Dock indicator, the floating expand button, choices, motion helpers, page navigation
    with the flying record, and progress rings. Preferences live in studio-prefs.js (loaded just before).
@@ -22,15 +23,15 @@ function prefSave(key, value) { save(key, value); }
 /**
  * First element matching a selector.
  * @param {string} s CSS selector
- * @param {ParentNode} r Where to search (the document by default)
- * @returns {Element|null} Element
+ * @param {ParentNode} [r] Where to search (the document by default)
+ * @returns {any} Element
  */
 const $ = (s, r = document) => r.querySelector(s);
 /**
  * Every element matching a selector, as an array.
  * @param {string} s CSS selector
- * @param {ParentNode} r Where to search (the document by default)
- * @returns {Array<Element>} Elements
+ * @param {ParentNode} [r] Where to search (the document by default)
+ * @returns {Array<any>} Elements
  */
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -77,16 +78,16 @@ function toolMeta(id) {
   if (id === 'notes') return lec === null ? '請先選一講' : '講義 PDF 與重點';
   if (id === 'tutor') return '用問題引導你想通';
   if (id === 'qa_notes') return '提問與階層標籤筆記庫';
-  const wanted = TOOL_TYPES[id].map(t => (lec === null ? `course_${t}` : t));
-  const jobs = (currentStudyCourse.jobs || []).filter(j => wanted.includes(j.artifact_type) && (lec === null ? j.lecture_no === null : j.lecture_no === lec));
-  const done = jobs.filter(j => ['done', 'needs_review'].includes(j.status));
+  const wanted = (/** @type {Record<string, Array<string>>} */ (TOOL_TYPES))[id].map(t => (lec === null ? `course_${t}` : t));
+  const jobs = (currentStudyCourse.jobs || []).filter((/** @type {Record<string, any>} */ j) => wanted.includes(j.artifact_type) && (lec === null ? j.lecture_no === null : j.lecture_no === lec));
+  const done = jobs.filter((/** @type {Record<string, any>} */ j) => ['done', 'needs_review'].includes(j.status));
   if (done.length) {
-    if (id === 'quiz') return `${new Set(done.map(j => j.artifact_type)).size} 份可作答`;
-    const v = Math.max(...done.map(j => j.version || 1));
+    if (id === 'quiz') return `${new Set(done.map((/** @type {Record<string, any>} */ j) => j.artifact_type)).size} 份可作答`;
+    const v = Math.max(...done.map((/** @type {Record<string, any>} */ j) => j.version || 1));
     return `已生成${v > 1 ? `　·　第 ${v} 版` : ''}`;
   }
-  if (jobs.some(j => j.status === 'running')) return '生成中';
-  if (jobs.some(j => ['pending', 'quota_wait'].includes(j.status))) return '排隊中';
+  if (jobs.some((/** @type {Record<string, any>} */ j) => j.status === 'running')) return '生成中';
+  if (jobs.some((/** @type {Record<string, any>} */ j) => ['pending', 'quota_wait'].includes(j.status))) return '排隊中';
   return '尚未生成';
 }
 /* ---------- Sliding thumbs (segmented controls + Dock pill) ---------- */
@@ -115,7 +116,9 @@ const IND = { f: 16, band: 56, N: 10, M: 24 };
  * @returns {Array<Array<number>>} Points
  */
 function arcPts(center, r, arc) {
-  const [cu, cv] = center, [a0, a1, n] = arc, out = [];
+  const [cu, cv] = center, [a0, a1, n] = arc;
+  /** @type {Array<Array<number>>} */
+  const out = [];
   for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([cu + r * Math.cos(a), cv + r * Math.sin(a)]); }
   return out;
 }
@@ -141,8 +144,8 @@ function placeDockPill() {
   // the tab's rounded end is centred on the icon, so the circle and the notch always line up
   const pts = bandShape(horizontal ? iconCy + r : W - iconCx + r);
   pts.push([pts[pts.length - 1][0], 4], [pts[0][0], 4]);
-  const map = horizontal ? ([u, v]) => [u, -v] : ([u, v]) => [W + v, u];
-  const dStr = 'M' + pts.map(p => map(p).map(n => n.toFixed(1)).join(' ')).join(' L') + ' Z';
+  const mapFn = horizontal ? (/** @type {Array<number>} */ p) => [p[0], -p[1]] : (/** @type {Array<number>} */ p) => [W + p[1], p[0]];
+  const dStr = 'M' + pts.map(p => mapFn(p).map(n => n.toFixed(1)).join(' ')).join(' L') + ' Z';
   const path = $('.ind-path', ind);
   path.style.d = `path("${dStr}")`; path.setAttribute('d', dStr);
   $('.ind-dot', ind).style.transform = horizontal ? `translate(-24px, ${iconCy - 24}px)` : `translate(${iconCx - 24}px, -24px)`;
@@ -161,7 +164,11 @@ function setDockX(on, persist = true) {
   if (persist) save('dockX', on);
   const ind = $('#dockPill'), dock = $('.dock'), t0 = performance.now();
   ind.classList.add('live'); dock.classList.add('live');
-  const loop = now => {
+  /**
+   * Step Dock pill animation until the 700ms transition finishes.
+   * @param {number} now Timestamp in ms
+   */
+  const loop = (/** @type {number} */ now) => {
     placeDockPill();
     if (now - t0 < 700) requestAnimationFrame(loop);
     else { ind.classList.remove('live'); dock.classList.remove('live'); refreshThumbs(); sizeCanvases(); }
@@ -171,6 +178,7 @@ function setDockX(on, persist = true) {
 $('#btnDockX').addEventListener('click', () => setDockX(!$('#app').classList.contains('dock-x')));
 document.addEventListener('fullscreenchange', () => requestAnimationFrame(refreshThumbs));
 /* Floating expand button */
+/** @type {HTMLElement | null} */
 let fabTarget = null;
 /** Show the floating button when the visible page has a collapsed right column (wide screens only). */
 function updateFab() {
@@ -197,9 +205,12 @@ function placeFab() {
   fab.style.left = p.x + 'px'; fab.style.top = p.y + 'px';
 }
 (() => {
-  const fab = $('#sideFab'); let start = null, moved = false;
-  fab.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; fab.setPointerCapture(e.pointerId); });
-  fab.addEventListener('pointermove', e => {
+  const fab = $('#sideFab');
+  /** @type {{x: number, y: number, l: number, t: number} | null} */
+  let start = null;
+  let moved = false;
+  fab.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => { start = { x: e.clientX, y: e.clientY, l: fab.offsetLeft, t: fab.offsetTop }; moved = false; fab.setPointerCapture(e.pointerId); });
+  fab.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => {
     if (!start) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
@@ -240,43 +251,47 @@ function refreshThumbs() {
 }
 $$('.seg').forEach(seg => {
   const t = document.createElement('span'); t.className = 'seg-thumb'; seg.prepend(t);
-  seg.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    setChoice(seg.dataset.seg, b.dataset.value);
+  seg.addEventListener('click', (/** @type {MouseEvent} */ e) => {
+    const b = (/** @type {Element | null} */ (e.target))?.closest('button'); if (!b) return;
+    setChoice(seg.dataset.seg, b.dataset.value || '');
   });
 });
 new ResizeObserver(() => refreshThumbs()).observe(document.body);
 
 
 /* ---------- One place that applies every choice (keeps segs, cards and state in sync) ---------- */
+/** @type {Record<string, Function>} */
 const handlers = {
-  pace: v => { $('#view-overview').dataset.pace = v; },
-  mode: v => { modePref = v; root.dataset.mode = v === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : v; vizColors(); },
-  palette: v => { root.dataset.palette = PALETTES.some(p => p.id === v) || customPalettes.some(p => p.id === v) ? v : 'forest'; vizColors(); },
-  style: v => {
+  pace: (/** @type {string} */ v) => { $('#view-overview').dataset.pace = v; },
+  mode: (/** @type {string} */ v) => { modePref = v; root.dataset.mode = v === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : v; vizColors(); },
+  palette: (/** @type {string} */ v) => { root.dataset.palette = PALETTES.some((/** @type {Record<string, any>} */ p) => p.id === v) || customPalettes.some((/** @type {Record<string, any>} */ p) => p.id === v) ? v : 'forest'; vizColors(); },
+  style: (/** @type {string} */ v) => {
     root.dataset.style = v;
     if (v === 'practice' && load('arr', null) === null) setChoice('arr', 'pinned', false);
     if (typeof renderFontControls === 'function') renderFontControls();  // 預設 pairing follows the style
   },
-  arr: v => { $('#bench').dataset.arr = v; },
-  skin: v => setSkin(v),
-  speed: v => {
+  arr: (/** @type {string} */ v) => { $('#bench').dataset.arr = v; },
+  skin: (/** @type {string} */ v) => setSkin(v),
+  speed: (/** @type {string} */ v) => {
     player.speed = parseFloat(v); audio.playbackRate = player.speed;
     $('#speedBtn').textContent = v + '×'; $('#dpSpeed').textContent = v + '×';
     $$('#speedMenu button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   },
-  layout: v => applyLayout(v),
-  studioPane: v => switchStudySidePane(v),
-  reviewTab: v => { $('#reviewMistakes').hidden = v !== 'mistakes'; $('#reviewCards').hidden = v !== 'cards'; },
-  courseFilter: v => {
+  layout: (/** @type {string} */ v) => applyLayout(v),
+  studioPane: (/** @type {string} */ v) => switchStudySidePane(v),
+  reviewTab: (/** @type {string} */ v) => { $('#reviewMistakes').hidden = v !== 'mistakes'; $('#reviewCards').hidden = v !== 'cards'; },
+  courseFilter: (/** @type {string} */ v) => {
     if (window.StudioStore) window.StudioStore.patch({ courseFilter: v });
     if (typeof renderCourseDirectory === 'function') renderCourseDirectory();
   },
 };
 const persisted = ['pace', 'mode', 'palette', 'style', 'arr', 'skin', 'speed', 'layout', 'courseFilter'];
 /* The current design is the default; everything the user changes is remembered and can be restored in one click */
+/** @type {Record<string, string>} */
 const DEFAULTS = { palette: 'forest', mode: 'auto', style: 'flow', arr: 'matrix', pace: 'relax', speed: '1', skin: 'vinyl', layout: 'split', courseFilter: 'all' };
+/** @type {Record<string, number>} */
 const COL_DEFAULTS = { stage: 28, split: 50, queue: 36, courses: 46, review: 50, reviewCards: 50 };
+/** @type {Record<string, string>} */
 const COL_LABELS = { queue: '進行中', courses: '課程內容', review: '題目詳解', reviewCards: '複習盒' };
 /**
  * Apply a choice everywhere: segmented controls, option cards and state.
@@ -291,8 +306,8 @@ function setChoice(name, value, persist = true) {
   (handlers[name] || (() => {}))(value);
   requestAnimationFrame(refreshThumbs);
 }
-$$('.opt-cards[data-opt]').forEach(g => g.addEventListener('click', e => {
-  const c = e.target.closest('.opt-card'); if (c) setChoice(g.dataset.opt, c.dataset.value);
+$$('.opt-cards[data-opt]').forEach(g => g.addEventListener('click', (/** @type {MouseEvent} */ e) => {
+  const c = (/** @type {Element | null} */ (e.target))?.closest('.opt-card'); if (c) setChoice(g.dataset.opt, (/** @type {HTMLElement} */ (c)).dataset.value || '');
 }));
 
 /* ---------- Motion helpers ---------- */
@@ -349,6 +364,7 @@ function switchStudyTab(tab) {
     requestAnimationFrame(() => $('#playerCard').scrollIntoView({ behavior: lowMotion() ? 'auto' : 'smooth', block: 'center' }));
     return;
   }
+  /** @type {Record<string, string>} */
   const map = { reader: 'notes', quiz: 'quiz', flashcards: 'flash', reports: 'report', tutor: 'tutor', qa_notes: 'qa_notes' };
   selectTool(map[tab] || 'notes');
 }

@@ -1,7 +1,9 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — Floating exploratory Q&A drawer (⌘J), multi-turn conversation,
    one-click summary synthesis, citation jumping, and quiz explanation collector.
    Moved out to keep files small (SPEC-030 R8): studio-qa-notes.js (saving answers and summaries as notes). */
 
+/** @type {{conversationId: string|null, messages: Array<Record<string, any>>, busy: boolean, loadedCode: string|null}} */
 const qaState = {
   conversationId: null,
   messages: [],
@@ -69,11 +71,11 @@ function toggleQaDrawer(forceOpen = null) {
  * @returns {void}
  */
 function syncQaScopeOptions() {
-  const select = document.getElementById('qaScopeSelect');
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById('qaScopeSelect'));
   if (!select) return;
   const lectures = (typeof currentStudyCourse !== 'undefined' && currentStudyCourse && currentStudyCourse.lectures) || [];
   const opts = ['<option value="all">全部講義</option>'];
-  lectures.forEach(lec => {
+  lectures.forEach((/** @type {Record<string, any>} */ lec) => {
     const no = lec.no ?? lec.lecture_no;
     const title = lec.topic ?? lec.title ?? '';
     if (no === undefined || no === null) return;
@@ -88,52 +90,61 @@ function syncQaScopeOptions() {
 }
 
 /**
+ * Create the `.qa-pick` wrapper, button, and listbox popover around a native select.
+ * @param {HTMLSelectElement} select Native select element
+ * @returns {Element} Created wrapper element
+ */
+function _createQaPickerWrap(select) {
+  const wrap = document.createElement('div');
+  wrap.className = 'qa-pick';
+  select.parentNode?.insertBefore(wrap, select);
+  wrap.appendChild(select);
+  select.classList.add('sr-only');
+  select.tabIndex = -1;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'qa-pick-btn';
+  btn.innerHTML = '<span></span><i class="icon-chevron-down"></i>';
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const wasOpen = wrap.classList.contains('open');
+    document.querySelectorAll('#qaDrawer .qa-pick.open').forEach(p => p.classList.remove('open'));
+    if (!wasOpen) wrap.classList.add('open');
+  });
+  const pop = document.createElement('div');
+  pop.className = 'qa-pop';
+  pop.setAttribute('role', 'listbox');
+  wrap.append(btn, pop);
+  return wrap;
+}
+
+/**
  * Sync or build the custom pill dropdown (.qa-pick) for a QA drawer <select>.
  * @param {HTMLSelectElement|null} select Native select element to mirror
  * @returns {void}
  */
 function syncQaPicker(select) {
   if (!select) return;
-  let wrap = select.closest('.qa-pick');
-  if (!wrap) {
-    wrap = document.createElement('div');
-    wrap.className = 'qa-pick';
-    select.parentNode.insertBefore(wrap, select);
-    wrap.appendChild(select);
-    select.classList.add('sr-only');
-    select.tabIndex = -1;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'qa-pick-btn';
-    btn.innerHTML = '<span></span><i class="icon-chevron-down"></i>';
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      const wasOpen = wrap.classList.contains('open');
-      document.querySelectorAll('#qaDrawer .qa-pick.open').forEach(p => p.classList.remove('open'));
-      if (!wasOpen) wrap.classList.add('open');
-    });
-    const pop = document.createElement('div');
-    pop.className = 'qa-pop';
-    pop.setAttribute('role', 'listbox');
-    wrap.append(btn, pop);
-  }
+  const wrap = select.closest('.qa-pick') || _createQaPickerWrap(select);
   const activeOpt = select.options[select.selectedIndex] || select.options[0];
-  wrap.querySelector('.qa-pick-btn span').textContent = activeOpt ? activeOpt.textContent : '';
+  const txtSpan = wrap.querySelector('.qa-pick-btn span');
+  if (txtSpan) txtSpan.textContent = activeOpt ? activeOpt.textContent : '';
   const pop = wrap.querySelector('.qa-pop');
+  if (!pop) return;
   pop.innerHTML = Array.from(select.options).map(o => {
     const on = o.value === select.value ? ' on' : '';
     return `<button type="button" class="qa-pop-item${on}" role="option" aria-selected="${o.value === select.value}" data-val="${escHtml(o.value)}"><span>${escHtml(o.textContent)}</span>${on ? '<i class="icon-circle-check" data-style="font-size:14px;flex:none"></i>' : ''}</button>`;
   }).join('');
   pop.querySelectorAll('.qa-pop-item').forEach(item => item.addEventListener('click', e => {
     e.stopPropagation();
-    select.value = item.dataset.val;
+    select.value = (/** @type {HTMLElement} */ (item)).dataset.val || '';
     wrap.classList.remove('open');
     syncQaPicker(select);
     select.dispatchEvent(new Event('change', { bubbles: true }));
   }));
 }
 
-document.querySelectorAll('#qaDrawer select.qa-select').forEach(syncQaPicker);
+document.querySelectorAll('#qaDrawer select.qa-select').forEach(el => syncQaPicker(/** @type {HTMLSelectElement} */ (el)));
 document.addEventListener('click', e => {
   if (!(e.target instanceof Element && e.target.closest('.qa-pick'))) {
     document.querySelectorAll('#qaDrawer .qa-pick.open').forEach(p => p.classList.remove('open'));
@@ -145,7 +156,7 @@ document.addEventListener('click', e => {
  * @returns {number|null} Selected lecture number or null
  */
 function selectedQaLectureNo() {
-  const val = document.getElementById('qaScopeSelect')?.value;
+  const val = (/** @type {HTMLSelectElement | null} */ (document.getElementById('qaScopeSelect')))?.value;
   if (!val || val === 'all') return null;
   const num = Number(val);
   return Number.isFinite(num) ? num : null;
@@ -175,11 +186,11 @@ function toggleQaWebSearch(on) {
  * Initialize the Q&A web-search toggle from saved user preferences.
  */
 function initQaWebSearchToggle() {
-  const el = document.getElementById('qaWebSearchToggle');
+  const el = /** @type {HTMLInputElement | null} */ (document.getElementById('qaWebSearchToggle'));
   if (!el) return;
   const raw = localStorage.getItem('v05.qaWebSearch');
   if (raw !== null) { el.checked = raw === '1'; return; }
-  const prefs = typeof loadMultiPrefs === 'function' ? loadMultiPrefs() : { aiPrefs: [] };
+  const prefs = typeof loadMultiPrefs === 'function' ? loadMultiPrefs() : { aiPrefs: /** @type {Array<string>} */ ([]) };
   el.checked = (prefs.aiPrefs || []).includes('web_search');
 }
 
@@ -189,7 +200,7 @@ function initQaWebSearchToggle() {
  * @returns {string} Question with optional style instruction
  */
 function buildStyledQuestion(question) {
-  const prefs = typeof loadMultiPrefs === 'function' ? loadMultiPrefs() : { aiPrefs: [] };
+  const prefs = typeof loadMultiPrefs === 'function' ? loadMultiPrefs() : { aiPrefs: /** @type {Array<string>} */ ([]) };
   const hints = [];
   if (prefs.aiPrefs.includes('bullets')) hints.push('以條列重點整理');
   if (prefs.aiPrefs.includes('examples')) hints.push('附白話生活舉例');
@@ -200,10 +211,10 @@ function buildStyledQuestion(question) {
 /**
  * Post a single Q&A question to the backend and return parsed response JSON.
  * @param {string} question User question text
- * @returns {Promise<object>} Backend answer payload
+ * @returns {Promise<Record<string, any>>} Backend answer payload
  */
 async function postQaAsk(question) {
-  const useWeb = !!document.getElementById('qaWebSearchToggle')?.checked;
+  const useWeb = !!(/** @type {HTMLInputElement | null} */ (document.getElementById('qaWebSearchToggle')))?.checked;
   const res = await fetch(`/api/courses/${currentStudyCourse.code}/qa/ask`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -225,15 +236,15 @@ async function postQaAsk(question) {
  */
 async function sendQaQuestion() {
   if (qaState.busy || typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return;
-  const input = document.getElementById('qaQuestionInput');
-  const sendBtn = document.getElementById('qaSendBtn');
+  const input = /** @type {HTMLInputElement | null} */ (document.getElementById('qaQuestionInput'));
+  const sendBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('qaSendBtn'));
   const question = (input?.value || '').trim();
   if (!question) return;
   qaState.busy = true;
   if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '等待中…'; }
   qaState.messages.push({ role: 'user', text: question, references: [] });
   saveQaHistory();
-  input.value = '';
+  if (input) input.value = '';
   renderQaMessages();
   try {
     const data = await postQaAsk(question);
@@ -247,7 +258,7 @@ async function sendQaQuestion() {
     });
     if (typeof window.registerQaCitations === 'function') window.registerQaCitations(data.references || []);
   } catch (err) {
-    qaState.messages.push({ role: 'ai', text: `提問失敗：${err.message}`, references: [], error: true });
+    qaState.messages.push({ role: 'ai', text: `提問失敗：${(/** @type {Error} */ (err)).message}`, references: [], error: true });
   } finally {
     qaState.busy = false;
     if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '發問'; }
@@ -276,16 +287,16 @@ function renderQaMessages() {
 
 /**
  * Render a single Q&A message bubble with citation chips and save button.
- * @param {object} msg Message record
+ * @param {Record<string, any>} msg Message record
  * @param {number} idx Index in qaState.messages
  * @returns {string} HTML string
  */
 function renderOneQaMessage(msg, idx) {
   if (msg.role === 'user') return `<div class="qa-msg user">${escHtml(msg.text)}</div>`;
-  const cites = (msg.references || []).map((r, rIdx) => (
+  const cites = (msg.references || []).map((/** @type {Record<string, any>} */ r, /** @type {number} */ rIdx) => (
     `<button type="button" class="qa-cite" data-on-click="jumpToQaCitation(${idx}, ${rIdx})" title="${escHtml(r.cited_text || '')}">[${r.citation_number || rIdx + 1}] 引用片段</button>`
   )).join('');
-  const webRefs = (msg.web_references || []).map(w => (
+  const webRefs = (msg.web_references || []).map((/** @type {Record<string, any>} */ w) => (
     `<a class="qa-web-ref" href="${escHtml(w.url || '#')}" target="_blank" rel="noopener">${escHtml(w.title || w.url || '網路來源')}${w.snippet ? `<small>${escHtml(w.snippet)}</small>` : ''}</a>`
   )).join('');
   const saveBtn = msg.error ? '' : `<button type="button" class="btn btn-soft btn-sm" data-on-click="saveSingleQaMessage(${idx})">存為筆記</button>`;

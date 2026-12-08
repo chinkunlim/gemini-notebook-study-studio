@@ -66,6 +66,11 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-literature-ui.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-literature.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-mindmap-designer.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio-pencil.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio-pencil.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-player.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-qa-drawer.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-queue.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-settings.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-shell.js"
   ]
 }

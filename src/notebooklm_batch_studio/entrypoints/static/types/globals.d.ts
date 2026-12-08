@@ -19,6 +19,9 @@ interface Window {
   LitActions?: Record<string, any>;
   quizConfidence?: Record<number, any>;
   STUDY_CATEGORIES?: Record<string, string>;
+  registerQaCitations?: (refs: Array<any>) => void;
+  highlightQaCitationInPdf?: (text: string) => void;
+  jumpToPdfPage?: (page: number) => void;
   loadLiteratureView?: () => Promise<void>;
   initNoteGenPanel?: () => Promise<void>;
   loadInsightsCards?: () => Promise<void>;
@@ -143,3 +146,7 @@ declare function highlightQaCitationInPdf(citedText: string): Promise<void>;
 declare function confidenceSummary(wrong: Array<number>, total: number): any;
 declare function currentVisiblePdfPage(): number;
 declare function runPdfSelectionAction(act: string, ctx: Record<string, any>, pageNo: number, text: string): Promise<void>;
+declare function applyLayout(v: string): void;
+declare function switchStudySidePane(v: string): void;
+declare function markStep(step: string): void;
+declare function loadMultiPrefs(): { aiPrefs: Array<string>; [key: string]: any };
