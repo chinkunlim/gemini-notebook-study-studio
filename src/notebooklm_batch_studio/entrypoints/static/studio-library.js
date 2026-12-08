@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Study-library web actions (SPEC-016): register past / non-standard course folders, scratch filing,
  * unfiling, and course display-name changes. Uses helpers from studio-escape.js, studio-core.js,
@@ -11,7 +12,7 @@ const _LIB_ROLES = ['materials', 'handouts', 'notes', 'homework', 'assignments']
  * @param {string} url Endpoint URL
  * @param {string} method HTTP method
  * @param {object} [body] JSON payload
- * @returns {Promise<object>} Parsed JSON response
+ * @returns {Promise<Record<string, any>>} Parsed JSON response
  */
 async function _libJson(url, method, body) {
   const res = await fetch(url, {
@@ -35,7 +36,7 @@ async function _libRefresh() {
 
 /**
  * Buttons shown on an unregistered course card in 學習紀錄.
- * @param {object} course CourseRecordView payload with status 'unregistered'
+ * @param {Record<string, any>} course CourseRecordView payload with status 'unregistered'
  * @returns {string} HTML
  */
 function libraryRegisterButtonsHtml(course) {
@@ -48,15 +49,15 @@ function libraryRegisterButtonsHtml(course) {
 
 /**
  * Term-level actions: batch register unregistered courses and manually register other folders.
- * @param {object} term TermRecordView payload
+ * @param {Record<string, any>} term TermRecordView payload
  * @returns {string} HTML
  */
 function libraryTermActionsHtml(term) {
-  const pending = (term.courses || []).filter(c => c.status === 'unregistered').map(c => c.code);
+  const pending = (term.courses || []).filter((/** @type {any} */ c) => c.status === 'unregistered').map((/** @type {any} */ c) => c.code);
   const batch = pending.length
     ? `<button class="btn btn-soft btn-sm" data-on-click="registerLibraryCourses(${escHtml(JSON.stringify(pending))}, true)">登錄本學期所有未登錄課程（${pending.length}）</button>`
     : '';
-  const others = (term.others || []).map(name =>
+  const others = (term.others || []).map((/** @type {string} */ name) =>
     `<span class="row" data-style="gap:4px;align-items:center">${escHtml(name)}<button class="btn btn-ghost btn-sm" data-on-click="registerLibraryFolder(${jsAttr(term.term)}, ${jsAttr(name)})">手動登錄…</button></span>`
   ).join('');
   const othersHtml = others ? `<div class="small muted row" data-style="gap:10px;flex-wrap:wrap;margin-top:6px">其他資料夾／檔案：${others}</div>` : '';
@@ -74,11 +75,11 @@ async function registerLibraryCourses(codes, archive) {
   if (!(await askConfirm(msg, { okLabel: '登錄' }))) return;
   try {
     const data = await _libJson('/api/study/library/register', 'POST', { codes, archive });
-    const ok = (data.results || []).filter(r => !r.skipped).length;
+    const ok = (data.results || []).filter((/** @type {any} */ r) => !r.skipped).length;
     showToast(`已登錄 ${ok} / ${codes.length} 門課程`, 'success');
     await _libRefresh();
   } catch (e) {
-    showToast('登錄失敗：' + e.message, 'error');
+    showToast('登錄失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -96,13 +97,13 @@ async function registerLibraryFolder(term, folder) {
     showToast(`已登錄 ${data.code || folder}`, 'success');
     await _libRefresh();
   } catch (e) {
-    showToast('手動登錄失敗：' + e.message, 'error');
+    showToast('手動登錄失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
 /**
  * Small "撤銷歸檔" button for one file inside a registered course category.
- * @param {object} course CourseRecordView payload (needs study_dir)
+ * @param {Record<string, any>} course CourseRecordView payload (needs study_dir)
  * @param {string} rel File path relative to the course folder
  * @returns {string} HTML
  */
@@ -124,7 +125,7 @@ async function unfileLibraryItem(path) {
     showToast(`已移到：${data.dest}`, 'success', 6000);
     await _libRefresh();
   } catch (e) {
-    showToast('撤銷歸檔失敗：' + e.message, 'error');
+    showToast('撤銷歸檔失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -144,14 +145,14 @@ async function loadUnfiledCard() {
     const names = window.STUDY_CATEGORY_NAMES || {};
     const roleOpts = _LIB_ROLES.map(r => `<option value="${r}">${escHtml(names[r] || r)}</option>`).join('');
     host.innerHTML = `<details class="card" data-style="margin-bottom:16px"><summary class="card-head" data-style="cursor:pointer"><b>未歸檔檔案（scratch/）</b><span class="small muted">${items.length} 個・點開歸檔</span></summary>
-      ${items.map((it, i) => `<div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+      ${items.map((/** @type {any} */ it, /** @type {number} */ i) => `<div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
         <span class="small" data-style="min-width:0;flex:1;word-break:break-all">${escHtml(it.relative_path || it.name)}</span>
         <select id="unfCourse${i}" class="select" data-on-change="_refreshUnfiledSub(${i})" aria-label="課程">${courseOpts}</select>
         <select id="unfRole${i}" class="select" data-on-change="_refreshUnfiledSub(${i})" aria-label="分類">${roleOpts}</select>
         <select id="unfSub${i}" class="select" data-on-change="onSubfolderPick(this)" aria-label="子資料夾"></select>
         <button class="btn btn-soft btn-sm" data-on-click="fileLibraryItem(${jsAttr(it.path)}, ${i})">歸檔</button></div>`).join('')}
     </details>`;
-    await Promise.all(items.map((_, i) => _refreshUnfiledSub(i)));
+    await Promise.all(items.map((/** @type {any} */ _, /** @type {number} */ i) => _refreshUnfiledSub(i)));
   } catch (e) {
     host.innerHTML = '';
     console.warn('Could not load unfiled items:', e);
@@ -165,9 +166,9 @@ async function loadUnfiledCard() {
  * @returns {Promise<void>}
  */
 async function _refreshUnfiledSub(idx) {
-  const sel = document.getElementById(`unfSub${idx}`);
-  const code = document.getElementById(`unfCourse${idx}`)?.value || '';
-  const role = document.getElementById(`unfRole${idx}`)?.value || '';
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfSub${idx}`));
+  const code = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfCourse${idx}`))?.value || '';
+  const role = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfRole${idx}`))?.value || '';
   if (!sel) return;
   const category = (window.STUDY_CATEGORY_NAMES || {})[role] || '';
   await loadSubfolderOptions(sel, code, category, '');
@@ -185,9 +186,9 @@ async function _refreshUnfiledSub(idx) {
  * @returns {Promise<void>}
  */
 async function fileLibraryItem(path, idx) {
-  const courseCode = document.getElementById(`unfCourse${idx}`)?.value;
-  const role = document.getElementById(`unfRole${idx}`)?.value;
-  const sub = document.getElementById(`unfSub${idx}`)?.value || '';
+  const courseCode = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfCourse${idx}`))?.value;
+  const role = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfRole${idx}`))?.value;
+  const sub = /** @type {HTMLSelectElement | null} */ (document.getElementById(`unfSub${idx}`))?.value || '';
   const subfolder = sub === PICK_NEW ? '' : sub;
   if (!courseCode || !role) { showToast('請先選擇課程與分類', 'error'); return; }
   // 03 Notes keeps personal notes at its top level; filed items go into a subfolder (ISSUE-077).
@@ -198,7 +199,7 @@ async function fileLibraryItem(path, idx) {
     await _libRefresh();
     await loadUnfiledCard();
   } catch (e) {
-    showToast('歸檔失敗：' + e.message, 'error');
+    showToast('歸檔失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -220,7 +221,7 @@ async function openCourseDisplayNameFlow(code) {
     }
     if (typeof initStudyPortal === 'function') await initStudyPortal();
   } catch (e) {
-    showToast('修改課程名稱失敗：' + e.message, 'error');
+    showToast('修改課程名稱失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -243,13 +244,13 @@ async function loadBackupsCard() {
   try {
     const data = await _libJson('/api/system/backups', 'GET');
     const rows = data.backups || [];
-    const total = rows.reduce((sum, b) => sum + (b.size_bytes || 0), 0);
+    const total = rows.reduce((/** @type {number} */ sum, /** @type {any} */ b) => sum + (b.size_bytes || 0), 0);
     host.innerHTML = rows.length
       ? `<div class="small muted">共 ${rows.length} 份，${_libMb(total)}</div>` +
-        rows.map(b => `<div class="small num">${escHtml(b.name)}　${_libMb(b.size_bytes)}</div>`).join('')
+        rows.map((/** @type {any} */ b) => `<div class="small num">${escHtml(b.name)}　${_libMb(b.size_bytes)}</div>`).join('')
       : '<div class="small muted">目前沒有備份。</div>';
   } catch (e) {
-    host.innerHTML = `<div class="small muted">${escHtml(e.message || '載入失敗')}</div>`;
+    host.innerHTML = `<div class="small muted">${escHtml((e instanceof Error ? e.message : String(e)) || '載入失敗')}</div>`;
   }
 }
 
@@ -268,7 +269,7 @@ async function pruneOldBackups(keep) {
     showToast(`已移走 ${(done.moved || []).length} 份舊備份`, 'success');
     await loadBackupsCard();
   } catch (e) {
-    showToast('整理備份失敗：' + e.message, 'error');
+    showToast('整理備份失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -304,7 +305,7 @@ async function openCourseProfileFlow(code) {
     await _libRefresh();
     if (typeof viewCourseDetail === 'function') await viewCourseDetail(code, true);
   } catch (e) {
-    showToast('變更產出模式失敗：' + e.message, 'error');
+    showToast('變更產出模式失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
 
@@ -314,6 +315,6 @@ async function openCourseProfileFlow(code) {
  * @param {string} checkboxId Id of the card's 同時封存 checkbox
  */
 function registerLibraryCourseFromCard(code, checkboxId) {
-  const box = document.getElementById(checkboxId);
+  const box = /** @type {HTMLInputElement | null} */ (document.getElementById(checkboxId));
   registerLibraryCourses([code], box ? box.checked : true);
 }

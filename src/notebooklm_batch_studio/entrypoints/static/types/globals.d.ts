@@ -11,6 +11,8 @@ interface Window {
   recordUsage?: (name: string) => void;
   loadRemoteDevices?: () => Promise<void>;
   loadDataTransferCard?: () => Promise<void>;
+  loadBackupsCard?: () => Promise<void>;
+  STUDY_CATEGORY_NAMES?: Record<string, string>;
   StudioBus?: {
     on(event: string, fn: (payload?: any) => void): void;
     off(event: string, fn: (payload?: any) => void): void;
@@ -51,6 +53,24 @@ declare function setChoice(name: string, value: string, persist?: boolean): void
 declare function onLectureChanged(): void;
 // QA drawer toggle defined in studio-qa-drawer.js.
 declare function toggleQaDrawer(forceOpen?: boolean | null): void;
+// Pickers, learning record, and course detail helpers defined in studio-pickers.js, studio-record.js, studio-course-detail.js.
+declare function askText(
+  message: string,
+  options?: { value?: string; okLabel?: string; multiline?: boolean; placeholder?: string }
+): Promise<string | null>;
+declare function askPick(
+  message: string,
+  options: Array<{ value: string; label: string }>,
+  opts?: { okLabel?: string; allowNew?: boolean }
+): Promise<string | null>;
+declare function loadSubfolderOptions(
+  sel: HTMLSelectElement,
+  code: string,
+  category: string,
+  current: string
+): Promise<void>;
+declare function loadLearningRecordView(term?: string): Promise<void>;
+declare function viewCourseDetail(code: string, silent?: boolean): Promise<void>;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;
