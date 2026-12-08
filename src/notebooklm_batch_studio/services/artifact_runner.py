@@ -10,7 +10,7 @@ import json
 import logging
 import tempfile
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import InvalidInputError
@@ -119,6 +119,24 @@ class ArtifactRunner:
         # The real adapter also implements the learning-site protocol (SPEC-021)
         self.site_runner = LearningSiteRunner(cast(LearningSiteClientProtocol, notebooklm_client))
 
+    def _artifacts_client(self) -> Any:
+        """Return the composed artifacts helper when present, else the client.
+
+        Returns:
+            Object exposing `generate_*` methods.
+        """
+        sub = getattr(self.notebooklm_client, "artifacts", None)
+        return sub if hasattr(sub, "generate_audio") else self.notebooklm_client
+
+    def _downloads_client(self) -> Any:
+        """Return the composed downloads helper when present, else the client.
+
+        Returns:
+            Object exposing `download_*` methods.
+        """
+        sub = getattr(self.notebooklm_client, "downloads", None)
+        return sub if hasattr(sub, "download_audio") else self.notebooklm_client
+
     async def rename_after_generation(
         self, job: ArtifactJob, course: Course, nb_id: str, artifact_ids: list[str]
     ) -> None:
@@ -217,7 +235,8 @@ class ArtifactRunner:
         Returns:
             Saved audio path and the generated artifact id.
         """
-        art_id = await self.notebooklm_client.generate_audio(
+        artifacts = self._artifacts_client()
+        art_id = await artifacts.generate_audio(
             target.nb_id,
             target.source_ids,
             prompt=job.custom_prompt,
@@ -231,7 +250,8 @@ class ArtifactRunner:
             else f"{job.course_code}_L{job.lecture_no:02d}_audio.m4a"
         )
         audio_file = target.out_dir / versioned_name(name, job.version)
-        await self.notebooklm_client.download_audio(target.nb_id, str(audio_file), artifact_id=art_id)
+        downloads = self._downloads_client()
+        await downloads.download_audio(target.nb_id, str(audio_file), artifact_id=art_id)
         return str(audio_file), [art_id]
 
     async def _process_flashcards(self, job: ArtifactJob, course: Course, target: JobTarget) -> ProcessResult:
@@ -247,13 +267,15 @@ class ArtifactRunner:
         """
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_json = Path(tmp_dir) / "flashcards.json"
-            art_id = await self.notebooklm_client.generate_flashcards(
+            art_id = await self._artifacts_client().generate_flashcards(
                 target.nb_id,
                 target.source_ids,
                 prompt=job.custom_prompt,
                 options=course.generation_options,
             )
-            await self.notebooklm_client.download_flashcards(target.nb_id, str(tmp_json), artifact_id=art_id)
+            await self._downloads_client().download_flashcards(
+                target.nb_id, str(tmp_json), artifact_id=art_id
+            )
             raw_data = json.loads(tmp_json.read_text(encoding="utf-8"))
 
         cards = parse_notebooklm_flashcards(raw_data)
@@ -283,10 +305,10 @@ class ArtifactRunner:
         """
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_json = Path(tmp_dir) / "mindmap.json"
-            note_id = await self.notebooklm_client.generate_mind_map(
+            note_id = await self._artifacts_client().generate_mind_map(
                 target.nb_id, target.source_ids, prompt=job.custom_prompt, language=course.language
             )
-            await self.notebooklm_client.download_mind_map(target.nb_id, str(tmp_json), artifact_id=note_id)
+            await self._downloads_client().download_mind_map(target.nb_id, str(tmp_json), artifact_id=note_id)
             raw_data = json.loads(tmp_json.read_text(encoding="utf-8"))
 
         root = parse_notebooklm_mindmap(raw_data)
@@ -311,27 +333,30 @@ class ArtifactRunner:
         Returns:
             Generated artifact id.
         """
-        client, art_type = self.notebooklm_client, job.artifact_type
+        client = self._artifacts_client()
+        art_type = job.artifact_type
         lang, opts, prompt = course.language, course.generation_options, job.custom_prompt
         if art_type in (ArtifactType.STUDY_GUIDE, ArtifactType.COURSE_STUDY_GUIDE):
-            return await client.generate_report(
+            res = await client.generate_report(
                 target.nb_id, target.source_ids, prompt=prompt, language=lang, report_format="study_guide"
             )
-        if art_type in (ArtifactType.SLIDE_DECK, ArtifactType.COURSE_SLIDE_DECK):
-            return await client.generate_slide_deck(
+        elif art_type in (ArtifactType.SLIDE_DECK, ArtifactType.COURSE_SLIDE_DECK):
+            res = await client.generate_slide_deck(
                 target.nb_id, target.source_ids, prompt=prompt, language=lang, options=opts
             )
-        if art_type in (ArtifactType.INFOGRAPHIC, ArtifactType.COURSE_INFOGRAPHIC):
-            return await client.generate_infographic(
+        elif art_type in (ArtifactType.INFOGRAPHIC, ArtifactType.COURSE_INFOGRAPHIC):
+            res = await client.generate_infographic(
                 target.nb_id, target.source_ids, prompt=prompt, language=lang, options=opts
             )
-        if art_type in (ArtifactType.DATA_TABLE, ArtifactType.COURSE_DATA_TABLE):
-            return await client.generate_data_table(
+        elif art_type in (ArtifactType.DATA_TABLE, ArtifactType.COURSE_DATA_TABLE):
+            res = await client.generate_data_table(
                 target.nb_id, target.source_ids, prompt=prompt, language=lang
             )
-        return await client.generate_video(
-            target.nb_id, target.source_ids, prompt=prompt, language=lang, options=opts
-        )
+        else:
+            res = await client.generate_video(
+                target.nb_id, target.source_ids, prompt=prompt, language=lang, options=opts
+            )
+        return cast(str, res)
 
     async def _process_simple(self, job: ArtifactJob, course: Course, target: JobTarget) -> ProcessResult:
         """Generate a single-shot artifact and download exactly that artifact.
@@ -351,12 +376,13 @@ class ArtifactRunner:
         if kind == "slide_deck" and opts.slide_download == "pptx":
             name = name.removesuffix(".pdf") + ".pptx"
         out_file = target.out_dir / versioned_name(name, job.version)
+        downloads = self._downloads_client()
         if kind == "slide_deck":
-            await self.notebooklm_client.download_slide_deck(
+            await downloads.download_slide_deck(
                 target.nb_id, str(out_file), artifact_id=art_id, output_format=opts.slide_download
             )
         else:
-            downloader = getattr(self.notebooklm_client, f"download_{kind}")
+            downloader = getattr(downloads, f"download_{kind}")
             await downloader(target.nb_id, str(out_file), artifact_id=art_id)
         if kind == "infographic" and opts.device_exports and out_file.exists():
             try:
@@ -380,7 +406,7 @@ class ArtifactRunner:
         is_course = job.lecture_no is None
         base_prefix = f"{course.code}_Course_{fmt}" if is_course else f"{course.code}_L{job.lecture_no}_{fmt}"
         out_prefix = versioned_name(base_prefix, job.version)
-        art_id = await self.notebooklm_client.generate_report(
+        art_id = await self._artifacts_client().generate_report(
             notebook_id=target.nb_id,
             source_ids=target.source_ids,
             report_format=fmt,
@@ -388,7 +414,7 @@ class ArtifactRunner:
             language=course.language,
         )
         out_path = target.out_dir / f"{out_prefix}.md"
-        await self.notebooklm_client.download_report(target.nb_id, str(out_path), artifact_id=art_id)
+        await self._downloads_client().download_report(target.nb_id, str(out_path), artifact_id=art_id)
 
         html_path = target.out_dir / f"{out_prefix}_interactive.html"
         content_md = out_path.read_text(encoding="utf-8") if out_path.exists() else ""

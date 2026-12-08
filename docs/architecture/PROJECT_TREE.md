@@ -429,6 +429,7 @@ notebooklm-batch-studio/
 │       │   │   ├── client.py
 │       │   │   ├── client_artifacts.py
 │       │   │   ├── client_remote_admin.py
+│       │   │   ├── client_sources.py
 │       │   │   ├── downloads.py
 │       │   │   ├── errors.py
 │       │   │   ├── generation.py

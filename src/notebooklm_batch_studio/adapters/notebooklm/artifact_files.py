@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from notebooklm.types import MindMapKind
 
@@ -19,18 +20,16 @@ from notebooklm_batch_studio.adapters.notebooklm.errors import (
 logger = logging.getLogger(__name__)
 
 
-class ArtifactFilesMixin:
-    """Download, rename, list and delete Studio artifacts (mixed into ArtifactOperationsMixin)."""
+class ArtifactFiles:
+    """Download, rename, list and delete Studio artifacts (composed by NotebookLMAdapter)."""
 
-    if TYPE_CHECKING:
+    def __init__(self, client_factory: Callable[[], Any]) -> None:
+        """Initialize with a callable that opens a notebooklm-py client context.
 
-        def _client(self) -> Any:
-            """Open a notebooklm-py client context; implemented by concrete adapter.
-
-            Returns:
-                Async context manager yielding a client.
-            """
-            ...
+        Args:
+            client_factory: Zero-arg callable returning an async context manager.
+        """
+        self._client_factory = client_factory
 
     @_translate_errors
     async def download_artifact(self, kind: str, notebook_id: str, output_path: str, **extra: Any) -> None:
@@ -46,7 +45,7 @@ class ArtifactFilesMixin:
         artifact_id = str(extra.pop("artifact_id", ""))
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        async with self._client() as client:
+        async with self._client_factory() as client:
             logger.info("Downloading %s %s from notebook %s to %s", kind, artifact_id, notebook_id, out)
             downloader = getattr(client.artifacts, f"download_{kind}")
             await downloader(notebook_id, str(out), artifact_id=artifact_id, **extra)
@@ -60,7 +59,7 @@ class ArtifactFilesMixin:
             artifact_id: The artifact identifier to rename.
             title: The new title string (e.g. '[03] Quiz 1-基礎').
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             logger.info("Renaming artifact %s to '%s' in notebook %s", artifact_id, title, notebook_id)
             try:
                 await client.artifacts.rename(notebook_id, artifact_id, title)
@@ -76,7 +75,7 @@ class ArtifactFilesMixin:
             note_id: The mind map note identifier.
             title: The new title string.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             logger.info("Renaming mind map %s to '%s' in notebook %s", note_id, title, notebook_id)
             await client.mind_maps.rename(
                 notebook_id, note_id, title, kind=MindMapKind.NOTE_BACKED, return_object=False
@@ -92,7 +91,7 @@ class ArtifactFilesMixin:
         Returns:
             List of dictionary summaries of artifacts.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             artifacts = await client.artifacts.list(notebook_id)
         return [serialize_artifact(artifact) for artifact in artifacts]
 
@@ -104,7 +103,7 @@ class ArtifactFilesMixin:
             notebook_id: Notebook identifier.
             artifact_id: Remote artifact identifier.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             logger.info("Deleting remote artifact %s in notebook %s", artifact_id, notebook_id)
             await client.artifacts.delete(notebook_id, artifact_id)
 
@@ -126,6 +125,6 @@ class ArtifactFilesMixin:
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
         method_name = downloader_name_for_kind(kind)
-        async with self._client() as client:
+        async with self._client_factory() as client:
             await getattr(client.artifacts, method_name)(notebook_id, str(out), artifact_id=artifact_id)
         return str(out)

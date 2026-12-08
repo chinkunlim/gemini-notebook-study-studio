@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 from notebooklm_batch_studio.adapters.db.base import Base
 from notebooklm_batch_studio.adapters.db.repository import CourseRepository
 from notebooklm_batch_studio.adapters.db.session import create_db_engine, make_session_factory
-from notebooklm_batch_studio.adapters.notebooklm.learning_sites import LearningSiteMixin
+from notebooklm_batch_studio.adapters.notebooklm.learning_sites import LearningSiteHelper
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import AuthExpiredError, QuotaExceededError
 from notebooklm_batch_studio.domain.learning_site import SiteRow, parse_site_row
@@ -155,8 +155,8 @@ def _site(url: str = "https://contribution.usercontent.google.com/download?c=1")
     return SiteRow(id="s1", title="t", status=3, created=1.0, filename="x.html", download_url=url)
 
 
-class _FakeAdapter(LearningSiteMixin):
-    """LearningSiteMixin with its HTTP layer replaced by an httpx.MockTransport."""
+class _FakeAdapter(LearningSiteHelper):
+    """LearningSiteHelper with its HTTP layer replaced by an httpx.MockTransport."""
 
     def __init__(self, handler: object) -> None:
         """Store the mock handler.
@@ -164,6 +164,7 @@ class _FakeAdapter(LearningSiteMixin):
         Args:
             handler: Function taking an httpx.Request and returning an httpx.Response.
         """
+        super().__init__(lambda: None, Path("/tmp/unused.json"))
         self.handler = handler
 
     def _site_http_client(self) -> httpx.AsyncClient:

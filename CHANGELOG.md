@@ -27,6 +27,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - refactor: type-check 5 reverse-import, schedule, habit, extras, and fonts JS files (by `@antigravity`)
 - refactor: type-check 5 sources, pickers, quiz-result, lit-actions, and nav JS files (by `@antigravity`)
 - refactor: replace 4 config/db/gemini mixins with composition (by `@antigravity`)
+- refactor(notebooklm): replace 5 adapter mixins with composition (SPEC-037 S5) (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from notebooklm import ChatGoal, ChatResponseLength
@@ -10,10 +11,16 @@ from notebooklm_batch_studio.adapters.notebooklm.errors import _translate_errors
 from notebooklm_batch_studio.adapters.notebooklm.generation import finish_generation, to_nlm_language
 
 
-class NotebookLMRemoteAdminMixin:
-    """Mixin adding advanced remote artifact operations to NotebookLMAdapter."""
+class NotebookLMRemoteAdmin:
+    """Advanced remote artifact operations (composed by NotebookLMAdapter)."""
 
-    _client: Any
+    def __init__(self, client_factory: Callable[[], Any]) -> None:
+        """Initialize with a callable that opens a notebooklm-py client context.
+
+        Args:
+            client_factory: Zero-arg callable returning an async context manager.
+        """
+        self._client_factory = client_factory
 
     @_translate_errors
     async def generate_cinematic_video(
@@ -34,7 +41,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Generated artifact identifier.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_cinematic_video(
                 notebook_id,
                 source_ids=source_ids,
@@ -58,7 +65,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Updated artifact identifier.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.revise_slide(notebook_id, artifact_id, slide_index, prompt)
             return str(
                 await finish_generation(client, notebook_id, status, label="slide_deck", timeout=600.0)
@@ -79,7 +86,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Export result dictionary.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             if kind == "data_table":
                 res = await client.artifacts.export_data_table(notebook_id, artifact_id, title=title)
             else:
@@ -96,7 +103,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             List of suggestion dictionaries.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             items = await client.artifacts.suggest_reports(notebook_id)
         return [
             {
@@ -119,7 +126,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Retry status dictionary.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.retry_failed(notebook_id, artifact_id)
         return {
             "artifact_id": getattr(status, "artifact_id", artifact_id) or artifact_id,
@@ -139,7 +146,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Created source summary dictionary.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             src = await client.sources.add_url(notebook_id, url, wait=True, title=title)
         return {"id": str(getattr(src, "id", "") or ""), "title": str(getattr(src, "title", "") or url)}
 
@@ -155,7 +162,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Created source summary dictionary.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             src = await client.sources.add_text(notebook_id, title, content, wait=True)
         return {"id": str(getattr(src, "id", "") or ""), "title": str(getattr(src, "title", "") or title)}
 
@@ -171,7 +178,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             Research task dictionary with task_id, summary, and discovered sources.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             task = await client.research.discover(notebook_id, query, mode=mode)
         sources = [
             {
@@ -201,7 +208,7 @@ class NotebookLMRemoteAdminMixin:
         Returns:
             List of imported source records.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             return list(await client.research.import_sources(notebook_id, task_id, sources))
 
     @_translate_errors
@@ -233,7 +240,7 @@ class NotebookLMRemoteAdminMixin:
             "shorter": ChatResponseLength.SHORTER,
             "longer": ChatResponseLength.LONGER,
         }
-        async with self._client() as client:
+        async with self._client_factory() as client:
             await client.chat.configure(
                 notebook_id,
                 goal=goal_map.get(goal, ChatGoal.DEFAULT),

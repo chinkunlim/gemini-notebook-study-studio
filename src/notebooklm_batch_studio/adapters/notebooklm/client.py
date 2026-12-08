@@ -15,9 +15,11 @@ from typing import Any
 
 from notebooklm import NotebookLMClient
 
-from notebooklm_batch_studio.adapters.notebooklm.client_artifacts import ArtifactOperationsMixin
-from notebooklm_batch_studio.adapters.notebooklm.client_remote_admin import NotebookLMRemoteAdminMixin
-from notebooklm_batch_studio.adapters.notebooklm.downloads import ArtifactDownloadsMixin
+from notebooklm_batch_studio.adapters.notebooklm.artifact_files import ArtifactFiles
+from notebooklm_batch_studio.adapters.notebooklm.client_artifacts import ArtifactOperations
+from notebooklm_batch_studio.adapters.notebooklm.client_remote_admin import NotebookLMRemoteAdmin
+from notebooklm_batch_studio.adapters.notebooklm.client_sources import NotebookLMSources
+from notebooklm_batch_studio.adapters.notebooklm.downloads import ArtifactDownloads
 from notebooklm_batch_studio.adapters.notebooklm.errors import (
     CONCEPT_EXPLANATION_DIRECTIVE as CONCEPT_EXPLANATION_DIRECTIVE,
 )
@@ -27,16 +29,15 @@ from notebooklm_batch_studio.adapters.notebooklm.errors import (
 from notebooklm_batch_studio.adapters.notebooklm.errors import (
     build_language_instruction as build_language_instruction,
 )
-from notebooklm_batch_studio.adapters.notebooklm.learning_sites import LearningSiteMixin
+from notebooklm_batch_studio.adapters.notebooklm.learning_sites import LearningSiteHelper
 from notebooklm_batch_studio.adapters.notebooklm.quota import retry_after_from_usage, usage_to_dict
 from notebooklm_batch_studio.config.settings import AppConfig
+from notebooklm_batch_studio.domain.learning_site import SiteRow as SiteRow
 
 logger = logging.getLogger(__name__)
 
 
-class NotebookLMAdapter(
-    ArtifactOperationsMixin, ArtifactDownloadsMixin, NotebookLMRemoteAdminMixin, LearningSiteMixin
-):
+class NotebookLMAdapter:
     """Adapter implementing NotebookLMClientProtocol using official notebooklm-py client.
 
     Every `generate_*` passes the course output language, checks the returned status, waits for
@@ -44,11 +45,7 @@ class NotebookLMAdapter(
     fetch another lecture's artifact. Refs: ADR-004
     """
 
-    def __init__(
-        self,
-        config: AppConfig,
-        storage_path: Path | None = None,
-    ) -> None:
+    def __init__(self, config: AppConfig, storage_path: Path | None = None) -> None:
         """Initialize the Gemini Notebook adapter.
 
         Args:
@@ -59,6 +56,12 @@ class NotebookLMAdapter(
         self.storage_path = storage_path or (
             self.config.notebooklm_home / "profiles" / "default" / "storage_state.json"
         )
+        self.files = ArtifactFiles(self._client)
+        self.artifacts = ArtifactOperations(self._client, quota_retry_after_fn=self.quota_retry_after)
+        self.downloads = ArtifactDownloads(self.files.download_artifact)
+        self.remote_admin = NotebookLMRemoteAdmin(self._client)
+        self.sites = LearningSiteHelper(self._client, self.storage_path)
+        self.sources = NotebookLMSources(self._client)
 
     def _client(self) -> Any:
         """Open a notebooklm-py client from the stored browser session.
@@ -74,9 +77,7 @@ class NotebookLMAdapter(
         Returns:
             True if credentials file exists and has content, False otherwise.
         """
-        if self.storage_path.exists() and self.storage_path.stat().st_size > 0:
-            return True
-        return False
+        return self.storage_path.exists() and self.storage_path.stat().st_size > 0
 
     async def quota_retry_after(self) -> int | None:
         """Read the live usage meter and compute seconds until quota resets.
@@ -119,205 +120,6 @@ class NotebookLMAdapter(
         return None if limits.source_limit is None else int(limits.source_limit)
 
     @_translate_errors
-    async def ask(self, notebook_id: str, question: str, source_ids: list[str] | None = None) -> str:
-        """Ask the notebook a question grounded in its sources (Gemini Notebook chat).
-
-        Args:
-            notebook_id: Notebook identifier.
-            question: Question text.
-            source_ids: Limit the answer to these sources (None = all).
-
-        Returns:
-            The answer text.
-        """
-        async with self._client() as client:
-            result = await client.chat.ask(notebook_id, question, source_ids=source_ids)
-        return str(result.answer)
-
-    @_translate_errors
-    async def ask_in_conversation(
-        self, notebook_id: str, question: str, source_ids: list[str] | None, conversation_id: str | None
-    ) -> tuple[str, str | None]:
-        """Ask a question that continues an earlier chat; the notebook's chat settings are not changed.
-
-        Args:
-            notebook_id: Notebook identifier.
-            question: Question text.
-            source_ids: Limit the answer to these sources (None = all).
-            conversation_id: Conversation to continue, or None to start one.
-
-        Returns:
-            (answer text, conversation id for the next follow-up).
-        """
-        async with self._client() as client:
-            result = await client.chat.ask(
-                notebook_id, question, source_ids=source_ids, conversation_id=conversation_id
-            )
-        return str(result.answer), result.conversation_id
-
-    @_translate_errors
-    async def ask_qa(
-        self,
-        notebook_id: str,
-        question: str,
-        source_ids: list[str] | None = None,
-        conversation_id: str | None = None,
-    ) -> dict[str, Any]:
-        """Ask a question grounded in sources and return answer, conversation_id, and references.
-
-        Args:
-            notebook_id: Notebook identifier.
-            question: Question text.
-            source_ids: Limit to these sources (None = all).
-            conversation_id: Conversation to continue, or None to start one.
-
-        Returns:
-            Dictionary containing `answer`, `conversation_id`, and `references`.
-        """
-        async with self._client() as client:
-            result = await client.chat.ask(
-                notebook_id, question, source_ids=source_ids, conversation_id=conversation_id
-            )
-        refs: list[dict[str, Any]] = []
-        for r in getattr(result, "references", None) or []:
-            refs.append(
-                {
-                    "source_id": str(getattr(r, "source_id", "")),
-                    "citation_number": getattr(r, "citation_number", None),
-                    "cited_text": str(getattr(r, "cited_text", "") or ""),
-                }
-            )
-        return {
-            "answer": str(result.answer),
-            "conversation_id": result.conversation_id,
-            "references": refs,
-        }
-
-    @_translate_errors
-    async def find_notebook_by_title(self, title: str) -> str | None:
-        """Find an existing notebook whose title matches exactly (most recent first).
-
-        Args:
-            title: Notebook title, e.g. "[115-1] 研究方法概論".
-
-        Returns:
-            The notebook id, or None when there is no such notebook.
-        """
-        async with self._client() as client:
-            notebooks = await client.notebooks.list()
-        match = next((nb for nb in notebooks if nb.title == title), None)
-        return str(match.id) if match else None
-
-    @_translate_errors
-    async def list_notebooks(self) -> list[dict[str, Any]]:
-        """List all remote Gemini Notebooks accessible to the signed-in user.
-
-        Returns:
-            List of normalized notebook summary dictionaries.
-        """
-        async with self._client() as client:
-            notebooks = await client.notebooks.list()
-        items: list[dict[str, Any]] = []
-        for nb in notebooks:
-            created = getattr(nb, "created_at", None)
-            modified = getattr(nb, "modified_at", None)
-            items.append(
-                {
-                    "id": str(nb.id),
-                    "title": str(getattr(nb, "title", "") or ""),
-                    "sources_count": int(getattr(nb, "sources_count", 0) or 0),
-                    "is_owner": bool(getattr(nb, "is_owner", True)),
-                    "created_at": created.isoformat() if isinstance(created, datetime) else None,
-                    "modified_at": modified.isoformat() if isinstance(modified, datetime) else None,
-                }
-            )
-        return items
-
-    @_translate_errors
-    async def get_source_fulltext(
-        self, notebook_id: str, source_id: str, output_format: str = "markdown"
-    ) -> dict[str, Any]:
-        """Fetch the full text of a remote source in markdown or plain text format.
-
-        Args:
-            notebook_id: Notebook identifier.
-            source_id: Source identifier.
-            output_format: Desired format ('markdown' or 'text').
-
-        Returns:
-            Dictionary with source_id, title, content, url, and char_count.
-        """
-        fmt = "markdown" if output_format == "markdown" else "text"
-        async with self._client() as client:
-            ft = await client.sources.get_fulltext(notebook_id, source_id, output_format=fmt)
-        return {
-            "source_id": str(getattr(ft, "source_id", source_id)),
-            "title": str(getattr(ft, "title", "") or ""),
-            "content": str(getattr(ft, "content", "") or ""),
-            "url": getattr(ft, "url", None),
-            "char_count": int(getattr(ft, "char_count", 0) or 0),
-        }
-
-    @_translate_errors
-    async def list_ready_sources(self, notebook_id: str) -> dict[str, str]:
-        """Map the titles of a notebook's ready sources (the uploaded PDF file names) to their ids.
-
-        Args:
-            notebook_id: Notebook identifier.
-
-        Returns:
-            Source title to source id, for sources that finished processing.
-        """
-        async with self._client() as client:
-            sources = await client.sources.list(notebook_id)
-        return {
-            str(s.title): str(s.id) for s in sources if s.title and getattr(s.status, "name", "") == "READY"
-        }
-
-    @_translate_errors
-    async def list_sources(self, notebook_id: str) -> list[dict[str, Any]]:
-        """List all sources currently inside a Gemini Notebook with normalized metadata.
-
-        Args:
-            notebook_id: Notebook identifier.
-
-        Returns:
-            List of dictionaries containing id, title, status, kind, word_count, and created_at.
-        """
-        async with self._client() as client:
-            sources = await client.sources.list(notebook_id)
-        items: list[dict[str, Any]] = []
-        for s in sources:
-            raw_status = getattr(s.status, "name", str(getattr(s, "status", "UNKNOWN"))).lower()
-            raw_kind = getattr(s, "kind", None)
-            kind_str = getattr(raw_kind, "value", str(raw_kind)).lower() if raw_kind is not None else "pdf"
-            created = getattr(s, "created_at", None)
-            items.append(
-                {
-                    "id": str(s.id),
-                    "title": str(s.title or ""),
-                    "status": raw_status,
-                    "kind": kind_str,
-                    "word_count": getattr(s, "word_count", None),
-                    "created_at": created.isoformat() if isinstance(created, datetime) else None,
-                }
-            )
-        return items
-
-    @_translate_errors
-    async def delete_source(self, notebook_id: str, source_id: str) -> None:
-        """Delete a source from an existing Gemini Notebook.
-
-        Args:
-            notebook_id: Notebook identifier.
-            source_id: Source identifier to remove.
-        """
-        async with self._client() as client:
-            logger.info("Deleting source %s from notebook %s", source_id, notebook_id)
-            await client.sources.delete(notebook_id, source_id)
-            logger.info("Deleted source %s from notebook %s", source_id, notebook_id)
-
-    @_translate_errors
     async def create_notebook(self, title: str) -> str:
         """Create a new notebook in Gemini Notebook.
 
@@ -347,7 +149,6 @@ class NotebookLMAdapter(
         pdf_path = Path(file_path)
         if not pdf_path.exists():
             raise FileNotFoundError(f"PDF source file does not exist: {file_path}")
-
         async with self._client() as client:
             logger.info("Uploading source %s to notebook %s", pdf_path.name, notebook_id)
             source = await client.sources.add_file(notebook_id, pdf_path)
@@ -366,7 +167,177 @@ class NotebookLMAdapter(
         async with self._client() as client:
             logger.info("Waiting for source %s in notebook %s to be ready...", source_id, notebook_id)
             await asyncio.wait_for(
-                client.sources.wait_until_ready(notebook_id, source_id),
-                timeout=float(timeout_seconds),
+                client.sources.wait_until_ready(notebook_id, source_id), timeout=float(timeout_seconds)
             )
             logger.info("Source %s is ready.", source_id)
+
+    async def ask(self, notebook_id: str, question: str, source_ids: list[str] | None = None) -> str:
+        """Ask the notebook a question grounded in its sources.
+
+        Args:
+            notebook_id: Notebook identifier.
+            question: Question text.
+            source_ids: Optional source filter.
+
+        Returns:
+            Answer text.
+        """
+        return await self.sources.ask(notebook_id, question, source_ids=source_ids)
+
+    async def ask_in_conversation(
+        self,
+        notebook_id: str,
+        question: str,
+        source_ids: list[str] | None = None,
+        conversation_id: str | None = None,
+    ) -> tuple[str, str | None]:
+        """Ask a question within an existing or new conversation.
+
+        Args:
+            notebook_id: Notebook identifier.
+            question: Question text.
+            source_ids: Optional source filter.
+            conversation_id: Optional conversation identifier.
+
+        Returns:
+            Tuple of (answer text, conversation identifier).
+        """
+        return await self.sources.ask_in_conversation(
+            notebook_id, question, source_ids=source_ids, conversation_id=conversation_id
+        )
+
+    async def ask_qa(
+        self, notebook_id: str, question: str, source_ids: list[str] | None = None
+    ) -> dict[str, Any]:
+        """Ask a grounded Q&A question with structured references.
+
+        Args:
+            notebook_id: Notebook identifier.
+            question: Question text.
+            source_ids: Optional source filter.
+
+        Returns:
+            Dictionary containing answer and references.
+        """
+        return await self.sources.ask_qa(notebook_id, question, source_ids=source_ids)
+
+    async def find_notebook_by_title(self, title: str) -> str | None:
+        """Find a notebook identifier matching the exact title.
+
+        Args:
+            title: Notebook title to search.
+
+        Returns:
+            Notebook identifier if found, else None.
+        """
+        return await self.sources.find_notebook_by_title(title)
+
+    async def list_notebooks(self) -> list[dict[str, Any]]:
+        """List all remote Gemini Notebooks.
+
+        Returns:
+            List of notebook metadata dictionaries.
+        """
+        return await self.sources.list_notebooks()
+
+    async def get_source_fulltext(self, notebook_id: str, source_id: str) -> dict[str, Any]:
+        """Retrieve full indexed text for a source.
+
+        Args:
+            notebook_id: Notebook identifier.
+            source_id: Source identifier.
+
+        Returns:
+            Dictionary with source title and content.
+        """
+        return await self.sources.get_source_fulltext(notebook_id, source_id)
+
+    async def list_ready_sources(self, notebook_id: str) -> dict[str, str]:
+        """List ready sources keyed by title.
+
+        Args:
+            notebook_id: Notebook identifier.
+
+        Returns:
+            Mapping from source title to source identifier.
+        """
+        return await self.sources.list_ready_sources(notebook_id)
+
+    async def list_sources(self, notebook_id: str) -> list[dict[str, Any]]:
+        """List all sources in a notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+
+        Returns:
+            List of source metadata dictionaries.
+        """
+        return await self.sources.list_sources(notebook_id)
+
+    async def delete_source(self, notebook_id: str, source_id: str) -> None:
+        """Delete a source from a notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+            source_id: Source identifier.
+        """
+        await self.sources.delete_source(notebook_id, source_id)
+
+    async def rename_artifact(self, notebook_id: str, artifact_id: str, title: str) -> None:
+        """Rename a generated artifact.
+
+        Args:
+            notebook_id: Notebook identifier.
+            artifact_id: Artifact identifier.
+            title: New artifact title.
+        """
+        await self.files.rename_artifact(notebook_id, artifact_id, title)
+
+    async def rename_mind_map(self, notebook_id: str, note_id: str, title: str) -> None:
+        """Rename a mind map note.
+
+        Args:
+            notebook_id: Notebook identifier.
+            note_id: Note identifier.
+            title: New title.
+        """
+        await self.files.rename_mind_map(notebook_id, note_id, title)
+
+    async def list_artifacts(self, notebook_id: str) -> list[dict[str, Any]]:
+        """List all artifacts in a notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+
+        Returns:
+            List of artifact metadata dictionaries.
+        """
+        return await self.files.list_artifacts(notebook_id)
+
+    async def delete_artifact(self, notebook_id: str, artifact_id: str) -> None:
+        """Delete an artifact from a notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+            artifact_id: Artifact identifier.
+        """
+        await self.files.delete_artifact(notebook_id, artifact_id)
+
+    async def download_artifact_by_kind(
+        self, notebook_id: str, artifact_id: str, kind: str, output_dir: Path, title: str = ""
+    ) -> str:
+        """Download an artifact into output_dir according to its kind.
+
+        Args:
+            notebook_id: Notebook identifier.
+            artifact_id: Artifact identifier.
+            kind: Artifact kind string.
+            output_dir: Destination directory.
+            title: Optional filename stem.
+
+        Returns:
+            Path string to the downloaded file.
+        """
+        return await self.files.download_artifact_by_kind(
+            notebook_id, artifact_id, kind, output_dir, title=title
+        )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 from notebooklm_batch_studio.domain.exceptions import ConflictError, InvalidInputError, NotFoundError
 from notebooklm_batch_studio.domain.models import Course
@@ -45,6 +45,14 @@ class RemoteAdminService:
             raise ConflictError(f"課程 {course_code} 還沒有連結 Gemini Notebook")
         return course, course.notebook_id
 
+    def _remote_client(self) -> Any:
+        """Return the composed remote-admin helper when available, else the client.
+
+        Returns:
+            Object exposing remote-admin notebook operations.
+        """
+        return getattr(self.client, "remote_admin", self.client)
+
     async def generate_cinematic_video(
         self, course_code: str, instructions: str, lecture_no: int | None = None
     ) -> dict[str, Any]:
@@ -62,7 +70,7 @@ class RemoteAdminService:
         source_ids: list[str] | None = None
         if lecture_no is not None:
             source_ids = [lec.source_id for lec in course.lectures if lec.no == lecture_no and lec.source_id]
-        art_id = await self.client.generate_cinematic_video(
+        art_id = await self._remote_client().generate_cinematic_video(
             nb_id, instructions=instructions, source_ids=source_ids, language=course.language
         )
         logger.info("Generated cinematic video %s for %s", art_id, course_code)
@@ -83,7 +91,7 @@ class RemoteAdminService:
             Summary dictionary with revised artifact_id.
         """
         _, nb_id = self._require_notebook(course_code)
-        updated_id = await self.client.revise_slide(nb_id, artifact_id, slide_index, prompt)
+        updated_id = await self._remote_client().revise_slide(nb_id, artifact_id, slide_index, prompt)
         logger.info("Revised slide %d of artifact %s for %s", slide_index, artifact_id, course_code)
         return {"course_code": course_code, "artifact_id": updated_id, "slide_index": slide_index}
 
@@ -102,7 +110,10 @@ class RemoteAdminService:
             Export metadata dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.export_artifact(nb_id, artifact_id, title=title, kind=kind)
+        return cast(
+            dict[str, Any],
+            await self._remote_client().export_artifact(nb_id, artifact_id, title=title, kind=kind),
+        )
 
     async def suggest_reports(self, course_code: str) -> dict[str, Any]:
         """Fetch AI-suggested report topics for a course's Gemini Notebook.
@@ -114,7 +125,7 @@ class RemoteAdminService:
             Dictionary with course_code and suggestions list.
         """
         _, nb_id = self._require_notebook(course_code)
-        suggestions = await self.client.suggest_reports(nb_id)
+        suggestions = await self._remote_client().suggest_reports(nb_id)
         return {"course_code": course_code, "suggestions": suggestions}
 
     async def retry_remote_artifact(self, course_code: str, artifact_id: str) -> dict[str, Any]:
@@ -128,7 +139,7 @@ class RemoteAdminService:
             Retry status dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.retry_remote_artifact(nb_id, artifact_id)
+        return cast(dict[str, Any], await self._remote_client().retry_remote_artifact(nb_id, artifact_id))
 
     async def add_url_source(self, course_code: str, url: str, title: str | None = None) -> dict[str, Any]:
         """Add a web page or YouTube URL as a source in the course's Gemini Notebook.
@@ -142,7 +153,7 @@ class RemoteAdminService:
             Created source summary dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.add_url_source(nb_id, url, title=title)
+        return cast(dict[str, Any], await self._remote_client().add_url_source(nb_id, url, title=title))
 
     async def add_text_source(self, course_code: str, title: str, content: str) -> dict[str, Any]:
         """Add pasted plain text as a source in the course's Gemini Notebook.
@@ -156,7 +167,7 @@ class RemoteAdminService:
             Created source summary dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.add_text_source(nb_id, title, content)
+        return cast(dict[str, Any], await self._remote_client().add_text_source(nb_id, title, content))
 
     async def research_sources(self, course_code: str, query: str, mode: str = "fast") -> dict[str, Any]:
         """Discover web sources for a query in the course's Gemini Notebook.
@@ -170,7 +181,7 @@ class RemoteAdminService:
             Research result dictionary with task_id, summary, and sources.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.research_sources(nb_id, query, mode=mode)
+        return cast(dict[str, Any], await self._remote_client().research_sources(nb_id, query, mode=mode))
 
     async def import_research_sources(
         self, course_code: str, task_id: str, sources: list[dict[str, str]]
@@ -186,7 +197,7 @@ class RemoteAdminService:
             Import summary dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        imported = await self.client.import_research_sources(nb_id, task_id, sources)
+        imported = await self._remote_client().import_research_sources(nb_id, task_id, sources)
         return {"course_code": course_code, "imported_count": len(imported), "sources": imported}
 
     async def configure_chat(
@@ -208,8 +219,11 @@ class RemoteAdminService:
             Applied configuration dictionary.
         """
         _, nb_id = self._require_notebook(course_code)
-        return await self.client.configure_chat(
-            nb_id, goal=goal, response_length=response_length, custom_prompt=custom_prompt
+        return cast(
+            dict[str, Any],
+            await self._remote_client().configure_chat(
+                nb_id, goal=goal, response_length=response_length, custom_prompt=custom_prompt
+            ),
         )
 
     def _scoped_dispatch(
@@ -226,14 +240,15 @@ class RemoteAdminService:
         Returns:
             Mapping from artifact kind string to zero-arg async callable.
         """
-        o, lang, c = course.generation_options, course.language, self.client
+        o, lang = course.generation_options, course.language
+        c = getattr(self.client, "artifacts", self.client)
         return {
             "custom_report": lambda: c.generate_report(
                 nb_id, sids, prompt=prompt, language=lang, report_format="custom"
             ),
             "audio": lambda: c.generate_audio(nb_id, sids, prompt=prompt, language=lang, options=o),
             "video": lambda: c.generate_video(nb_id, sids, prompt=prompt, language=lang, options=o),
-            "cinematic_video": lambda: c.generate_cinematic_video(
+            "cinematic_video": lambda: self._remote_client().generate_cinematic_video(
                 nb_id, prompt or "", source_ids=sids, language=lang
             ),
             "infographic": lambda: c.generate_infographic(

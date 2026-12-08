@@ -182,7 +182,7 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         """Audio is generated in zh_Hant, waited on, and identified by its artifact id."""
         arts = FakeArtifactsAPI(_status("art-audio", "pending"))
         with self._patch(arts):
-            art_id = await self.adapter.generate_audio("nb", ["s1"], prompt="p", language="zh-TW")
+            art_id = await self.adapter.artifacts.generate_audio("nb", ["s1"], prompt="p", language="zh-TW")
         self.assertEqual(art_id, "art-audio")
         self.assertEqual(arts.called("generate_audio")[0]["language"], "zh_Hant")
         self.assertEqual(len(arts.called("wait_for_completion")), 1)
@@ -191,11 +191,11 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         """Report, slides, infographic, data table, video and mind map all pass zh_Hant."""
         arts = FakeArtifactsAPI(_status("a1", "pending"))
         with self._patch(arts):
-            await self.adapter.generate_report("nb", ["s1"], language="zh-TW")
-            await self.adapter.generate_slide_deck("nb", ["s1"], language="zh-TW")
-            await self.adapter.generate_infographic("nb", ["s1"], language="bilingual")
-            await self.adapter.generate_data_table("nb", ["s1"], language="zh-TW")
-            await self.adapter.generate_video("nb", ["s1"], language="zh-TW")
+            await self.adapter.artifacts.generate_report("nb", ["s1"], language="zh-TW")
+            await self.adapter.artifacts.generate_slide_deck("nb", ["s1"], language="zh-TW")
+            await self.adapter.artifacts.generate_infographic("nb", ["s1"], language="bilingual")
+            await self.adapter.artifacts.generate_data_table("nb", ["s1"], language="zh-TW")
+            await self.adapter.artifacts.generate_video("nb", ["s1"], language="zh-TW")
         for name in (
             "generate_report",
             "generate_slide_deck",
@@ -211,8 +211,12 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
 
         arts = FakeArtifactsAPI(_status("a1", "pending"))
         with self._patch(arts):
-            await self.adapter.generate_report("nb", ["s1"], prompt="P", report_format="briefing_doc")
-            await self.adapter.generate_report("nb", ["s1"], prompt="P", report_format="concept_explanation")
+            await self.adapter.artifacts.generate_report(
+                "nb", ["s1"], prompt="P", report_format="briefing_doc"
+            )
+            await self.adapter.artifacts.generate_report(
+                "nb", ["s1"], prompt="P", report_format="concept_explanation"
+            )
         first, second = arts.called("generate_report")
         self.assertIn("P", first["extra_instructions"])
         self.assertEqual(second["report_format"], ReportFormat.CUSTOM)
@@ -222,7 +226,7 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         """language='en' maps to the library's 'en' code."""
         arts = FakeArtifactsAPI(_status("a1", "pending"))
         with self._patch(arts):
-            await self.adapter.generate_audio("nb", ["s1"], language="en")
+            await self.adapter.artifacts.generate_audio("nb", ["s1"], language="en")
         self.assertEqual(arts.called("generate_audio")[0]["language"], "en")
 
     async def test_rate_limited_status_raises_quota_with_reset_time(self) -> None:
@@ -234,7 +238,7 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         )
         arts = FakeArtifactsAPI(_status("", "failed", error_code="USER_DISPLAYABLE_ERROR"))
         with self._patch(arts), self.assertRaises(QuotaExceededError) as ctx:
-            await self.adapter.generate_infographic("nb", ["s1"])
+            await self.adapter.artifacts.generate_infographic("nb", ["s1"])
         self.assertAlmostEqual(ctx.exception.retry_after_seconds, 7200, delta=120)
         self.assertEqual(arts.called("wait_for_completion"), [], "must not wait on a rejected task")
 
@@ -242,13 +246,13 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         """A task that fails while generating raises instead of downloading a stale artifact."""
         arts = FakeArtifactsAPI(_status("a1", "pending"), final_status=_status("a1", "failed"))
         with self._patch(arts), self.assertRaises(StudioError):
-            await self.adapter.generate_slide_deck("nb", ["s1"])
+            await self.adapter.artifacts.generate_slide_deck("nb", ["s1"])
 
     async def test_quiz_uses_native_difficulty_and_more_questions(self) -> None:
         """Quiz difficulty maps to QuizDifficulty and quantity is MORE."""
         arts = FakeArtifactsAPI(_status("q1", "pending"))
         with self._patch(arts):
-            await self.adapter.generate_quiz("nb", ["s1"], prompt="p", difficulty="hard")
+            await self.adapter.artifacts.generate_quiz("nb", ["s1"], prompt="p", difficulty="hard")
         call = arts.called("generate_quiz")[0]
         self.assertEqual(call["difficulty"], QuizDifficulty.HARD)
         self.assertEqual(call["quantity"], QuizQuantity.MORE)
@@ -257,7 +261,9 @@ class AdapterGenerationTest(unittest.IsolatedAsyncioTestCase):
         """download_audio fetches exactly the requested artifact, once."""
         arts = FakeArtifactsAPI(_status("a1", "pending"))
         with self._patch(arts):
-            await self.adapter.download_audio("nb", str(Path(self.tmpdir.name) / "a.mp3"), artifact_id="a1")
+            await self.adapter.downloads.download_audio(
+                "nb", str(Path(self.tmpdir.name) / "a.mp3"), artifact_id="a1"
+            )
         calls = arts.called("download_audio")
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["artifact_id"], "a1")

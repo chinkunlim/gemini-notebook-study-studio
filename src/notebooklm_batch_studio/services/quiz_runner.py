@@ -128,10 +128,14 @@ async def generate_quiz_batch(
         Generated artifact id and the raw quiz JSON (None if nothing was downloaded).
     """
     prompt, tmp_json = prompt_and_path
-    art_id = await client.generate_quiz(
+    sub_art = getattr(client, "artifacts", None)
+    artifacts = sub_art if sub_art is not None and hasattr(sub_art, "generate_quiz") else client
+    art_id = await artifacts.generate_quiz(
         target.nb_id, target.source_ids, prompt=prompt, difficulty=spec.difficulty, options=spec.options
     )
-    await client.download_quiz(target.nb_id, str(tmp_json), artifact_id=art_id)
+    sub_dl = getattr(client, "downloads", None)
+    downloads = sub_dl if sub_dl is not None and hasattr(sub_dl, "download_quiz") else client
+    await downloads.download_quiz(target.nb_id, str(tmp_json), artifact_id=art_id)
     raw = json.loads(tmp_json.read_text(encoding="utf-8")) if tmp_json.exists() else None
     return art_id, raw
 

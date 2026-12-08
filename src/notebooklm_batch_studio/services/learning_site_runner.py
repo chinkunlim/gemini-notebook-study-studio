@@ -91,14 +91,16 @@ class LearningSiteRunner:
         )
         name = LECTURE_FILE if job.lecture_no is not None else COURSE_FILE
         out_file = target.out_dir / versioned_name(name, job.version)
-        async with self.client.site_lock(target.nb_id):
-            before = {row.id for row in await self.client.list_site_rows(target.nb_id)}
-            answer = await self.client.request_site(target.nb_id, prompt, target.source_ids)
+        sub_sites = getattr(self.client, "sites", None)
+        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
+        async with sites.site_lock(target.nb_id):
+            before = {row.id for row in await sites.list_site_rows(target.nb_id)}
+            answer = await sites.request_site(target.nb_id, prompt, target.source_ids)
             logger.info("learning site requested job=%s answer_chars=%d", job.id, len(answer))
             site = await self._wait_for_new_site(target.nb_id, before, answer, job)
             site = await self._wait_until_done(target.nb_id, site.id)
             Path(target.out_dir).mkdir(parents=True, exist_ok=True)
-            await self.client.download_site(site, str(out_file))
+            await sites.download_site(site, str(out_file))
         logger.info("learning site saved job=%s site=%s path=%s", job.id, site.id, out_file)
         return str(out_file), [site.id]
 
@@ -120,9 +122,11 @@ class LearningSiteRunner:
             QuotaExceededError: No site within APPEAR_SECONDS and the answer mentions quota.
             RuntimeError: No site within APPEAR_SECONDS for any other reason.
         """
+        sub_sites = getattr(self.client, "sites", None)
+        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
         deadline = self.clock() + APPEAR_SECONDS
         while True:
-            new = [row for row in await self.client.list_site_rows(nb_id) if row.id not in before]
+            new = [row for row in await sites.list_site_rows(nb_id) if row.id not in before]
             if new:
                 return max(new, key=lambda row: row.created)
             if self.clock() >= deadline:
@@ -143,9 +147,11 @@ class LearningSiteRunner:
         Raises:
             RuntimeError: When the site fails, disappears, has no URL, or exceeds FINISH_SECONDS.
         """
+        sub_sites = getattr(self.client, "sites", None)
+        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
         deadline = self.clock() + FINISH_SECONDS
         while True:
-            row = next((r for r in await self.client.list_site_rows(nb_id) if r.id == site_id), None)
+            row = next((r for r in await sites.list_site_rows(nb_id) if r.id == site_id), None)
             if row is None or row.status not in (STATUS_GENERATING, STATUS_DONE):
                 raise RuntimeError(
                     f"學習網頁產生失敗（site={site_id}, status={row.status if row else 'gone'}）"

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
@@ -111,19 +112,19 @@ def _write_atomically(path: Path, text: str) -> None:
     os.replace(part, path)
 
 
-class LearningSiteMixin:
-    """`LearningSiteClientProtocol` on top of the adapter's `_client()` and `storage_path`."""
+class LearningSiteHelper:
+    """`LearningSiteClientProtocol` implementation composed by NotebookLMAdapter."""
 
-    storage_path: Path
-    _site_locks: dict[str, asyncio.Lock]
+    def __init__(self, client_factory: Callable[[], Any], storage_path: Path) -> None:
+        """Initialize with a client factory and Playwright storage path.
 
-    def _client(self) -> Any:
-        """Return a notebooklm-py client context; implemented by the adapter.
-
-        Raises:
-            NotImplementedError: Always; the concrete adapter overrides this.
+        Args:
+            client_factory: Zero-arg callable returning an async context manager.
+            storage_path: Path to Playwright storage_state.json file.
         """
-        raise NotImplementedError
+        self._client_factory = client_factory
+        self.storage_path = storage_path
+        self._site_locks: dict[str, asyncio.Lock] = {}
 
     def site_lock(self, notebook_id: str) -> asyncio.Lock:
         """Return the lock that serialises site requests for one notebook.
@@ -152,7 +153,7 @@ class LearningSiteMixin:
         Returns:
             Parsed site rows (any status).
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             raw = await list_studio_rows(client, notebook_id)
         sites = [site for row in raw if (site := parse_site_row(row)) is not None]
         logger.info("learning sites listed notebook=%s count=%d", notebook_id, len(sites))
@@ -171,7 +172,7 @@ class LearningSiteMixin:
             Gemini Notebook's chat answer text.
         """
         logger.info("learning site requested notebook=%s sources=%d", notebook_id, len(source_ids))
-        async with self._client() as client:
+        async with self._client_factory() as client:
             result = await client.chat.ask(notebook_id, prompt, source_ids=source_ids or None)
         return str(getattr(result, "answer", "") or "")
 

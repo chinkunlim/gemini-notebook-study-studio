@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from notebooklm import ReportFormat
 
-from notebooklm_batch_studio.adapters.notebooklm.artifact_files import ArtifactFilesMixin
 from notebooklm_batch_studio.adapters.notebooklm.errors import (
     CONCEPT_EXPLANATION_DIRECTIVE,
     _translate_errors,
@@ -42,16 +42,32 @@ def _report_format_and_kwargs(report_format: str, instructions: str) -> tuple[Re
     return formats.get(report_format, ReportFormat.BRIEFING_DOC), {"extra_instructions": instructions}
 
 
-class ArtifactOperationsMixin(ArtifactFilesMixin):
-    """Artifact studio generation, listing, rename, and download methods for NotebookLMAdapter."""
+class ArtifactOperations:
+    """Artifact studio generation methods (composed by NotebookLMAdapter)."""
 
-    def _client(self) -> Any:
-        """Open a notebooklm-py client context; implemented by concrete adapter.
+    def __init__(
+        self,
+        client_factory: Callable[[], Any],
+        quota_retry_after_fn: Callable[[], Awaitable[int | None]] | None = None,
+    ) -> None:
+        """Initialize with a callable that opens a notebooklm-py client context.
+
+        Args:
+            client_factory: Zero-arg callable returning an async context manager.
+            quota_retry_after_fn: Optional async callable returning seconds until quota resets.
+        """
+        self._client_factory = client_factory
+        self._quota_retry_after_fn = quota_retry_after_fn
+
+    async def quota_retry_after(self) -> int | None:
+        """Return seconds until quota resets when configured, else None.
 
         Returns:
-            Async context manager yielding a client.
+            Seconds until quota resets, or None.
         """
-        raise NotImplementedError
+        if self._quota_retry_after_fn is None:
+            return None
+        return await self._quota_retry_after_fn()
 
     @_translate_errors
     async def generate_quiz(
@@ -71,7 +87,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         difficulty = kwargs.get("difficulty")
         options = kwargs.get("options")
         instructions = prompt or "Generate multiple choice questions with 4 options and detailed rationale."
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_quiz(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -101,7 +117,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
             The completed flashcards artifact id.
         """
         instructions = prompt or "Extract key vocabulary, core concepts, and biochemical mechanisms."
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_flashcards(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -129,7 +145,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
             IncompleteArtifactError: When Gemini Notebook returned no mind map note.
         """
         instructions = prompt or "Create a detailed hierarchical mind map organizing concepts."
-        async with self._client() as client:
+        async with self._client_factory() as client:
             result = await client.artifacts.generate_mind_map(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -159,7 +175,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         language = str(kwargs.get("language", "zh-TW"))
         options = kwargs.get("options")
         instructions = prompt or "Discuss key points, mechanisms, and exam takeaways."
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_audio(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -188,7 +204,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         report_format = str(kwargs.get("report_format", "briefing_doc"))
         instructions = build_language_instruction(prompt, language)
         fmt, fmt_kwargs = _report_format_and_kwargs(report_format, instructions)
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_report(
                 notebook_id=notebook_id,
                 report_format=fmt,
@@ -215,7 +231,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         """
         language = str(kwargs.get("language", "zh-TW"))
         options = kwargs.get("options")
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_slide_deck(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -242,7 +258,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         """
         language = str(kwargs.get("language", "zh-TW"))
         options = kwargs.get("options")
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_infographic(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -267,7 +283,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         Returns:
             The completed data table artifact id.
         """
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_data_table(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
@@ -293,7 +309,7 @@ class ArtifactOperationsMixin(ArtifactFilesMixin):
         """
         language = str(kwargs.get("language", "zh-TW"))
         options = kwargs.get("options")
-        async with self._client() as client:
+        async with self._client_factory() as client:
             status = await client.artifacts.generate_video(
                 notebook_id=notebook_id,
                 source_ids=source_ids,
