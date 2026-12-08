@@ -129,12 +129,20 @@ async def generate_quiz_batch(
     """
     prompt, tmp_json = prompt_and_path
     sub_art = getattr(client, "artifacts", None)
-    artifacts = sub_art if sub_art is not None and hasattr(sub_art, "generate_quiz") else client
+    artifacts = (
+        sub_art
+        if sub_art is not None and type(sub_art).__module__.startswith("notebooklm_batch_studio.")
+        else client
+    )
     art_id = await artifacts.generate_quiz(
         target.nb_id, target.source_ids, prompt=prompt, difficulty=spec.difficulty, options=spec.options
     )
     sub_dl = getattr(client, "downloads", None)
-    downloads = sub_dl if sub_dl is not None and hasattr(sub_dl, "download_quiz") else client
+    downloads = (
+        sub_dl
+        if sub_dl is not None and type(sub_dl).__module__.startswith("notebooklm_batch_studio.")
+        else client
+    )
     await downloads.download_quiz(target.nb_id, str(tmp_json), artifact_id=art_id)
     raw = json.loads(tmp_json.read_text(encoding="utf-8")) if tmp_json.exists() else None
     return art_id, raw

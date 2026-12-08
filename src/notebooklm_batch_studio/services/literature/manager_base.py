@@ -7,6 +7,7 @@ manager needs: where an item's PDF belongs, and where its PDF actually is on dis
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
 
 from notebooklm_batch_studio.config.settings import AppConfig
@@ -91,3 +92,28 @@ class LiteratureManagerBase:
             if candidate.is_file():
                 return candidate
         return None
+
+
+def _step_forwarder(
+    progress_cb: Callable[[int, int, str, str], None] | None,
+) -> Callable[[str, str], None]:
+    """Adapt the batch progress callback to the per-source `(key, step)` callback.
+
+    Args:
+        progress_cb: Optional batch progress callback.
+
+    Returns:
+        Callback that forwards each source step (or does nothing).
+    """
+
+    def _step_cb(key: str, step: str) -> None:
+        """Forward one per-source step update.
+
+        Args:
+            key: Literature item key.
+            step: Current source step label.
+        """
+        if progress_cb is not None:
+            progress_cb(0, 1, key, step)
+
+    return _step_cb

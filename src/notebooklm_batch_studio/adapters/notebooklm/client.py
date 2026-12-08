@@ -56,12 +56,14 @@ class NotebookLMAdapter:
         self.storage_path = storage_path or (
             self.config.notebooklm_home / "profiles" / "default" / "storage_state.json"
         )
-        self.files = ArtifactFiles(self._client)
-        self.artifacts = ArtifactOperations(self._client, quota_retry_after_fn=self.quota_retry_after)
+        self.files = ArtifactFiles(lambda: self._client())
+        self.artifacts = ArtifactOperations(
+            lambda: self._client(), quota_retry_after_fn=self.quota_retry_after
+        )
         self.downloads = ArtifactDownloads(self.files.download_artifact)
-        self.remote_admin = NotebookLMRemoteAdmin(self._client)
-        self.sites = LearningSiteHelper(self._client, self.storage_path)
-        self.sources = NotebookLMSources(self._client)
+        self.remote_admin = NotebookLMRemoteAdmin(lambda: self._client())
+        self.sites = LearningSiteHelper(lambda: self._client(), self.storage_path)
+        self.sources = NotebookLMSources(lambda: self._client())
 
     def _client(self) -> Any:
         """Open a notebooklm-py client from the stored browser session.
@@ -207,7 +209,11 @@ class NotebookLMAdapter:
         )
 
     async def ask_qa(
-        self, notebook_id: str, question: str, source_ids: list[str] | None = None
+        self,
+        notebook_id: str,
+        question: str,
+        source_ids: list[str] | None = None,
+        conversation_id: str | None = None,
     ) -> dict[str, Any]:
         """Ask a grounded Q&A question with structured references.
 
@@ -215,11 +221,14 @@ class NotebookLMAdapter:
             notebook_id: Notebook identifier.
             question: Question text.
             source_ids: Optional source filter.
+            conversation_id: Optional conversation identifier.
 
         Returns:
             Dictionary containing answer and references.
         """
-        return await self.sources.ask_qa(notebook_id, question, source_ids=source_ids)
+        return await self.sources.ask_qa(
+            notebook_id, question, source_ids=source_ids, conversation_id=conversation_id
+        )
 
     async def find_notebook_by_title(self, title: str) -> str | None:
         """Find a notebook identifier matching the exact title.

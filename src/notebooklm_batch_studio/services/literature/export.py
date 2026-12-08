@@ -12,7 +12,10 @@ from datetime import datetime
 from typing import Any
 
 from notebooklm_batch_studio.domain.literature.tracker import TrackedItem
-from notebooklm_batch_studio.services.literature.manager_base import LiteratureManagerBase
+from notebooklm_batch_studio.services.literature.protocols import (
+    LiteratureRepoProtocol,
+    LiteratureRuntimeProtocol,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +32,22 @@ def apa_to_html(apa: str) -> str:
     return re.sub(r"\*([^*]+)\*", r"<i>\1</i>", html.escape(apa))
 
 
-class LiteratureExportMixin(LiteratureManagerBase):
+class LiteratureExportHelper:
     """Exports and serializes tracked literature."""
+
+    def __init__(
+        self,
+        lit_repo: LiteratureRepoProtocol,
+        runtime: LiteratureRuntimeProtocol | None = None,
+    ) -> None:
+        """Initialize with literature repository and optional adapter runtime.
+
+        Args:
+            lit_repo: Literature repository.
+            runtime: Optional adapter runtime for formatting and sorting.
+        """
+        self.lit_repo = lit_repo
+        self.runtime = runtime
 
     def export_report(self, course_code: str | None = None) -> str:
         """Render the Markdown download report for all or course-filtered items.

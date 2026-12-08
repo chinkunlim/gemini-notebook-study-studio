@@ -26,7 +26,7 @@ from notebooklm_batch_studio.domain.repositories import CourseRepositoryProtocol
 from notebooklm_batch_studio.domain.study_hierarchy import resolve_course_output_root
 from notebooklm_batch_studio.services.artifact_type_groups import CHAPTER_TYPES
 from notebooklm_batch_studio.services.artifact_type_groups import COURSE_TYPES as COURSE_TYPES
-from notebooklm_batch_studio.services.course_job_settings import CourseJobSettingsMixin
+from notebooklm_batch_studio.services.course_job_settings import CourseJobSettingsHelper
 from notebooklm_batch_studio.services.course_options import (
     apply_job_settings as apply_job_settings,
 )
@@ -52,7 +52,7 @@ MOCK_EXAM_RANGE = (10, 100)
 logger = logging.getLogger(__name__)
 
 
-class CourseSettingsService(CourseJobSettingsMixin):
+class CourseSettingsService:
     """Read and change generation options; enqueue new versions of artifacts."""
 
     def __init__(
@@ -71,6 +71,43 @@ class CourseSettingsService(CourseJobSettingsMixin):
         self.course_repo = course_repo
         self.queue_repo = queue_repo
         self.config = config
+        self.job_settings = CourseJobSettingsHelper(self.queue_repo, self._course)
+
+    def regenerate(self, code: str, lecture_no: int | None, artifact_type: str) -> dict[str, Any]:
+        """Enqueue a new version (or retry a failed slot) for one artifact.
+
+        Args:
+            code: Course code.
+            lecture_no: Lecture number, or None for course-wide artifacts.
+            artifact_type: Artifact type value string.
+
+        Returns:
+            Dictionary describing the queued or retried job.
+        """
+        return self.job_settings.regenerate(code, lecture_no, artifact_type)
+
+    def get_job_options(self, job_id: str) -> dict[str, Any]:
+        """Return effective and overridden generation options for one job.
+
+        Args:
+            job_id: Job identifier.
+
+        Returns:
+            Dictionary of job generation options.
+        """
+        return self.job_settings.get_job_options(job_id)
+
+    def set_job_options(self, job_id: str, overrides: dict[str, Any]) -> dict[str, Any]:
+        """Update per-job generation option overrides.
+
+        Args:
+            job_id: Job identifier.
+            overrides: Option overrides dictionary.
+
+        Returns:
+            Updated job generation options dictionary.
+        """
+        return self.job_settings.set_job_options(job_id, overrides)
 
     def _course(self, code: str) -> Course:
         """Load a course or raise.

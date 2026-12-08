@@ -13,15 +13,22 @@ from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.literature.literature import DownloadOutcome, DownloadStatus, has_cjk
 from notebooklm_batch_studio.domain.literature.tracker import ItemStatus, TrackedItem
+from notebooklm_batch_studio.domain.repositories import CourseRepositoryProtocol
 from notebooklm_batch_studio.domain.study_hierarchy import (
     DEFAULT_LITERATURE_CATEGORY,
     DEFAULT_LITERATURE_SUBFOLDER,
 )
-from notebooklm_batch_studio.services.literature.archive import LiteratureArchiveMixin
-from notebooklm_batch_studio.services.literature.export import LiteratureExportMixin, apa_to_html
+from notebooklm_batch_studio.services.literature.archive import LiteratureArchiveHelper
+from notebooklm_batch_studio.services.literature.export import LiteratureExportHelper, apa_to_html
 from notebooklm_batch_studio.services.literature.literature import download_reference
+from notebooklm_batch_studio.services.literature.manager_base import LiteratureManagerBase, _step_forwarder
+from notebooklm_batch_studio.services.literature.protocols import (
+    LiteratureRepoProtocol,
+    LiteratureRuntimeProtocol,
+)
 from notebooklm_batch_studio.services.literature.reference_builder import WorkResolver, resolve_entry
 
 __all__ = ["LiteratureManager", "ProcessBatchOptions", "apa_to_html"]
@@ -113,31 +120,105 @@ def _pending_item(key: str, entry: str, placement: tuple[str | None, str, str]) 
     )
 
 
-def _step_forwarder(progress_cb: ProgressCallback | None) -> Callable[[str, str], None]:
-    """Adapt the batch progress callback to the per-source `(key, step)` callback.
+class LiteratureManager(LiteratureManagerBase):
+    """Coordinates literature tracking, metadata resolution, PDF fetching, and course import."""
 
-    Args:
-        progress_cb: Optional batch progress callback.
+    def __init__(
+        self,
+        config: AppConfig,
+        lit_repo: LiteratureRepoProtocol,
+        course_repo: CourseRepositoryProtocol,
+        runtime: LiteratureRuntimeProtocol | None = None,
+    ) -> None:
+        """Initialize the manager and compose archive and export helpers.
 
-    Returns:
-        Callback that forwards each source step (or does nothing).
-    """
+        Args:
+            config: Application configuration.
+            lit_repo: Persistence repository for literature items and jobs.
+            course_repo: Persistence repository for courses.
+            runtime: Adapter runtime providing HTTP/browser sources and formatters.
+        """
+        super().__init__(config, lit_repo, course_repo, runtime=runtime)
+        self.archive = LiteratureArchiveHelper(self)
+        self.exporter = LiteratureExportHelper(self.lit_repo, self.runtime)
 
-    def _step_cb(key: str, step: str) -> None:
-        """Forward one per-source step update.
+    def import_to_course(
+        self,
+        key: str,
+        course_code: str | None = None,
+        category: str | None = None,
+        subfolder: str | None = None,
+    ) -> TrackedItem:
+        """Ensure a downloaded PDF is stored in the linked course directory.
 
         Args:
             key: Literature item key.
-            step: Current source step label.
+            course_code: Optional course code override.
+            category: Optional target study category override.
+            subfolder: Optional target subfolder override.
+
+        Returns:
+            Updated `TrackedItem`.
         """
-        if progress_cb is not None:
-            progress_cb(0, 1, key, step)
+        return self.archive.import_to_course(
+            key, course_code=course_code, category=category, subfolder=subfolder
+        )
 
-    return _step_cb
+    def unarchive_item(self, key: str) -> TrackedItem:
+        """Move a PDF out of its course folder back to the literature staging folder.
 
+        Args:
+            key: Literature item key.
 
-class LiteratureManager(LiteratureArchiveMixin, LiteratureExportMixin):
-    """Coordinates literature tracking, metadata resolution, PDF fetching, and course import."""
+        Returns:
+            Updated `TrackedItem`.
+        """
+        return self.archive.unarchive_item(key)
+
+    def sync_untracked_pdfs(self) -> list[str]:
+        """Scan staging and course literature folders and register untracked PDFs.
+
+        Returns:
+            List of newly registered item keys.
+        """
+        return self.archive.sync_untracked_pdfs()
+
+    def export_report(self, course_code: str | None = None) -> str:
+        """Render the Markdown download report for all or course-filtered items.
+
+        Args:
+            course_code: Optional course filter.
+
+        Returns:
+            Markdown report content.
+        """
+        return self.exporter.export_report(course_code=course_code)
+
+    def export_apa_list(
+        self, course_code: str | None = None, keys: list[str] | None = None
+    ) -> dict[str, Any]:
+        """Return sorted APA 7 citations in plain text and HTML.
+
+        Args:
+            course_code: Optional course filter.
+            keys: Optional list of item keys to include.
+
+        Returns:
+            Dictionary with `count`, `plain`, and `html` keys.
+        """
+        return self.exporter.export_apa_list(course_code=course_code, keys=keys)
+
+    def serialize_item(self, item: TrackedItem, stage: str = "") -> dict[str, Any]:
+        """Serialize a `TrackedItem` for HTTP API and MCP responses.
+
+        Args:
+            item: Tracked literature item.
+            stage: Optional current processing stage label.
+
+        Returns:
+            Serialized dictionary.
+        """
+        return self.exporter.serialize_item(item, stage=stage)
 
     def _next_unresolved_key(self, taken: set[str], start: int) -> tuple[str, int]:
         """Generate the next unused `Unresolved_N` key.

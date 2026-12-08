@@ -51,7 +51,12 @@ class RemoteAdminService:
         Returns:
             Object exposing remote-admin notebook operations.
         """
-        return getattr(self.client, "remote_admin", self.client)
+        sub = getattr(self.client, "remote_admin", None)
+        return (
+            sub
+            if sub is not None and type(sub).__module__.startswith("notebooklm_batch_studio.")
+            else self.client
+        )
 
     async def generate_cinematic_video(
         self, course_code: str, instructions: str, lecture_no: int | None = None
@@ -241,7 +246,12 @@ class RemoteAdminService:
             Mapping from artifact kind string to zero-arg async callable.
         """
         o, lang = course.generation_options, course.language
-        c = getattr(self.client, "artifacts", self.client)
+        sub_art = getattr(self.client, "artifacts", None)
+        c = (
+            sub_art
+            if sub_art is not None and type(sub_art).__module__.startswith("notebooklm_batch_studio.")
+            else self.client
+        )
         return {
             "custom_report": lambda: c.generate_report(
                 nb_id, sids, prompt=prompt, language=lang, report_format="custom"

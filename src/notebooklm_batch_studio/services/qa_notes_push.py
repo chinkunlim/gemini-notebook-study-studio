@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from uuid import uuid4
 
-from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import (
     ConflictError,
     InvalidInputError,
@@ -20,7 +20,6 @@ from notebooklm_batch_studio.domain.qa_notes import (
     CourseQANote,
     QANoteRepositoryProtocol,
 )
-from notebooklm_batch_studio.domain.repositories import CourseRepositoryProtocol
 from notebooklm_batch_studio.services.converters.note_pdf_renderer import render_markdown_to_pdf
 from notebooklm_batch_studio.services.qa_notes_formatter import (
     note_to_dict,
@@ -31,39 +30,28 @@ from notebooklm_batch_studio.services.qa_notes_formatter import (
 logger = logging.getLogger(__name__)
 
 
-class QANoteSourcePushMixin:
-    """Push one or a bundle of QA notes back into the notebook as sources.
+class QANoteSourcePushHelper:
+    """Push one or a bundle of QA notes back into the notebook as sources."""
 
-    Mixed into QANotesService.
-    """
+    def __init__(
+        self,
+        notes_repo: QANoteRepositoryProtocol,
+        notebooklm_client: NotebookLMClientProtocol,
+        require_course_fn: Callable[[str], Course],
+        upload_pdf_dir_fn: Callable[[Course], Path],
+    ) -> None:
+        """Initialize with repositories, NotebookLM client, and course helpers.
 
-    if TYPE_CHECKING:
-        course_repo: CourseRepositoryProtocol
-        notes_repo: QANoteRepositoryProtocol
-        notebooklm_client: NotebookLMClientProtocol
-        config: AppConfig
-
-        def _require_course(self, course_code: str) -> Course:
-            """Load a course or raise CourseNotFoundError.
-
-            Args:
-                course_code: Course identifier.
-
-            Returns:
-                Domain Course entity.
-            """
-            ...
-
-        def _upload_pdf_dir(self, course: Course) -> Path:
-            """Return directory for uploaded note PDFs under `<HANDOUTS>/_uploaded` or `scratch/uploads`.
-
-            Args:
-                course: Target Course domain entity.
-
-            Returns:
-                Existing destination directory path.
-            """
-            ...
+        Args:
+            notes_repo: Q&A note repository.
+            notebooklm_client: NotebookLM client protocol implementation.
+            require_course_fn: Callable loading a Course or raising CourseNotFoundError.
+            upload_pdf_dir_fn: Callable returning the upload PDF directory for a course.
+        """
+        self.notes_repo = notes_repo
+        self.notebooklm_client = notebooklm_client
+        self._require_course = require_course_fn
+        self._upload_pdf_dir = upload_pdf_dir_fn
 
     async def _check_upload_capacity(self, course: Course) -> None:
         """Guard against exceeding Gemini Notebook's 50-source limit before pushing notes.

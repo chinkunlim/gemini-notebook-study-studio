@@ -30,7 +30,7 @@ from notebooklm_batch_studio.services.notes.module_prompts import (
     list_module_prompt_specs,
     load_module_prompt,
 )
-from notebooklm_batch_studio.services.notes.note_library import NoteLibraryMixin
+from notebooklm_batch_studio.services.notes.note_library import NoteLibraryHelper
 from notebooklm_batch_studio.services.notes.note_paths import ChapterNoteRequest, NotePathResolver
 from notebooklm_batch_studio.services.notes.state_manager import NoteStateManager
 from notebooklm_batch_studio.services.notes.step_validator import validate_step_output
@@ -68,7 +68,7 @@ def _archive_existing_file(path: Path, archive_dir: Path) -> None:
     shutil.copy2(path, archive_dir / path.name)
 
 
-class NotePipelineService(NoteLibraryMixin):
+class NotePipelineService:
     """Coordinates modular `.md` note generation, stitching, and prompt preview."""
 
     def __init__(
@@ -90,8 +90,72 @@ class NotePipelineService(NoteLibraryMixin):
         self.config = config
         self._driver_factory = driver_factory
         self.paths = NotePathResolver(config, study_dir_resolver, source_dir_resolver)
+        self.library = NoteLibraryHelper(self.paths)
         self.state = NoteStateManager(config.notes_state_dir)
         self.override_prompt_dir = config.prompt_override_dir
+
+    def read_stitched_note(
+        self, course_key: str, chapter_id: str, study_dir: Path | None = None
+    ) -> dict[str, Any]:
+        """Read a stitched chapter note and its metadata.
+
+        Args:
+            course_key: Course identifier.
+            chapter_id: Chapter identifier.
+            study_dir: Optional explicit course study directory.
+
+        Returns:
+            Note content and metadata dictionary.
+        """
+        return self.library.read_stitched_note(course_key, chapter_id, study_dir=study_dir)
+
+    def list_chapters(self, course_key: str, study_dir: Path | None = None) -> list[dict[str, Any]]:
+        """List chapter notes for a course.
+
+        Args:
+            course_key: Course identifier.
+            study_dir: Optional explicit course study directory.
+
+        Returns:
+            List of chapter metadata dictionaries.
+        """
+        return self.library.list_chapters(course_key, study_dir=study_dir)
+
+    def push_to_source(
+        self, course_key: str, chapter_id: str, notebook_id: str, upload_fn: Callable[[str, str], str]
+    ) -> dict[str, Any]:
+        """Render a chapter `.md` note to PDF and upload it to Gemini Notebook.
+
+        Args:
+            course_key: Course identifier.
+            chapter_id: Chapter identifier.
+            notebook_id: Target Gemini Notebook ID.
+            upload_fn: Synchronous upload callback `(notebook_id, pdf_path) -> source_id`.
+
+        Returns:
+            Upload result dictionary with `source_id`.
+        """
+        return self.library.push_to_source(course_key, chapter_id, notebook_id, upload_fn)
+
+    def import_legacy(
+        self,
+        source_dir: Path,
+        course_key: str,
+        overwrite: bool = False,
+        study_dir: Path | None = None,
+    ) -> dict[str, Any]:
+        """Import `.md` notes from a legacy `note-studio` folder.
+
+        Args:
+            source_dir: Source folder containing `.md` files.
+            course_key: Target course identifier.
+            overwrite: Whether to overwrite existing files.
+            study_dir: Optional explicit course study directory.
+
+        Returns:
+            Import summary dictionary.
+        """
+        return self.library.import_legacy(source_dir, course_key, overwrite=overwrite, study_dir=study_dir)
 
     def list_prompts(self) -> list[dict[str, str]]:
         """List all standalone modular prompt `.md` templates.

@@ -80,8 +80,42 @@ def _unique_key(stem: str, taken_keys: set[str]) -> str:
     return key
 
 
-class LiteratureArchiveMixin(LiteratureManagerBase):
+class LiteratureArchiveHelper:
     """Moves literature PDFs between the staging folder and course folders."""
+
+    def __init__(self, base: LiteratureManagerBase) -> None:
+        """Initialize with shared manager configuration, repos, and path helpers.
+
+        Args:
+            base: LiteratureManagerBase instance providing repos and path helpers.
+        """
+        self._base = base
+        self.config = base.config
+        self.lit_repo = base.lit_repo
+        self.course_repo = base.course_repo
+        self.runtime = base.runtime
+
+    def resolve_pdf_path(self, key: str) -> Path | None:
+        """Resolve the current PDF path for an item key.
+
+        Args:
+            key: Literature item key.
+
+        Returns:
+            Resolved PDF path, or None.
+        """
+        return self._base.resolve_pdf_path(key)
+
+    def resolve_target_dir(self, item: TrackedItem) -> Path:
+        """Resolve the target directory for an item.
+
+        Args:
+            item: Tracked literature item.
+
+        Returns:
+            Target directory path.
+        """
+        return self._base.resolve_target_dir(item)
 
     def _require_importable(self, key: str, course_code: str | None) -> tuple[TrackedItem, str, Path]:
         """Check that an item, its target course, and its PDF all exist.

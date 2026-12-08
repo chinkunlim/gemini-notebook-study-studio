@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import Any, Callable
 
 from notebooklm_batch_studio.domain.path_safety import validate_path_segment
 from notebooklm_batch_studio.services.notes.note_paths import NotePathResolver
@@ -18,14 +18,16 @@ from notebooklm_batch_studio.services.notes.note_sync import (
 logger = logging.getLogger(__name__)
 
 
-class NoteLibraryMixin:
-    """Read stitched notes, list chapters, push a note to the notebook and.
+class NoteLibraryHelper:
+    """Read stitched notes, list chapters, push a note to the notebook, and import legacy notes."""
 
-    Mixed into NotePipelineService.
-    """
+    def __init__(self, paths: NotePathResolver) -> None:
+        """Initialize with a note path resolver.
 
-    if TYPE_CHECKING:
-        paths: NotePathResolver
+        Args:
+            paths: Course and chapter path resolver.
+        """
+        self.paths = paths
 
     def read_stitched_note(
         self,

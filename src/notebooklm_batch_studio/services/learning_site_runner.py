@@ -92,7 +92,11 @@ class LearningSiteRunner:
         name = LECTURE_FILE if job.lecture_no is not None else COURSE_FILE
         out_file = target.out_dir / versioned_name(name, job.version)
         sub_sites = getattr(self.client, "sites", None)
-        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
+        sites = (
+            sub_sites
+            if sub_sites is not None and type(sub_sites).__module__.startswith("notebooklm_batch_studio.")
+            else self.client
+        )
         async with sites.site_lock(target.nb_id):
             before = {row.id for row in await sites.list_site_rows(target.nb_id)}
             answer = await sites.request_site(target.nb_id, prompt, target.source_ids)
@@ -123,7 +127,11 @@ class LearningSiteRunner:
             RuntimeError: No site within APPEAR_SECONDS for any other reason.
         """
         sub_sites = getattr(self.client, "sites", None)
-        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
+        sites = (
+            sub_sites
+            if sub_sites is not None and type(sub_sites).__module__.startswith("notebooklm_batch_studio.")
+            else self.client
+        )
         deadline = self.clock() + APPEAR_SECONDS
         while True:
             new = [row for row in await sites.list_site_rows(nb_id) if row.id not in before]
@@ -148,7 +156,11 @@ class LearningSiteRunner:
             RuntimeError: When the site fails, disappears, has no URL, or exceeds FINISH_SECONDS.
         """
         sub_sites = getattr(self.client, "sites", None)
-        sites = sub_sites if sub_sites is not None and hasattr(sub_sites, "site_lock") else self.client
+        sites = (
+            sub_sites
+            if sub_sites is not None and type(sub_sites).__module__.startswith("notebooklm_batch_studio.")
+            else self.client
+        )
         deadline = self.clock() + FINISH_SECONDS
         while True:
             row = next((r for r in await sites.list_site_rows(nb_id) if r.id == site_id), None)

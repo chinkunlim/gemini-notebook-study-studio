@@ -34,7 +34,7 @@ from notebooklm_batch_studio.services.qa_notes_formatter import (
     slugify_note_title,
     sync_mastery_tag,
 )
-from notebooklm_batch_studio.services.qa_notes_push import QANoteSourcePushMixin
+from notebooklm_batch_studio.services.qa_notes_push import QANoteSourcePushHelper
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ class AskOptions:
     use_web_search: bool = False
 
 
-class QANotesService(QANoteSourcePushMixin):
+class QANotesService:
     """Service coordinating NotebookLM Q&A sessions, Markdown notes, tags, and source pushing."""
 
     web_search_fn: Callable[[str], Awaitable[list[dict[str, str]]]] | None = None
@@ -78,6 +78,36 @@ class QANotesService(QANoteSourcePushMixin):
         self.notes_repo = notes_repo
         self.notebooklm_client = notebooklm_client
         self.config = config
+        self.source_push = QANoteSourcePushHelper(
+            self.notes_repo, self.notebooklm_client, self._require_course, self._upload_pdf_dir
+        )
+
+    async def push_note_to_source(self, course_code: str, note_id: str) -> dict[str, Any]:
+        """Push one Q&A note into the course's Gemini Notebook as a PDF source.
+
+        Args:
+            course_code: Course identifier.
+            note_id: Q&A note identifier.
+
+        Returns:
+            Updated note dictionary.
+        """
+        return await self.source_push.push_note_to_source(course_code, note_id)
+
+    async def bundle_notes_to_source(
+        self, course_code: str, note_ids: list[str], title: str
+    ) -> dict[str, Any]:
+        """Bundle multiple Q&A notes into a single PDF source.
+
+        Args:
+            course_code: Course identifier.
+            note_ids: List of note IDs to combine.
+            title: Title for the bundled PDF document.
+
+        Returns:
+            Dictionary containing `source_id`, `bundled_count`, and `filename`.
+        """
+        return await self.source_push.bundle_notes_to_source(course_code, note_ids, title)
 
     def _require_course(self, course_code: str) -> Course:
         """Load a course or raise CourseNotFoundError.

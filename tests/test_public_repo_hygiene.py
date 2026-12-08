@@ -42,9 +42,10 @@ class PublicRepoHygieneTest(unittest.TestCase):
 
     def test_public_defaults_and_readme_links(self) -> None:
         """SPEC-036 S6: public defaults use gemini-notebook-study-studio and README links resolve."""
-        settings_text = (ROOT / "src" / "notebooklm_batch_studio" / "config" / "settings.py").read_text(
-            encoding="utf-8"
-        )
+        config_dir = ROOT / "src" / "notebooklm_batch_studio" / "config"
+        settings_text = (config_dir / "settings.py").read_text(encoding="utf-8") + (
+            config_dir / "data_paths.py"
+        ).read_text(encoding="utf-8")
         self.assertIn("gemini-notebook-study-studio", settings_text)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

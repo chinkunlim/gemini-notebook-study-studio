@@ -126,7 +126,11 @@ class ArtifactRunner:
             Object exposing `generate_*` methods.
         """
         sub = getattr(self.notebooklm_client, "artifacts", None)
-        return sub if hasattr(sub, "generate_audio") else self.notebooklm_client
+        return (
+            sub
+            if sub is not None and type(sub).__module__.startswith("notebooklm_batch_studio.")
+            else self.notebooklm_client
+        )
 
     def _downloads_client(self) -> Any:
         """Return the composed downloads helper when present, else the client.
@@ -135,7 +139,11 @@ class ArtifactRunner:
             Object exposing `download_*` methods.
         """
         sub = getattr(self.notebooklm_client, "downloads", None)
-        return sub if hasattr(sub, "download_audio") else self.notebooklm_client
+        return (
+            sub
+            if sub is not None and type(sub).__module__.startswith("notebooklm_batch_studio.")
+            else self.notebooklm_client
+        )
 
     async def rename_after_generation(
         self, job: ArtifactJob, course: Course, nb_id: str, artifact_ids: list[str]

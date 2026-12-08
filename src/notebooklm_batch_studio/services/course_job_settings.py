@@ -6,9 +6,9 @@ import dataclasses
 import json
 import logging
 import uuid
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable
+from typing import Any
 
-from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import ConflictError, InvalidInputError, NotFoundError
 from notebooklm_batch_studio.domain.models import (
     ArtifactJob,
@@ -20,7 +20,7 @@ from notebooklm_batch_studio.domain.models import (
     merge_generation_options,
 )
 from notebooklm_batch_studio.domain.naming import label_for
-from notebooklm_batch_studio.domain.repositories import CourseRepositoryProtocol, QueueRepositoryProtocol
+from notebooklm_batch_studio.domain.repositories import QueueRepositoryProtocol
 from notebooklm_batch_studio.services.artifact_type_groups import COURSE_TYPES
 from notebooklm_batch_studio.services.course_options import (
     default_options,
@@ -34,27 +34,22 @@ from notebooklm_batch_studio.services.prompt_generator import PromptGenerator
 logger = logging.getLogger(__name__)
 
 
-class CourseJobSettingsMixin:
-    """Regenerate artifacts as new versions and edit one job's options (mixed into CourseSettingsService)."""
+class CourseJobSettingsHelper:
+    """Regenerate artifacts as new versions and edit one job's options (composed by CourseSettingsService)."""
 
-    if TYPE_CHECKING:
-        queue_repo: QueueRepositoryProtocol
-        course_repo: CourseRepositoryProtocol
-        config: AppConfig
+    def __init__(
+        self,
+        queue_repo: QueueRepositoryProtocol,
+        course_loader: Callable[[str], Course],
+    ) -> None:
+        """Initialize with queue persistence and a course lookup callback.
 
-        def _course(self, code: str) -> Course:
-            """Load a course or raise.
-
-            Args:
-                code: Course code.
-
-            Returns:
-                The course.
-
-            Raises:
-                CourseNotFoundError: When the course does not exist.
-            """
-            ...
+        Args:
+            queue_repo: Job queue persistence.
+            course_loader: Callable resolving `course_code -> Course`.
+        """
+        self.queue_repo = queue_repo
+        self._course = course_loader
 
     def _latest_slot_job(
         self, course_code: str, lecture_no: int | None, art_type: ArtifactType
