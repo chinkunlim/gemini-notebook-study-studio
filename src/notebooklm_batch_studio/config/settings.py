@@ -17,7 +17,30 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from notebooklm_batch_studio.config.data_paths import MaintenancePathsMixin
+from notebooklm_batch_studio.config.data_paths import (
+    DEFAULT_DATA_DIR as DEFAULT_DATA_DIR,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    DEFAULT_NOTEBOOKLM_HOME as DEFAULT_NOTEBOOKLM_HOME,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    PROJECT_FILE_WINS as PROJECT_FILE_WINS,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    MaintenancePaths,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    default_data_dir as default_data_dir,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    default_notebooklm_home as default_notebooklm_home,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    load_dotenv_file as load_dotenv_file,
+)
+from notebooklm_batch_studio.config.data_paths import (
+    resolve_data_dir as resolve_data_dir,
+)
 from notebooklm_batch_studio.config.env_settings import core_settings, http_settings, read_env
 from notebooklm_batch_studio.config.study_layout import (
     DEFAULT_LAYOUT,
@@ -28,73 +51,11 @@ from notebooklm_batch_studio.config.study_layout import (
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DATA_DIR = "../../projects-data/gemini-notebook-study-studio"
 SCRATCH_KINDS: tuple[str, ...] = ("literature", "notes", "outputs", "uploads", "unarchived")
 
 
-def resolve_data_dir(raw: str) -> Path:
-    """Turn a `DATA_DIR` value into an absolute path.
-
-    Args:
-        raw: Value from `.env`; relative paths are relative to the project folder, `~` is expanded.
-
-    Returns:
-        The absolute data folder.
-    """
-    path = Path(raw.strip()).expanduser()
-    return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
-
-
-# Keys whose project `.env` value beats an inherited environment variable. `DATA_DIR` is a common
-# name (e.g. Open WebUI's `export DATA_DIR=...` in ~/.zshrc) and must never point a project elsewhere.
-PROJECT_FILE_WINS = ("DATA_DIR",)
-
-
-def load_dotenv_file(path: Path) -> None:
-    """Load `KEY=value` lines from a `.env` file.
-
-    Variables that are already set win (so `LOG_LEVEL=DEBUG uv run ...` works), except the keys in
-    `PROJECT_FILE_WINS`, where the project's own `.env` always wins.
-
-    Args:
-        path: The `.env` file (missing files are ignored).
-    """
-    if not path.is_file():
-        return
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, _, value = line.partition("=")
-            key, value = key.strip(), value.strip().strip("\"'")
-            if key in PROJECT_FILE_WINS and value:
-                os.environ[key] = value
-            else:
-                os.environ.setdefault(key, value)
-
-
-DEFAULT_NOTEBOOKLM_HOME = "~/.config/gemini-notebook-study-studio"
-
-
-def default_data_dir() -> Path:
-    """Data folder for a config built without one: `DATA_DIR` from the environment, else the default.
-
-    Returns:
-        Absolute data folder.
-    """
-    return resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
-
-
-def default_notebooklm_home() -> Path:
-    """Sign-in folder for a config built without one: `NOTEBOOKLM_HOME`, else the user's config folder.
-
-    Returns:
-        Sign-in folder.
-    """
-    return Path(os.environ.get("NOTEBOOKLM_HOME", DEFAULT_NOTEBOOKLM_HOME)).expanduser()
-
-
 @dataclass(frozen=True)
-class AppConfig(MaintenancePathsMixin):
+class AppConfig:
     """Immutable application settings.
 
     Attributes:
@@ -389,6 +350,50 @@ class AppConfig(MaintenancePathsMixin):
         for folder in targets:
             folder.mkdir(parents=True, exist_ok=True)
         return targets
+
+    @property
+    def _maintenance(self) -> MaintenancePaths:
+        """Return composed maintenance-folder path helper for this config."""
+        return MaintenancePaths(self.data_dir, self.database_url)
+
+    @property
+    def diagnostics_reports_dir(self) -> Path:
+        """Return `<data_dir>/diagnostics` for diagnostic JSON reports."""
+        return self._maintenance.diagnostics_reports_dir
+
+    @property
+    def deleted_dir(self) -> Path:
+        """Return `<data_dir>/deleted` for recoverable trash."""
+        return self._maintenance.deleted_dir
+
+    def private_files(self) -> list[Path]:
+        """Return owner-only private files (`.env` and SQLite database files)."""
+        return self._maintenance.private_files()
+
+    @property
+    def exports_dir(self) -> Path:
+        """Return `<data_dir>/exports` for full data exports (SPEC-036)."""
+        return self._maintenance.exports_dir
+
+    @property
+    def backups_dir(self) -> Path:
+        """Return `<data_dir>/backups` for pre-migration DB backups (SPEC-017)."""
+        return self._maintenance.backups_dir
+
+    @property
+    def note_schedule_path(self) -> Path:
+        """Return `<data_dir>/state/note_schedule.json` (SPEC-020)."""
+        return self._maintenance.note_schedule_path
+
+    @property
+    def notebooklm_chrome_profile_dir(self) -> Path:
+        """Return `<data_dir>/state/notebooklm_chrome_profile` (SPEC-022)."""
+        return self._maintenance.notebooklm_chrome_profile_dir
+
+    @property
+    def study_alerts_path(self) -> Path:
+        """Return `<data_dir>/state/notified.json` (SPEC-029)."""
+        return self._maintenance.study_alerts_path
 
 
 def _literature_settings() -> dict[str, Any]:

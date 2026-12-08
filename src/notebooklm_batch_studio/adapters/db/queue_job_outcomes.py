@@ -5,6 +5,7 @@ quota wait, retry, recover.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -24,19 +25,18 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class QueueJobOutcomeMixin:
-    """How queued jobs end and how failed or blocked jobs return to the queue (mixed into QueueRepository)."""
+class QueueJobOutcomeHelper:
+    """How queued jobs end and return to the queue (composed by QueueRepository)."""
 
-    if TYPE_CHECKING:
-        session: Session
+    def __init__(self, session: Session, inactive_course_codes: Callable[[], Select[str]]) -> None:
+        """Initialize outcome helper with an active session and inactive-course lookup.
 
-        def _inactive_course_codes(self) -> Select[str]:
-            """Subquery of archived or paused course codes (implemented by QueueRepository).
-
-            Returns:
-                Select of course codes whose jobs must not run.
-            """
-            ...
+        Args:
+            session: SQLAlchemy session.
+            inactive_course_codes: Callable returning Select of archived or paused course codes.
+        """
+        self.session = session
+        self._inactive_course_codes = inactive_course_codes
 
     def complete_job(self, job_id: str, output_file: str, interactive_path: str | None = None) -> None:
         """Mark a job as successfully completed.

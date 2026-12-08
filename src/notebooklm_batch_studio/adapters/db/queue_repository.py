@@ -14,13 +14,13 @@ from notebooklm_batch_studio.adapters.db.models import (
     CourseRecord,
     utc_now,
 )
-from notebooklm_batch_studio.adapters.db.queue_job_outcomes import QueueJobOutcomeMixin
+from notebooklm_batch_studio.adapters.db.queue_job_outcomes import QueueJobOutcomeHelper
 from notebooklm_batch_studio.domain.models import ArtifactJob, ArtifactType, CourseStatus, JobStatus
 
 logger = logging.getLogger(__name__)
 
 
-class QueueRepository(QueueJobOutcomeMixin):
+class QueueRepository:
     """Database access for the parallel task queue and quota tracking."""
 
     def __init__(self, session: Session) -> None:
@@ -30,6 +30,7 @@ class QueueRepository(QueueJobOutcomeMixin):
             session: SQLAlchemy session.
         """
         self.session = session
+        self._outcomes = QueueJobOutcomeHelper(session, self._inactive_course_codes)
 
     def enqueue_jobs(self, jobs: list[ArtifactJob]) -> int:
         """Add new artifact jobs to the queue, skipping duplicates already present.
@@ -284,3 +285,92 @@ class QueueRepository(QueueJobOutcomeMixin):
             except ValueError:
                 pass
         return counts
+
+    def complete_job(self, job_id: str, output_file: str, interactive_path: str | None = None) -> None:
+        """Mark a job as successfully completed.
+
+        Args:
+            job_id: Task UUID.
+            output_file: Path of the generated output file.
+            interactive_path: Optional path to interactive HTML output.
+        """
+        self._outcomes.complete_job(job_id, output_file, interactive_path)
+
+    def mark_needs_review(self, job_id: str, output_file: str, message: str) -> None:
+        """Mark a job as NEEDS_REVIEW; it is not retried until the user retries it.
+
+        Args:
+            job_id: Task UUID.
+            output_file: Path of the quarantined output file.
+            message: Why the output needs review.
+        """
+        self._outcomes.mark_needs_review(job_id, output_file, message)
+
+    def fail_job(self, job_id: str, error_message: str, max_attempts: int = 3) -> None:
+        """Handle a job failure, retrying if under max_attempts or marking FAILED.
+
+        Args:
+            job_id: Task UUID.
+            error_message: Detailed failure explanation.
+            max_attempts: Maximum retry threshold before permanent failure.
+        """
+        self._outcomes.fail_job(job_id, error_message, max_attempts)
+
+    def block_job_quota(self, job_id: str, artifact_type: ArtifactType, cooldown_seconds: int = 3600) -> None:
+        """Mark a job as waiting for quota refresh and set cooldown timer.
+
+        Args:
+            job_id: Task UUID.
+            artifact_type: The artifact type that hit quota.
+            cooldown_seconds: Duration before quota probe should attempt wake up.
+        """
+        self._outcomes.block_job_quota(job_id, artifact_type, cooldown_seconds)
+
+    def refresh_quota_wait(self, artifact_type: ArtifactType | None = None, force: bool = False) -> int:
+        """Reset jobs in QUOTA_WAIT state back to PENDING when cooldown has passed or forced.
+
+        Args:
+            artifact_type: Specific artifact type to reset, or None for all eligible.
+            force: When True, reset matching jobs even if cooldown has not expired yet.
+
+        Returns:
+            Number of jobs awakened back to PENDING.
+        """
+        return self._outcomes.refresh_quota_wait(artifact_type, force)
+
+    def retry_job(self, job_id: str) -> bool:
+        """Reset a job back to PENDING status to allow re-execution.
+
+        Args:
+            job_id: Task UUID.
+
+        Returns:
+            True if the job was found and reset, False otherwise.
+        """
+        return self._outcomes.retry_job(job_id)
+
+    def retry_failed_jobs(
+        self,
+        course_code: str | None = None,
+        include_needs_review: bool = False,
+        respect_cooldown: bool = False,
+    ) -> int:
+        """Reset failed (and optionally needs_review) jobs back to PENDING.
+
+        Args:
+            course_code: Optional course filter.
+            include_needs_review: Whether to also re-queue NEEDS_REVIEW jobs.
+            respect_cooldown: When True (auto-recovery), honor cooldown and 9-attempt cap.
+
+        Returns:
+            Number of jobs transitioned back to PENDING.
+        """
+        return self._outcomes.retry_failed_jobs(course_code, include_needs_review, respect_cooldown)
+
+    def recover_running_jobs(self) -> int:
+        """Reset orphaned RUNNING jobs back to PENDING on worker pool startup.
+
+        Returns:
+            Number of jobs recovered from stale RUNNING state.
+        """
+        return self._outcomes.recover_running_jobs()

@@ -3,15 +3,82 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_FILE_WINS = ("DATA_DIR",)
+DEFAULT_DATA_DIR = "../../projects-data/gemini-notebook-study-studio"
+DEFAULT_NOTEBOOKLM_HOME = "~/.config/gemini-notebook-study-studio"
 
-class MaintenancePathsMixin:
-    """Path properties for maintenance folders; `AppConfig` supplies `data_dir`."""
 
-    data_dir: Path
+def resolve_data_dir(raw: str) -> Path:
+    """Turn a `DATA_DIR` value into an absolute path.
+
+    Args:
+        raw: Value from `.env`; relative paths are relative to the project folder, `~` is expanded.
+
+    Returns:
+        The absolute data folder.
+    """
+    path = Path(raw.strip()).expanduser()
+    return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
+
+
+def default_data_dir() -> Path:
+    """Data folder for a config built without one: `DATA_DIR` from the environment, else the default.
+
+    Returns:
+        Absolute data folder.
+    """
+    return resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
+
+
+def default_notebooklm_home() -> Path:
+    """Sign-in folder for a config built without one: `NOTEBOOKLM_HOME`, else the user's config folder.
+
+    Returns:
+        Sign-in folder.
+    """
+    return Path(os.environ.get("NOTEBOOKLM_HOME", DEFAULT_NOTEBOOKLM_HOME)).expanduser()
+
+
+def load_dotenv_file(path: Path) -> None:
+    """Load `KEY=value` lines from a `.env` file.
+
+    Variables that are already set win (so `LOG_LEVEL=DEBUG uv run ...` works), except the keys in
+    `PROJECT_FILE_WINS`, where the project's own `.env` always wins.
+
+    Args:
+        path: The `.env` file (missing files are ignored).
+    """
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip("\"'")
+            if key in PROJECT_FILE_WINS and value:
+                os.environ[key] = value
+            else:
+                os.environ.setdefault(key, value)
+
+
+class MaintenancePaths:
+    """Path helper for maintenance folders inside `DATA_DIR` (composed by `AppConfig`)."""
+
+    def __init__(self, data_dir: Path, database_url: str = "") -> None:
+        """Initialize maintenance paths for a data directory and database URL.
+
+        Args:
+            data_dir: Root `DATA_DIR` path.
+            database_url: SQLAlchemy database URL.
+        """
+        self.data_dir = data_dir
+        self.database_url = database_url
 
     @property
     def diagnostics_reports_dir(self) -> Path:
@@ -38,7 +105,7 @@ class MaintenancePathsMixin:
             Paths (some may not exist).
         """
         files = [Path(__file__).resolve().parents[3] / ".env"]
-        url = str(self.database_url)  # type: ignore[attr-defined]
+        url = str(self.database_url)
         if url.startswith("sqlite:///"):
             db = Path(url.removeprefix("sqlite:///"))
             files += [db, db.with_name(db.name + "-wal"), db.with_name(db.name + "-shm")]

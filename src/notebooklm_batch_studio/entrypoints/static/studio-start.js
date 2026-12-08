@@ -232,10 +232,7 @@ addEventListener('scroll', () => {
       lift.el.classList.add('lifted'); navigator.vibrate?.(10);
     };
     if (grip) begin(); else timer = setTimeout(begin, 300);
-    /**
-     * Track finger movement during touch drag-and-drop.
-     * @param {PointerEvent} ev Pointer move event
-     */
+    /** Track finger movement during touch drag-and-drop. @param {PointerEvent} ev Pointer move event */
     const move = ev => {
       if (!lift) { if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) clearTimeout(timer); return; }
       $$('.drop-target, .drop-before, .drop-end').forEach(x => x.classList.remove('drop-target', 'drop-before', 'drop-end'));
@@ -342,14 +339,9 @@ $$('.resizable').forEach(el => {
   rz.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
     if ((/** @type {Element | null} */ (e.target))?.closest('.col-toggle') || el.classList.contains('side-collapsed')) return;
     rz.setPointerCapture(e.pointerId); rz.classList.add('dragging'); el.classList.add('cols-dragging');
-    /**
-     * Resize columns while dragging the divider.
-     * @param {PointerEvent} ev Pointer move event
-     */
+    /** Resize columns while dragging the divider. @param {PointerEvent} ev Pointer move event */
     const move = ev => { const r = el.getBoundingClientRect(); setPct((r.right - ev.clientX) / r.width * 100); requestAnimationFrame(refreshThumbs); };
-    /**
-     * Finger lifted: move the tile or block to where it was dropped and clean up the listeners.
-     */
+    /** Finger lifted: move the tile or block to where it was dropped and clean up the listeners. */
     const up = () => { rz.classList.remove('dragging'); el.classList.remove('cols-dragging'); rz.removeEventListener('pointermove', move); rz.removeEventListener('pointerup', up); sizeCanvases(); };
     rz.addEventListener('pointermove', move); rz.addEventListener('pointerup', up);
   });

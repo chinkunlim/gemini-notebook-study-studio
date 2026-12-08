@@ -20,7 +20,7 @@ from notebooklm_batch_studio.adapters.gemini.errors import GeminiAutomationError
 from notebooklm_batch_studio.adapters.gemini.errors import (
     GeminiQuotaExceededError as GeminiQuotaExceededError,
 )
-from notebooklm_batch_studio.adapters.gemini.response_mixin import GeminiResponseReaderMixin
+from notebooklm_batch_studio.adapters.gemini.response_mixin import GeminiResponseReader
 from notebooklm_batch_studio.adapters.gemini.selectors import GEMINI_SELECTORS, is_model_match
 from notebooklm_batch_studio.domain.note_pipeline import ModelMismatchError
 
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 GeminiModelMismatchError = ModelMismatchError
 
 
-class GeminiWebDriver(GeminiResponseReaderMixin):
+class GeminiWebDriver:
     """Gemini 網頁操作驅動器。"""
 
     def __init__(
@@ -55,6 +55,7 @@ class GeminiWebDriver(GeminiResponseReaderMixin):
         self._desired_chat_title: str = ""
         self._baseline_response_text: str | None = None
         self._baseline_response_count: int = 0
+        self._response_reader = GeminiResponseReader(self)
         logger.debug("GeminiWebDriver initialized")
 
     def _pause(self, ms: int, where: str, sleep_fallback: bool = False) -> None:
@@ -376,3 +377,41 @@ class GeminiWebDriver(GeminiResponseReaderMixin):
             file_paths: 待上傳之本機檔案路徑清單。
         """
         chat_actions.upload_files(self, file_paths, GeminiAutomationError)
+
+    def _copy_via_button(self) -> str | None:
+        """Delegate clipboard copy reading to the composed response reader.
+
+        Returns:
+            Copied Markdown text, or None if copy failed.
+        """
+        return self._response_reader.copy_via_button()
+
+    def _read_response_fallback(self) -> str | None:
+        """Delegate DOM fallback reading to the composed response reader.
+
+        Returns:
+            Fallback text, or None if unavailable.
+        """
+        return self._response_reader.read_response_fallback()
+
+    def _is_valid_new_response(self, text: str) -> bool:
+        """Delegate response validation to the composed response reader.
+
+        Args:
+            text: Candidate response text.
+
+        Returns:
+            True if valid new response, False otherwise.
+        """
+        return self._response_reader.is_valid_new_response(text)
+
+    def get_last_response_markdown(self, timeout_seconds: int = 360) -> str:
+        """Wait for generation to finish and return the latest response Markdown.
+
+        Args:
+            timeout_seconds: Maximum wait time in seconds.
+
+        Returns:
+            Raw Markdown string.
+        """
+        return self._response_reader.get_last_response_markdown(timeout_seconds)

@@ -7,7 +7,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,14 +22,16 @@ from notebooklm_batch_studio.domain.models import GenerationOptions
 logger = logging.getLogger(__name__)
 
 
-class CourseUpdatesMixin:
-    """Targeted updates of one course or lecture: basics, name, options.
+class CourseUpdateHelper:
+    """Targeted updates of one course or lecture: basics, name, options (composed by CourseRepository)."""
 
-    Mixed into CourseRepository.
-    """
+    def __init__(self, session: Session) -> None:
+        """Bind helper to an active database session.
 
-    if TYPE_CHECKING:
-        session: Session
+        Args:
+            session: SQLAlchemy session.
+        """
+        self.session = session
 
     def update_lecture_upload_status(self, code: str, lecture_no: int, status: str, **details: Any) -> None:
         """Update upload state, source ID, and error message for a lecture PDF.
