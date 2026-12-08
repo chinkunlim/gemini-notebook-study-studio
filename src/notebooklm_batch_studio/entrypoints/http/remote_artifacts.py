@@ -44,7 +44,7 @@ async def list_remote_artifacts_endpoint(code: str, request: Request) -> dict[st
     """
     service: BatchStudioService = request.app.state.service
     try:
-        return await service.list_remote_artifacts(code)
+        return await service.remote_ops.list_remote_artifacts(code)
     except ValueError as exc:
         raise http_error(exc, 404) from exc
     except Exception as exc:
@@ -78,7 +78,7 @@ async def delete_remote_artifact_endpoint(
     """
     service: BatchStudioService = request.app.state.service
     try:
-        return await service.delete_remote_artifact(code, artifact_id, delete_local=delete_local)
+        return await service.remote_ops.delete_remote_artifact(code, artifact_id, delete_local=delete_local)
     except ValueError as exc:
         raise http_error(exc, 404) from exc
     except Exception as exc:

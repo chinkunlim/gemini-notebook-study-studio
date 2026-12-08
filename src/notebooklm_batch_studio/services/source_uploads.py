@@ -5,100 +5,49 @@ from __future__ import annotations
 import base64
 import binascii
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
+from notebooklm_batch_studio.domain.exceptions import ConflictError, InvalidInputError, NotFoundError
 from notebooklm_batch_studio.domain.models import Course, Lecture
 from notebooklm_batch_studio.domain.path_safety import ensure_within_roots, validate_path_segment
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    NotebookLMClientProtocol,
+)
 from notebooklm_batch_studio.domain.study_layout import CategoryRole
-
-if TYPE_CHECKING:
-    pass
-
-from typing import TYPE_CHECKING
-
-from notebooklm_batch_studio.domain.exceptions import ConflictError, InvalidInputError, NotFoundError
-
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.repositories import (
-        CourseRepositoryProtocol,
-        NotebookLMClientProtocol,
-    )
+from notebooklm_batch_studio.services.course_onboarding import CourseOnboarding
 
 logger = logging.getLogger(__name__)
 
 
-class CourseSourceUploadMixin:
-    """Upload lecture and custom sources to a notebook and delete them (mixed into CourseSourceMixin)."""
+class CourseSourceUploads:
+    """Upload lecture and custom sources to a notebook and delete them."""
 
-    if TYPE_CHECKING:
-        course_repo: CourseRepositoryProtocol
-        notebooklm_client: NotebookLMClientProtocol
-        config: AppConfig
+    def __init__(
+        self,
+        course_repo: CourseRepositoryProtocol,
+        notebooklm_client: NotebookLMClientProtocol,
+        config: AppConfig,
+        onboarding: CourseOnboarding,
+        require_course_fn: Callable[[str], Course],
+    ) -> None:
+        """Initialize source upload helper.
 
-        async def _ensure_notebook_id(self, course: Course) -> tuple[str, dict[str, str]]:
-            """Resolve or create the Gemini Notebook ID for a course.
-
-            Args:
-                course: Domain Course entity.
-
-            Returns:
-                Tuple of `(notebook_id, existing_ready_sources)`.
-            """
-            ...
-
-        async def _check_source_limit(self, course: Course) -> None:
-            """Check whether course lecture count fits within account source limit.
-
-            Args:
-                course: Domain Course entity.
-            """
-            ...
-
-        async def _perform_lecture_upload(
-            self, course_code: str, notebook_id: str, lec: Lecture, pdf_file: Path
-        ) -> None:
-            """Upload one local PDF file and wait until ready.
-
-            Args:
-                course_code: Course identifier.
-                notebook_id: Notebook identifier.
-                lec: Target Lecture entity.
-                pdf_file: Path to the local PDF file.
-            """
-            ...
-
-        async def _upload_single_lecture(
-            self,
-            course: Course,
-            notebook_id: str,
-            lec: Lecture,
-            existing_sources: dict[str, str],
-        ) -> None:
-            """Upload a single lecture PDF or reuse an existing ready source.
-
-            Args:
-                course: Domain Course entity.
-                notebook_id: Notebook identifier.
-                lec: Target Lecture entity.
-                existing_sources: Mapping of source title to source id.
-            """
-            ...
-
-        def _require_course(self, course_code: str) -> Course:
-            """Load a registered course or raise CourseNotFoundError.
-
-            Args:
-                course_code: Course identifier.
-
-            Returns:
-                Domain Course entity.
-
-            Raises:
-                CourseNotFoundError: When the course is not registered.
-            """
-            ...
+        Args:
+            course_repo: Course repository.
+            notebooklm_client: Gemini Notebook client protocol.
+            config: Application configuration.
+            onboarding: Course onboarding helper for notebook/source setup.
+            require_course_fn: Callback loading a Course or raising CourseNotFoundError.
+        """
+        self.course_repo = course_repo
+        self.notebooklm_client = notebooklm_client
+        self.config = config
+        self.onboarding = onboarding
+        self._require_course = require_course_fn
 
     def _resolve_lecture_and_pdf(self, course: Course, lecture_no: int) -> tuple[Lecture, Path]:
         """Find a course lecture and verify that its local PDF exists.
@@ -143,13 +92,13 @@ class CourseSourceUploadMixin:
         """
         course = self._require_course(course_code)
         lec, pdf_file = self._resolve_lecture_and_pdf(course, lecture_no)
-        await self._check_source_limit(course)
-        notebook_id, existing_sources = await self._ensure_notebook_id(course)
+        await self.onboarding._check_source_limit(course)
+        notebook_id, existing_sources = await self.onboarding._ensure_notebook_id(course)
 
         if force:
-            await self._perform_lecture_upload(course.code, notebook_id, lec, pdf_file)
+            await self.onboarding._perform_lecture_upload(course.code, notebook_id, lec, pdf_file)
         else:
-            await self._upload_single_lecture(course, notebook_id, lec, existing_sources)
+            await self.onboarding._upload_single_lecture(course, notebook_id, lec, existing_sources)
 
         updated = next(
             (item for item in self._require_course(course_code).lectures if item.no == lecture_no),
@@ -289,7 +238,7 @@ class CourseSourceUploadMixin:
             return await self.upload_lecture_source(course_code, int(payload["lecture_no"]), force=True)
 
         pdf_path = self._resolve_payload_pdf_path(course, payload)
-        notebook_id, _ = await self._ensure_notebook_id(course)
+        notebook_id, _ = await self.onboarding._ensure_notebook_id(course)
         source_id = await self.notebooklm_client.upload_source(notebook_id, str(pdf_path))
         await self.notebooklm_client.wait_source_ready(notebook_id, source_id)
         for lec in course.lectures:

@@ -32,7 +32,7 @@ async def _sync_remote_payload(active_service: BatchStudioService, course_code: 
             f"artifacts for course '{course_code}'."
         )
     try:
-        res = await active_service.sync_course_artifacts(course_code)
+        res = await active_service.remote_ops.sync_course_artifacts(course_code)
         return json.dumps(res, ensure_ascii=False, indent=2)
     except Exception as exc:
         logger.warning("mcp_queue_tools: handled error: %s", exc, exc_info=True)
@@ -56,7 +56,7 @@ def _refine_prompts_payload(active_service: BatchStudioService, course_code: str
             f"Ollama for course '{course_code}'."
         )
     try:
-        count = active_service.refine_course_prompts_with_ollama(course_code)
+        count = active_service.remote_ops.refine_course_prompts_with_ollama(course_code)
         return json.dumps(
             {
                 "course_code": course_code,

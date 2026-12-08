@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError, SourceLimitExceededError
 from notebooklm_batch_studio.domain.models import Course, Lecture, ProfileName
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    NotebookLMClientProtocol,
+    QueueRepositoryProtocol,
+)
 from notebooklm_batch_studio.domain.study_hierarchy import (
     resolve_lecture_pdf_path,
 )
@@ -16,45 +23,44 @@ from notebooklm_batch_studio.services.course_placement import (
     prepare_course_for_registration,
     upload_material_sources,
 )
-from notebooklm_batch_studio.services.course_queries import CourseQueryMixin
+from notebooklm_batch_studio.services.course_settings import CourseSettingsService
 from notebooklm_batch_studio.services.job_planner import list_material_source_pdfs
 from notebooklm_batch_studio.services.job_views import (
     preview_job_types,
 )
 from notebooklm_batch_studio.services.quota_planner import estimate_quota_plan, read_quota_or_none
 
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.repositories import (
-        CourseRepositoryProtocol,
-        NotebookLMClientProtocol,
-        QueueRepositoryProtocol,
-    )
-    from notebooklm_batch_studio.services.course_settings import CourseSettingsService
-
 logger = logging.getLogger(__name__)
 
 
-class CourseOnboardingMixin(CourseQueryMixin):
-    """Mixin providing folder registration, notebook source setup, and course query views."""
+class CourseOnboarding:
+    """Folder registration, notebook source setup, and batch folder previews."""
 
-    if TYPE_CHECKING:
-        course_repo: CourseRepositoryProtocol
-        queue_repo: QueueRepositoryProtocol
-        notebooklm_client: NotebookLMClientProtocol
-        config: AppConfig
-        course_settings: CourseSettingsService
+    def __init__(
+        self,
+        course_repo: CourseRepositoryProtocol,
+        queue_repo: QueueRepositoryProtocol,
+        notebooklm_client: NotebookLMClientProtocol,
+        config: AppConfig,
+        course_settings: CourseSettingsService,
+        enqueue_fn: Callable[[str], int],
+    ) -> None:
+        """Initialize course onboarding helper.
 
-        def enqueue_course_artifacts(self, course_code: str) -> int:
-            """Enqueue jobs for a course (implemented by BatchStudioService).
-
-            Args:
-                course_code: Course identifier.
-
-            Returns:
-                Count of newly enqueued jobs.
-            """
-            ...
+        Args:
+            course_repo: Course repository.
+            queue_repo: Queue repository.
+            notebooklm_client: Gemini Notebook client protocol.
+            config: Application configuration.
+            course_settings: Course settings service.
+            enqueue_fn: Callback enqueueing artifact jobs for a course code.
+        """
+        self.course_repo = course_repo
+        self.queue_repo = queue_repo
+        self.notebooklm_client = notebooklm_client
+        self.config = config
+        self.course_settings = course_settings
+        self.enqueue_course_artifacts = enqueue_fn
 
     def register_course_folder(self, folder_path: Path | str) -> Course:
         """Scan a folder, detect course code and lectures, and persist to database.

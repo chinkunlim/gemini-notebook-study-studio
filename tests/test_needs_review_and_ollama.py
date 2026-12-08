@@ -187,7 +187,7 @@ class OllamaRefineTest(unittest.TestCase):
     def test_refine_updates_unfinished_jobs_with_ollama_output(self) -> None:
         """Pending jobs get the Ollama text; finished jobs are left alone."""
         fake = FakeOllamaClient()
-        count = self._service(fake).refine_course_prompts_with_ollama("BIO101")
+        count = self._service(fake).remote_ops.refine_course_prompts_with_ollama("BIO101")
 
         self.assertEqual(count, 1)
         self.assertEqual(len(fake.calls), 1)
@@ -200,9 +200,11 @@ class OllamaRefineTest(unittest.TestCase):
     def test_refine_raises_when_ollama_missing_or_down(self) -> None:
         """No client or an unreachable Ollama raises instead of reporting fake success."""
         with self.assertRaises(OllamaUnavailableError):
-            self._service(None).refine_course_prompts_with_ollama("BIO101")
+            self._service(None).remote_ops.refine_course_prompts_with_ollama("BIO101")
         with self.assertRaises(OllamaUnavailableError):
-            self._service(FakeOllamaClient(available=False)).refine_course_prompts_with_ollama("BIO101")
+            self._service(FakeOllamaClient(available=False)).remote_ops.refine_course_prompts_with_ollama(
+                "BIO101"
+            )
 
 
 if __name__ == "__main__":

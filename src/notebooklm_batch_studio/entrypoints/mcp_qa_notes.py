@@ -333,7 +333,7 @@ async def _delete_remote_artifact_payload(
     Returns:
         JSON string with deletion summary.
     """
-    res = await service.delete_remote_artifact(course_code, artifact_id, delete_local=delete_local)
+    res = await service.remote_ops.delete_remote_artifact(course_code, artifact_id, delete_local=delete_local)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
@@ -355,7 +355,9 @@ def _register_remote_list_delete(mcp: MCPServer, service: Any) -> None:
         Returns:
             JSON string listing remote artifacts with `in_use` and `is_latest_active` flags.
         """
-        return json.dumps(await service.list_remote_artifacts(course_code), ensure_ascii=False, indent=2)
+        return json.dumps(
+            await service.remote_ops.list_remote_artifacts(course_code), ensure_ascii=False, indent=2
+        )
 
     @mcp.tool()
     async def delete_remote_artifact(

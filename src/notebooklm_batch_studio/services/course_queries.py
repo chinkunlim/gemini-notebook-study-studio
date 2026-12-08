@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError
 from notebooklm_batch_studio.domain.models import Course, JobStatus
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    QueueRepositoryProtocol,
+)
 from notebooklm_batch_studio.domain.study_hierarchy import (
     resolve_course_output_root,
 )
@@ -16,44 +22,32 @@ from notebooklm_batch_studio.services.job_views import (
     format_jobs_data,
     lecture_to_dict,
 )
-
-if TYPE_CHECKING:
-    pass
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.repositories import (
-        CourseRepositoryProtocol,
-        NotebookLMClientProtocol,
-        QueueRepositoryProtocol,
-    )
-    from notebooklm_batch_studio.services.course_settings import CourseSettingsService
+from notebooklm_batch_studio.services.quiz_reader import read_quiz_content
+from notebooklm_batch_studio.services.reporter import CourseReporter
 
 logger = logging.getLogger(__name__)
 
 
-class CourseQueryMixin:
-    """Course summary rows, detail view, progress and file listing (mixed into CourseOnboardingMixin)."""
+class CourseQueryHelper:
+    """Course summary rows, detail view, progress and file listing (composed by BatchStudioService)."""
 
-    if TYPE_CHECKING:
-        course_repo: CourseRepositoryProtocol
-        queue_repo: QueueRepositoryProtocol
-        notebooklm_client: NotebookLMClientProtocol
-        config: AppConfig
-        course_settings: CourseSettingsService
+    def __init__(
+        self,
+        course_repo: CourseRepositoryProtocol,
+        queue_repo: QueueRepositoryProtocol,
+        config: AppConfig,
+    ) -> None:
+        """Initialize with course/queue repositories and app config.
 
-        def enqueue_course_artifacts(self, course_code: str) -> int:
-            """Enqueue jobs for a course (implemented by BatchStudioService).
-
-            Args:
-                course_code: Course identifier.
-
-            Returns:
-                Count of newly enqueued jobs.
-            """
-            ...
+        Args:
+            course_repo: Course persistence repository.
+            queue_repo: Queue persistence repository.
+            config: Application configuration.
+        """
+        self.course_repo = course_repo
+        self.queue_repo = queue_repo
+        self.config = config
+        self.reporter = CourseReporter(self.config.scratch_kind_dir("outputs"))
 
     def _course_study_state(self, course: Course) -> str:
         """Compute study progress classification ('not_started', 'in_progress', 'finished').
@@ -205,3 +199,47 @@ class CourseQueryMixin:
                 }
             )
         return files
+
+    def generate_summary(self, course_code: str) -> tuple[Path, Path]:
+        """Generate summary.md and summary.html for a given course.
+
+        Args:
+            course_code: Course identifier.
+
+        Returns:
+            Tuple of (summary_md_path, summary_html_path).
+        """
+        course = self.course_repo.get_course(course_code)
+        if course is None:
+            raise CourseNotFoundError(f"Course not found: {course_code}")
+
+        jobs = self.queue_repo.list_jobs(course_code=course_code)
+        status_map: dict[tuple[int | None, str], JobStatus] = {
+            (j.lecture_no, j.artifact_type.value): j.status for j in jobs
+        }
+        return self.reporter.generate_summary(course, status_map)
+
+    def get_quiz_content(
+        self, course_code: str, lecture_no: int, variant: str, with_answers: bool = False
+    ) -> dict[str, Any]:
+        """Locate and read generated quiz content for a specific lecture.
+
+        Args:
+            course_code: Course code identifier.
+            lecture_no: Sequence number of the lecture.
+            variant: Quiz variant ('1-基礎', '2-理解', '3-模擬考', 'quiz_1', 'quiz_2', 'quiz_3').
+            with_answers: If False, returns questions-only markdown; if True, includes answer key.
+
+        Returns:
+            Dictionary containing quiz metadata, question count, and content text.
+
+        Raises:
+            CourseNotFoundError: If course does not exist.
+        """
+        course = self.course_repo.get_course(course_code)
+        if course is None:
+            raise CourseNotFoundError(f"Course not found: {course_code}")
+
+        return read_quiz_content(
+            self.config.courses_output_dir, course, lecture_no, variant=variant, with_answers=with_answers
+        )

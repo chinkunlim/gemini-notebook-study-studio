@@ -7,20 +7,18 @@ so each service module stays concise and focused.
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError
 from notebooklm_batch_studio.domain.models import Course, Lecture
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    NotebookLMClientProtocol,
+)
+from notebooklm_batch_studio.services.course_onboarding import CourseOnboarding
 from notebooklm_batch_studio.services.job_views import lecture_to_dict
-from notebooklm_batch_studio.services.source_uploads import CourseSourceUploadMixin
-
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.repositories import (
-        CourseRepositoryProtocol,
-        NotebookLMClientProtocol,
-    )
+from notebooklm_batch_studio.services.source_uploads import CourseSourceUploads
 
 logger = logging.getLogger(__name__)
 
@@ -61,62 +59,69 @@ def _annotate_sources_and_lectures(
     return annotated_sources, lectures_out
 
 
-class CourseSourceMixin(CourseSourceUploadMixin):
-    """Mixin providing listing, upload, and deletion of Gemini Notebook sources for a course."""
+class CourseSourceManager:
+    """Service helper providing listing, upload, and deletion of Gemini Notebook sources for a course."""
 
-    if TYPE_CHECKING:
-        course_repo: CourseRepositoryProtocol
-        notebooklm_client: NotebookLMClientProtocol
-        config: AppConfig
+    def __init__(
+        self,
+        course_repo: CourseRepositoryProtocol,
+        notebooklm_client: NotebookLMClientProtocol,
+        config: AppConfig,
+        onboarding: CourseOnboarding,
+    ) -> None:
+        """Initialize course source manager and compose upload helper.
 
-        async def _ensure_notebook_id(self, course: Course) -> tuple[str, dict[str, str]]:
-            """Resolve or create the Gemini Notebook ID for a course.
+        Args:
+            course_repo: Course repository.
+            notebooklm_client: Gemini Notebook client protocol.
+            config: Application configuration.
+            onboarding: Course onboarding helper.
+        """
+        self.course_repo = course_repo
+        self.notebooklm_client = notebooklm_client
+        self.config = config
+        self.uploads = CourseSourceUploads(
+            course_repo, notebooklm_client, config, onboarding, self._require_course
+        )
 
-            Args:
-                course: Domain Course entity.
+    async def upload_lecture_source(
+        self, course_code: str, lecture_no: int, force: bool = False
+    ) -> dict[str, Any]:
+        """Upload or re-upload a single lecture PDF to the course notebook.
 
-            Returns:
-                Tuple of `(notebook_id, existing_ready_sources)`.
-            """
-            ...
+        Args:
+            course_code: Course identifier.
+            lecture_no: Lecture sequence number.
+            force: Re-upload even if a ready source already exists.
 
-        async def _check_source_limit(self, course: Course) -> None:
-            """Check whether course lecture count fits within account source limit.
+        Returns:
+            Updated lecture and notebook status dictionary.
+        """
+        return await self.uploads.upload_lecture_source(course_code, lecture_no, force=force)
 
-            Args:
-                course: Domain Course entity.
-            """
-            ...
+    async def upload_custom_source(self, course_code: str, **payload: Any) -> dict[str, Any]:
+        """Upload a custom PDF (or lecture override) to the course notebook.
 
-        async def _perform_lecture_upload(
-            self, course_code: str, notebook_id: str, lec: Lecture, pdf_file: Path
-        ) -> None:
-            """Upload one local PDF file and wait until ready.
+        Args:
+            course_code: Course identifier.
+            **payload: Upload payload (`file_path`, `filename`, `content_base64`, `lecture_no`).
 
-            Args:
-                course_code: Course identifier.
-                notebook_id: Notebook identifier.
-                lec: Target Lecture entity.
-                pdf_file: Path to the local PDF file.
-            """
-            ...
+        Returns:
+            Upload result dictionary with `source_id`.
+        """
+        return await self.uploads.upload_custom_source(course_code, **payload)
 
-        async def _upload_single_lecture(
-            self,
-            course: Course,
-            notebook_id: str,
-            lec: Lecture,
-            existing_sources: dict[str, str],
-        ) -> None:
-            """Upload a single lecture PDF or reuse an existing ready source.
+    async def delete_course_source(self, course_code: str, source_id: str) -> dict[str, Any]:
+        """Delete a source from the course's Gemini Notebook and unlink lectures.
 
-            Args:
-                course: Domain Course entity.
-                notebook_id: Notebook identifier.
-                lec: Target Lecture entity.
-                existing_sources: Mapping of source title to source id.
-            """
-            ...
+        Args:
+            course_code: Course identifier.
+            source_id: Remote source identifier.
+
+        Returns:
+            Deletion summary dictionary.
+        """
+        return await self.uploads.delete_course_source(course_code, source_id)
 
     def _require_course(self, course_code: str) -> Course:
         """Load a registered course or raise CourseNotFoundError.

@@ -276,7 +276,7 @@ class RegenerateAndOptionsTest(ServiceFixture):
             "notebooklm_batch_studio.services.prompt_generator.PromptGenerator.generate_refined_prompt",
             return_value="refined",
         ):
-            self.service.refine_course_prompts_with_ollama("BIO101")
+            self.service.remote_ops.refine_course_prompts_with_ollama("BIO101")
         self.assertIsNone(self.queue_repo.get_job(result["job_id"]).custom_prompt)  # type: ignore[union-attr]
 
     def test_regenerate_uses_current_blueprint_not_stale_prompt(self) -> None:

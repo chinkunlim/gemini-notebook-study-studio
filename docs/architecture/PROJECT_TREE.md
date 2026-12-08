@@ -959,6 +959,7 @@ notebooklm-batch-studio/
 │       │   ├── filing.py
 │       │   ├── folder_browser.py
 │       │   ├── font_service.py
+│       │   ├── job_executor.py
 │       │   ├── job_planner.py
 │       │   ├── job_views.py
 │       │   ├── learning_data_actions.py

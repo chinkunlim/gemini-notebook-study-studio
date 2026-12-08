@@ -29,6 +29,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - refactor: replace 4 config/db/gemini mixins with composition (by `@antigravity`)
 - refactor(notebooklm): replace 5 adapter mixins with composition (SPEC-037 S5) (by `@antigravity`)
 - refactor(services): replace 5 independent service mixins with composition (SPEC-037 S5) (by `@antigravity`)
+- refactor(services): replace remaining 6 orchestrator mixins with composition and lower MAX_MIXINS to 0 (SPEC-037 S5) (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

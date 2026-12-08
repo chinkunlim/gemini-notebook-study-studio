@@ -5,37 +5,51 @@ Ollama refinement (mixin of BatchStudioService, SPEC-030 R8).
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError, OllamaUnavailableError
 from notebooklm_batch_studio.domain.models import (
     LEARNING_SITE_TYPES,
     JobStatus,
 )
+from notebooklm_batch_studio.domain.notebooklm_protocol import NotebookLMClientProtocol
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    OllamaClientProtocol,
+    QueueRepositoryProtocol,
+)
 from notebooklm_batch_studio.services.prompt_generator import PromptGenerator
 from notebooklm_batch_studio.services.sync_service import RemoteSyncService
-
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.notebooklm_protocol import NotebookLMClientProtocol
-    from notebooklm_batch_studio.domain.repositories import (
-        CourseRepositoryProtocol,
-        OllamaClientProtocol,
-        QueueRepositoryProtocol,
-    )
 
 logger = logging.getLogger(__name__)
 
 
-class RemoteCourseMixin:
-    """Remote Gemini Notebook operations for a course (mixed into BatchStudioService)."""
+class RemoteCourseOps:
+    """Remote Gemini Notebook operations for a course (composed by BatchStudioService)."""
 
-    if TYPE_CHECKING:
-        config: AppConfig
-        notebooklm_client: NotebookLMClientProtocol
-        queue_repo: QueueRepositoryProtocol
-        course_repo: CourseRepositoryProtocol
-        ollama_client: OllamaClientProtocol | None
+    def __init__(
+        self,
+        config: AppConfig,
+        notebooklm_client: NotebookLMClientProtocol,
+        queue_repo: QueueRepositoryProtocol,
+        course_repo: CourseRepositoryProtocol,
+        ollama_client: OllamaClientProtocol | None = None,
+    ) -> None:
+        """Initialize remote course operations.
+
+        Args:
+            config: Application configuration.
+            notebooklm_client: Gemini Notebook client protocol.
+            queue_repo: Queue repository.
+            course_repo: Course repository.
+            ollama_client: Optional local Ollama client.
+        """
+        self.config = config
+        self.notebooklm_client = notebooklm_client
+        self.queue_repo = queue_repo
+        self.course_repo = course_repo
+        self.ollama_client = ollama_client
 
     def update_job_prompt(self, job_id: str, prompt: str) -> bool:
         """Update customized prompt for an artifact generation job.

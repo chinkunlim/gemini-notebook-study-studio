@@ -6,46 +6,58 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from notebooklm_batch_studio.config.settings import AppConfig
+from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError
+from notebooklm_batch_studio.domain.models import ArtifactJob
+from notebooklm_batch_studio.domain.notebooklm_protocol import NotebookLMClientProtocol
+from notebooklm_batch_studio.domain.repositories import (
+    CourseRepositoryProtocol,
+    QueueRepositoryProtocol,
+)
 from notebooklm_batch_studio.services.worker_pool import (
+    CourseCompleteHook,
+    QueueSessionProvider,
     WorkerPool,
 )
-
-if TYPE_CHECKING:
-    from notebooklm_batch_studio.config.settings import AppConfig
-    from notebooklm_batch_studio.domain.models import ArtifactJob
-    from notebooklm_batch_studio.domain.notebooklm_protocol import NotebookLMClientProtocol
-    from notebooklm_batch_studio.domain.repositories import (
-        QueueRepositoryProtocol,
-    )
-    from notebooklm_batch_studio.services.worker_pool import CourseCompleteHook, QueueSessionProvider
 
 logger = logging.getLogger(__name__)
 
 
-class QueueControlMixin:
-    """Start, pause and resume the queue and report sign-in status (mixed into BatchStudioService)."""
+class QueueControl:
+    """Start, pause, resume, and retry the generation queue and report sign-in status."""
 
-    if TYPE_CHECKING:
-        config: AppConfig
-        notebooklm_client: NotebookLMClientProtocol
-        queue_repo: QueueRepositoryProtocol
-        queue_provider: QueueSessionProvider
-        worker_pool: WorkerPool | None
-        course_complete_hook: CourseCompleteHook | None
+    def __init__(
+        self,
+        config: AppConfig,
+        notebooklm_client: NotebookLMClientProtocol,
+        course_repo: CourseRepositoryProtocol,
+        queue_repo: QueueRepositoryProtocol,
+        queue_provider: QueueSessionProvider,
+        execute_job_fn: Callable[[ArtifactJob], Awaitable[str]],
+    ) -> None:
+        """Initialize queue control with repositories, worker factory, and job executor.
 
-        async def execute_job(self, job: ArtifactJob) -> str:
-            """Run one queued job (implemented by BatchStudioService).
-
-            Args:
-                job: Job to run.
-
-            Returns:
-                Final job status text.
-            """
-            ...
+        Args:
+            config: Application configuration.
+            notebooklm_client: Gemini Notebook client protocol.
+            course_repo: Course repository.
+            queue_repo: Queue repository.
+            queue_provider: Context-manager factory yielding a queue repository.
+            execute_job_fn: Async callback executing a single ArtifactJob.
+        """
+        self.config = config
+        self.notebooklm_client = notebooklm_client
+        self.course_repo = course_repo
+        self.queue_repo = queue_repo
+        self.queue_provider = queue_provider
+        self.execute_job = execute_job_fn
+        self.worker_pool: WorkerPool | None = None
+        self.course_complete_hook: CourseCompleteHook | None = None
+        self._is_queue_running = False
 
     def check_auth_status(self) -> dict[str, Any]:
         """Check Gemini Notebook credential readiness.
@@ -131,3 +143,60 @@ class QueueControlMixin:
         except RuntimeError:
             pass
         return True
+
+    def retry_job(self, job_id: str) -> bool:
+        """Reset a failed, needs-review, or quota-waiting task back to pending and start queue.
+
+        Args:
+            job_id: Task UUID.
+
+        Returns:
+            True if task was reset, False if job not found.
+        """
+        job = self.queue_repo.get_job(job_id)
+        ok = self.queue_repo.retry_job(job_id)
+        if ok:
+            if job is not None and self.worker_pool is not None:
+                self.worker_pool.blocked_quota_types.discard(job.artifact_type)
+            self.start_queue()
+        return ok
+
+    def retry_course_failed_jobs(
+        self, course_code: str | None = None, include_needs_review: bool = True
+    ) -> int:
+        """Reset failed (and optionally needs_review) jobs to pending and start the worker pool.
+
+        Args:
+            course_code: Optional course filter (validated when supplied).
+            include_needs_review: Also reset NEEDS_REVIEW jobs back to pending.
+
+        Returns:
+            Number of jobs re-queued to pending.
+
+        Raises:
+            CourseNotFoundError: When `course_code` does not exist.
+        """
+        if course_code is not None and self.course_repo.get_course(course_code) is None:
+            raise CourseNotFoundError(f"Course not found: {course_code}")
+        count = self.queue_repo.retry_failed_jobs(
+            course_code=course_code, include_needs_review=include_needs_review, respect_cooldown=False
+        )
+        if self.worker_pool is not None:
+            self.worker_pool.blocked_quota_types.clear()
+        self.start_queue()
+        logger.info("Re-queued %d failed job(s) for course=%s", count, course_code or "*")
+        return int(count)
+
+    def resume_quota_wait(self) -> int:
+        """Wake all quota-blocked and failed tasks back to pending immediately.
+
+        Returns:
+            Number of awakened jobs.
+        """
+        awakened = self.queue_repo.refresh_quota_wait(force=True)
+        retried = self.queue_repo.retry_failed_jobs(include_needs_review=False, respect_cooldown=False)
+        if isinstance(retried, int):
+            awakened += retried
+        if self.worker_pool is not None:
+            self.worker_pool.blocked_quota_types.clear()
+        return awakened

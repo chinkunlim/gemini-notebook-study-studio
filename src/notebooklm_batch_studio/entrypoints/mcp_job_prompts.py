@@ -48,7 +48,7 @@ def _register_prompt_tools(mcp: MCPServer, service: BatchStudioService) -> None:
         """
         if not confirm:
             return confirm_warning("Pass confirm=True to save the prompt.")
-        ok = service.update_job_prompt(job_id, prompt)
+        ok = service.remote_ops.update_job_prompt(job_id, prompt)
         return json.dumps({"confirmed": True, "success": ok}, ensure_ascii=False)
 
 

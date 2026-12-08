@@ -181,7 +181,7 @@ def set_job_prompt(job_id: str, req: JobPromptRequest, request: Request) -> Gene
         HTTPException: 404 when the job does not exist.
     """
     service: BatchStudioService = request.app.state.service
-    if not service.update_job_prompt(job_id, req.prompt):
+    if not service.remote_ops.update_job_prompt(job_id, req.prompt):
         raise HTTPException(status_code=404, detail=f"找不到產出工作：{job_id}")
     logger.info("Prompt updated for job %s (%d chars)", job_id, len(req.prompt))
     return GenericActionResponse(success=True, message="Prompt saved", data=job_id)

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "notebooklm_batch_studio" / "entrypoints" / "static"
 
 
+# @spec SPEC-037 S6
 class FrontendToolchainTest(unittest.TestCase):
     """Node-based checks."""
 

@@ -179,7 +179,7 @@ def refine_course_prompts(code: str, request: Request) -> dict[str, Any]:
     """
     service: BatchStudioService = request.app.state.service
     try:
-        updated = service.refine_course_prompts_with_ollama(code)
+        updated = service.remote_ops.refine_course_prompts_with_ollama(code)
         return {"code": code, "updated_prompts": updated}
     except CourseNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -316,7 +316,7 @@ async def sync_course_from_notebooklm(code: str, request: Request) -> dict[str, 
     """
     service: BatchStudioService = request.app.state.service
     try:
-        return await service.sync_course_artifacts(code)
+        return await service.remote_ops.sync_course_artifacts(code)
     except CourseNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
