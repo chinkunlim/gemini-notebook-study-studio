@@ -1,9 +1,13 @@
+// @ts-check
 /**
  * Phase 1 & 2 modular Markdown note generation UI controller (Refs: ADR-012).
    Moved out to keep files small (SPEC-030 R8): studio-notes-library.js (reading and pushing generated notes). */
 
+/** @type {Array<Record<string, any>>} */
 let _ngPromptsCache = [];
+/** @type {Array<Record<string, any>>} */
 let _ngCoursesCache = [];
+/** @type {Record<string, any> | null} */
 let _ngActiveCourseDetail = null;
 
 /**
@@ -43,8 +47,8 @@ async function refreshGeminiAuthStatus(liveCheck = false) {
     badge.textContent = data.logged_in
       ? `Gemini 網頁版：已登入 (${data.cookie_count || 0} cookies)`
       : 'Gemini 網頁版：未登入';
-    const days = document.getElementById('ngRetentionDays');
-    if (days && Number.isInteger(data.retention_days) && document.activeElement !== days) days.value = data.retention_days;
+    const days = /** @type {HTMLInputElement | null} */ (document.getElementById('ngRetentionDays'));
+    if (days && Number.isInteger(data.retention_days) && document.activeElement !== days) days.value = String(data.retention_days);
   } catch (err) {
     console.error('Failed to check Gemini Web auth status:', err);
     badge.textContent = 'Gemini 網頁版：狀態未知';
@@ -68,7 +72,7 @@ async function startGeminiWebLogin() {
     if (banner) banner.textContent = data.message || (data.logged_in ? 'Gemini 登入成功。' : '未完成登入。');
     await refreshGeminiAuthStatus(false);
   } catch (err) {
-    if (banner) banner.textContent = `啟動登入視窗失敗：${err.message}`;
+    if (banner) banner.textContent = `啟動登入視窗失敗：${(/** @type {Error} */ (err)).message}`;
   }
 }
 
@@ -88,7 +92,7 @@ async function logoutGeminiWeb() {
     if (banner) banner.textContent = data.message || '已更新 Gemini 會話狀態。';
     await refreshGeminiAuthStatus(false);
   } catch (err) {
-    if (banner) banner.textContent = `登出失敗：${err.message}`;
+    if (banner) banner.textContent = `登出失敗：${(/** @type {Error} */ (err)).message}`;
   }
 }
 
@@ -114,7 +118,7 @@ async function loadNoteGenCourses() {
 
 /**
  * Fill the chapter PDF picker with the course's lecture PDFs (paths are chosen, never typed).
- * @param {Array<object>} lectures Course detail lectures
+ * @param {Array<Record<string, any>>} lectures Course detail lectures
  * @param {string} sourceDir Course folder
  */
 function _fillNotePdfOptions(lectures, sourceDir) {
@@ -134,7 +138,7 @@ function _fillNotePdfOptions(lectures, sourceDir) {
  * @returns {Promise<void>}
  */
 async function onNoteGenCourseSelect() {
-  const code = document.getElementById('ngCourseSelect')?.value || '';
+  const code = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngCourseSelect')))?.value || '';
   const lecSel = document.getElementById('ngLectureSelect');
   if (!code) {
     _ngActiveCourseDetail = null;
@@ -146,9 +150,9 @@ async function onNoteGenCourseSelect() {
     const res = await fetch(`/api/courses/${encodeURIComponent(code)}`);
     const detail = await res.json();
     _ngActiveCourseDetail = detail;
-    const keyEl = document.getElementById('ngCourseKey');
-    const nameEl = document.getElementById('ngCourseName');
-    const nbEl = document.getElementById('ngNotebookId');
+    const keyEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseKey'));
+    const nameEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseName'));
+    const nbEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngNotebookId'));
     if (keyEl) keyEl.value = detail.code || code;
     if (nameEl) nameEl.value = detail.name || code;
     if (nbEl) nbEl.value = detail.notebook_id || '';
@@ -157,7 +161,7 @@ async function onNoteGenCourseSelect() {
       lecSel.innerHTML = ['<option value="">（手動填寫章節）</option>']
         .concat(
           lectures.map(
-            (l) => `<option value="${escHtml(l.no)}">${String(l.no).padStart(2, '0')} — ${escHtml(l.topic || l.filename)}</option>`,
+            (/** @type {Record<string, any>} */ l) => `<option value="${escHtml(l.no)}">${String(l.no).padStart(2, '0')} — ${escHtml(l.topic || l.filename)}</option>`,
           ),
         )
         .join('');
@@ -175,17 +179,17 @@ async function onNoteGenCourseSelect() {
  * @returns {Promise<void>}
  */
 async function onNoteGenLectureSelect() {
-  const lecNo = Number(document.getElementById('ngLectureSelect')?.value || 0);
+  const lecNo = Number((/** @type {HTMLSelectElement | null} */ (document.getElementById('ngLectureSelect')))?.value || 0);
   if (!lecNo || !_ngActiveCourseDetail) return;
   // Course detail lectures use `no` (not `lecture_no`). Refs: ISSUE-056
-  const lec = (_ngActiveCourseDetail.lectures || []).find((l) => l.no === lecNo);
+  const lec = (_ngActiveCourseDetail.lectures || []).find((/** @type {Record<string, any>} */ l) => l.no === lecNo);
   if (!lec) return;
   const chId = `ch${String(lec.no).padStart(2, '0')}`;
   const stem = String(lec.filename || '').replace(/\.pdf$/i, '');
-  const chEl = document.getElementById('ngChapterId');
-  const titleEl = document.getElementById('ngChapterTitle');
-  const pdfEl = document.getElementById('ngPdfPath');
-  const srcEl = document.getElementById('ngSourceIds');
+  const chEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterId'));
+  const titleEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterTitle'));
+  const pdfEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPdfPath'));
+  const srcEl = /** @type {HTMLInputElement | null} */ (document.getElementById('ngSourceIds'));
   if (chEl) chEl.value = chId;
   if (titleEl) titleEl.value = lec.topic || stem;
   if (pdfEl && _ngActiveCourseDetail.source_dir) {
@@ -202,10 +206,10 @@ async function onNoteGenLectureSelect() {
  * @returns {Promise<void>}
  */
 async function previewNotePrompt() {
-  const stepId = document.getElementById('ngPromptStep')?.value || '01_mindmap';
-  const courseName = document.getElementById('ngCourseName')?.value.trim() || '測試課程';
-  const chapterId = document.getElementById('ngChapterId')?.value.trim() || 'ch01';
-  const chapterTitle = document.getElementById('ngChapterTitle')?.value.trim() || '';
+  const stepId = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep')))?.value || '01_mindmap';
+  const courseName = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseName')))?.value.trim() || '測試課程';
+  const chapterId = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterId')))?.value.trim() || 'ch01';
+  const chapterTitle = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterTitle')))?.value.trim() || '';
   const meta = _ngPromptsCache.find((p) => p.step_id === stepId);
   const pathEl = document.getElementById('ngPromptPath');
   if (pathEl && meta) pathEl.textContent = `範本檔案：${meta.path}`;
@@ -221,7 +225,7 @@ async function previewNotePrompt() {
       }),
     });
     const data = await res.json();
-    const box = document.getElementById('ngPromptPreview');
+    const box = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
     if (box) box.value = data.prompt || data.detail || '';
   } catch (err) {
     console.error('Failed to preview prompt:', err);
@@ -233,7 +237,7 @@ async function previewNotePrompt() {
  * @returns {Promise<void>}
  */
 async function copyNotePrompt() {
-  const box = document.getElementById('ngPromptPreview');
+  const box = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
   if (!box || !box.value) return;
   await navigator.clipboard.writeText(box.value);
   const banner = document.getElementById('ngStatusBanner');
@@ -245,23 +249,23 @@ async function copyNotePrompt() {
  * @returns {Promise<void>}
  */
 async function startNoteChapterGeneration() {
-  const courseKey = document.getElementById('ngCourseKey')?.value.trim();
-  const courseName = document.getElementById('ngCourseName')?.value.trim() || courseKey;
-  const chapterId = document.getElementById('ngChapterId')?.value.trim() || 'ch01';
+  const courseKey = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseKey')))?.value.trim();
+  const courseName = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseName')))?.value.trim() || courseKey;
+  const chapterId = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterId')))?.value.trim() || 'ch01';
   if (!courseKey) {
     showToast('請先填寫課程代碼。', 'error');
     return;
   }
-  const srcRaw = document.getElementById('ngSourceIds')?.value.trim() || '';
+  const srcRaw = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngSourceIds')))?.value.trim() || '';
   const payload = {
     course_key: courseKey,
     course_name: courseName,
     chapter_id: chapterId,
-    chapter_title: document.getElementById('ngChapterTitle')?.value.trim() || '',
-    pdf_path: document.getElementById('ngPdfPath')?.value.trim() || '',
-    backend: document.getElementById('ngBackend')?.value || 'gemini_web',
-    model: document.getElementById('ngModel')?.value.trim() || '4 Argon',
-    notebook_id: document.getElementById('ngNotebookId')?.value.trim() || '',
+    chapter_title: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterTitle')))?.value.trim() || '',
+    pdf_path: (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPdfPath')))?.value.trim() || '',
+    backend: (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngBackend')))?.value || 'gemini_web',
+    model: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngModel')))?.value.trim() || '4 Argon',
+    notebook_id: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngNotebookId')))?.value.trim() || '',
     source_ids: srcRaw ? srcRaw.split(',').map((s) => s.trim()).filter(Boolean) : [],
   };
   const banner = document.getElementById('ngStatusBanner');
@@ -278,7 +282,7 @@ async function startNoteChapterGeneration() {
     await loadGeneratedChaptersList();
     await loadStitchedNoteContent();
   } catch (err) {
-    if (banner) banner.textContent = `錯誤：${err.message}`;
+    if (banner) banner.textContent = `錯誤：${(/** @type {Error} */ (err)).message}`;
   }
 }
 
@@ -287,7 +291,7 @@ async function startNoteChapterGeneration() {
  * @returns {Promise<void>}
  */
 async function pauseNoteGeneration() {
-  const courseKey = document.getElementById('ngCourseKey')?.value.trim();
+  const courseKey = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseKey')))?.value.trim();
   if (!courseKey) return;
   await fetch(`/api/notes/pause/${encodeURIComponent(courseKey)}`, { method: 'POST' });
   await refreshNoteGenStatus();
@@ -298,7 +302,7 @@ async function pauseNoteGeneration() {
  * @returns {Promise<void>}
  */
 async function resumeNoteGeneration() {
-  const courseKey = document.getElementById('ngCourseKey')?.value.trim();
+  const courseKey = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseKey')))?.value.trim();
   if (!courseKey) return;
   await fetch(`/api/notes/resume/${encodeURIComponent(courseKey)}`, { method: 'POST' });
   await refreshNoteGenStatus();
@@ -309,7 +313,7 @@ async function resumeNoteGeneration() {
  * @returns {Promise<void>}
  */
 async function saveGeminiRetention() {
-  const input = document.getElementById('ngRetentionDays');
+  const input = /** @type {HTMLInputElement | null} */ (document.getElementById('ngRetentionDays'));
   const banner = document.getElementById('ngStatusBanner');
   const days = Number(input?.value);
   if (!Number.isInteger(days) || days < 0 || days > 3650) {
@@ -327,7 +331,7 @@ async function saveGeminiRetention() {
     if (banner) banner.textContent = `已儲存：Gemini 憑證保留 ${days} 天`;
     await refreshGeminiAuthStatus(false);
   } catch (err) {
-    if (banner) banner.textContent = `儲存保留天數失敗：${err.message}`;
+    if (banner) banner.textContent = `儲存保留天數失敗：${(/** @type {Error} */ (err)).message}`;
   }
 }
 
@@ -336,7 +340,7 @@ async function saveGeminiRetention() {
  * @returns {Promise<void>}
  */
 async function refreshNoteGenStatus() {
-  const courseKey = document.getElementById('ngCourseKey')?.value.trim();
+  const courseKey = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngCourseKey')))?.value.trim();
   if (!courseKey) return;
   const res = await fetch(`/api/notes/status/${encodeURIComponent(courseKey)}`);
   const data = await res.json();

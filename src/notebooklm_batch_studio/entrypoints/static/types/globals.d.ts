@@ -141,3 +141,5 @@ declare function loadNewCourseFolders(): Promise<void>;
 declare function removeClosest(el: Element | null, selector: string): void;
 declare function highlightQaCitationInPdf(citedText: string): Promise<void>;
 declare function confidenceSummary(wrong: Array<number>, total: number): any;
+declare function currentVisiblePdfPage(): number;
+declare function runPdfSelectionAction(act: string, ctx: Record<string, any>, pageNo: number, text: string): Promise<void>;

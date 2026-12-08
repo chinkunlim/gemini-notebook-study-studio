@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Dedicated Literature Collection view (`#view-literature`) for SPEC-012.
  * Integrates APA/DOI parsing, Crossref/OpenAlex/OpenAthens PDF fetching,
@@ -7,16 +8,26 @@
 (function () {
   'use strict';
 
+  /** @type {ReturnType<typeof setInterval> | null} */
   let litPollTimer = null;
+  /** @type {Array<Record<string, any>>} */
   let cachedCourses = [];
+  /** @type {Array<string>} */
   let visibleItemKeys = [];
+  /** @type {Set<string>} */
   const selectedKeys = new Set();
+  /** @type {string | null} */
   let expandedPdfKey = null;
+  /** @type {string | null} */
   let expandedReviewKey = null;
+  /** @type {string | null} */
   let openArchiveKey = null;
+  /** @type {string | null} */
   let openColPop = null;
+  /** @type {Array<Record<string, any>>} */
   let lastAllItems = [];
   let apaSearchQuery = '';
+  /** @type {Record<string, Set<string> | null>} */
   const colFilters = { seq: null, status: null, target: null };
   let sortRules = [{ col: 'seq', dir: 'asc' }];
   const {
@@ -30,11 +41,11 @@
     applyLitScale,
     renderExcelColPopoverHtml,
     caretSvg,
-  } = window.LitUi;
-  const { courseOptionsHtml, renderItemRow, sortItems, getColFilterVal, sortBadgeHtml } = window.LitRows;
+  } = window.LitUi || {};
+  const { courseOptionsHtml, renderItemRow, sortItems, getColFilterVal, sortBadgeHtml } = window.LitRows || {};
   const {
     renderJobBanner, renderNotebookStatus, handleAddAndProcess, handleCopyApa, bindNotebookEvents, handleStatusAction,
-  } = window.LitActions;
+  } = window.LitActions || {};
 
   /**
    * Look up an element by its DOM id.
@@ -47,7 +58,7 @@
 
   /**
    * Populate the top custom course dropdown with registered courses.
-   * @param {Array<object>} courses Course list from `/api/courses`.
+   * @param {Array<Record<string, any>>} courses Course list from `/api/courses`.
    */
   function populateCourseDropdown(courses) {
     cachedCourses = courses || [];
@@ -63,7 +74,7 @@
    */
   function syncSelectionUi() {
     const btn = litEl('litCopyApaBtn');
-    const allBox = litEl('litSelectAll');
+    const allBox = /** @type {HTMLInputElement | null} */ (litEl('litSelectAll'));
     const n = selectedKeys.size;
     if (btn) btn.textContent = n > 0 ? `生成／複製已勾選 APA (${n})` : '複製 APA 7 清單';
     if (allBox && visibleItemKeys.length > 0) {
@@ -77,9 +88,10 @@
    * Update multi-condition sort badges and Excel-style filter popovers on table headers.
    */
   function updateSortHeaders() {
+    /** @type {Record<string, string>} */
     const labels = { seq: '序', status: '狀態', apa: 'APA 7th 格式名稱 / 操作', target: '歸檔位置' };
     document.querySelectorAll('#view-literature [data-lit-th]').forEach(wrap => {
-      const col = wrap.getAttribute('data-lit-th');
+      const col = wrap.getAttribute('data-lit-th') || '';
       const isFiltered = col === 'apa' ? Boolean(apaSearchQuery.trim()) : Boolean(colFilters[col]);
       const badge = sortBadgeHtml(col, sortRules);
       const indicator = badge || caretSvg('down');
@@ -111,14 +123,14 @@
 
   /**
    * Render the full list of literature items into `#litItemsBody`.
-   * @param {Array<object>} items Literature items array.
+   * @param {Array<Record<string, any>>} items Literature items array.
    * @param {boolean} [skipHeaderUpdate] When true, avoid rebuilding `thead` popovers.
    */
   function renderItems(items, skipHeaderUpdate) {
     const body = litEl('litItemsBody');
     if (!body) return;
     const sorted = sortItems(items || [], sortRules);
-    visibleItemKeys = sorted.map(i => i.key);
+    visibleItemKeys = sorted.map((/** @type {Record<string, any>} */ i) => i.key);
     syncSelectionUi();
     if (!skipHeaderUpdate) updateSortHeaders();
     if (!sorted.length) {
@@ -126,7 +138,7 @@
       return;
     }
     const st = { selectedKeys, expandedPdfKey, expandedReviewKey, openArchiveKey, courses: cachedCourses };
-    body.innerHTML = sorted.map(item => renderItemRow(item, st)).join('');
+    body.innerHTML = sorted.map((/** @type {Record<string, any>} */ item) => renderItemRow(item, st)).join('');
     const expandEl = litEl('litExpandPages');
     if (expandEl) {
       const pdfUrl = expandEl.getAttribute('data-pdf-url');
@@ -150,7 +162,7 @@
     if (nbData) renderNotebookStatus(nbData);
     renderJobBanner(litData);
 
-    lastAllItems = (litData.items || []).map((item, idx) => ({ ...item, _seq: idx + 1 }));
+    lastAllItems = (litData.items || []).map((/** @type {Record<string, any>} */ item, /** @type {number} */ idx) => ({ ...item, _seq: idx + 1 }));
     applyAllFiltersAndRender();
 
     const anyRunning = Boolean(litData.running || nbData?.review_running);
@@ -171,7 +183,7 @@
     const body = litEl('litItemsBody');
     const courseSel = body?.querySelector(`[data-lit-menu-course="${CSS.escape(key)}"]`);
     const catSel = body?.querySelector(`[data-lit-menu-cat="${CSS.escape(key)}"]`);
-    const subInput = body?.querySelector(`[data-lit-menu-sub="${CSS.escape(key)}"]`);
+    const subInput = /** @type {HTMLInputElement | null} */ (body?.querySelector(`[data-lit-menu-sub="${CSS.escape(key)}"]`));
     const courseCode = courseSel?.getAttribute('data-value') || '';
     if (!courseCode) {
       showToast('請選擇要歸檔的課程！', 'error');
@@ -197,12 +209,12 @@
   async function handleReviewAction(target) {
     const revBtn = target.closest('[data-lit-review]');
     const revKey = revBtn ? revBtn.getAttribute('data-lit-review') : null;
-    if (revKey) {
+    if (revKey && revBtn) {
       expandedPdfKey = null;
       if (expandedReviewKey === revKey) {
         expandedReviewKey = null;
       } else {
-        if (revBtn.textContent.includes('生成')) {
+        if ((revBtn.textContent || '').includes('生成')) {
           revBtn.textContent = '生成中…';
           await litApi(`/api/literature/${encodeURIComponent(revKey)}/review`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force: false }),
@@ -306,7 +318,7 @@
       const col = excelBtn.getAttribute('data-lit-excel');
       openColPop = openColPop === col ? null : col;
       updateSortHeaders();
-      if (openColPop === 'apa') document.querySelector('[data-lit-col-search="apa"]')?.focus();
+      if (openColPop === 'apa') (/** @type {HTMLElement | null} */ (document.querySelector('[data-lit-col-search="apa"]')))?.focus();
       return;
     }
     if (t.closest('.lit-col-pop')) {
@@ -341,7 +353,8 @@
     }
     const col = t.getAttribute('data-lit-col');
     if (!col) return;
-    const boxes = Array.from(document.querySelectorAll(`#view-literature thead input[data-lit-col="${col}"]`));
+    const boxes = Array.from(document.querySelectorAll(`#view-literature thead input[data-lit-col="${col}"]`))
+      .map(el => /** @type {HTMLInputElement} */ (el));
     const checked = boxes.filter(b => b.checked).map(b => b.getAttribute('data-lit-col-val') || '');
     colFilters[col] = checked.length === boxes.length ? null : new Set(checked);
     applyAllFiltersAndRender();
@@ -352,10 +365,10 @@
    */
   function bindFilterAndSelectEvents() {
     const thead = document.querySelector('#view-literature thead');
-    thead?.addEventListener('click', handleTheadClick);
+    thead?.addEventListener('click', ev => handleTheadClick(/** @type {MouseEvent} */ (ev)));
     thead?.addEventListener('input', handleTheadInput);
     thead?.addEventListener('change', handleTheadChange);
-    bindLitSelectMenu('view-literature', wrapId => {
+    bindLitSelectMenu('view-literature', (/** @type {string} */ wrapId) => {
       if (wrapId === 'litFilterSelectWrap') applyAllFiltersAndRender();
     });
     document.addEventListener('click', ev => {
@@ -386,20 +399,20 @@
   function bindLiteratureEvents() {
     bindNotebookEvents(refreshLiterature);
     bindFilterAndSelectEvents();
-    litEl('litStartBtn')?.addEventListener('click', () => handleAddAndProcess(false, refreshLiterature).catch(e => showToast(e.message, 'error', 7000)));
-    litEl('litIdentifyBtn')?.addEventListener('click', () => handleAddAndProcess(true, refreshLiterature).catch(e => showToast(e.message, 'error', 7000)));
+    litEl('litStartBtn')?.addEventListener('click', () => handleAddAndProcess(false, refreshLiterature).catch((/** @type {Error} */ e) => showToast(e.message, 'error', 7000)));
+    litEl('litIdentifyBtn')?.addEventListener('click', () => handleAddAndProcess(true, refreshLiterature).catch((/** @type {Error} */ e) => showToast(e.message, 'error', 7000)));
     litEl('litLookupMissingBtn')?.addEventListener('click', async () => {
       await litApi('/api/literature/process', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identify_only: true, no_browser: true }),
       });
       await refreshLiterature();
     });
-    litEl('litCopyApaBtn')?.addEventListener('click', () => handleCopyApa(selectedKeys).catch(e => showToast(e.message, 'error', 7000)));
+    litEl('litCopyApaBtn')?.addEventListener('click', () => handleCopyApa(selectedKeys).catch((/** @type {Error} */ e) => showToast(e.message, 'error', 7000)));
     litEl('litReportBtn')?.addEventListener('click', () => window.open('/api/literature/export/report', '_blank'));
     litEl('litSelectAll')?.addEventListener('change', ev => {
-      const checked = Boolean(ev.target?.checked);
+      const checked = Boolean((/** @type {HTMLInputElement | null} */ (ev.target))?.checked);
       visibleItemKeys.forEach(k => (checked ? selectedKeys.add(k) : selectedKeys.delete(k)));
-      document.querySelectorAll('.lit-row-check').forEach(el => { el.checked = checked; });
+      document.querySelectorAll('.lit-row-check').forEach(el => { (/** @type {HTMLInputElement} */ (el)).checked = checked; });
       syncSelectionUi();
     });
     litEl('litApaPreviewClose')?.addEventListener('click', () => {
@@ -421,7 +434,7 @@
    * Public hook invoked by `studio-nav.js` when switching to the literature tab.
    */
   window.loadLiteratureView = function () {
-    refreshLiterature().catch(err => {
+    return refreshLiterature().catch(err => {
       console.error(err);
       const body = litEl('litItemsBody');
       if (body && !body.querySelector('[data-lit-select]')) {

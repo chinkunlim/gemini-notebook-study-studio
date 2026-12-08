@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * @file studio-mindmap-designer.js
  * @description Mind map toolbar controls, presets, live preview, and customizable style designer.
@@ -10,7 +11,7 @@
  * @param {*} [value] Optional command payload
  */
 function sendMindmapCmd(cmd, btn, value) {
-  const frame = document.querySelector('#reportContentContainer iframe.report-frame');
+  const frame = /** @type {HTMLIFrameElement | null} */ (document.querySelector('#reportContentContainer iframe.report-frame'));
   if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'mindmap-cmd', cmd, value }, '*');
   if (cmd === 'toggleOutline' && btn) btn.classList.toggle('on');
   if (cmd === 'expandAll' && btn) {
@@ -37,6 +38,7 @@ const MM_PRESETS = [
   { id: 'exam-mono', label: '考前極簡', cfg: { layout: 'tree-right', theme: 'mono', nodeShape: 'sharp', connector: 'straight', bg: 'solid', density: 'compact' } },
 ];
 
+/** @type {Record<string, {bg: string, dot: string, fill: string, text: string, pal: Array<string>}>} */
 const MM_PREVIEW_PALETTES = {
   forest: { bg: '#faf8f4', dot: '#e4dfd5', fill: '#ffffff', text: '#1f2421', pal: ['#1b4d3e', '#2e6f5b', '#b45309', '#2563eb'] },
   dark: { bg: '#0f172a', dot: '#334155', fill: '#1e293b', text: '#e2e8f0', pal: ['#0284c7', '#38bdf8', '#fbbf24', '#a78bfa'] },
@@ -47,7 +49,7 @@ const MM_PREVIEW_PALETTES = {
 
 /**
  * Load saved user mind map style from localStorage.
- * @returns {object} Mind map style configuration
+ * @returns {Record<string, any>} Mind map style configuration
  */
 function loadMindmapStyle() {
   try {
@@ -58,12 +60,12 @@ function loadMindmapStyle() {
 
 /**
  * Persist and broadcast a complete mind map style configuration to all views.
- * @param {object} cfg Complete mind map style config
+ * @param {Record<string, any>} cfg Complete mind map style config
  */
 function syncMindmapStyle(cfg) {
   try { localStorage.setItem('nb_mindmap_style', JSON.stringify(cfg)); } catch (e) { /* ignore */ }
-  sendMindmapCmd('applyStyle', null, cfg);
-  const sel = document.getElementById('mmLayoutSel');
+  sendMindmapCmd('applyStyle', undefined, cfg);
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('mmLayoutSel'));
   if (sel) sel.value = cfg.layout;
   renderMindmapStylePop();
   renderMindmapCustomCard();
@@ -99,7 +101,7 @@ function resetMindmapStyle() {
  * Build option pill buttons for one row inside the mind map style designer.
  * @param {string} key Style config key
  * @param {Array<[string, string, string?]>} items Array of [value, label, swatchColor]
- * @param {object} cfg Current style config
+ * @param {Record<string, any>} cfg Current style config
  * @returns {string} HTML string
  */
 function mmStyleRowHtml(key, items, cfg) {
@@ -110,7 +112,7 @@ function mmStyleRowHtml(key, items, cfg) {
 
 /**
  * Build the shared preset + style controls HTML used in both the popover and settings card.
- * @param {object} cfg Current mind map style configuration
+ * @param {Record<string, any>} cfg Current mind map style configuration
  * @param {boolean} includeLayout Whether to include the layout selector row
  * @returns {string} HTML string
  */
@@ -135,7 +137,7 @@ function mmDesignerRowsHtml(cfg, includeLayout) {
 
 /**
  * Build an SVG path string for one preview edge.
- * @param {object} cfg Mind map style configuration
+ * @param {Record<string, any>} cfg Mind map style configuration
  * @param {{x: number, y: number}} p1 Start point
  * @param {{x: number, y: number}} p2 End point
  * @param {boolean} vertical True for top-down layout
@@ -158,7 +160,7 @@ function mmPreviewEdgePath(cfg, p1, p2, vertical) {
  * Return sample node coordinates for the preview SVG based on layout.
  * @param {string} layout Layout key
  * @param {string[]} pal Theme palette colors
- * @returns {Array<object>} Sample node descriptors
+ * @returns {Array<{x: number, y: number, w: number, t: string, c: string, root?: boolean, left?: boolean}>} Sample node descriptors
  */
 function mmPreviewNodes(layout, pal) {
   if (layout === 'org-down') {
@@ -262,7 +264,7 @@ function toggleMindmapStylePop(ev) {
 
 document.addEventListener('click', e => {
   const pop = document.getElementById('mmStylePop');
-  if (pop && pop.classList.contains('open') && !e.target.closest('#mmStylePop, #mmStyleBtn')) {
+  if (pop && pop.classList.contains('open') && !(/** @type {Element | null} */ (e.target))?.closest('#mmStylePop, #mmStyleBtn')) {
     pop.classList.remove('open');
     document.getElementById('mmStyleBtn')?.classList.remove('on');
   }

@@ -2,6 +2,8 @@
   "//": "Type-check the dashboard scripts that start with // @ts-check (SPEC-031 R16). No output is produced.",
   "compilerOptions": {
     "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
     "lib": [
       "ES2022",
       "DOM",
@@ -59,6 +61,11 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-layout-tune.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-focus.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-wizard.js",
-    "src/notebooklm_batch_studio/entrypoints/static/studio-quiz.js"
+    "src/notebooklm_batch_studio/entrypoints/static/studio-quiz.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-notes-gen.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-literature-ui.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-literature.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-mindmap-designer.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-pencil.js"
   ]
 }

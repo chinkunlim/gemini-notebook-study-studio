@@ -9,6 +9,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(ci,spec): add SPEC-037, structured @spec tags, parallel e2e job and pnpm audit (by `@antigravity`)
 - feat(ui): add first-run onboarding card and live QUOTA_WAIT countdown (by `@antigravity`)
 - feat(js): enable ts-check for literature-rows, layout-tune, focus, wizard, and quiz (by `@antigravity`)
+- feat(js): enable ts-check for notes-gen, literature-ui, literature, mindmap-designer, and pencil (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

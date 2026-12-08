@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Gemini Notebook 學習工作室 — Apple Pencil & touch freehand annotation overlay for PDF pages.
  * Automatically captures Apple Pencil (`pointerType === 'pen'`) strokes on `.reader-page` while
@@ -42,7 +43,7 @@ function _loadPageStrokes(code, lecNo, pageNo) {
  * @param {string} code Course code
  * @param {number} lecNo Lecture number
  * @param {number} pageNo 1-based page number
- * @param {Array<object>} strokes Stroke list
+ * @param {Array<{d: string, color: string, width: number, opacity: number}>} strokes Stroke list
  */
 function _savePageStrokes(code, lecNo, pageNo, strokes) {
   try {
@@ -97,7 +98,8 @@ function clearVisiblePagePencil() {
 function initReaderPencilLayers(code, lecNo) {
   _pencilState.course = code;
   _pencilState.lecture = lecNo;
-  document.querySelectorAll('.reader-page').forEach(pageEl => {
+  document.querySelectorAll('.reader-page').forEach(node => {
+    const pageEl = /** @type {HTMLElement} */ (node);
     if (pageEl.querySelector('.pencil-layer')) return;
     const pageNo = Number(pageEl.dataset.page || 1);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -142,7 +144,7 @@ function _toSvgPoint(pageEl, e) {
  * @param {HTMLElement} pageEl PDF page container
  * @param {SVGSVGElement} svg Overlay SVG element
  * @param {PointerEvent} e Pointer down event
- * @returns {object} Active stroke descriptor
+ * @returns {{pointerId: number, d: string, color: string, width: number, opacity: number, path: SVGPathElement}} Active stroke descriptor
  */
 function _beginPencilStroke(pageEl, svg, e) {
   const isHighlighter = _pencilState.mode === 'highlighter' || (e.pointerType === 'pen' && _pencilState.mode === 'off');
@@ -172,6 +174,7 @@ function _beginPencilStroke(pageEl, svg, e) {
  * @param {{code: string, lecNo: number, pageNo: number}} ctx Page storage context
  */
 function _hookPencilEvents(pageEl, svg, ctx) {
+  /** @type {{pointerId: number, d: string, color: string, width: number, opacity: number, path: SVGPathElement} | null} */
   let active = null;
   pageEl.addEventListener('pointerdown', e => {
     if ((e.pointerType !== 'pen' && _pencilState.mode === 'off') || (e.button && e.button !== 0)) return;
@@ -185,6 +188,10 @@ function _hookPencilEvents(pageEl, svg, ctx) {
     active.d += ` L ${x} ${y}`;
     active.path.setAttribute('d', active.d);
   });
+  /**
+   * Persist the completed stroke and clear active pointer state.
+   * @param {PointerEvent} e Pointer end/cancel event
+   */
   const finish = e => {
     if (!active || e.pointerId !== active.pointerId) return;
     const list = _loadPageStrokes(ctx.code, ctx.lecNo, ctx.pageNo);
@@ -206,6 +213,11 @@ function hookReaderPinchZoom(pagesEl, getScale, applyZoom) {
   if (!pagesEl || pagesEl.dataset.pinchHooked) return;
   pagesEl.dataset.pinchHooked = '1';
   let d0 = 0, ratio = 1;
+  /**
+   * Compute Euclidean distance between two touch points.
+   * @param {TouchList} t Active touch list
+   * @returns {number} Distance in pixels
+   */
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => pagesEl.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   pagesEl.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); ratio = 1; } }, { passive: true });
@@ -236,9 +248,9 @@ function _checkPdfTextSelection(getCtx) {
   const sel = window.getSelection();
   const text = sel ? sel.toString().trim() : '';
   let pop = document.getElementById('readerSelPop');
-  if (text.length < 3) { if (pop) pop.hidden = true; return; }
-  const anchor = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
-  const pageEl = anchor && anchor.closest('.reader-page');
+  if (!sel || text.length < 3) { if (pop) pop.hidden = true; return; }
+  const anchor = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? /** @type {Element} */ (sel.anchorNode) : sel.anchorNode.parentElement);
+  const pageEl = /** @type {HTMLElement | null} */ (anchor && anchor.closest('.reader-page'));
   const ctx = getCtx();
   if (!pageEl || !ctx) return;
   if (!pop) {
@@ -254,9 +266,9 @@ function _checkPdfTextSelection(getCtx) {
   pop.style.top = `${Math.max(12, rect.top - 44)}px`;
   pop.hidden = false;
   pop.onclick = async e => {
-    const act = e.target.closest('button')?.dataset?.act;
+    const act = (/** @type {Element | null} */ (e.target))?.closest('button')?.dataset?.act;
     if (!act) return;
-    pop.hidden = true;
+    if (pop) pop.hidden = true;
     sel.removeAllRanges();
     await runPdfSelectionAction(act, ctx, Number(pageEl.dataset.page || 1), text);
   };
@@ -269,7 +281,8 @@ function _checkPdfTextSelection(getCtx) {
 function hookPdfSelectionHighlight(getCtx) {
   const pages = document.getElementById('readerPages');
   if (!pages) return;
-  let selTimer = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let selTimer;
   pages.addEventListener('pointerup', () => setTimeout(() => _checkPdfTextSelection(getCtx), 40));
   pages.addEventListener('touchend', () => setTimeout(() => _checkPdfTextSelection(getCtx), 120));
   document.addEventListener('selectionchange', () => {

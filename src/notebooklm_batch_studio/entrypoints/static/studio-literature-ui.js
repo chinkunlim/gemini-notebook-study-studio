@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * UI & PDF.js preview helpers for the Literature Collection view (`#view-literature`).
  * Provides HTML escaping, dark custom `.lit-select` dropdown state/events,
@@ -9,6 +10,7 @@
   let pdfRenderToken = 0;
   let litScale = Number(localStorage.getItem('v05.litPdfScale') || 1.25);
   if (litScale < 0.85 || litScale > 2.0) litScale = 1.25;
+  /** @type {any} */
   let activePdfDoc = null;
   let activePdfUrl = '';
 
@@ -60,7 +62,7 @@
     opts.forEach(o => {
       const match = o.getAttribute('data-val') === val;
       o.classList.toggle('on', match);
-      if (match && !text) text = o.textContent;
+      if (match && !text) text = o.textContent || '';
     });
     const txtEl = wrap.querySelector('.lit-sel-txt');
     if (txtEl && text !== undefined) txtEl.textContent = text;
@@ -106,7 +108,7 @@
 
   /**
    * Render the collapsible PDF or Literature Review row directly beneath an expanded item row.
-   * @param {object} item Serialized literature item.
+   * @param {Record<string, any>} item Serialized literature item.
    * @param {string|null} expandedPdfKey Currently expanded PDF item key.
    * @param {string|null} expandedReviewKey Currently expanded review item key.
    * @returns {string} HTML `<tr>` markup or empty string.
@@ -150,7 +152,7 @@
 
   /**
    * Render pages of an already-loaded PDF.js document at `litScale`.
-   * @param {object} doc Loaded PDF.js document.
+   * @param {any} doc Loaded PDF.js document.
    * @param {number} token Render cancellation token.
    * @returns {Promise<void>}
    */
@@ -196,7 +198,8 @@
       if (activePdfDoc && activePdfUrl === url) {
         return renderPdfPages(activePdfDoc, token);
       }
-      const pdfjsLib = await import('/static/vendor/pdfjs/pdf.min.mjs');
+      const pdfjsUrl = '/static/vendor/pdfjs/pdf.min.mjs';
+      const pdfjsLib = await import(pdfjsUrl);
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/pdf.worker.min.mjs';
       const resp = await fetch(url);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -208,7 +211,7 @@
       await renderPdfPages(activePdfDoc, token);
     } catch (err) {
       if (token === pdfRenderToken) {
-        container.innerHTML = `<div class="small muted" data-style="padding:20px">PDF 預覽失敗：${escapeHtml(err.message)}</div>`;
+        container.innerHTML = `<div class="small muted" data-style="padding:20px">PDF 預覽失敗：${escapeHtml((/** @type {Error} */ (err)).message)}</div>`;
       }
     }
   }
@@ -227,12 +230,12 @@
 
   /**
    * Build the Excel-style sort + filter popover HTML for a table column.
-   * @param {object} opts Popover options (`col`, `items`, `sortRules`, `activeSet`, `valGetter`, `apaQuery`).
+   * @param {Record<string, any>} opts Popover options (`col`, `items`, `sortRules`, `activeSet`, `valGetter`, `apaQuery`).
    * @returns {string} HTML markup for `.lit-col-pop`.
    */
   function renderExcelColPopoverHtml(opts) {
     const { col, items, sortRules, activeSet, valGetter, apaQuery } = opts;
-    const rule = sortRules.find(r => r.col === col);
+    const rule = sortRules.find((/** @type {Record<string, any>} */ r) => r.col === col);
     const clearBtn = rule ? `<button type="button" class="lit-col-pop-btn" data-lit-col-sort="${col}:none"><i class="icon-x"></i>取消此欄排序</button>` : '';
     let filterBody = '';
     if (col === 'apa') {
@@ -241,7 +244,7 @@
       filterBody = `<div data-style="display:flex;flex-direction:column;gap:6px"><input type="text" class="input lit-col-search" data-lit-col-search="apa" value="${q}" placeholder="搜尋作者、年份、標題、DOI…" />${clearSearch}</div>`;
     } else {
       const counts = new Map();
-      items.forEach(it => {
+      items.forEach((/** @type {Record<string, any>} */ it) => {
         const v = valGetter(it, col);
         counts.set(v, (counts.get(v) || 0) + 1);
       });
@@ -307,7 +310,7 @@
 
   /**
    * Return a concise status badge label without duplicating version notes in the status column.
-   * @param {object} item Serialized literature item.
+   * @param {Record<string, any>} item Serialized literature item.
    * @returns {string} Short badge label.
    */
   function shortStatusLabel(item) {
