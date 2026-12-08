@@ -1,3 +1,4 @@
+// @ts-check
 /* Gemini Notebook 學習工作室 — core UI behaviour shared by every page section.
    Dialogs close with the X button, a click outside or Esc; fetch retries once and shows an "offline"
    banner instead of a bare "Failed to fetch"; quiz choices are reshuffled on every attempt.
@@ -5,7 +6,9 @@
    closePromptModal, askConfirm, pickedFolders. Page navigation and focus mode live in studio-shell.js. */
 
 /* ---------- Dialogs ---------- */
-/** Close function for each dialog; dialogs not listed are simply hidden. */
+/** Close function for each dialog; dialogs not listed are simply hidden.
+ * @type {Record<string, () => void>}
+ */
 const MODAL_CLOSERS = {
   addModal: () => closeAddModalSafely(),
   usageModal: () => closeUsageModal(),
@@ -38,7 +41,7 @@ async function closeAddModalSafely() {
  * @returns {Array<HTMLElement>} Visible overlays
  */
 function visibleOverlays() {
-  return [...document.querySelectorAll('.modal-overlay, #confirmOverlay')]
+  return /** @type {Array<HTMLElement>} */ ([...document.querySelectorAll('.modal-overlay, #confirmOverlay')])
     .filter(el => getComputedStyle(el).display !== 'none');
 }
 
@@ -47,7 +50,8 @@ function visibleOverlays() {
  * A drag that starts inside the box (selecting text) does not count as an outside click.
  */
 function initModals() {
-  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  document.querySelectorAll('.modal-overlay').forEach(node => {
+    const overlay = /** @type {HTMLElement} */ (node);
     const box = overlay.querySelector('.modal');
     if (box && !box.querySelector(':scope > .modal-x')) {
       const x = document.createElement('button');
@@ -97,8 +101,8 @@ function setOfflineBanner(show) {
 /**
  * fetch() with one automatic retry for reads, and a readable message when the server is down.
  * Writes (POST/PUT/DELETE) are never retried, so nothing is sent twice.
- * @param {RequestInfo} input URL or request
- * @param {RequestInit} init Fetch options
+ * @param {RequestInfo | URL} input URL or request
+ * @param {RequestInit} [init] Fetch options
  * @returns {Promise<Response>} The response
  */
 async function apiFetch(input, init = {}) {
@@ -108,7 +112,7 @@ async function apiFetch(input, init = {}) {
     setOfflineBanner(false);
     return res;
   } catch (err) {
-    if (err && err.name === 'AbortError') throw err;
+    if (err && typeof err === 'object' && 'name' in err && err.name === 'AbortError') throw err;
     if (method === 'GET') {
       await new Promise(r => setTimeout(r, 800));
       try {
@@ -132,14 +136,15 @@ const POSITIONAL_OPTION = /以上|上述|皆是|皆非|都對|都錯|all of the 
 /**
  * Return a copy of a question with its choices in a new random order and the answer index moved with them.
  * The order is kept when any option refers to other options by position.
- * @param {{choices: Array, answer_index: number}} q Question
- * @param {function(): number} rand Random number source in [0, 1)
+ * @param {{choices?: Array<any>, answer_index: number}} q Question
+ * @param {function(): number} [rand] Random number source in [0, 1)
  * @returns {object} The shuffled copy
  */
 function shuffleQuestion(q, rand = Math.random) {
   const choices = q.choices || [];
+  /** @param {any} c Choice item or string. */
   const text = c => (c && c.text !== undefined ? c.text : String(c));
-  if (choices.length < 2 || choices.some(c => POSITIONAL_OPTION.test(text(c)))) return { ...q };
+  if (choices.length < 2 || choices.some((/** @type {any} */ c) => POSITIONAL_OPTION.test(text(c)))) return { ...q };
   let order = choices.map((_, i) => i);
   for (let attempt = 0; attempt < 5; attempt++) {
     order = choices.map((_, i) => i);
@@ -155,6 +160,7 @@ function shuffleQuestion(q, rand = Math.random) {
 /* ---------- Shared frontend event bus and UI state store (TASK-018) ---------- */
 /** Lightweight pub/sub bus so decoupled static modules communicate without tight globals. */
 window.StudioBus = (() => {
+  /** @type {Map<string, Set<Function>>} */
   const listeners = new Map();
   return {
     /**
@@ -163,8 +169,12 @@ window.StudioBus = (() => {
      * @param {Function} fn Callback
      */
     on(event, fn) {
-      if (!listeners.has(event)) listeners.set(event, new Set());
-      listeners.get(event).add(fn);
+      let set = listeners.get(event);
+      if (!set) {
+        set = new Set();
+        listeners.set(event, set);
+      }
+      set.add(fn);
     },
     /**
      * Unsubscribe a handler from an event name.
@@ -172,7 +182,7 @@ window.StudioBus = (() => {
      * @param {Function} fn Callback
      */
     off(event, fn) {
-      if (listeners.has(event)) listeners.get(event).delete(fn);
+      listeners.get(event)?.delete(fn);
     },
     /**
      * Broadcast an event to all subscribers.
@@ -180,8 +190,7 @@ window.StudioBus = (() => {
      * @param {*} payload Event payload
      */
     emit(event, payload) {
-      if (!listeners.has(event)) return;
-      listeners.get(event).forEach(fn => {
+      listeners.get(event)?.forEach(fn => {
         try { fn(payload); } catch (e) { console.error('StudioBus error:', e); }
       });
     },
@@ -193,11 +202,11 @@ window.StudioStore = {
   state: { activeCourseCode: null, activeStudyCourse: null, courseFilter: 'all', queueDigest: '' },
   /**
    * Merge fields into store state and notify listeners.
-   * @param {object} next Partial state updates
+   * @param {Record<string, any>} [next] Partial state updates
    */
   patch(next) {
     Object.assign(this.state, next || {});
-    window.StudioBus.emit('store:changed', this.state);
+    window.StudioBus?.emit('store:changed', this.state);
   },
 };
 

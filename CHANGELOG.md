@@ -5,6 +5,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+### Changed
+- refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)
+
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
 - chore: remove unused publish_public script and update spec checks (by `@antigravity`)
