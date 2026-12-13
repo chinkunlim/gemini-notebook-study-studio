@@ -9,8 +9,10 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from notebooklm_batch_studio.adapters.note_driver_factory import build_note_driver_factory
 from notebooklm_batch_studio.adapters.ollama.client import OllamaClient
 from notebooklm_batch_studio.adapters.pdf_html_renderer import PlaywrightHtmlToPdfRenderer
+from notebooklm_batch_studio.domain.note_pipeline import NoteBackend
 from notebooklm_batch_studio.domain.path_safety import PathSafetyError
 from notebooklm_batch_studio.entrypoints.http.notes import _service
 from notebooklm_batch_studio.services.notes.custom_prompt_ai import ai_draft_prompt
@@ -22,6 +24,7 @@ from notebooklm_batch_studio.services.notes.custom_prompts import (
     save_custom_prompt,
 )
 from notebooklm_batch_studio.services.notes.module_prompts import ModulePromptError
+from notebooklm_batch_studio.services.notes.note_paths import ChapterNoteRequest
 from notebooklm_batch_studio.services.notes.note_pdf_export import export_note_markdown_to_pdf
 
 logger = logging.getLogger(__name__)
@@ -75,12 +78,16 @@ class AiDraftPromptRequest(BaseModel):
         title: Step title.
         goal: Plain-language goal describing what the prompt should produce.
         base_template: Optional existing template to refine.
+        mode: `ollama`, `gemini_web`, or `copy`.
+        model: Gemini Web model name when `mode == "gemini_web"`.
     """
 
     step_id: str = Field(..., min_length=1)
     title: str = ""
     goal: str = ""
     base_template: str = ""
+    mode: str = "ollama"
+    model: str = "Hydrogen"
 
 
 class ExportNotePdfRequest(BaseModel):
@@ -196,23 +203,37 @@ def post_create_custom_step(body: CreateCustomStepRequest, request: Request) -> 
 
 @notes_custom_router.post("/prompts/ai-draft")
 def post_ai_draft_prompt(body: AiDraftPromptRequest, request: Request) -> dict[str, Any]:
-    """Draft or refine a compliant prompt via local Ollama, falling back to the standard skeleton.
+    """Draft or refine a compliant prompt via Ollama, Gemini Web, or copyable meta-prompt.
 
     Args:
-        body: Goal, step metadata, and optional existing template.
+        body: Goal, step metadata, mode, and optional existing template.
         request: Incoming FastAPI request.
 
     Returns:
-        Dictionary with `used_ai`, `template`, `meta_prompt`, and `warning`.
+        Dictionary with `used_ai`, `mode`, `template`, `meta_prompt`, and `warning`.
     """
     cfg = request.app.state.config
     ollama = OllamaClient(cfg.ollama_url, cfg.ollama_model) if cfg.ollama_enabled else None
+    gemini_factory = None
+    if body.mode == "gemini_web":
+        req_stub = ChapterNoteRequest(
+            course_key="ai_draft",
+            course_name="ai_draft",
+            chapter_id="ch00",
+            backend=NoteBackend.GEMINI_WEB,
+            model=body.model,
+        )
+        factory = build_note_driver_factory(cfg)
+        gemini_factory = lambda: factory(req_stub)  # noqa: E731
     return ai_draft_prompt(
         body.goal,
         body.step_id,
         body.title or body.step_id,
         ollama_client=ollama,
         base_template=body.base_template,
+        mode=body.mode,
+        gemini_driver_factory=gemini_factory,
+        model=body.model,
     )
 
 

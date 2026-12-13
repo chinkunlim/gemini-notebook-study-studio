@@ -194,3 +194,33 @@ class NoteStudioSpec043Test(unittest.TestCase):
             self.assertFalse(draft["used_ai"])
             self.assertIn("{{COURSE_NAME}}", draft["template"])
             self.assertIn("強調考點比較", draft["meta_prompt"])
+
+            copy_draft = ai_draft_prompt("考點整理", "09_clinical", "臨床案例", mode="copy")
+            self.assertEqual(copy_draft["mode"], "copy")
+            self.assertIn("{{COURSE_NAME}}", copy_draft["meta_prompt"])
+
+            class _FakeChatCtx:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+                def open_chapter_chat(self, title: str = "") -> None:
+                    self.title = title
+
+                def set_model(self, m: str) -> None:
+                    self.model = m
+
+                def send_prompt_and_read(self, p: str, **kwargs) -> str:
+                    return "# 模組：【臨床案例】\n- 測試內容"
+
+            gem_draft = ai_draft_prompt(
+                "臨床案例",
+                "09_clinical",
+                "臨床案例",
+                mode="gemini_web",
+                gemini_driver_factory=lambda: _FakeChatCtx(),
+            )
+            self.assertTrue(gem_draft["used_ai"])
+            self.assertIn("{{COURSE_NAME}}", gem_draft["template"])

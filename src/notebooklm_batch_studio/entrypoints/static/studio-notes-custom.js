@@ -141,24 +141,32 @@ async function createNewCustomStep() {
   }
 }
 
-/** Ask local AI (or generate a standard skeleton + meta-prompt) to draft a compliant prompt version. */
+/** Ask Ollama, signed-in Gemini Web, or copy meta-prompt for Claude/external AI to draft a prompt. */
 async function aiDraftNotePrompt() {
   const stepSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
   const stepId = stepSel?.value || '09_custom';
   const stepTitle = stepSel?.options[stepSel.selectedIndex]?.text || stepId;
+  const mode = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngAiDraftMode')))?.value || 'gemini_web';
+  const model = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngModel')))?.value || 'Hydrogen';
   const baseTemplate = (/** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview')))?.value || '';
   const goal = window.prompt('告訴 AI 你希望這個版本怎麼寫（例如：強調實驗設計比較與考題盲點）：', '');
   if (goal === null) return;
   const banner = document.getElementById('ngStatusBanner');
-  if (banner) banner.textContent = 'AI 正在依系統框架撰寫提示詞…';
+  if (banner) banner.textContent = mode === 'copy' ? '正在產生可複製的 AI 幫寫框架…' : `正在以 ${mode} 依系統框架撰寫提示詞…`;
   try {
     const res = await fetch('/api/notes/prompts/ai-draft', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ step_id: stepId, title: stepTitle, goal, base_template: baseTemplate }),
+      body: JSON.stringify({ step_id: stepId, title: stepTitle, goal, base_template: baseTemplate, mode, model }),
     });
     const data = await res.json();
     const previewEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
+    if (mode === 'copy' && data.meta_prompt) {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(data.meta_prompt);
+      if (banner) banner.textContent = '已複製 AI 幫寫提示詞（Meta-Prompt）到剪貼簿，請貼給 Claude / ChatGPT / Gemini，再把結果貼回下方後按「另存新版本」。';
+      showToast('已複製給 Claude / 外部 AI 的幫寫框架！', 'success');
+      return;
+    }
     if (previewEl && data.template) previewEl.value = data.template;
     if (data.used_ai) {
       if (banner) banner.textContent = 'AI 已產生符合系統框架的新版提示詞，確認後點「另存新版本」即可使用。';

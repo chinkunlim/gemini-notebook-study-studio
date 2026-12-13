@@ -81,14 +81,36 @@ def _build_meta_prompt(goal: str, title: str, skeleton: str, base_template: str)
     )
 
 
+def _draft_via_gemini_web(driver_factory: Any, meta_prompt: str, model: str) -> str:
+    """Send `meta_prompt` to the signed-in Gemini Web browser session and read the reply.
+
+    Args:
+        driver_factory: Zero-arg callable returning a `GeminiWebDriver` context manager.
+        meta_prompt: Complete meta-prompt instructing Gemini to author a module prompt.
+        model: Target Gemini Web model name.
+
+    Returns:
+        Raw Markdown draft string.
+    """
+    with driver_factory() as driver:
+        driver.open_chapter_chat("AI 幫寫提示詞")
+        if model:
+            driver.set_model(model)
+        reply = driver.send_prompt_and_read(meta_prompt, expected_model=model, timeout_seconds=180)
+        return str(reply).strip()
+
+
 def ai_draft_prompt(
     goal: str,
     step_id: str,
     title: str,
     ollama_client: Any = None,
     base_template: str = "",
+    mode: str = "ollama",
+    gemini_driver_factory: Any = None,
+    model: str = "Hydrogen",
 ) -> dict[str, Any]:
-    """Use local AI (Ollama) to draft or refine a compliant prompt, with skeleton fallback.
+    """Draft or refine a compliant prompt via Ollama, signed-in Gemini Web, or copyable meta-prompt.
 
     Args:
         goal: User's plain-language goal for the new prompt version.
@@ -96,14 +118,30 @@ def ai_draft_prompt(
         title: Step title.
         ollama_client: Optional `OllamaClient` instance with `.generate(prompt, system_prompt)`.
         base_template: Optional existing template to refine instead of starting from scratch.
+        mode: `ollama`, `gemini_web`, or `copy`.
+        gemini_driver_factory: Optional factory returning a `GeminiWebDriver` context manager.
+        model: Gemini Web model name when `mode == "gemini_web"`.
 
     Returns:
-        Dictionary with `used_ai`, `template`, `meta_prompt`, and optional `warning`.
+        Dictionary with `used_ai`, `mode`, `template`, `meta_prompt`, and optional `warning`.
     """
     skeleton = build_custom_step_skeleton(step_id, title, goal)
     meta_prompt = _build_meta_prompt(goal, title, skeleton, base_template)
+    if mode == "copy":
+        return {
+            "used_ai": False,
+            "mode": "copy",
+            "template": base_template.strip() or skeleton,
+            "meta_prompt": meta_prompt,
+            "warning": "",
+        }
     draft = ""
-    if ollama_client is not None:
+    if mode == "gemini_web" and gemini_driver_factory is not None:
+        try:
+            draft = _draft_via_gemini_web(gemini_driver_factory, meta_prompt, model)
+        except Exception as exc:
+            logger.warning("Gemini Web AI prompt draft failed (falling back): %s", exc)
+    elif ollama_client is not None:
         try:
             draft = str(ollama_client.generate(meta_prompt)).strip()
         except Exception as exc:
@@ -111,16 +149,18 @@ def ai_draft_prompt(
     if draft:
         return {
             "used_ai": True,
+            "mode": mode,
             "template": ensure_required_placeholders(step_id, draft),
             "meta_prompt": meta_prompt,
             "warning": "",
         }
     return {
         "used_ai": False,
+        "mode": mode,
         "template": skeleton,
         "meta_prompt": meta_prompt,
         "warning": (
-            "本機 Ollama 未啟動或無法連線，已為你填入標準基本框架；"
-            "也可複製 meta_prompt 請外部 AI 撰寫後貼回。"
+            "無法透過所選 AI 連線產生，已填入標準基本框架；"
+            "你也可以複製 meta_prompt 請 Claude / Gemini / ChatGPT 撰寫後貼回。"
         ),
     }
