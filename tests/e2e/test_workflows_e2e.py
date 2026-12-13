@@ -146,7 +146,7 @@ class WorkflowsE2ETest(unittest.TestCase):
             add.first.click()
             page.locator("#folderList .folder-open", has_text="學習資料庫").first.click()
             page.locator("#folderList .folder-open", has_text="115-1").first.click()
-            page.locator("#folderList .folder-item", has_text="BIO101").locator(".folder-pick").click()
+            page.locator("#folderList .folder-item", has_text="BIO101").locator(".folder-check").click()
             page.locator("#pickedFolders", has_text="BIO101").wait_for(state="visible")
             page.click("#wizardNext")  # no course number in the folder name: the wizard stops and asks
             page.locator(".toast, [role=status]", has_text="課號").first.wait_for(state="attached")

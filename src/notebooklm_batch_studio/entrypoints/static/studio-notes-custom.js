@@ -77,9 +77,13 @@ async function saveCustomNotePrompt() {
     return;
   }
   const curVer = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptVersionSelect')))?.value || '';
+  const nameInput = /** @type {HTMLInputElement | null} */ (document.getElementById('ngPromptVersionName'));
   const defaultName = curVer && curVer !== 'default' ? curVer : '我的自訂版';
-  const versionName = window.prompt('輸入這個提示詞版本的名稱（例如：考前速成版、深度推論版）：', defaultName);
-  if (!versionName || !versionName.trim()) return;
+  const versionName = (nameInput?.value || defaultName).trim();
+  if (!versionName) {
+    showToast('請輸入版本名稱。', 'warning');
+    return;
+  }
   try {
     const res = await fetch(`/api/notes/prompts/custom/${encodeURIComponent(stepId)}`, {
       method: 'PUT',
@@ -117,10 +121,15 @@ async function deleteActivePromptVersion() {
 
 /** Create a brand-new custom step (`09+`) initialized with the standard compliant skeleton. */
 async function createNewCustomStep() {
-  const stepId = window.prompt('輸入新步驟代號（小寫英文/數字/底線，例如 09_clinical_case）：', '09_custom');
-  if (!stepId || !stepId.trim()) return;
-  const title = window.prompt('輸入新步驟標題（例如：臨床案例演練）：', '自訂延伸模組');
-  if (!title || !title.trim()) return;
+  const idInput = /** @type {HTMLInputElement | null} */ (document.getElementById('ngNewStepId'));
+  const titleInput = /** @type {HTMLInputElement | null} */ (document.getElementById('ngNewStepTitle'));
+  const stepId = (idInput?.value || '').trim().toLowerCase();
+  const title = (titleInput?.value || '自訂延伸模組').trim();
+  if (!stepId) {
+    showToast('請先在「新步驟代號」欄輸入代號（例如 09_clinical_case）。', 'warning');
+    idInput?.focus();
+    return;
+  }
   try {
     const res = await fetch('/api/notes/prompts/steps', {
       method: 'POST',
@@ -149,8 +158,7 @@ async function aiDraftNotePrompt() {
   const mode = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngAiDraftMode')))?.value || 'gemini_web';
   const model = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngModel')))?.value || 'Hydrogen';
   const baseTemplate = (/** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview')))?.value || '';
-  const goal = window.prompt('告訴 AI 你希望這個版本怎麼寫（例如：強調實驗設計比較與考題盲點）：', '');
-  if (goal === null) return;
+  const goal = (/** @type {HTMLInputElement | null} */ (document.getElementById('ngAiDraftGoal')))?.value.trim() || '';
   const banner = document.getElementById('ngStatusBanner');
   if (banner) banner.textContent = mode === 'copy' ? '正在產生可複製的 AI 幫寫框架…' : `正在以 ${mode} 依系統框架撰寫提示詞…`;
   try {

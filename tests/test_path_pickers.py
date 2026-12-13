@@ -47,7 +47,7 @@ class PathPickerRuleTest(unittest.TestCase):
         for page in sorted(STATIC.glob("*.js")) + [STATIC / "index.html"]:
             text = page.read_text(encoding="utf-8")
             for tag in re.findall(r"<(?:input|textarea)\b[^>]*>", text):
-                if "hidden" not in tag and PATH_WORDS.search(tag) and not any(x in tag for x in ALLOWED):
+                if "hidden" not in tag and 'type="checkbox"' not in tag and PATH_WORDS.search(tag) and not any(x in tag for x in ALLOWED):
                     offenders.append(f"{page.name}: {tag[:90]}")
             for prompt in re.findall(r"prompt\(\s*[`'\"]([^`'\"]*)", text):
                 if PATH_WORDS.search(prompt) and not any(x in prompt for x in ALLOWED):

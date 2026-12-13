@@ -139,12 +139,12 @@ def ai_draft_prompt(
     if mode == "gemini_web" and gemini_driver_factory is not None:
         try:
             draft = _draft_via_gemini_web(gemini_driver_factory, meta_prompt, model)
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
             logger.warning("Gemini Web AI prompt draft failed (falling back): %s", exc)
     elif ollama_client is not None:
         try:
             draft = str(ollama_client.generate(meta_prompt)).strip()
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
             logger.warning("Ollama AI prompt draft failed (falling back to skeleton): %s", exc)
     if draft:
         return {

@@ -502,6 +502,12 @@
               <button class="btn btn-soft btn-sm" data-on-click="previewNotePrompt()">預覽填入</button>
               <button class="btn btn-soft btn-sm" data-on-click="copyNotePrompt()">複製</button>
             </div>
+            <div class="row" data-style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <input id="ngPromptVersionName" class="input" placeholder="版本名稱（例：考前速成版）" data-style="width:170px" aria-label="自訂提示詞版本名稱">
+              <input id="ngAiDraftGoal" class="input" placeholder="AI 幫寫目標（選填，例：強調實驗比較）" data-style="flex:1;min-width:180px" aria-label="AI 幫寫目標">
+              <input id="ngNewStepId" class="input" placeholder="新步驟代號（例：09_case）" data-style="width:140px" aria-label="新步驟代號">
+              <input id="ngNewStepTitle" class="input" placeholder="新步驟標題" data-style="width:130px" aria-label="新步驟標題">
+            </div>
             <p id="ngPromptPath" class="small muted" data-style="margin-bottom:6px"></p>
             <textarea id="ngPromptPreview" class="input" rows="14" data-style="width:100%;font-family:monospace;font-size:12px" aria-label="提示詞預覽與編輯"></textarea>
           </div>

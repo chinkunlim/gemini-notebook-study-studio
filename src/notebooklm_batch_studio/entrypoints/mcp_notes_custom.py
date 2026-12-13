@@ -63,7 +63,10 @@ def _register_prompt_save_tool(mcp: MCPServer, get_service: Callable[[], NotePip
         """
         override_dir = get_service().override_prompt_dir
         if not confirm:
-            return _wrap_json(lambda: {"confirmed": False, **get_prompt_editor_state(step_id, override_dir)})
+            return json.dumps(
+                {"confirmed": False, "step_id": step_id, "version_name": version_name},
+                ensure_ascii=False,
+            )
         return _wrap_json(
             lambda: {
                 "confirmed": True,
@@ -94,7 +97,10 @@ def _register_prompt_version_tools(mcp: MCPServer, get_service: Callable[[], Not
         """
         override_dir = get_service().override_prompt_dir
         if not confirm:
-            return _wrap_json(lambda: {"confirmed": False, **get_prompt_editor_state(step_id, override_dir)})
+            return json.dumps(
+                {"confirmed": False, "step_id": step_id, "version_name": version_name},
+                ensure_ascii=False,
+            )
         return _wrap_json(
             lambda: {"confirmed": True, **activate_prompt_version(step_id, version_name, override_dir)}
         )
@@ -132,7 +138,10 @@ def _register_prompt_version_tools(mcp: MCPServer, get_service: Callable[[], Not
         """
         override_dir = get_service().override_prompt_dir
         if not confirm:
-            return _wrap_json(lambda: {"confirmed": False, **get_prompt_editor_state(step_id, override_dir)})
+            return json.dumps(
+                {"confirmed": False, "step_id": step_id},
+                ensure_ascii=False,
+            )
         return _wrap_json(lambda: {"confirmed": True, **reset_custom_prompt(step_id, override_dir)})
 
 

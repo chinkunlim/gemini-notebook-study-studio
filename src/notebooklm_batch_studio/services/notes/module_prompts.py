@@ -74,7 +74,7 @@ def _custom_step_rows(override_dir: Path | None) -> list[dict[str, str]]:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
         return [r for r in raw if isinstance(r, dict) and r.get("step_id")]
-    except Exception:
+    except (OSError, json.JSONDecodeError, ValueError):
         return []
 
 

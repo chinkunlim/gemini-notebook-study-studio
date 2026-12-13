@@ -767,6 +767,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/obsidian/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Obsidian Candidates Endpoint
+         * @description List final `.md` notes eligible for manual Obsidian sync.
+         *
+         *     Args:
+         *         request: Incoming HTTP request context.
+         *         course_code: Optional course filter.
+         *
+         *     Returns:
+         *         Dictionary containing `target_dir` and `items`.
+         */
+        get: operations["list_obsidian_sync_candidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/obsidian/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Obsidian Notes Endpoint
+         * @description Sync user-selected `.md` notes to the configured or specified Obsidian directory.
+         *
+         *     Args:
+         *         payload: Selected note paths and optional destination directory.
+         *         request: Incoming HTTP request context.
+         *
+         *     Returns:
+         *         Sync summary or `permission_denied` details.
+         */
+        post: operations["sync_notes_to_obsidian"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses/{code}/remote-artifacts": {
         parameters: {
             query?: never;
@@ -992,6 +1046,61 @@ export interface paths {
          *         Dictionary with created `artifact_id` and `source_count`.
          */
         post: operations["generate_scoped_remote_artifact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{code}/remote-notebooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Similar Notebooks Endpoint
+         * @description List remote Gemini Notebooks ranked by similarity to a course.
+         *
+         *     Args:
+         *         code: Course identifier.
+         *         request: Incoming HTTP request context.
+         *
+         *     Returns:
+         *         Dictionary with `course_code`, `current_notebook_id`, and ranked `notebooks`.
+         */
+        get: operations["find_similar_notebooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{code}/link-notebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Course Notebook Endpoint
+         * @description Link an existing remote Gemini Notebook to a course and optionally sync artifacts.
+         *
+         *     Args:
+         *         code: Course identifier.
+         *         payload: Target notebook ID and optional sync flag.
+         *         request: Incoming HTTP request context.
+         *
+         *     Returns:
+         *         Dictionary with `course_code`, `notebook_id`, and optional `sync` summary.
+         */
+        post: operations["link_course_notebook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3302,6 +3411,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notes/view/{course_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * View Course Note File
+         * @description Render a NoteStudio Markdown file as a styled HTML document for Study Studio.
+         *
+         *     Args:
+         *         course_key: Course identifier.
+         *         path: File path relative to the NoteStudio folder.
+         *         request: Incoming HTTP request.
+         *
+         *     Returns:
+         *         Rendered HTML document with generated-document CSP.
+         *
+         *     Raises:
+         *         HTTPException: 415 when the target file is not a Markdown note.
+         */
+        get: operations["view_course_note_file_api_notes_view__course_key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notes/chapters/{course_key}": {
         parameters: {
             query?: never;
@@ -3377,6 +3517,181 @@ export interface paths {
          *         Import summary dictionary.
          */
         post: operations["import_legacy_notes_endpoint_api_notes_import_legacy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/prompts/editor/{step_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Custom Prompt Editor
+         * @description Return the active prompt template, versions, and custom override state.
+         *
+         *     Args:
+         *         step_id: Pipeline step identifier.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Prompt editor state dictionary.
+         */
+        get: operations["get_custom_prompt_editor_api_notes_prompts_editor__step_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/prompts/custom/{step_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Custom Prompt
+         * @description Save a named user-customized prompt version under `DATA_DIR/prompts/`.
+         *
+         *     Args:
+         *         step_id: Pipeline step identifier.
+         *         body: Edited template body and version name.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Updated prompt editor state dictionary.
+         */
+        put: operations["put_custom_prompt_api_notes_prompts_custom__step_id__put"];
+        post?: never;
+        /**
+         * Delete Custom Prompt
+         * @description Delete a saved named version or revert the step back to the bundled default.
+         *
+         *     Args:
+         *         step_id: Pipeline step identifier.
+         *         request: Incoming FastAPI request.
+         *         version_name: Optional named version to delete; empty reverts to default.
+         *
+         *     Returns:
+         *         Updated prompt editor state dictionary.
+         */
+        delete: operations["delete_custom_prompt_api_notes_prompts_custom__step_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/prompts/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Activate Prompt Version
+         * @description Switch the active prompt version for a step (`default` or saved version name).
+         *
+         *     Args:
+         *         body: Step and version selection payload.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Updated prompt editor state dictionary.
+         */
+        post: operations["post_activate_prompt_version_api_notes_prompts_activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/prompts/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Create Custom Step
+         * @description Create a brand-new user prompt step (`09+`) initialized with the standard skeleton.
+         *
+         *     Args:
+         *         body: New step ID, title, and optional initial template.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Prompt editor state dictionary for the created step.
+         */
+        post: operations["post_create_custom_step_api_notes_prompts_steps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/prompts/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Ai Draft Prompt
+         * @description Draft or refine a compliant prompt via Ollama, Gemini Web, or copyable meta-prompt.
+         *
+         *     Args:
+         *         body: Goal, step metadata, mode, and optional existing template.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Dictionary with `used_ai`, `mode`, `template`, `meta_prompt`, and `warning`.
+         */
+        post: operations["post_ai_draft_prompt_api_notes_prompts_ai_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/export-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Note Pdf
+         * @description Export a stitched chapter `.md` note to a deterministic `.pdf` file next to it.
+         *
+         *     Args:
+         *         body: Course and chapter identifiers.
+         *         request: Incoming FastAPI request.
+         *
+         *     Returns:
+         *         Dictionary with `ok`, `md_path`, and `pdf_path`.
+         */
+        post: operations["export_note_pdf_api_notes_export_pdf_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4666,6 +4981,20 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ActivatePromptVersionRequest
+         * @description Request body for switching the active prompt version for a step.
+         *
+         *     Attributes:
+         *         step_id: Pipeline step identifier.
+         *         version_name: `default` or saved version name.
+         */
+        ActivatePromptVersionRequest: {
+            /** Step Id */
+            step_id: string;
+            /** Version Name */
+            version_name: string;
+        };
+        /**
          * AddCoursesRequest
          * @description Payload to register course folders and enqueue artifact processing.
          *
@@ -4756,6 +5085,47 @@ export interface components {
              * @default true
              */
             dry_run: boolean;
+        };
+        /**
+         * AiDraftPromptRequest
+         * @description Request body for AI-assisted prompt drafting or refinement.
+         *
+         *     Attributes:
+         *         step_id: Target step identifier.
+         *         title: Step title.
+         *         goal: Plain-language goal describing what the prompt should produce.
+         *         base_template: Optional existing template to refine.
+         *         mode: `ollama`, `gemini_web`, or `copy`.
+         *         model: Gemini Web model name when `mode == "gemini_web"`.
+         */
+        AiDraftPromptRequest: {
+            /** Step Id */
+            step_id: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /**
+             * Base Template
+             * @default
+             */
+            base_template: string;
+            /**
+             * Mode
+             * @default ollama
+             */
+            mode: string;
+            /**
+             * Model
+             * @default Hydrogen
+             */
+            model: string;
         };
         /**
          * ArtifactSelectionRequest
@@ -4866,7 +5236,7 @@ export interface components {
             backend: components["schemas"]["NoteBackend"];
             /**
              * Model
-             * @default 4 Argon
+             * @default Hydrogen
              */
             model: string;
             /**
@@ -5006,6 +5376,43 @@ export interface components {
             study_state: string;
         };
         /**
+         * CreateCustomStepRequest
+         * @description Request body for creating a new custom prompt step (`09+`).
+         *
+         *     Attributes:
+         *         step_id: New step identifier (lowercase alphanumeric, `_`, `-`).
+         *         title: Human-readable title.
+         *         template: Optional initial template (defaults to standard compliant skeleton).
+         */
+        CreateCustomStepRequest: {
+            /** Step Id */
+            step_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Template
+             * @default
+             */
+            template: string;
+        };
+        /**
+         * CustomPromptSaveRequest
+         * @description Request body for saving a named user-customized prompt version.
+         *
+         *     Attributes:
+         *         template: Edited prompt body text.
+         *         version_name: User-chosen version label.
+         */
+        CustomPromptSaveRequest: {
+            /** Template */
+            template: string;
+            /**
+             * Version Name
+             * @default 我的自訂版
+             */
+            version_name: string;
+        };
+        /**
          * DownloadAllLocalRequest
          * @description Payload to download all remote sources and artifacts for a linked course locally.
          */
@@ -5062,6 +5469,20 @@ export interface components {
              * @default report
              */
             kind: string;
+        };
+        /**
+         * ExportNotePdfRequest
+         * @description Request body for exporting a stitched chapter `.md` note to `.pdf`.
+         *
+         *     Attributes:
+         *         course_key: Course identifier.
+         *         chapter_id: Chapter identifier (e.g. `ch01`).
+         */
+        ExportNotePdfRequest: {
+            /** Course Key */
+            course_key: string;
+            /** Chapter Id */
+            chapter_id: string;
         };
         /**
          * ExportRequest
@@ -5288,6 +5709,23 @@ export interface components {
             force: boolean;
         };
         /**
+         * LinkNotebookRequest
+         * @description Body for linking an existing remote Gemini Notebook to a course.
+         */
+        LinkNotebookRequest: {
+            /**
+             * Notebook Id
+             * @description Target Gemini Notebook ID
+             */
+            notebook_id: string;
+            /**
+             * Sync Artifacts
+             * @description Whether to also sync existing remote artifacts
+             * @default false
+             */
+            sync_artifacts: boolean;
+        };
+        /**
          * LiteratureAddRequest
          * @description Request body for adding APA/DOI/title entries to the literature list.
          *
@@ -5443,6 +5881,22 @@ export interface components {
              * @default 300
              */
             timeout_seconds: number;
+        };
+        /**
+         * ObsidianSyncRequest
+         * @description Body for syncing selected `.md` notes to Obsidian.
+         */
+        ObsidianSyncRequest: {
+            /**
+             * Rel Paths
+             * @description Selected note paths relative to study_root_dir
+             */
+            rel_paths: string[];
+            /**
+             * Target Dir
+             * @description Optional target Obsidian folder override
+             */
+            target_dir?: string | null;
         };
         /**
          * PreferencesIn
@@ -7090,6 +7544,75 @@ export interface operations {
             };
         };
     };
+    list_obsidian_sync_candidates: {
+        parameters: {
+            query?: {
+                /** @description Optional course code filter */
+                course_code?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_notes_to_obsidian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObsidianSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_remote_artifacts: {
         parameters: {
             query?: never;
@@ -7351,6 +7874,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GenerateScopedArtifactRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_similar_notebooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_course_notebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkNotebookRequest"];
             };
         };
         responses: {
@@ -10263,6 +10856,39 @@ export interface operations {
             };
         };
     };
+    view_course_note_file_api_notes_view__course_key__get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                course_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_note_chapters_api_notes_chapters__course_key__get: {
         parameters: {
             query?: never;
@@ -10341,6 +10967,251 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ImportLegacyNotesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_custom_prompt_editor_api_notes_prompts_editor__step_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_custom_prompt_api_notes_prompts_custom__step_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomPromptSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_prompt_api_notes_prompts_custom__step_id__delete: {
+        parameters: {
+            query?: {
+                version_name?: string;
+            };
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_activate_prompt_version_api_notes_prompts_activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivatePromptVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_create_custom_step_api_notes_prompts_steps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomStepRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_ai_draft_prompt_api_notes_prompts_ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiDraftPromptRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_note_pdf_api_notes_export_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportNotePdfRequest"];
             };
         };
         responses: {

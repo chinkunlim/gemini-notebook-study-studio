@@ -141,7 +141,7 @@ class TextbookService:
         pdf = course_dir / book["relative_path"]
         try:
             _, plan = self._plan(pdf, self._suggested_folder(pdf))
-        except Exception as exc:  # unreadable PDF or no chapter bookmarks
+        except (OSError, ValueError, RuntimeError) as exc:  # unreadable PDF or no chapter bookmarks
             return {"relative_path": book["relative_path"], "chapters": 0, "existing": 0, "error": str(exc)}
         existing = sum(1 for _, status in plan if status == "exists")
         return {
@@ -244,7 +244,7 @@ class TextbookService:
         """
         try:
             names = [s.filename for s in find_chapter_sections(*self.pdf.read_outline(pdf))]
-        except Exception:  # unreadable PDF: _plan reports the real error
+        except (OSError, ValueError, RuntimeError):  # unreadable PDF: _plan reports the real error
             names = []
         return chapter_folder(pdf, names)
 
@@ -373,7 +373,7 @@ def preview_unsplit_textbook_chapters(
         try:
             entries, total = pdf_tools.read_outline(pdf)
             sections = find_chapter_sections(entries, total)
-        except Exception as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             logger.warning("Skipping textbook preview for %s: %s", pdf.name, exc)
             continue
         for sec in sections:
@@ -399,7 +399,7 @@ def auto_split_unsplit_textbooks(
         try:
             entries, total = pdf_tools.read_outline(pdf)
             sections = find_chapter_sections(entries, total)
-        except Exception as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             logger.warning("Auto-split skipped for %s: %s", pdf.name, exc)
             continue
         if not sections:
