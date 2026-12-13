@@ -96,6 +96,12 @@ class StrictCspHeaderTest(unittest.TestCase):
         self.assertEqual(style_src.strip(), "style-src 'self'")
         self.assertEqual(csp, CONTENT_SECURITY_POLICY)
 
+    def test_connect_src_allows_only_self_and_companion_bridge(self) -> None:
+        """SPEC-038 S1: the only extra destination is the local ESP32 Companion bridge."""
+        parts = [part.strip() for part in CONTENT_SECURITY_POLICY.split(";")]
+        connect_src = next(part for part in parts if part.startswith("connect-src"))
+        self.assertEqual(connect_src, "connect-src 'self' ws://127.0.0.1:8765")
+
     def test_artifact_document_csp_allows_its_inline_script_only_there(self) -> None:
         """S6: generated documents get their own policy that still blocks exfiltration."""
         self.assertIn("script-src 'self' 'unsafe-inline'", ARTIFACT_DOCUMENT_CSP)

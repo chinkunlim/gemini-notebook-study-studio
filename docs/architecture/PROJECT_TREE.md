@@ -145,6 +145,7 @@ notebooklm-batch-studio/
 │   │   ├── 025-private-dev-repo-public-release-copy.md
 │   │   ├── 026-full-data-export-import.md
 │   │   ├── 027-develop-in-public-repo.md
+│   │   ├── 028-companion-bridge-connect-src.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -304,6 +305,7 @@ notebooklm-batch-studio/
 │   │   ├── 035-public-release-and-first-run.md
 │   │   ├── 036-data-export-import-and-seventh-review.md
 │   │   ├── 037-eighth-review-hardening-and-ux.md
+│   │   ├── 038-esp32-companion-bridge.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -770,6 +772,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-batch.js
 │       │   │   ├── studio-bench.js
 │       │   │   ├── studio-boot.js
+│       │   │   ├── studio-companion.js
 │       │   │   ├── studio-core.js
 │       │   │   ├── studio-course-detail.js
 │       │   │   ├── studio-cram.js
@@ -1042,6 +1045,7 @@ notebooklm-batch-studio/
 │   │   └── test_quota_resume_parser.py
 │   ├── js/
 │   │   ├── actions.test.mjs
+│   │   ├── companion.test.mjs
 │   │   ├── data-transfer.test.mjs
 │   │   ├── load.mjs
 │   │   ├── mindmap-layout.test.mjs

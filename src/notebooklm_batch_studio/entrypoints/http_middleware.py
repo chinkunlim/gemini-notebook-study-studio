@@ -32,7 +32,8 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "media-src 'self' blob:",
         "font-src 'self' data:",
         "worker-src 'self' blob:",
-        "connect-src 'self'",
+        # SPEC-038 / ADR-028: the ESP32 Companion bridge on this Mac is the only other destination.
+        "connect-src 'self' ws://127.0.0.1:8765",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

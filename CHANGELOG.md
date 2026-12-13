@@ -14,6 +14,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(js): enable ts-check for actions, bench, cram, learning, and record (by `@antigravity`)
 - feat(js): enable ts-check for remote-artifacts, start, textbook, and studio (by `@antigravity`)
 - feat(js): complete ts-check across all 69 static JS files and zero global type notes (by `@antigravity`)
+- feat(companion): sync focus timer and lecture audio with the ESP32 Companion bridge (TASK-001) (`TASK-001`, by `@claude-code`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)
