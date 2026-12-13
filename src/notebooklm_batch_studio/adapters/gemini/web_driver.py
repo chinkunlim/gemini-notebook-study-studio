@@ -355,7 +355,6 @@ class GeminiWebDriver:
 
     def send_prompt(self, prompt: str) -> None:
         """輸入提示詞並點擊發送。
-
         Args:
             prompt: 提示詞文字。
         """
@@ -366,7 +365,6 @@ class GeminiWebDriver:
 
     def upload_files(self, file_paths: list[Path | str]) -> None:
         """上傳檔案至當前 Chat。
-
         Args:
             file_paths: 待上傳之本機檔案路徑清單。
         """
@@ -374,7 +372,6 @@ class GeminiWebDriver:
 
     def _copy_via_button(self) -> str | None:
         """Delegate clipboard copy reading to the composed response reader.
-
         Returns:
             Copied Markdown text, or None if copy failed.
         """
@@ -382,7 +379,6 @@ class GeminiWebDriver:
 
     def _read_response_fallback(self) -> str | None:
         """Delegate DOM fallback reading to the composed response reader.
-
         Returns:
             Fallback text, or None if unavailable.
         """
@@ -390,10 +386,8 @@ class GeminiWebDriver:
 
     def _is_valid_new_response(self, text: str) -> bool:
         """Delegate response validation to the composed response reader.
-
         Args:
             text: Candidate response text.
-
         Returns:
             True if valid new response, False otherwise.
         """
@@ -401,10 +395,8 @@ class GeminiWebDriver:
 
     def get_last_response_markdown(self, timeout_seconds: int = 360) -> str:
         """Wait for generation to finish and return the latest response Markdown.
-
         Args:
             timeout_seconds: Maximum wait time in seconds.
-
         Returns:
             Raw Markdown string.
         """
@@ -416,6 +408,16 @@ class GeminiWebDriver:
             title: Desired chapter chat title.
         """
         self.start_new_chat(title)
+
+    def open_notebook_chat(self, notebook_title: str, course_key: str = "") -> bool:
+        """Open an existing Notebook from the Gemini Web sidebar `Notebooks` list.
+        Args:
+            notebook_title: Course/notebook title.
+            course_key: Optional course code (e.g. `114-2_CP20100`).
+        Returns:
+            True if opened from sidebar, False otherwise.
+        """
+        return chat_actions.open_notebook_in_sidebar(self, notebook_title, course_key)
 
     def set_model(self, model_name: str) -> None:
         """Select the target Gemini Web model (`NotePipelineService` contract).

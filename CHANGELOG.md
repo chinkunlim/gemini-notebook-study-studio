@@ -28,6 +28,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(notes): update Gemini Web model options to 4 Hydrogen, 4 Neon, 4 Carbon, and Auto (by `@antigravity`)
 - feat(notes): add multi-version prompt manager, custom 09+ steps, standard skeleton, and AI prompt drafting (by `@antigravity`)
 - feat(notes): support Ollama, signed-in Gemini Web, and clipboard copy for AI prompt drafting (by `@antigravity`)
+- feat(gemini): open existing Notebook from Gemini Web sidebar before falling back to New chat (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

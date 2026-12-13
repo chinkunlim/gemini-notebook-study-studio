@@ -50,3 +50,17 @@ class GeminiWebDriverContractTest(unittest.TestCase):
         self.assertEqual(reply, "# Note")
         self.assertTrue(callable(drv.upload_files))
         self.assertIsInstance(Path("x.pdf"), Path)
+
+    def test_open_notebook_chat_clicks_sidebar_notebook(self) -> None:
+        """open_notebook_chat locates the matching Notebook in the Gemini Web sidebar."""
+        drv = self._make_driver()
+        item = mock.MagicMock()
+        item.is_visible.return_value = True
+        loc = mock.MagicMock()
+        loc.count.return_value = 1
+        loc.nth.return_value = item
+        drv.page.get_by_text.return_value = loc
+        with mock.patch.object(drv, "_pause"):
+            opened = drv.open_notebook_chat("社會心理學", "114-2_CP20100")
+        self.assertTrue(opened)
+        item.click.assert_called_once()

@@ -17,6 +17,7 @@ from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.note_pipeline import (
     DriverUnavailableError,
     GenerationPausedError,
+    NoteBackend,
     NotePipelineStep,
     QuotaExceededError,
 )
@@ -259,7 +260,7 @@ class NotePipelineService:
         return format_chapter_chat_title(request)
 
     def _prepare_chat(self, driver: Any, request: ChapterNoteRequest) -> str:
-        """Initialize chat session, model, and source PDF upload on the driver.
+        """Initialize chat session (preferring existing Gemini Web sidebar Notebook) and model.
 
         Args:
             driver: Active generation driver.
@@ -269,10 +270,17 @@ class NotePipelineService:
             Standardized chat title to apply once the first reply creates the sidebar item.
         """
         chat_title = self._format_chat_title(request)
-        driver.open_chapter_chat(chat_title)
+        open_nb = getattr(driver, "open_notebook_chat", None)
+        opened_notebook = bool(
+            request.backend == NoteBackend.GEMINI_WEB
+            and callable(open_nb)
+            and open_nb(request.course_name, request.course_key)
+        )
+        if not opened_notebook:
+            driver.open_chapter_chat(chat_title)
         if request.model:
             driver.set_model(request.model)
-        if request.pdf_path is not None:
+        if not opened_notebook and request.pdf_path is not None:
             driver.upload_files([request.pdf_path])
         return chat_title
 

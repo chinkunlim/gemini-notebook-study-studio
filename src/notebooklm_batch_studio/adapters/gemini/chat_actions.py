@@ -162,3 +162,54 @@ def upload_files(driver: Any, file_paths: list[Path], error_cls: type[Exception]
     driver.page.locator(input_sel).first.set_input_files(str_paths)
     logger.info("Uploaded %d files to Gemini chat: %s", len(file_paths), str_paths)
     driver._pause(4000, "upload_files")
+
+
+def _click_first_visible_match(driver: Any, needle: str) -> bool:
+    """Click the first visible sidebar/notebook element containing `needle`.
+
+    Args:
+        driver: GeminiWebDriver instance.
+        needle: Substring to search for in visible elements.
+
+    Returns:
+        True if clicked, False otherwise.
+    """
+    if not needle:
+        return False
+    try:
+        loc = driver.page.get_by_text(needle, exact=False)
+        count = min(loc.count(), 6)
+        for idx in range(count):
+            item = loc.nth(idx)
+            if item.is_visible():
+                item.click()
+                driver._pause(1500, "open_notebook_in_sidebar")
+                return True
+    except Exception as exc:
+        logger.debug("Sidebar notebook lookup failed for %s: %s", needle, exc)
+    return False
+
+
+def open_notebook_in_sidebar(driver: Any, notebook_title: str, course_key: str = "") -> bool:
+    """Open an existing Notebook from the Gemini Web sidebar `Notebooks` section.
+
+    Args:
+        driver: GeminiWebDriver instance.
+        notebook_title: Course/notebook display name (e.g. `社會心理學`).
+        course_key: Optional course code (e.g. `114-2_CP20100`).
+
+    Returns:
+        True when an existing Notebook was opened, False to fall back to New chat.
+    """
+    driver._pause(800, "open_notebook_in_sidebar")
+    needles = [f"[{course_key}]" if course_key else "", course_key, notebook_title]
+    for needle in [n.strip() for n in needles if n and n.strip()]:
+        if _click_first_visible_match(driver, needle):
+            logger.info("Opened Gemini Web sidebar notebook matching %r", needle)
+            return True
+    if _click_first_visible_match(driver, "All notebooks"):
+        for needle in [n.strip() for n in needles if n and n.strip()]:
+            if _click_first_visible_match(driver, needle):
+                logger.info("Opened Gemini Web notebook from All notebooks matching %r", needle)
+                return True
+    return False
