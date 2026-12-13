@@ -13,7 +13,6 @@ from notebooklm_batch_studio.adapters.pdf_html_renderer import PlaywrightHtmlToP
 from notebooklm_batch_studio.services.notes.custom_prompts import (
     activate_prompt_version,
     create_custom_step,
-    get_prompt_editor_state,
     reset_custom_prompt,
     save_custom_prompt,
 )

@@ -266,6 +266,12 @@ notebooklm-batch-studio/
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
+│   │   ├── img/
+│   │   │   ├── batch.jpg
+│   │   │   ├── home.jpg
+│   │   │   ├── literature.jpg
+│   │   │   ├── notes.jpg
+│   │   │   └── quiz.jpg
 │   │   └── index.html
 │   ├── product/
 │   │   └── FEATURE_INVENTORY.md
