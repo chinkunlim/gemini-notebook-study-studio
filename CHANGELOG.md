@@ -73,6 +73,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - docs(roadmap): mark ROADMAP #6, #12, #13, #15 and SPEC-026 A1 verified (by `@antigravity`)
 - docs(presentation): rewrite slides in plain factual style with term explanations and review flow (by `@antigravity`)
 - docs(presentation): add Given/When/Then acceptance criteria mapping across SDD, BDD, and TDD (by `@antigravity`)
+- docs(presentation): explain Mixin/Cucumber/terms, step-by-step SDD-BDD-TDD, Maker ESP32 note, and fix cover code contrast (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

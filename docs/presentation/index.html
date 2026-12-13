@@ -83,6 +83,11 @@
       padding-top: 20px;
     }
     .cover-meta a { color: #ffffff; text-decoration: underline; }
+    .slide.cover code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
     .kicker {
       display: inline-block;
       align-self: flex-start;
@@ -470,9 +475,9 @@
         <div class="card accent">
           <h3>為什麼把 20 個 Mixin 全部改成「組合 (Composition)」？</h3>
           <ul class="clean">
-            <li><strong>原本的問題（Mixin 多重繼承）</strong>：前期為了拆分大檔案，把一個 Service 拆成很多 Mixin 類別再多重繼承。結果方法之間隱性依賴 <code>self.xxx</code>，IDE 與型別檢查工具很難追蹤誰改了什麼狀態。</li>
-            <li><strong>後期重構（SPEC-037 S5）</strong>：改成明確的「組合」模式——主流程持有各個獨立小服務（如 <code>QueueControl</code>、<code>JobExecutor</code>），透過建構子傳入依賴。</li>
-            <li><strong>實際效果</strong>：全專案 <code>MAX_MIXINS</code> 降為 <strong>0</strong>，每個子服務可以單獨寫單元測試，新功能也能直接插接。</li>
+            <li><strong>Mixin（混入類別）是什麼</strong>：一種「把功能拆成多個小類別、再用多重繼承拼回同一個大類別」的寫法。缺點是各小類別共用隱藏的 <code>self</code> 變數，久了很難追蹤誰改了哪個狀態。</li>
+            <li><strong>改成「組合 (Composition)」</strong>（<code>SPEC-037 S5</code>）：不再用多重繼承，而是把每個子功能做成獨立物件（如 <code>QueueControl</code>、<code>JobExecutor</code>），透過明確參數傳入主流程。</li>
+            <li><strong>實際效果</strong>：全專案 <code>MAX_MIXINS</code> 降為 <strong>0</strong>，每個子服務都能獨立寫單元測試，新功能也能直接插接。</li>
           </ul>
         </div>
         <div class="card gold">
@@ -491,7 +496,7 @@
     <section class="slide">
       <span class="kicker">05 · 完整開發流程（SDD ➔ BDD ➔ TDD ➔ 微調 ➔ 多角度審核）</span>
       <h2>從 SDD 規格、BDD 驗收標準（Given/When/Then）到 TDD 測試</h2>
-      <div class="flow">
+      <div class="flow" style="margin: 2px 0 10px;">
         <span class="flow-step">1. SDD 定規格</span>
         <span class="flow-arrow">➔</span>
         <span class="flow-step">2. BDD 寫驗收標準</span>
@@ -502,37 +507,40 @@
         <span class="flow-arrow">➔</span>
         <span class="flow-step">5. 多專業角度審核</span>
       </div>
-      <div class="grid-3">
-        <div class="card accent">
-          <h3>① SDD（規格驅動）</h3>
-          <p><strong>對應產出：<code>docs/specs/NNN-*.md</code> §1–§4</strong></p>
-          <ul class="clean" style="margin-top:6px;">
-            <li>先定清楚目標、使用情境、Must / Out of Scope（做什麼、不做什麼）、API 欄位與錯誤格式。</li>
-            <li>避免 AI 在需求未對齊前就開始寫程式。</li>
-          </ul>
+      <div class="grid-3" style="flex: 0 0 auto; gap: 14px;">
+        <div class="card accent" style="padding: 12px 14px;">
+          <h3 style="margin-bottom: 4px; font-size: 15.5px;">① SDD（規格驅動）</h3>
+          <p style="font-size: 13px;"><strong><code>docs/specs/NNN-*.md</code> §1–§4</strong>：先定目標、使用情境、Must / 不做範圍與 API 契約，避免 AI 猜測需求。</p>
         </div>
-        <div class="card accent">
-          <h3>② BDD（行為驅動）</h3>
-          <p><strong>對應產出：Spec §5「驗收標準」<code>S1, S2…</code></strong></p>
-          <ul class="clean" style="margin-top:6px;">
-            <li>每條驗收標準一律用 <code>Given</code>（前提）、<code>When</code>（動作）、<code>Then</code>（結果）寫清楚，覆蓋正常、邊界與錯誤情境。</li>
-            <li>不額外裝 Cucumber，直接作為可驗證的規格契約。</li>
-          </ul>
+        <div class="card accent" style="padding: 12px 14px;">
+          <h3 style="margin-bottom: 4px; font-size: 15.5px;">② BDD（行為驅動）</h3>
+          <p style="font-size: 13px;"><strong>Spec §5「驗收標準」<code>S1, S2…</code></strong>：用 <code>Given / When / Then</code> 寫驗收條件；不額外裝 <strong>Cucumber</strong>（需另寫 <code>.feature</code> 檔的 BDD 工具）以維持精簡。</p>
         </div>
-        <div class="card gold">
-          <h3>③ TDD（測試驅動）</h3>
-          <p><strong>對應產出：<code>tests/</code> 測試 + <code>@spec</code> 追蹤</strong></p>
-          <ul class="clean" style="margin-top:6px;">
-            <li>把 §5 每條 <code>S1, S2</code> 轉成測試（標註 <code>@spec SPEC-NNN S1</code>）：先跑出紅燈 ➔ 最小實作轉綠燈 ➔ 重構。</li>
-            <li><code>scripts/spec_trace.py</code> 自動檢查每條驗收標準是否都有測試覆蓋。</li>
-          </ul>
+        <div class="card gold" style="padding: 12px 14px;">
+          <h3 style="margin-bottom: 4px; font-size: 15.5px;">③ TDD（測試驅動）</h3>
+          <p style="font-size: 13px;"><strong><code>tests/</code> + <code>@spec</code> 追蹤</strong>：先寫失敗測試（紅燈）➔ 最小實作（綠燈）➔ 重構；<code>spec_trace.py</code> 檢查每條標準都有測試。</p>
         </div>
       </div>
-      <div class="card" style="margin-top: 12px; padding: 11px 16px; background: var(--accent-soft); border-color: var(--accent);">
-        <p style="font-size: 13px; line-height: 1.5; margin: 0;">
-          <strong>實際對應範例（SPEC §5 驗收標準 ➔ TDD 測試）：</strong>
-          <code>S1</code> <strong>Given</strong> 遠端登入已撤銷 Cookie <strong>When</strong> 瀏覽器發送請求 <strong>Then</strong> 應清除 Cookie 並回傳繁中登入頁，且不計入 429 鎖定次數 ➔ 對應測試標註 <code>@spec SPEC-039 S1</code>，先寫失敗測試再實作。
-        </p>
+      <div class="card" style="margin-top: 12px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--accent); flex: 1; justify-content: center;">
+        <h3 style="margin: 0 0 10px; font-size: 15.5px; color: var(--accent);">實際開發步驟對照（以 SPEC-039 遠端登入防誤鎖為例）</h3>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+          <div style="background: var(--accent-soft); padding: 10px 12px; border-radius: 8px;">
+            <strong style="font-size: 13px; color: var(--accent);">Step 1 · SDD 寫規格</strong>
+            <p style="font-size: 12.5px; margin-top: 4px;">在 <code>039-remote-login-page.md</code> 定義：撤銷 Cookie 後不能害使用者被鎖 429。</p>
+          </div>
+          <div style="background: var(--accent-soft); padding: 10px 12px; border-radius: 8px;">
+            <strong style="font-size: 13px; color: var(--accent);">Step 2 · BDD 寫標準</strong>
+            <p style="font-size: 12.5px; margin-top: 4px;"><code>S1</code> <strong>Given</strong> 已撤銷 Cookie <strong>When</strong> 發請求 <strong>Then</strong> 清除並回傳登入頁，不計入 429。</p>
+          </div>
+          <div style="background: var(--gold-soft); padding: 10px 12px; border-radius: 8px;">
+            <strong style="font-size: 13px; color: var(--gold);">Step 3 · TDD 寫測試</strong>
+            <p style="font-size: 12.5px; margin-top: 4px;">在測試標註 <code>@spec SPEC-039 S1</code>，先跑出失敗紅燈確認問題存在。</p>
+          </div>
+          <div style="background: var(--gold-soft); padding: 10px 12px; border-radius: 8px;">
+            <strong style="font-size: 13px; color: var(--gold);">Step 4 · 實作與驗證</strong>
+            <p style="font-size: 12.5px; margin-top: 4px;">修改 <code>http_token.py</code> 讓測試轉綠，再跑實機瀏覽器確認畫面與重構。</p>
+          </div>
+        </div>
       </div>
       <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>8 / 16</span></div>
     </section>
@@ -645,8 +653,8 @@
           <h3>NoteStudio 筆記縫合與文獻比對</h3>
           <ul class="clean">
             <li><strong>分模組生成再縫合（ADR-012）</strong>：直接叫 AI 一次寫完整章筆記容易漏細節；改成 7 個固定模組（心智圖、QEC、康乃爾等）分段生成，靠 <code>[END_OF_NOTE]</code> 標記確認完整性後縫合為單一 <code>.md</code>。</li>
-            <li><strong>Markmap + ELK &amp; PDF.js</strong>：將 Markdown 結構轉成互動式心智圖；PDF.js 在網頁內直接算繪講義並精準定位高亮文字，不用外開程式。</li>
-            <li><strong>防錯抓機制（ISSUE-042）</strong>：抓到開放取用論文 PDF 後，用 <code>pypdf</code> 讀前幾頁標題比對，避免下載到別篇論文。</li>
+            <li><strong>Markmap + ELK（心智圖排版引擎）與 PDF.js（網頁內嵌 PDF 算繪器）</strong>：把 Markdown 轉成互動心智圖，並在網頁內直接顯示講義與高亮文字。</li>
+            <li><strong>防錯抓機制（ISSUE-042）</strong>：抓到開放取用論文後，用 <code>pypdf</code>（Python PDF 解析套件）讀前幾頁標題比對，避免下載到別篇論文。</li>
           </ul>
         </div>
       </div>
@@ -655,19 +663,19 @@
 
     <!-- SLIDE 14: Tech Highlight - ESP32, Lifecycle & Performance -->
     <section class="slide">
-      <span class="kicker">08 · 關鍵技術實作：軟硬整合、效能與維運</span>
-      <h2>ESP32 桌面伴侶、載入效能優化與一鍵維運</h2>
+      <span class="kicker">08 · 關鍵技術實作：創客延伸整合、效能與維運</span>
+      <h2>ESP32 桌面伴侶（創客課程延伸）、載入優化與一鍵維運</h2>
       <div class="grid-2">
         <div class="card accent">
-          <h3>ESP32 Companion Bridge（軟硬整合）</h3>
+          <h3>ESP32 Companion Bridge（延伸作為「創客」課程期末報告）</h3>
           <ul class="clean">
-            <li><strong>運作方式（SPEC-038 / ADR-028）</strong>：在 CSP 的 <code>connect-src</code> 僅多放行本機 <code>ws://127.0.0.1:8765</code> WebSocket 連線。</li>
-            <li><strong>實際功能</strong>：把網頁上的 25 分鐘番茄鐘倒數與語音摘要進度同步到 ESP32 小螢幕；硬體端可直接遙控播放/暫停、±15 秒快轉倒退、調整倍速與加入書籤。</li>
+            <li><strong>運作方式（SPEC-038 / ADR-028）</strong>：在 CSP 的 <code>connect-src</code> 僅多放行本機 <code>ws://127.0.0.1:8765</code> 的 <strong>WebSocket</strong>（瀏覽器與本機硬體橋接程式之間的雙向長連線）。</li>
+            <li><strong>軟硬整合功能</strong>：把網頁上的 25 分鐘番茄鐘倒數與語音摘要進度同步到 ESP32 硬體小螢幕；硬體端可直接遙控播放/暫停、±15 秒快轉倒退、調整倍速與加入書籤。</li>
           </ul>
-          <h3 style="margin-top: 12px;">前端載入效能優化（SPEC-036）</h3>
+          <h3 style="margin-top: 10px;">前端載入效能優化（SPEC-036）</h3>
           <ul class="clean">
-            <li><strong>延遲載入 PDF.js</strong>：只有打開講義閱讀器時才載入，首頁傳輸量從 <strong>3.1 MB 降到 1.4 MB</strong>。</li>
-            <li><strong>腳本合併壓縮（<code>rjsmin</code>）</strong>：將 61 個靜態 JS 合併成單一 bundle，HTTP 請求數從 <strong>61 次降到 4 次</strong>。</li>
+            <li><strong>延遲載入 PDF.js</strong>：只有打開講義閱讀器時才載入 PDF 引擎，首頁傳輸量從 <strong>3.1 MB 降到 1.4 MB</strong>。</li>
+            <li><strong>腳本合併壓縮（<code>rjsmin</code>：Python 的 JS 精簡壓縮工具）</strong>：把 61 個靜態 JS 合併成單一檔案，HTTP 請求數從 <strong>61 次降到 4 次</strong>。</li>
           </ul>
         </div>
         <div class="card gold">
