@@ -637,6 +637,117 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 </section>
 <aside class="notes">這門課是 AI Vibe Coding，所以我想講我跟 AI 怎麼合作。程式幾乎都是 AI 寫的，我的工作是定規則、拆規格、實際去用、判斷對不對。AI 也會出錯，例如審核報告把早已解決的問題列成最高優先，我就請另一個 AI 逐條對照確認。也有 AI 誤解需求的時候，我要把需求講到具體的畫面和按鈕。</aside></div>
 
+<!-- ============ VC-1 對話手法 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">AI Vibe Coding（一）我實際用的對話方法</div>
+  <h2>不是叫 AI「做出來」，而是讓它先問、先畫、再做</h2>
+  <table>
+    <thead><tr><th style="width:27%;">做法</th><th style="width:36%;">我當時怎麼說</th><th>效果</th></tr></thead>
+    <tbody>
+      <tr><td class="small">讓 AI 先問我問題</td><td class="small">「/plan /grill-me 請先檢查功能要求」</td><td class="small">動工前就把模糊的需求問清楚</td></tr>
+      <tr><td class="small">先看圖，不改程式</td><td class="small">「先生成示意圖給我看，不要修改程式」</td><td class="small">介面做了 4 版原型，選定後才套用</td></tr>
+      <tr><td class="small">在截圖上直接畫圈標註</td><td class="small">「這個的 spacing 有問題」</td><td class="small">回饋具體到哪個按鈕、哪個間距</td></tr>
+      <tr><td class="small">叫 AI 換角色嚴格批判</td><td class="small">「如果你是心理學＋教育＋設計師……」</td><td class="small">與其我一直糾正，不如讓它自己挑毛病</td></tr>
+      <tr><td class="small">一個 AI 寫計畫，另一個做</td><td class="small">「給我 prompt，我叫 Antigravity 解決」</td><td class="small">再把對方的執行紀錄貼回來核對</td></tr>
+      <tr><td class="small">對話太長就換新對話</td><td class="small">「給我一段 prompt，在新的對話開工」</td><td class="small">交接清楚，不會越聊越亂</td></tr>
+    </tbody>
+  </table>
+  <div class="terms"><b>/plan</b>：讓 AI 先寫計畫、不動程式的模式。　<b>/grill-me</b>：讓 AI 反過來一題題追問我需求的指令（Skill）。　<b>原型</b>（Prototype）：只做畫面、還沒接功能的設計稿。　<b>prompt</b>（提示詞）：給 AI 的指令文字。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這頁是我實際用過、覺得有效的對話方法。最重要的是不要一開始就叫 AI 做，而是先讓它問我問題、先畫示意圖。設計卡住時，與其一直糾正，不如叫 AI 換成專業角色來批判。兩個 AI 的分工是：一個寫計畫或 prompt，另一個執行，再把執行紀錄貼回來給第一個核對。</aside></div>
+
+<!-- ============ VC-2 AI 常見錯誤 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">AI Vibe Coding（二）AI 真的犯過的錯</div>
+  <h2>AI 最常見的錯不是寫不出來，而是「看起來好了」</h2>
+  <table>
+    <thead><tr><th style="width:38%;">真實案例</th><th>之後的對策</th></tr></thead>
+    <tbody>
+      <tr><td class="small">回報「已改寫 N 筆」，其實沒呼叫本機模型（ISSUE-001）</td><td class="small">不能只說「完成」，要貼出實際輸出</td></tr>
+      <tr><td class="small">按鈕呼叫不存在的 API（ISSUE-024）</td><td class="small">自動掃描每個按鈕，確認後端都有對應功能</td></tr>
+      <tr><td class="small">79 個測試檔有 55 個用到我真的 Google 登入（ISSUE-094）</td><td class="small">測試一碰到真資料、真帳號或網路就直接失敗</td></tr>
+      <tr><td class="small">修好一個，卻弄壞另一個（ISSUE-054 → 057）</td><td class="small">每個修好的 bug 都寫成回歸測試</td></tr>
+      <tr><td class="small">側欄底部有空隙，AI 用填色蓋過去</td><td class="small">「不要用填充來蒙混過關」→ 找出真正原因</td></tr>
+      <tr><td class="small">兩個 AI 同時改同一份程式，測試全壞</td><td class="small">同一時間只讓一個 AI 寫，另一個只讀</td></tr>
+      <tr><td class="small">本機全過、CI 紅燈沒人發現（ISSUE-081），12/13 起又發生</td><td class="small">有檢查工具但沒人看；這點還沒做好</td></tr>
+    </tbody>
+  </table>
+  <div class="terms"><b>回歸測試</b>（Regression Test）：修好的 bug 寫成測試，防止它再出現。　<b>CI 紅燈</b>：GitHub 上自動測試失敗。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">AI 最常犯的錯，不是寫不出來，而是「看起來好了」：回報成功但其實沒做、按鈕接到不存在的功能、測試偷偷用到我真的 Google 帳號。每遇到一次，我就把它變成規則或自動測試。最後一列要誠實說：CI 紅燈沒人發現這件事發生過，12/13 之後又發生了，代表這部分我還沒做好。</aside></div>
+
+<!-- ============ VC-3 提示注入 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">資安（一）AI 帶來的新風險</div>
+  <h2>AI 的產出也可能是攻擊：提示注入</h2>
+  <div class="flow" style="margin-bottom:20px;">
+    <div class="step"><b>1</b>有人在 PDF 或網頁<br>藏一段指令</div><div class="arrow">➔</div>
+    <div class="step"><b>2</b>Gemini 讀了之後，<br>在報告裡產生<br>一個「點我」連結</div><div class="arrow">➔</div>
+    <div class="step"><b>3</b>連結其實是程式：<br>呼叫本系統的<br>「刪除課程」</div><div class="arrow">➔</div>
+    <div class="step" style="border-color:var(--danger);"><b style="color:var(--danger);">4</b>我在研讀工作室<br>點下去，課程被刪</div>
+  </div>
+  <div class="grid-2" style="align-items:start;">
+    <div class="card red"><h3>真的發現過（ISSUE-046）</h3><p class="small">報告、家教回覆、筆記標籤、檔名，凡是顯示 AI 產出的地方都可能中招，前端有 59 處這種寫法。</p></div>
+    <div class="card green"><h3>怎麼防</h3><p class="small">把 AI 產出一律當成「陌生人寫的內容」：特殊符號先轉成純文字、禁止 <code>javascript:</code> 連結、用 CSP 讓網頁不執行夾帶的程式；下載來的學習網頁放在隔離的沙箱裡跑。</p></div>
+  </div>
+  <div class="terms"><b>提示注入</b>（Prompt Injection）：在 AI 會讀到的內容裡藏指令，讓 AI 做出原本不該做的事。　<b>XSS</b>（Cross-Site Scripting）：讓網頁執行夾帶的程式。　<b>沙箱</b>（Sandbox）：隔離的執行空間，裡面的程式碰不到外面。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這是我覺得做 AI 工具最該知道的資安問題：提示注入。有人可以在 PDF 裡藏一段指令，Gemini 讀了之後在報告裡產生一個連結，這個連結其實會呼叫刪除課程。審核時真的發現前端有 59 處可能中招。解法是：AI 的產出一律當成陌生人寫的內容處理。</aside></div>
+
+<!-- ============ VC-4 資安清單 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">資安（二）開工第一天就該先做的事</div>
+  <h2>這些都是後來補的，下次一開始就先做</h2>
+  <div class="grid-2" style="gap:14px 28px; align-items:start;">
+    <ul class="clean small">
+      <li><b>秘密只放 .env</b>，存檔前自動掃描；範例檔不放真資料（ISSUE-096 範例檔曾有真的信箱）</li>
+      <li><b>檔案權限設成只有自己能讀</b>：.env、資料庫、登入資料夾（ISSUE-101 曾是所有人可讀）</li>
+      <li><b>伺服器只聽本機</b>，並檢查連線的主機名稱（ISSUE-049）</li>
+      <li><b>遠端要登入</b>；通行碼不放網址、不寫進紀錄檔（ISSUE-085 曾被寫進 log）</li>
+      <li><b>AI 產出當成不可信內容</b>（上一頁）</li>
+    </ul>
+    <ul class="clean small">
+      <li><b>路徑鎖在資料夾內</b>；匯入的壓縮檔先檢查再解開（ISSUE-045、100）</li>
+      <li><b>會改資料的動作要確認</b>，並擋冒用身分的請求（ISSUE-048、083）</li>
+      <li><b>測試不准碰真帳號、真網路</b>（ISSUE-094）</li>
+      <li><b>定期掃套件漏洞與授權</b>：pypdf 曾有 10 個已知漏洞；不用 AGPL 授權的 PyMuPDF</li>
+      <li><b>公開前檢查個資</b>；私人開發與公開發布分開（ADR-025）</li>
+    </ul>
+  </div>
+  <div class="card gold" style="margin-top:14px; padding:12px 22px;"><p class="small"><b>還有一條</b>：帳號密碼不要直接貼進 AI 對話，對話紀錄會被存檔；寫進 .env 再告訴 AI 去讀。</p></div>
+  <div class="terms"><b>log</b>（紀錄檔）：程式運作過程的文字紀錄。　<b>CVE</b>（Common Vulnerabilities and Exposures）：公開的已知漏洞編號。　<b>AGPL</b>（GNU Affero General Public License）：一種授權，用了它的程式通常也要公開原始碼。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這 10 件事都是這個專案「後來才補」的資安問題，每一條都對應一份真的問題紀錄。例如範例設定檔曾經放了真的信箱、通行碼曾被寫進紀錄檔、測試曾經用到我真的 Google 登入。下次做新工具，我會在第一天就先把這些做好。另外一個小提醒：帳號密碼不要直接貼進 AI 對話。</aside></div>
+
+<!-- ============ VC-5 開發順暢 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">AI Vibe Coding（三）讓開發順暢的習慣</div>
+  <h2>小步走、先預覽、能自己驗證的就讓 AI 自己驗證</h2>
+  <div class="grid-3" style="align-items:start; gap:16px;">
+    <div class="card green"><h3>動工前</h3><ul class="clean small">
+      <li>先做技術驗證：確認「只勾一份 PDF 生成並下載」可行才開工</li>
+      <li>先寫規格與驗收條件</li>
+      <li>真的要用的人（我）要測的事，寫成待測清單和達標條件</li></ul></div>
+    <div class="card green"><h3>動工中</h3><ul class="clean small">
+      <li>改真資料前先備份、先預覽、再同意</li>
+      <li>只封存、不刪除</li>
+      <li>每檔約 450 行內，一次只改一個範圍</li>
+      <li>快速測試 46 秒，常跑</li></ul></div>
+    <div class="card green"><h3>完成後</h3><ul class="clean small">
+      <li>用臨時資料開一個隔離的網頁自己點過</li>
+      <li>小步存檔，推上 GitHub 前先確認</li>
+      <li>收工時自動更新文件、寫交接</li>
+      <li>一鍵安裝、更新前自動備份</li></ul></div>
+  </div>
+  <div class="terms"><b>技術驗證</b>（Spike）：正式開發前，先寫小程式確認最難的那一步做得到。　<b>預覽</b>（Dry-run）：先顯示「會改哪些東西」，不真的改。　<b>隔離環境</b>（Isolated Environment）：用臨時資料跑，關掉就刪，不碰真資料。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">最後是讓開發順暢的習慣。動工前先做技術驗證，確認最難的那一步可行；動工中凡是會改真資料的，都先備份、先預覽、我同意了才做，而且只封存不刪除；完成後，AI 能自己驗證的就讓它自己用隔離環境點過，只有真的需要我本人的才列進待測清單。</aside></div>
+
 <!-- ============ 20. 技術堆疊 ============ -->
 <div class="slide-wrap"><section class="slide">
   <div class="kicker">用到的技術</div>
@@ -657,6 +768,74 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
 <aside class="notes">技術上主要是 Python 和 FastAPI，資料庫用 SQLite。比較特別的是用 Playwright 控制真實的 Chrome 去操作 Gemini 網頁版，因為一般的自動化瀏覽器會被擋。最後一項 ESP32 是延伸到創客課程的期末作品。名詞解釋放在最後的附錄。</aside></div>
+
+<!-- ============ 關鍵技術（一） ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">關鍵技術（一）真實瀏覽器、筆記與文獻</div>
+  <h2>為什麼要用真的 Chrome？筆記為什麼要分段生成？</h2>
+  <div class="grid-2" style="align-items:start;">
+    <div class="card green"><h3>用真的 Chrome 操作 Gemini 與下載論文</h3><ul class="clean small">
+      <li>Google 登入、出版社網站會偵測「程式控制的瀏覽器」，直接擋下（回 403）或一直要求驗證（ISSUE-041、043）</li>
+      <li>做法：開一個獨立設定的真 Chrome，讓我親自登入一次，之後程式透過 CDP 遙控它，用我的登入身分下載有授權的 PDF（ADR-017）</li>
+      <li>程式從不輸入、不保存 Google 密碼</li></ul></div>
+    <div class="card gold"><h3>筆記分 7 個模組生成再組合</h3><ul class="clean small">
+      <li>一次叫 AI 寫完整章筆記容易漏細節或被截斷</li>
+      <li>改成 7 個固定模組（心智圖、大綱等）分別生成，每段結尾要有 <code>===END===</code> 標記，確認完整才組合成一份筆記</li>
+      <li>兩種生成方式可切換：Gemini 網頁版為主、Gemini Notebook 備用，結果分開存</li>
+      <li>下載的論文會讀前幾頁標題比對，避免抓到別篇（ISSUE-042）</li></ul></div>
+  </div>
+  <div class="terms"><b>403</b>：伺服器回應「禁止存取」。　<b>CDP</b>（Chrome DevTools Protocol）：讓程式遙控一般開啟的 Chrome。　<b>截斷</b>（Truncation）：AI 回覆太長被切掉一半。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">一般的自動化瀏覽器會被 Google 和出版社擋下，所以我改成開一個真的 Chrome，讓我自己登入一次，程式再遙控它。筆記生成則是拆成 7 個模組，每段都要有結束標記，確認沒被截斷才組合起來。</aside></div>
+
+<!-- ============ 關鍵技術（二） ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">關鍵技術（二）速度、安裝更新與 ESP32</div>
+  <h2>手機開得快、更新不怕壞、還能接桌上硬體</h2>
+  <div class="grid-3" style="align-items:start; gap:16px;">
+    <div class="card green"><h3>首次載入變快</h3><ul class="clean small">
+      <li>PDF 閱讀器改成第一次打開講義才載入：首頁從 3.1 MB 降到 1.4 MB（ISSUE-099）</li>
+      <li>61 支網頁程式合併成一份並壓縮，請求數大幅減少（ADR-023）</li>
+      <li>手機經 Tailscale 第一次開明顯變快</li></ul></div>
+    <div class="card gold"><h3>一鍵安裝、安全更新</h3><ul class="clean small">
+      <li><code>install.sh</code>：檢查環境、建立設定與資料夾、安裝套件、建立資料庫，重跑不會蓋掉設定</li>
+      <li><code>update.sh</code>：更新前先備份資料庫，再更新程式與資料表</li>
+      <li>還原用專用指令，不能直接複製資料庫檔（ISSUE-095）</li></ul></div>
+    <div class="card"><h3>ESP32 桌面小裝置</h3><ul class="clean small">
+      <li>延伸為創客課程期末作品</li>
+      <li>番茄鐘倒數同步到小螢幕</li>
+      <li>硬體按鈕可播放／暫停、±15 秒、換速度、標記重點</li>
+      <li>安全上，網頁只多允許連到本機這一個位址</li></ul></div>
+  </div>
+  <div class="terms"><b>MB</b>（Megabyte）：檔案大小單位。　<b>請求</b>（Request）：瀏覽器向伺服器要一個檔案。　<b>壓縮</b>（Minify）：去掉程式裡的空白和註解，讓檔案變小。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這頁是三個實用的細節。第一，手機第一次打開很慢，原因是首頁一律載入 PDF 閱讀器，改成需要時才載入後從 3.1 MB 降到 1.4 MB。第二，安裝和更新都是一鍵，更新前會自動備份資料庫。第三，ESP32 桌面小裝置是延伸到創客課程的作品。</aside></div>
+
+<!-- ============ 品質把關 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">品質把關</div>
+  <h2>四道自動檢查，讓兩個 AI 改程式也不走鐘</h2>
+  <div class="grid-2" style="align-items:start;">
+    <table>
+      <thead><tr><th style="width:36%;">檢查</th><th>擋下什麼</th></tr></thead>
+      <tbody>
+        <tr><td class="small">單元與整合測試（861 個）</td><td class="small">功能做錯；碰到真資料、真帳號、網路就失敗</td></tr>
+        <tr><td class="small">瀏覽器端到端測試</td><td class="small">7 個頁面、加入課程、交卷、鍵盤操作，且不能有安全政策違規</td></tr>
+        <tr><td class="small">按鈕與後端配對</td><td class="small">按了沒反應的「死按鈕」</td></tr>
+        <tr><td class="small">覆蓋率與漏洞掃描</td><td class="small">測試沒跑到的程式、有已知漏洞的套件</td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card green"><h3>給 AI 的護欄</h3><p class="small">57 支會改資料的 MCP 工具，沒有 <code>confirm=True</code> 就只回報影響範圍；每個程式檔約 450 行內，避免 AI 改 A 壞 B。</p></div>
+      <div class="card"><h3>存檔前也檢查</h3><p class="small">程式碼審查守衛（code-review-guard）擋下：缺註解、跨層引用、寫死的密碼、函式過長。</p></div>
+    </div>
+  </div>
+  <div class="terms"><b>單元測試</b>（Unit Test）：檢查單一小功能。　<b>整合測試</b>（Integration Test）：檢查幾個功能接在一起是否正常。　<b>端到端測試</b>（E2E，End-to-End）：模擬真人從頭到尾操作。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">品質上有四道自動檢查：一般測試、用真的瀏覽器走一遍、按鈕和後端配對、覆蓋率與漏洞掃描。另外給 AI 的護欄是：會改資料的工具都要明確確認，每個檔案控制在 450 行內。</aside></div>
 
 <!-- ============ 標準模式 ============ -->
 <div class="slide-wrap"><section class="slide">
@@ -911,6 +1090,32 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     <div><b>W3C</b>（World Wide Web Consortium，全球資訊網協會）：制定網頁標準的組織。</div>
     <div><b>IETF</b>（Internet Engineering Task Force）：制定網路通訊標準的組織；冪等鍵已有它的草案。</div>
     <div><b>Spec Kit</b>：GitHub 推出的規格驅動開發（SDD）工具，SDD 一詞因 AI 寫程式而流行。</div>
+  </div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section></div>
+
+<!-- ============ A5. 名詞（五） ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 A · 技術名詞（五）AI 協作與資安</div>
+  <div class="gloss">
+    <div><b>prompt</b>（提示詞）：給 AI 的指令文字。</div>
+    <div><b>/plan</b>：讓 AI 先寫計畫、不動程式的模式。</div>
+    <div><b>/grill-me</b>：讓 AI 反過來一題題追問需求的 Skill。</div>
+    <div><b>原型</b>（Prototype）：只有畫面、還沒接功能的設計稿。</div>
+    <div><b>技術驗證</b>（Spike）：先寫小程式確認最難的一步做得到。</div>
+    <div><b>預覽</b>（Dry-run）：先列出會改什麼，不真的改。</div>
+    <div><b>隔離環境</b>（Isolated Environment）：用臨時資料跑，關掉就刪。</div>
+    <div><b>回歸測試</b>（Regression Test）：防止修好的 bug 再出現的測試。</div>
+    <div><b>提示注入</b>（Prompt Injection）：在 AI 會讀的內容裡藏指令，讓它做不該做的事。</div>
+    <div><b>沙箱</b>（Sandbox）：隔離的執行空間，裡面的程式碰不到外面。</div>
+    <div><b>log</b>（紀錄檔）：程式運作過程的文字紀錄，不該寫進密碼或通行碼。</div>
+    <div><b>Host 標頭</b>（Host Header）：瀏覽器告訴伺服器「我要連哪個網址」，檢查它可擋偽裝的連線。</div>
+    <div><b>檔案權限 600</b>：只有擁有者能讀寫，其他人完全不能看。</div>
+    <div><b>解壓縮炸彈</b>（Zip Bomb）：很小的壓縮檔，解開後變成巨大檔案塞爆硬碟。</div>
+    <div><b>CVE</b>（Common Vulnerabilities and Exposures）：公開的已知漏洞編號。</div>
+    <div><b>AGPL</b>（GNU Affero General Public License）：用了它的程式通常也必須公開原始碼。</div>
+    <div><b>個資去識別化</b>（De-identification）：拿掉姓名、信箱、真實課程等可認出本人的資料。</div>
+    <div><b>worktree</b>：同一個 repo 開出另一份獨立的工作資料夾，讓兩個 AI 不互相干擾。</div>
   </div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section></div>
