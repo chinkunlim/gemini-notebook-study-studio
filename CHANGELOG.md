@@ -31,6 +31,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(gemini): open existing Notebook from Gemini Web sidebar before falling back to New chat (by `@antigravity`)
 - feat(study): view NoteStudio notes and PDFs in Study Studio and remove legacy manual ref from prompts (by `@antigravity`)
 - feat(notes): mirror notebooklm backend notes into 03 Notes/NotebookLM/NoteStudio (by `@antigravity`)
+- feat(pages,docs): add GitHub Pages landing portal, fix demo module inlining, and add final presentation (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

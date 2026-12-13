@@ -123,6 +123,7 @@ notebooklm-batch-studio/
 │   ├── architecture/                       # [系統架構與資料模型]
 │   ├── design/
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
+│   ├── presentation/
 │   ├── product/
 │   ├── specs/                              # [功能規格書] PRD / API Contract
 │   └── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Notebook 學習工作室 — 期末專題報告簡報</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --ink: #1b2228;
+      --muted: #525d68;
+      --accent: #245c47;
+      --accent-soft: #e4efe9;
+      --gold: #a97828;
+      --gold-soft: #f7efe0;
+      --border: #dfd9cc;
+      --code-bg: #f0ece2;
+      --danger: #a23939;
+      --danger-soft: #f9eaea;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #1c2126;
+      color: var(--ink);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 16px 84px;
+    }
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      padding: 48px 60px 54px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      border-radius: 6px;
+    }
+    .slide.cover {
+      background: linear-gradient(135deg, #1b3b2f 0%, #245c47 58%, #2e6e56 100%);
+      color: #f8f6f0;
+      justify-content: center;
+      padding: 64px 80px;
+    }
+    .slide.cover .kicker {
+      color: #c7e2d4;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .slide.cover h1 {
+      font-family: "Noto Serif TC", serif;
+      font-size: 54px;
+      line-height: 1.2;
+      margin: 18px 0 14px;
+      color: #ffffff;
+    }
+    .slide.cover .lead {
+      font-size: 22px;
+      color: #e1ede6;
+      max-width: 900px;
+      line-height: 1.55;
+      margin-bottom: 36px;
+    }
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 15px;
+      color: #cde3d7;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 22px;
+    }
+    .cover-meta a { color: #ffffff; text-decoration: underline; }
+    .kicker {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-family: "Noto Serif TC", serif;
+      font-size: 32px;
+      line-height: 1.25;
+      margin: 0 0 18px;
+      color: var(--ink);
+    }
+    .sub {
+      font-size: 16px;
+      color: var(--muted);
+      margin: -10px 0 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.accent { border-left: 4px solid var(--accent); }
+    .card.gold { border-left: 4px solid var(--gold); }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--accent);
+    }
+    .card.gold h3 { color: var(--gold); }
+    .card p, .card li {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin: 0;
+    }
+    ul.clean {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: "Noto Serif TC", serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .stat-diff {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 8px 0 14px;
+    }
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .flow-arrow { color: var(--gold); font-weight: 700; font-size: 18px; }
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .layer strong { color: var(--accent); font-family: "JetBrains Mono", monospace; }
+    .slide-foot {
+      position: absolute;
+      bottom: 16px;
+      left: 60px;
+      right: 60px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .slide.cover .slide-foot {
+      border-top-color: rgba(255,255,255,0.2);
+      color: #cde3d7;
+    }
+    .hud {
+      position: fixed;
+      bottom: 16px;
+      right: 20px;
+      background: rgba(27, 34, 40, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .hud button {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .hud button:hover { background: rgba(255,255,255,0.26); }
+    .hud a { color: #9fe0be; text-decoration: none; font-weight: 600; }
+
+    /* Interactive single-slide mode when ?mode=present or toggled */
+    body.present-mode { overflow: hidden; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    body.present-mode .deck { padding: 0; gap: 0; }
+    body.present-mode .slide { display: none; border-radius: 0; }
+    body.present-mode .slide.active { display: flex; }
+
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, body { background: #fff; }
+      .deck { padding: 0; gap: 0; display: block; }
+      .slide {
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+      }
+      .hud { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: Cover -->
+    <section class="slide cover active">
+      <span class="kicker">期末專題報告 · Final Project Presentation</span>
+      <h1>Gemini Notebook 學習工作室<br><span style="font-size: 32px; font-weight: 500; opacity: 0.9;">notebooklm-batch-studio</span></h1>
+      <p class="lead">
+        從「批次講義產出工具」演進為「全端個人研讀生態系」——<br>
+        結合 <strong>SDD / BDD / TDD</strong> 分級開發、認知心理學研讀設計、學術文獻總庫、模組化筆記管線與軟硬整合的 AI 協作實踐。
+      </p>
+      <div class="cover-meta">
+        <span><strong>專案演進</strong>：wk09 期中版（2026-11-01）➔ 期末完整版（2026-12-14）</span>
+        <span><strong>線上 Demo</strong>：<a href="../demo/">chinkunlim.github.io/gemini-notebook-study-studio/demo/</a></span>
+        <span><strong>Repo</strong>：<a href="https://github.com/chinkunlim/gemini-notebook-study-studio">github.com/chinkunlim/gemini-notebook-study-studio</a></span>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>1 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 2: Problem & Core Solution -->
+    <section class="slide">
+      <span class="kicker">01 · 問題定義與核心解法</span>
+      <h2>為什麼需要 Gemini Notebook 學習工作室？</h2>
+      <div class="grid-2">
+        <div class="card" style="border-left: 4px solid var(--danger);">
+          <h3 style="color: var(--danger);">學生與教師的真實痛點</h3>
+          <ul class="clean">
+            <li><strong>重複點擊地獄</strong>：1 門課 6 份講義 × 8 種產出 ≈ 50 次重複點擊，上傳 → 勾選來源 → 生成 → 等待 → 改名 → 下載。</li>
+            <li><strong>品質與配額失控</strong>：產出語言誤跳英文、測驗不足 30 題、額度耗盡無預警失敗、檔名混亂散落。</li>
+            <li><strong>學習斷裂</strong>：產出物下載後沒有統一工作台可線上練習、記錄錯題、結合遺忘曲線排定複習。</li>
+            <li><strong>文獻與筆記割裂</strong>：論文收集、課本切章、AI 筆記與課程講義各自為政，無法形成知識閉環。</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>核心解法：一個資料夾 = 一門課 = 完整研讀系統</h3>
+          <ul class="clean">
+            <li><strong>資料夾即課程</strong>：放入 <code>DATA_DIR/study/&lt;學期&gt;/&lt;課程&gt;/02 Handouts/</code> 自動建立筆記本、剖析講次並上傳。</li>
+            <li><strong>單一來源精準生成</strong>：每講只勾選該份 PDF 生成語音、3×30 題階梯測驗、閃卡、心智圖、學習網頁等 13 項工作台工具。</li>
+            <li><strong>配額防護與斷點續傳</strong>：即時讀取 5 小時 / 每週額度，達上限自動進入 <code>QUOTA_WAIT</code> 並於重置後無縫續跑。</li>
+            <li><strong>四大延伸支柱</strong>：認知心理學研讀台 + 學術文獻總庫 + NoteStudio 模組筆記 + ESP32 實體伴侶。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>2 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 3: wk09 vs Final Quantitative Comparison -->
+    <section class="slide">
+      <span class="kicker">02 · 版本演進對比（wk09 期中 ➔ 期末）</span>
+      <h2>從期中原型到工程級系統的量化躍進</h2>
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div class="stat-box">
+          <div class="stat-val">43 份</div>
+          <div class="stat-lbl">SDD 功能規格 (SPEC)</div>
+          <span class="stat-diff">wk09: 8 份 (+438%)</span>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">28 份</div>
+          <div class="stat-lbl">架構決策紀錄 (ADR)</div>
+          <span class="stat-diff">wk09: 6 份 (+367%)</span>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">101 份</div>
+          <div class="stat-lbl">已知問題與根因 (ISSUE)</div>
+          <span class="stat-diff">wk09: 24 份 (+321%)</span>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">865+</div>
+          <div class="stat-lbl">自動化離線測試</div>
+          <span class="stat-diff">wk09: 173 (+400%)</span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>比較維度</th><th>wk09 期中版本（2026-11-01）</th><th>期末完整版本（2026-12-14）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>程式與入口規模</strong></td><td>單一批次引擎與基本網頁工作台</td><td><strong>316</strong> Python 檔、<strong>75</strong> JS 檔、<strong>147</strong> MCP 工具、<strong>186</strong> HTTP API、<strong>7</strong> 頁面、<strong>220</strong> 動作</td></tr>
+          <tr><td><strong>開發流程與品質</strong></td><td>TDD 為主、5 個 Agent Skills</td><td><strong>SDD ➔ BDD ➔ TDD 雙軌制</strong>、<strong>8 個 Skills</strong>、69 JS 全面 <code>@ts-check</code>、0 Mixin、覆蓋率門檻 82%</td></tr>
+          <tr><td><strong>核心功能範圍</strong></td><td>8 種講義產出 + 基本測驗/閃卡</td><td>新增 <strong>v05 工作室、學術文獻總庫、NoteStudio 筆記、課本切章與監看、學習網頁沙箱、ESP32 同步</strong></td></tr>
+          <tr><td><strong>資安與部署維運</strong></td><td>本機單機測試執行</td><td>嚴格 CSP（零 <code>unsafe-inline</code>）、CSRF/冪等防護、真 Chrome CDP、一鍵安裝/更新、跨機匯出匯入</td></tr>
+        </tbody>
+      </table>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>3 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 4: Feature Evolution Highlights -->
+    <section class="slide">
+      <span class="kicker">02 · 版本演進對比（架構與功能差異）</span>
+      <h2>wk09 之後新增的五大核心系統模組</h2>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3>1. 研讀工作室 v05 重構</h3>
+          <p><code>SPEC-009 / ADR-007~009</code></p>
+          <ul class="clean" style="margin-top:8px;">
+            <li>黑膠擬態唱盤 + 迷你浮動播放器（跨頁不斷音）</li>
+            <li>雙欄吸頂研讀 + 7 頁側欄導覽</li>
+            <li>介面偏好存回 SQLite + 離線字型支援</li>
+            <li>整合 <code>design-psychology-master</code> 雙重審查</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>2. 學術文獻與 NoteStudio</h3>
+          <p><code>SPEC-012~014 / SPEC-041, 043</code></p>
+          <ul class="clean" style="margin-top:8px;">
+            <li>Crossref / OpenAlex / 華藝查核 + OpenAthens 下載</li>
+            <li>統一 <code>study/&lt;學期&gt;/&lt;課&gt;/01..05</code> 目錄與 7 段式 Review</li>
+            <li>7+ 模組化筆記提示詞、多版本管理、Markmap+ELK</li>
+            <li>確定性 PDF 匯出與 Obsidian/iCloud 手動同步</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>3. 自動化、資安與軟硬整合</h3>
+          <p><code>SPEC-018~042 / ADR-016~028</code></p>
+          <ul class="clean" style="margin-top:8px;">
+            <li>整本課本依書籤自動切章 + 背景監看與 macOS 通知</li>
+            <li>Gemini 互動學習網頁（CSP 沙箱 + 進度回寫）</li>
+            <li>嚴格 CSP、57 支變更類 MCP <code>confirm</code> 鎖、跨機遷移</li>
+            <li><strong>ESP32 Companion Bridge</strong>（WebSocket 雙向同步）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>4 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 5: Design Logic 1 - Cognitive Psychology -->
+    <section class="slide">
+      <span class="kicker">03 · 核心設計邏輯（一）：學習科學驅動</span>
+      <h2>不只是產出下載器：以認知心理學設計研讀工作台</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>五大實證學習理論落地</h3>
+          <ul class="clean">
+            <li><strong>艾賓浩斯遺忘曲線</strong>：依記憶半衰期計算各章節記憶強度，在遺忘臨界點前主動推播至「Today 今日任務」。</li>
+            <li><strong>提取練習效應 (Retrieval Practice)</strong>：3 階 30 題測驗 + 3D 閃卡強制「先回想再翻面」，支援 Anki 匯出。</li>
+            <li><strong>元認知校準 (Metacognition)</strong>：作答前必選把握度，針對「很有把握卻答錯 (Sure-but-wrong)」給予警示，打破虛假流暢感。</li>
+            <li><strong>認知負荷理論</strong>：25 分鐘番茄鐘、蘇格拉底式提問家教、PDF.js 原文色彩編碼高亮（點擊重點直跳頁碼）。</li>
+            <li><strong>峰終定律 (Peak-End Rule)</strong>：連續學習天數、掌握度熱圖、交卷即時對比與自動收入錯題本。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>設計心理學雙角色自動稽核</h3>
+          <p style="margin-bottom: 10px;">
+            透過專案內建 Skill <code>design-psychology-master</code>，在 UI 改版時進行「設計師 vs. 心理學家」雙重審查：
+          </p>
+          <ul class="clean">
+            <li><strong>8pt 網格與 60-30-10 配色</strong>：米白紙感底色降低長時間閱讀視覺疲勞。</li>
+            <li><strong>視覺階層分級</strong>：主操作膠囊按鈕、次要動作純文字、危險動作二次確認。</li>
+            <li><strong>使用者掌控感 (Agency)</strong>：獨立「設計與自訂」分頁，所有外觀、排版與番茄鐘長度皆可即時調整並持久化。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>5 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 6: Design Logic 2 - Code & Data Isolation -->
+    <section class="slide">
+      <span class="kicker">03 · 核心設計邏輯（二）：資料安全與防呆邊界</span>
+      <h2>程式碼與資料徹底分離（Code &amp; Data Isolation）</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>實體隔離與唯讀保護原則</h3>
+          <ul class="clean">
+            <li><strong><code>DATA_DIR</code> 外置</strong>：所有講義 PDF、下載產出、SQLite 資料庫 (<code>app.db</code>)、執行日誌與備份全數置於專案目錄外的獨立 <code>DATA_DIR</code>。</li>
+            <li><strong>原始講義唯讀</strong>：系統絕不搬移、覆寫或更名使用者放進 <code>02 Handouts/</code> 的原始 PDF，杜絕誤刪珍貴教材。</li>
+            <li><strong>憑證與隱私隔離</strong>：Google Session 存於 <code>~/.config/</code>（權限 600 / 資料夾 700），不進 Git、不讀密碼明文。</li>
+            <li><strong>Path Traversal 防護</strong>：所有檔案路徑經 <code>domain/path_safety.py</code> 嚴格驗證，禁止逃逸出 <code>DATA_DIR</code>。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>升級、備份與跨機遷移零痛點</h3>
+          <ul class="clean">
+            <li><strong>一鍵安裝與平滑更新</strong>：<code>./scripts/install.sh</code> 與 <code>./scripts/update.sh</code> 自動備份資料庫並執行 Alembic 遷移，不覆蓋 <code>.env</code> 與課程資料。</li>
+            <li><strong>SQLite WAL 安全回復</strong>：<code>db-restore</code> 透過 SQLite Backup API 進行熱回復，並附帶 <code>rollback_drill.py</code> 演練腳本。</li>
+            <li><strong>完整跨機遷移 (SPEC-036)</strong>：<code>data-export</code> 打包單一 <code>.tar.gz</code>（含 SHA-256 清單），<code>data-import</code> 自動將所有資料庫路徑前綴改寫為新電腦的 <code>DATA_DIR</code>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>6 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 7: Architecture & 3 Entrypoints -->
+    <section class="slide">
+      <span class="kicker">04 · 系統架構與設計模式</span>
+      <h2>單向五層架構 × 三大統一入口 × 零 Mixin 組合設計</h2>
+      <div class="grid-2">
+        <div class="layer-stack">
+          <div class="layer"><span><strong>entrypoints/</strong> — CLI、FastAPI HTTP (186)、MCP Server (147)、Web UI</span><span>最上層</span></div>
+          <div class="layer"><span><strong>adapters/</strong> — Gemini Notebook / Web、Chrome CDP、SQLite Repo、Ollama、ESP32</span><span>外部適配</span></div>
+          <div class="layer"><span><strong>services/</strong> — 批次協調、額度規劃、轉檔、文獻、NoteStudio、研讀排程</span><span>核心業務</span></div>
+          <div class="layer"><span><strong>domain/</strong> — 純 Python 實體、記憶模型、命名規範、路徑安全（零外部依賴）</span><span>領域純邏輯</span></div>
+          <div class="layer"><span><strong>config/</strong> — 唯一讀取 <code>.env</code> 與路徑組態層</span><span>最底層</span></div>
+        </div>
+        <div class="card accent">
+          <h3>架構鐵律與演進重構</h3>
+          <ul class="clean">
+            <li><strong>單向依賴禁止反向</strong>：<code>code-review-guard</code> 與 CI 靜態掃描強制檢查，下層絕對禁止 import 上層。</li>
+            <li><strong>三入口能力對等 (核心規則 13)</strong>：Web 介面（給人用）、OpenAPI（給 Open WebUI）、MCP 工具（給 AI 助手）共用同一套 <code>services/</code>。</li>
+            <li><strong>變更操作安全鎖</strong>：全庫 57 支會修改或刪除資料的 MCP 工具皆強制要求 <code>confirm=True</code>，否則僅回傳預覽與警告。</li>
+            <li><strong>消除技術債 (SPEC-037 S5)</strong>：將原本 20 個跨模組 Mixin 徹底重構為明確的依賴組合 (Composition)，達成 <code>MAX_MIXINS = 0</code>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>7 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 8: SDD / BDD / TDD Workflow -->
+    <section class="slide">
+      <span class="kicker">05 · 軟體工程方法論：SDD × BDD × TDD</span>
+      <h2>分級雙軌開發流程：規格先行、行為驗收、測試驅動</h2>
+      <div class="flow">
+        <span class="flow-step">Track B（新功能 / API / 跨模組）</span>
+        <span class="flow-step">1. SDD：<code>docs/specs/NNN-*.md</code></span>
+        <span class="flow-arrow">➔</span>
+        <span class="flow-step">2. BDD：<code>Given / When / Then</code></span>
+        <span class="flow-arrow">➔</span>
+        <span class="flow-step">3. TDD：RED ➔ GREEN ➔ REFACTOR</span>
+      </div>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3>SDD（規格驅動開發）</h3>
+          <p style="margin-bottom:8px;">回答「做什麼、不做什麼、介面與契約為何？」</p>
+          <ul class="clean">
+            <li>累積 <strong>43 份規格書</strong>（SPEC-001 ~ SPEC-043）。</li>
+            <li>先寫目標、資料模型、HTTP/MCP 契約與 Out of Scope，避免 AI 猜測需求。</li>
+            <li>重大取捨同步寫入 <strong>28 份 ADR</strong>。</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>BDD（行為驅動開發）</h3>
+          <p style="margin-bottom:8px;">回答「正常／邊界／錯誤情境如何驗收？」</p>
+          <ul class="clean">
+            <li>每份 SPEC §5 以標準 <code>Given / When / Then</code> 列出驗收場景。</li>
+            <li>不引入臃腫框架，直接於測試函式標註 <code>@spec SPEC-NNN S1</code>（結構化追蹤）。</li>
+            <li><code>spec_trace.py</code> 自動稽核每條場景皆有對應測試。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>TDD（測試驅動開發）</h3>
+          <p style="margin-bottom:8px;">Track A（修 Bug / 重構）直接走 TDD 鐵律：</p>
+          <ul class="clean">
+            <li><strong>沒有先看到失敗測試，不准寫正式代碼</strong>。</li>
+            <li>遇到 Bug 先寫離線 fixture 重現紅燈 → 修復轉綠 → 記錄至 <strong>101 份 Known Issues</strong>。</li>
+            <li>確保同樣的錯誤不會在後續迭代重演。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>8 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 9: AI Collaboration & Agent Governance -->
+    <section class="slide">
+      <span class="kicker">05 · AI 協作工程治理</span>
+      <h2>如何駕馭多 AI Agent 協作而不失控？</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>統一規則與交接機制（<code>agentctl.py</code>）</h3>
+          <ul class="clean">
+            <li><strong>單一規則來源</strong>：<code>AGENTS.md</code> 與 <code>.agents/project.toml</code> 同步產生各工具入口，規範分層、註解、日誌與安全邊界。</li>
+            <li><strong>任務卡與交接看板</strong>：Claude Code 與 Antigravity 透過 <code>TASK-NNN</code> 與 <code>.agents/handoff/LATEST.md</code> 無縫接力。</li>
+            <li><strong>對話知識沉澱</strong>：每次收工產生完整逐字稿與結構化摘要（目標、決策、根因、下一步）。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>8 個客製化 Agent Skills 自動把關</h3>
+          <ul class="clean">
+            <li><code>code-review-guard</code>：擋下缺註解、跨層引用、秘密洩漏、過度巢狀。</li>
+            <li><code>tdd-bugfix</code>：強制先紅燈再實作的測試腳本。</li>
+            <li><code>adr-issue-tracker</code>：四向關聯追蹤 ADR 與 Known Issues。</li>
+            <li><code>compliance-scanner</code>：全面架構與規格合規掃描。</li>
+            <li><code>design-psychology-master</code>：認知心理學與視覺設計雙重審查。</li>
+            <li><code>project-auditor</code> / <code>api-adapter-scaffold</code> / <code>session-closeout</code>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>9 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 10: Tech Stack -->
+    <section class="slide">
+      <span class="kicker">06 · 系統技術棧總覽</span>
+      <h2>完整技術選型與工程基礎設施</h2>
+      <div class="grid-2">
+        <table>
+          <thead><tr><th>技術層面</th><th>選用技術與關鍵規格</th></tr></thead>
+          <tbody>
+            <tr><td><strong>語言與環境</strong></td><td>Python 3.11 + <code>uv</code> 虛擬環境隔離（嚴禁全域安裝）</td></tr>
+            <tr><td><strong>Web / API</strong></td><td>FastAPI + Uvicorn（僅綁定 <code>127.0.0.1:8768</code>）、Pydantic v2</td></tr>
+            <tr><td><strong>前端技術</strong></td><td>原生 HTML5 / CSS3 / Vanilla JS（<strong>69 JS 全面 <code>// @ts-check</code></strong>）、PDF.js、Markmap + ELK</td></tr>
+            <tr><td><strong>資料庫</strong></td><td>SQLite (WAL + Foreign Keys) + SQLAlchemy 2.0 + Alembic 遷移</td></tr>
+            <tr><td><strong>AI 與自動化</strong></td><td><code>notebooklm-py 0.8.6</code>、Playwright、真實 Chrome CDP、Ollama、MCP SDK</td></tr>
+          </tbody>
+        </table>
+        <div class="card accent">
+          <h3>工程品質與 CI/CD 自動化管線</h3>
+          <ul class="clean">
+            <li><strong>靜態檢查</strong>：<code>ruff</code>（風格）、<code>mypy --strict</code>（強型別）、TypeScript Compiler 檢查 JS 型別註解。</li>
+            <li><strong>安全與依賴掃描</strong>：<code>pip-audit</code>、<code>pnpm audit</code>、GitHub Actions 鎖定 Commit SHA 與最小唯讀權限。</li>
+            <li><strong>前端效能優化</strong>：PDF.js 延遲載入（首頁載入 <strong>3.1 MB ➔ 1.4 MB</strong>）、<code>rjsmin</code> 合併壓縮腳本（請求數 <strong>61 ➔ 4</strong>）。</li>
+            <li><strong>自動部署示範頁</strong>：<code>pages.yml</code> 於每次推上 <code>main</code> 時自動建置並發布 GitHub Pages 互動 Demo。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>10 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 11: Tech Highlight 1 - Literature -->
+    <section class="slide">
+      <span class="kicker">07 · 核心技術亮點（一）</span>
+      <h2>學術文獻收集與 Gemini 文獻總庫（SPEC-012 / 014）</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>多源查核與授權下載管線</h3>
+          <ul class="clean">
+            <li><strong>書目自動化核對</strong>：支援 APA / DOI / 自由文字，串接 Crossref、OpenAlex、OpenLibrary 與華藝（Airiti）。</li>
+            <li><strong>圖書館認證突破</strong>：透過真實 Chrome + CDP 登入 OpenAthens / EBSCO，頁面內 <code>fetch(..., credentials:'include')</code> 避開出版商 403 攔截（ISSUE-041）。</li>
+            <li><strong>誤抓防護與雙軌收集</strong>：下載後以 <code>pypdf</code> 比對前幾頁標題防錯抓（ISSUE-042）；支援人工將 PDF 拖入 <code>scratch/literature/</code> 自動匯入。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>統一學習目錄與跨文獻合成</h3>
+          <ul class="clean">
+            <li><strong>統一目錄階層</strong>：<code>study/&lt;學期&gt;/&lt;課程&gt;/01..05</code>（Materials / Handouts / Notes / Homework / Assignments）。</li>
+            <li><strong>Excel 式管理介面</strong>：支援多欄排序、APA 7th 關鍵字即時篩選、PDF.js 內嵌預覽與一鍵匯出參考文獻清單。</li>
+            <li><strong>Gemini Literature Library</strong>：自動同步文獻至雲端總庫，支援跨文獻問答與 <strong>7 段式 Literature Review</strong> 自動生成（含配額續傳）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>11 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 12: Tech Highlight 2 - NoteStudio -->
+    <section class="slide">
+      <span class="kicker">07 · 核心技術亮點（二）</span>
+      <h2>NoteStudio 模組化筆記與雙後端管線（SPEC-013 / 041 / 043）</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>7+ 模組化結構與多版本提示詞</h3>
+          <ul class="clean">
+            <li><strong>七大核心筆記模組</strong>：心智圖（Mermaid / Markmap+ELK）、詳細大綱、QEC、康乃爾筆記、比較矩陣、費曼學習法、複習題，並支援自訂 <code>09+</code> 步驟。</li>
+            <li><strong>統一輸出契約</strong>：規範 <code>[END_OF_NOTE]</code> 結尾標記、5 層縮排與 LaTeX <code>\dfrac</code>，確保縫合零破損。</li>
+            <li><strong>AI 輔助撰寫提示詞</strong>：整合本機 Ollama 或已登入之 Gemini 網頁版協助草擬自訂提示詞與多版本管理。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>雙後端容錯、PDF 匯出與 Obsidian 同步</h3>
+          <ul class="clean">
+            <li><strong>雙後端切換</strong>：Gemini 網頁版（支援 4 Hydrogen / Neon / Carbon / Auto 與側欄直選筆記本）為主，Gemini Notebook 為備用並鏡像存檔。</li>
+            <li><strong>跨程序檔案鎖 (<code>RunLock</code>)</strong>：Web 與 MCP 同時寫入筆記排程時不互相覆蓋（ISSUE-075）。</li>
+            <li><strong>確定性 PDF 與雲端同步</strong>：內建一鍵輸出排版 PDF，並支援手動勾選同步至 Obsidian / iCloud Drive（SPEC-041）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>12 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 13: Tech Highlight 3 - Security & CSP -->
+    <section class="slide">
+      <span class="kicker">07 · 核心技術亮點（三）</span>
+      <h2>企業級本機資安模型與嚴格 CSP 防護（SPEC-030~037）</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>前端零內聯腳本與雙層沙箱</h3>
+          <ul class="clean">
+            <li><strong>嚴格 CSP 政策 (ADR-019 / 021)</strong>：徹底移除 <code>script-src 'unsafe-inline'</code> 與 <code>style-src 'unsafe-inline'</code>，改用受限 <code>data-on-*</code> 事件派發器與 <code>data-style</code>。</li>
+            <li><strong>不可信產出隔離 (ADR-016)</strong>：AI 生成的「學習網頁」於獨立 CSP 沙箱中執行，透過受驗證的 <code>postMessage</code> 將作答進度存回研讀工作室。</li>
+            <li><strong>HTML 跳脫與 XSS 防線</strong>：所有講義、文獻與 AI 回覆一律視為不可信資料處理。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>後端存取控制與遠端裝置安全</h3>
+          <ul class="clean">
+            <li><strong>CSRF、請求上限與冪等鍵 (ADR-022)</strong>：防範跨站請求偽造，Access Log 自動遮蔽 Token。</li>
+            <li><strong>遠端裝置 Session 與防暴力破解 (SPEC-039)</strong>：提供專屬繁中遠端登入頁，支援單裝置撤銷、30 天閒置過期與 429 錯誤次數鎖定。</li>
+            <li><strong>真實 Chrome 登入 (ADR-017)</strong>：Google 與圖書館認證改由使用者在獨立設定檔 Chrome 中親自完成，不觸發機器人偵測。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>13 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 14: Tech Highlight 4 - Hardware & Lifecycle -->
+    <section class="slide">
+      <span class="kicker">07 · 核心技術亮點（四）</span>
+      <h2>軟硬整合（ESP32 Companion）與一鍵部署維運</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>ESP32 實體學習伴侶（SPEC-038 / ADR-028）</h3>
+          <ul class="clean">
+            <li><strong>最小權限連線</strong>：CSP 僅針對 <code>connect-src</code> 額外放行本機 Bridge <code>ws://127.0.0.1:8765</code>。</li>
+            <li><strong>雙向即時同步</strong>：將網頁上的 25 分鐘番茄鐘狀態與講義語音摘要播放進度推送至桌面硬體螢幕。</li>
+            <li><strong>實體旋鈕／按鍵遙控</strong>：支援於硬體端直接控制播放/暫停、±15 秒快轉倒退、倍速切換、加入書籤與開始專注。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>一鍵安裝與自動化生命週期管理</h3>
+          <ul class="clean">
+            <li><strong>一鍵安裝 (<code>./scripts/install.sh</code>)</strong>：自動檢查環境、建立 <code>.env</code> 與 <code>DATA_DIR</code>、依鎖定檔安裝套件並遷移資料庫（可重複安全執行）。</li>
+            <li><strong>平滑更新 (<code>./scripts/update.sh</code>)</strong>：更新前自動備份 SQLite 至 <code>backups/</code>，支援版本標籤快轉與一鍵回滾。</li>
+            <li><strong>自動化監看與課本切割 (SPEC-027~029, 042)</strong>：新課程含整本課本時自動依書籤切章，背景監看異動並發送 macOS 原生通知。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>14 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 15: Quality & Testing -->
+    <section class="slide">
+      <span class="kicker">08 · 品質保證與測試金字塔</span>
+      <h2>八層品質防線與 101 份實戰根因除錯</h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3>自動化測試與靜態審查矩陣</h3>
+          <ul class="clean">
+            <li><strong>865+ Python 離線測試</strong>：以假 Client 隔離網路與真實帳號（<code>tests/__init__.py</code> 守衛），涵蓋全業務邏輯與覆蓋率門檻（&ge; 82%）。</li>
+            <li><strong>Playwright E2E 瀏覽器測試</strong>：Chromium 與 WebKit 跨引擎實測新增課程精靈、佇列執行、研讀互動與鍵盤無障礙操作。</li>
+            <li><strong>JS 單元測試與型別檢查</strong>：7 支 Node 測試 + 69 支靜態 JS 檔全數通過 <code>tsc --checkJs</code> 零錯誤。</li>
+            <li><strong>架構與路由守衛</strong>：按鈕路由存在性掃描、嚴格 CSP 測試、公開倉庫去識別化與秘密掃描。</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>從 101 份 Known Issues 累積的工程韌性</h3>
+          <ul class="clean">
+            <li><strong>ISSUE-004</strong>：改用 <code>artifact_id</code> 精準追蹤下載，徹底消除跨講錯檔。</li>
+            <li><strong>ISSUE-021</strong>：測驗解析時以固定種子洗牌選項，根治 72% 正解為 A 的位置偏誤。</li>
+            <li><strong>ISSUE-035</strong>：修正佇列重啟後 <code>blocked_quota_types</code> 永久卡死問題。</li>
+            <li><strong>ISSUE-041 / 043</strong>：真 Chrome CDP 與頁面內 <code>fetch</code> 突破出版社 403 與 Cloudflare 驗證。</li>
+            <li><strong>ISSUE-100 / 101</strong>：封裝匯入檔防 Zip Bomb 與路徑穿越、強制憑證 600 權限。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>15 / 16</span></div>
+    </section>
+
+    <!-- SLIDE 16: Conclusion & Live Demo Guide -->
+    <section class="slide cover">
+      <span class="kicker">09 · 總結與線上體驗導覽</span>
+      <h1 style="font-size: 42px;">報告完畢，歡迎體驗 GitHub Pages 線上 Demo！</h1>
+      <p class="lead" style="font-size: 19px; margin-bottom: 24px;">
+        免安裝、免登入 Google 帳號，直接在瀏覽器即可體驗完整研讀工作台（內建虛構課程 <strong>BIO101</strong> 與 <strong>CHEM110</strong> 示範資料、合成語音與嵌入式 PDF 講義）。
+      </p>
+      <div class="grid-3" style="flex: 0 0 auto; margin-bottom: 28px;">
+        <div class="card" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff;">
+          <h3 style="color: #b7ebd0;">Step 1 · 研讀總覽與今日任務</h3>
+          <p style="color: #e1ede6;">查看艾賓浩斯記憶強度推薦、考前倒數與學習熱圖。</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff;">
+          <h3 style="color: #b7ebd0;">Step 2 · 研讀工作室互動</h3>
+          <p style="color: #e1ede6;">體驗 30 題測驗信心評分、3D 閃卡、黑膠唱盤與 PDF.js 重點高亮跳頁。</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #fff;">
+          <h3 style="color: #b7ebd0;">Step 3 · 批次排程與文獻筆記</h3>
+          <p style="color: #e1ede6;">檢視佇列狀態、文獻收集清單與 NoteStudio 模組化筆記視圖。</p>
+        </div>
+      </div>
+      <div class="cover-meta">
+        <span><strong>線上入口</strong>：<a href="../">https://chinkunlim.github.io/gemini-notebook-study-studio/</a></span>
+        <span><strong>互動 Demo</strong>：<a href="../demo/">.../demo/</a></span>
+        <span><strong>專案版本</strong>：notebooklm-batch-studio (v0.1.5+ / 43 SPECs / 28 ADRs / 865+ Tests)</span>
+      </div>
+      <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>16 / 16</span></div>
+    </section>
+
+  </div>
+
+  <div class="hud" id="hud">
+    <button type="button" id="btnPrev" title="上一頁 (←)">← 上一頁</button>
+    <span id="counter">1 / 16</span>
+    <button type="button" id="btnNext" title="下一頁 (→)">下一頁 →</button>
+    <button type="button" id="btnMode" title="切換簡報播放模式 (F)">全頁投影片模式</button>
+    <button type="button" id="btnPrint" title="列印或存成 PDF">匯出 PDF</button>
+    <a href="../demo/">開啟互動 Demo</a>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const btnMode = document.getElementById('btnMode');
+      let idx = 0;
+
+      function update() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        counter.textContent = (idx + 1) + ' / ' + slides.length;
+      }
+
+      function go(delta) {
+        idx = Math.max(0, Math.min(slides.length - 1, idx + delta));
+        update();
+        if (!document.body.classList.contains('present-mode')) {
+          slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function toggleMode() {
+        const on = document.body.classList.toggle('present-mode');
+        btnMode.textContent = on ? '捲動瀏覽模式' : '全頁投影片模式';
+      }
+
+      document.getElementById('btnPrev').addEventListener('click', () => go(-1));
+      document.getElementById('btnNext').addEventListener('click', () => go(1));
+      btnMode.addEventListener('click', toggleMode);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (document.body.classList.contains('present-mode')) { e.preventDefault(); go(1); }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (document.body.classList.contains('present-mode')) { e.preventDefault(); go(-1); }
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleMode();
+        }
+      });
+
+      if (new URLSearchParams(location.search).get('mode') === 'present') {
+        toggleMode();
+      }
+      update();
+    })();
+  </script>
+</body>
+</html>

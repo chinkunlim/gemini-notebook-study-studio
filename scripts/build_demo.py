@@ -217,6 +217,14 @@ def build() -> Path:
         name = match.group(2).split("?", 1)[0]
         code = (STATIC / name).read_text(encoding="utf-8")
         if match.group(1):  # the reader module: pdf.js from the CDN, PDFs from the page
+            if name == "studio-reader.js":
+                state_code = (STATIC / "studio-reader-state.js").read_text(encoding="utf-8")
+                state_code = re.sub(r"^\s*export\s+", "", state_code, flags=re.M)
+                marks_code = (STATIC / "studio-reader-marks.js").read_text(encoding="utf-8")
+                marks_code = re.sub(r"^import\s+[^;]+from\s+['\"]/static/studio-reader-[^'\"]+['\"];\s*\n?", "", marks_code, flags=re.M)
+                marks_code = re.sub(r"^\s*export\s+", "", marks_code, flags=re.M)
+                code = re.sub(r"^import\s+[^;]+from\s+['\"]/static/studio-reader-[^'\"]+['\"];\s*\n?", "", code, flags=re.M)
+                code = f"{state_code}\n{marks_code}\n{code}"
             code = code.replace("/static/vendor/pdfjs/pdf.min.mjs", f"{PDFJS}/build/pdf.min.mjs")
             worker = "/static/vendor/pdfjs/pdf.worker.min.mjs"
             code = code.replace(worker, f"{PDFJS}/build/pdf.worker.min.mjs")

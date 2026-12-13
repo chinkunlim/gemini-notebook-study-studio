@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Notebook 學習工作室 — 期末專題展示與互動 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --ink: #1e242b;
+      --muted: #5a6470;
+      --accent: #2c5f4b;
+      --accent-hover: #21493a;
+      --accent-soft: #e6efe9;
+      --border: #e2ddd2;
+      --gold: #b8863b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.25;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 720px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+    .metric {
+      text-align: center;
+      padding: 6px;
+    }
+    .metric-val {
+      font-family: "Noto Serif TC", serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .metric-lbl {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    footer {
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">期末專題展示 · notebooklm-batch-studio</span>
+    <h1>Gemini Notebook 學習工作室</h1>
+    <p class="subtitle">
+      把一整個資料夾的課程講義 PDF，一鍵自動化轉化為語音摘要、30 題階梯測驗、3D 閃卡、心智圖、文獻總庫與模組化學習筆記的個人研讀工作台。
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./demo/">▶ 開啟互動 Demo 版（瀏覽器直接體驗）</a>
+      <a class="btn btn-secondary" href="./presentation/">📊 線上瀏覽期末報告簡報（支援一鍵匯出 PDF）</a>
+      <a class="btn btn-secondary" href="https://github.com/chinkunlim/gemini-notebook-study-studio" target="_blank" rel="noopener">GitHub 原始碼</a>
+    </div>
+
+    <section class="metrics" aria-label="專案規模指標">
+      <div class="metric"><div class="metric-val">43</div><div class="metric-lbl">SDD 功能規格 (SPEC)</div></div>
+      <div class="metric"><div class="metric-val">28</div><div class="metric-lbl">架構決策 (ADR)</div></div>
+      <div class="metric"><div class="metric-val">101</div><div class="metric-lbl">根因與回歸紀錄</div></div>
+      <div class="metric"><div class="metric-val">147</div><div class="metric-lbl">MCP AI 工具</div></div>
+      <div class="metric"><div class="metric-val">186</div><div class="metric-lbl">HTTP API 端點</div></div>
+      <div class="metric"><div class="metric-val">865+</div><div class="metric-lbl">自動化離線測試</div></div>
+    </section>
+
+    <section class="grid" aria-label="Demo 體驗重點">
+      <article class="card">
+        <h2>1. 互動式研讀工作室</h2>
+        <p>內建虛構課程 <strong>BIO101</strong> 與 <strong>CHEM110</strong>，可直接在瀏覽器體驗 30 題測驗（含信心標記）、3D 閃卡、黑膠唱盤語音播放與 PDF.js 講義重點高亮。</p>
+      </article>
+      <article class="card">
+        <h2>2. 雙軌 SDD / BDD / TDD 工程</h2>
+        <p>從期中（wk09）8 份 SPEC、173 測試演進至 43 份 SPEC、865+ 測試與嚴格 CSP／型別檢查，完整展現規格驅動與測試驅動的演進脈絡。</p>
+      </article>
+      <article class="card">
+        <h2>3. 三入口統一架構</h2>
+        <p>單向五層架構（entrypoints → adapters → services → domain → config），Web 介面、OpenAPI 與 MCP 工具共用同一組底層服務。</p>
+      </article>
+    </section>
+
+    <footer>
+      <span>作者：chinkunlim · MIT License</span>
+      <span><a href="./demo/">直接進入 Demo →</a></span>
+    </footer>
+  </main>
+</body>
+</html>

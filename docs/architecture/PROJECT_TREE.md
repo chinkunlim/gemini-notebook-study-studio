@@ -265,6 +265,8 @@ notebooklm-batch-studio/
 │   │   ├── 101-private-file-permissions-and-public-dependabot.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
+│   ├── presentation/
+│   │   └── index.html
 │   ├── product/
 │   │   └── FEATURE_INVENTORY.md
 │   ├── specs/                              # [功能規格書] PRD / API Contract
@@ -344,6 +346,7 @@ notebooklm-batch-studio/
 │   │   ├── STANDARDS.md
 │   │   └── TESTING_AND_QUALITY.md          # 測試金字塔與 DoD 驗收清單
 │   ├── .nojekyll
+│   ├── index.html
 │   └── ROADMAP.md
 ├── scripts/                                # 【專案腳本】agentctl.py 是框架的單一入口；其餘放本專案自己的腳本
 │   ├── demo/
