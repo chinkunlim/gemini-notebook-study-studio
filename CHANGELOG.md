@@ -58,6 +58,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
 - docs(docs): update docs documentation (by `@antigravity`)
 - docs(roadmap): mark #7, #16, #22, #23 and SPEC-026 A2 verified (by `@antigravity`)
+- docs(roadmap): mark ROADMAP #6, #12, #13, #15 and SPEC-026 A1 verified (by `@antigravity`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
