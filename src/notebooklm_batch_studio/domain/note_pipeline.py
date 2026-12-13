@@ -28,8 +28,13 @@ _REFUSAL_PATTERNS = re.compile(
 
 # Model menu name -> allowed keywords in Gemini response details ("Used ...").
 MODEL_NAME_MAPPINGS: dict[str, list[str]] = {
-    "Hydrogen": ["Hydrogen"],
+    "Auto": ["Auto"],
+    "Hydrogen": ["Hydrogen", "4 Hydrogen"],
     "4 Hydrogen": ["4 Hydrogen", "Hydrogen"],
+    "Neon": ["Neon", "4 Neon"],
+    "4 Neon": ["4 Neon", "Neon"],
+    "Carbon": ["Carbon", "4 Carbon"],
+    "4 Carbon": ["4 Carbon", "Carbon"],
     "4 Argon": ["4 Argon", "Argon"],
     "2.5 Pro": ["2.5 Pro", "Pro"],
     "3.1 Pro": ["3.1 Pro", "Pro"],
