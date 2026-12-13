@@ -6,6 +6,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
+from notebooklm_batch_studio.adapters.pdf_textbook import PypdfTextbookTools
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError, OllamaUnavailableError
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.entrypoints.schemas import (
@@ -82,6 +83,7 @@ async def preview_courses(req: PreviewCoursesRequest, request: Request) -> list[
         req.folders,
         chapter_artifacts=req.chapter_artifacts,
         course_artifacts=req.course_artifacts,
+        pdf_tools=PypdfTextbookTools(),
     )
 
 
@@ -110,6 +112,7 @@ def add_courses(req: AddCoursesRequest, request: Request) -> list[dict[str, Any]
             term=req.term,
             course_no=req.course_no,
             course_name=req.course_name,
+            pdf_tools=PypdfTextbookTools(),
         )
     except ValueError as exc:
         raise http_error(exc, 422) from exc

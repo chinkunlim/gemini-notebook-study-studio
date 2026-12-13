@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from notebooklm_batch_studio.config.settings import AppConfig
-from notebooklm_batch_studio.config.study_layout import CategoryRole
+from notebooklm_batch_studio.config.study_layout import CategoryRole, StudyLayout
 from notebooklm_batch_studio.domain.exceptions import ConflictError, CourseNotFoundError, NotFoundError
 from notebooklm_batch_studio.domain.models import Course
 from notebooklm_batch_studio.domain.path_safety import ensure_within_roots, validate_path_segment
@@ -334,3 +334,87 @@ class TextbookService:
             self.course_repo.update_lecture_location(code, move["no"], category, move["to"])
         write_marker(dest, "", [m["filename"] for m in moves])
         logger.info("Moved %d chapter PDFs of %s into %s", len(moves), code, dest)
+
+
+def _unsplit_material_pdfs(course_dir: Path, layout: StudyLayout) -> list[Path]:
+    """Return top-level `01 Materials` PDFs that do not yet have a split chapter marker.
+
+    Args:
+        course_dir: Course study directory.
+        layout: Study category layout configuration.
+
+    Returns:
+        Sorted list of unsplit textbook PDF paths.
+    """
+    mat_dirs = layout.category_dirs(course_dir, CategoryRole.MATERIALS)
+    return [
+        pdf
+        for mat_dir in mat_dirs
+        for pdf in sorted(mat_dir.iterdir())
+        if is_pdf(pdf) and not (pdf.parent / pdf.stem / TEXTBOOK_MARKER).is_file()
+    ]
+
+
+def preview_unsplit_textbook_chapters(
+    course_dir: Path, layout: StudyLayout, pdf_tools: TextbookPdfProtocol
+) -> list[dict[str, Any]]:
+    """Estimate chapter lectures from unsplit `01 Materials` textbooks without writing to disk.
+
+    Args:
+        course_dir: Course study directory.
+        layout: Study category layout configuration.
+        pdf_tools: PDF outline reader adapter.
+
+    Returns:
+        List of synthetic `{no, topic, filename}` chapter dicts.
+    """
+    chapters: list[dict[str, Any]] = []
+    for pdf in _unsplit_material_pdfs(course_dir, layout):
+        try:
+            entries, total = pdf_tools.read_outline(pdf)
+            sections = find_chapter_sections(entries, total)
+        except Exception as exc:
+            logger.warning("Skipping textbook preview for %s: %s", pdf.name, exc)
+            continue
+        for sec in sections:
+            chapters.append({"no": sec.number, "topic": sec.title, "filename": sec.filename})
+    return chapters
+
+
+def auto_split_unsplit_textbooks(
+    course_dir: Path, layout: StudyLayout, pdf_tools: TextbookPdfProtocol
+) -> int:
+    """Split unsplit `01 Materials` textbooks into chapters during new-course onboarding.
+
+    Args:
+        course_dir: Course study directory.
+        layout: Study category layout configuration.
+        pdf_tools: PDF outline reader and page writer adapter.
+
+    Returns:
+        Total number of chapter PDFs split or already present in the target folders.
+    """
+    total_chapters = 0
+    for pdf in _unsplit_material_pdfs(course_dir, layout):
+        try:
+            entries, total = pdf_tools.read_outline(pdf)
+            sections = find_chapter_sections(entries, total)
+        except Exception as exc:
+            logger.warning("Auto-split skipped for %s: %s", pdf.name, exc)
+            continue
+        if not sections:
+            logger.warning("Auto-split skipped for %s: no chapter bookmarks found", pdf.name)
+            continue
+        out_dir = chapter_folder(pdf, [s.filename for s in sections])
+        out_dir.mkdir(exist_ok=True)
+        existing = {p.name[:5] for p in out_dir.glob("Ch*.pdf")}
+        for sec in sections:
+            if sec.filename[:5] in existing:
+                continue
+            pdf_tools.write_pages(
+                PageRangeJob(pdf, sec.start, sec.end, out_dir / sec.filename, chapter_bookmarks(entries, sec))
+            )
+        write_marker(out_dir, pdf.name, [p.name for p in out_dir.glob("Ch*.pdf")])
+        total_chapters += len(sections)
+        logger.info("Auto-split %s into %d chapters under %s", pdf.name, len(sections), out_dir.name)
+    return total_chapters

@@ -15,6 +15,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from notebooklm_batch_studio.adapters.fonts.google_fonts import GoogleFontsClient
+from notebooklm_batch_studio.adapters.pdf_textbook import PypdfTextbookTools
 from notebooklm_batch_studio.config.logging_setup import setup_logging
 from notebooklm_batch_studio.config.settings import AppConfig, load_config
 from notebooklm_batch_studio.domain.exceptions import AuthExpiredError
@@ -62,7 +63,7 @@ async def _add_courses_payload(
         JSON string response.
     """
     if not confirm:
-        preview = await active_service.preview_course_folders(folders)
+        preview = await active_service.preview_course_folders(folders, pdf_tools=PypdfTextbookTools())
         return json.dumps(
             {
                 "confirmed": False,
@@ -72,7 +73,7 @@ async def _add_courses_payload(
             ensure_ascii=False,
             indent=2,
         )
-    registered = active_service.add_course_folders(folders, profile=profile)
+    registered = active_service.add_course_folders(folders, profile=profile, pdf_tools=PypdfTextbookTools())
     return json.dumps(
         {
             "confirmed": True,

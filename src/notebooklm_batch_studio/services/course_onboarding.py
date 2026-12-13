@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,11 @@ from notebooklm_batch_studio.services.job_views import (
     preview_job_types,
 )
 from notebooklm_batch_studio.services.quota_planner import estimate_quota_plan, read_quota_or_none
+from notebooklm_batch_studio.services.textbook_split import (
+    auto_split_unsplit_textbooks,
+    preview_unsplit_textbook_chapters,
+)
+from notebooklm_batch_studio.services.textbook_split_io import TextbookPdfProtocol
 
 logger = logging.getLogger(__name__)
 
@@ -236,8 +242,40 @@ class CourseOnboarding:
         quota: dict[str, Any] | None = state["data"]
         return quota
 
+    def _scan_preview_course(self, path: Path, pdf_tools: TextbookPdfProtocol | None) -> Course:
+        """Scan a folder for preview, synthesizing chapters when only unsplit textbooks exist.
+
+        Args:
+            path: Resolved candidate course folder.
+            pdf_tools: Optional PDF outline reader for unsplit textbook previews.
+
+        Returns:
+            Course entity with existing or estimated chapter lectures.
+        """
+        course = scan_course_directory(path)
+        if course.lectures or pdf_tools is None:
+            return course
+        chapters = preview_unsplit_textbook_chapters(path, self.config.study_layout, pdf_tools)
+        if not chapters:
+            return course
+        synth = [
+            Lecture(
+                no=c["no"],
+                topic=c["topic"],
+                filename=c["filename"],
+                relative_path=c["filename"],
+                sha256="",
+            )
+            for c in chapters
+        ]
+        return replace(course, lectures=synth)
+
     async def _preview_single_folder(
-        self, raw: str, quota_state: dict[str, Any], filters: tuple[list[str] | None, list[str] | None]
+        self,
+        raw: str,
+        quota_state: dict[str, Any],
+        filters: tuple[list[str] | None, list[str] | None],
+        pdf_tools: TextbookPdfProtocol | None = None,
     ) -> dict[str, Any]:
         """Scan and build a preview entry for one candidate course folder.
 
@@ -245,6 +283,7 @@ class CourseOnboarding:
             raw: User-provided directory path string.
             quota_state: Cached quota lookup state across the batch.
             filters: Tuple of (chapter_artifacts, course_artifacts).
+            pdf_tools: Optional PDF outline reader for unsplit textbook previews.
 
         Returns:
             Preview dictionary describing validity, lectures, and quota estimate.
@@ -257,7 +296,7 @@ class CourseOnboarding:
                 "error": f"Folder does not exist or is not a directory: {raw}",
             }
         try:
-            course = scan_course_directory(path)
+            course = self._scan_preview_course(path, pdf_tools)
             types = preview_job_types(course, filters[0], filters[1])
             plan = estimate_quota_plan(types, await self._ensure_preview_quota(quota_state))  # ISSUE-008
             lecs = [{"no": lec.no, "topic": lec.topic, "filename": lec.filename} for lec in course.lectures]
@@ -281,6 +320,7 @@ class CourseOnboarding:
         folder_paths: list[str],
         chapter_artifacts: list[str] | None = None,
         course_artifacts: list[str] | None = None,
+        pdf_tools: TextbookPdfProtocol | None = None,
     ) -> list[dict[str, Any]]:
         """Inspect candidate folders and preview lecture extraction without saving to database.
 
@@ -288,13 +328,17 @@ class CourseOnboarding:
             folder_paths: List of directory paths on the local filesystem.
             chapter_artifacts: Optional custom selected chapter artifact types.
             course_artifacts: Optional custom selected course-wide artifact types.
+            pdf_tools: Optional PDF outline reader for unsplit textbook previews.
 
         Returns:
             List of preview structures detailing course codes, lectures, and quota estimate.
         """
         quota_state: dict[str, Any] = {"loaded": False, "data": None}
         filters = (chapter_artifacts, course_artifacts)
-        return [await self._preview_single_folder(raw, quota_state, filters) for raw in folder_paths]
+        return [
+            await self._preview_single_folder(raw, quota_state, filters, pdf_tools=pdf_tools)
+            for raw in folder_paths
+        ]
 
     def _register_single_course_folder(
         self, raw: str, prof_enum: ProfileName, opts: dict[str, Any]
@@ -311,6 +355,13 @@ class CourseOnboarding:
         """
         paused = bool(opts.get("paused", False))
         prepared = prepare_course_for_registration(raw, prof_enum, opts, self.config)
+        pdf_tools = opts.get("pdf_tools")
+        if not prepared.lectures and pdf_tools is not None and prepared.source_dir:
+            split_count = auto_split_unsplit_textbooks(
+                Path(prepared.source_dir), self.config.study_layout, pdf_tools
+            )
+            if split_count > 0:
+                prepared = prepare_course_for_registration(raw, prof_enum, opts, self.config)
         existing = self.course_repo.get_course(prepared.code)
         course = keep_lecture_source(prepared, existing, self.config.study_layout)  # SPEC-025 R4a
         self.course_repo.save_course(course)

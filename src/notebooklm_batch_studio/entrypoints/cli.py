@@ -19,6 +19,7 @@ from notebooklm_batch_studio.adapters.db.repository import CourseRepository, Que
 from notebooklm_batch_studio.adapters.db.session import create_db_engine, session_scope
 from notebooklm_batch_studio.adapters.notebooklm.chrome_login import build_notebook_login_service
 from notebooklm_batch_studio.adapters.notebooklm.client import NotebookLMAdapter
+from notebooklm_batch_studio.adapters.pdf_textbook import PypdfTextbookTools
 from notebooklm_batch_studio.adapters.system_notify import send_notification
 from notebooklm_batch_studio.config.logging_setup import setup_logging
 from notebooklm_batch_studio.config.settings import AppConfig, load_config
@@ -205,7 +206,9 @@ def _handle_batch(config: AppConfig, args: argparse.Namespace) -> int:
     env = _BatchEnv(create_db_engine(config.database_url), NotebookLMAdapter(config), config)
     with session_scope(env.engine) as session:
         service = BatchStudioService(CourseRepository(session), QueueRepository(session), env.adapter, config)
-        registered = service.add_course_folders(args.paths, profile=args.profile)
+        registered = service.add_course_folders(
+            args.paths, profile=args.profile, pdf_tools=PypdfTextbookTools()
+        )
         courses_to_run = [item["code"] for item in registered]
 
     print(f"✅ 已排入 {len(courses_to_run)} 門課程至工作佇列。啟動 {args.workers} 個 Worker...")

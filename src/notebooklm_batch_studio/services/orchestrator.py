@@ -323,20 +323,21 @@ class BatchStudioService:
         folder_paths: list[str],
         chapter_artifacts: list[str] | None = None,
         course_artifacts: list[str] | None = None,
+        pdf_tools: Any = None,
     ) -> list[dict[str, Any]]:
         """Preview detected courses and quota estimates for folder paths.
 
         Args:
             folder_paths: Candidate folder paths.
-            chapter_artifacts: Optional custom selected chapter artifact types.
-            course_artifacts: Optional custom selected course-wide artifact types.
+            chapter_artifacts: Optional selected chapter artifact types.
+            course_artifacts: Optional selected course-wide artifact types.
+            pdf_tools: Optional PDF outline reader for unsplit textbooks.
 
         Returns:
             List of preview result dictionaries.
         """
-        return await self.onboarding.preview_course_folders(
-            folder_paths, chapter_artifacts=chapter_artifacts, course_artifacts=course_artifacts
-        )
+        args = (folder_paths, chapter_artifacts, course_artifacts, pdf_tools)
+        return await self.onboarding.preview_course_folders(*args)
 
     def add_course_folders(
         self, folder_paths: list[str], profile: str = ProfileName.FULL.value, **options: Any

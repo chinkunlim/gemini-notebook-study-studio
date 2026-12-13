@@ -309,6 +309,7 @@ notebooklm-batch-studio/
 │   │   ├── 039-remote-login-page.md
 │   │   ├── 040-match-and-link-remote-notebook.md
 │   │   ├── 041-manual-obsidian-icloud-sync.md
+│   │   ├── 042-auto-split-textbook-on-course-add.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -1086,6 +1087,7 @@ notebooklm-batch-studio/
 │   ├── test_api_hardening_032.py
 │   ├── test_auth_status.py
 │   ├── test_auto_schedule.py
+│   ├── test_auto_split_on_add.py
 │   ├── test_auto_study_folders.py
 │   ├── test_autostart.py
 │   ├── test_background_alerts.py
