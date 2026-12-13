@@ -3,12 +3,13 @@
    one-click summary synthesis, citation jumping, and quiz explanation collector.
    Moved out to keep files small (SPEC-030 R8): studio-qa-notes.js (saving answers and summaries as notes). */
 
-/** @type {{conversationId: string|null, messages: Array<Record<string, any>>, busy: boolean, loadedCode: string|null}} */
+/** @type {{conversationId: string|null, messages: Array<Record<string, any>>, busy: boolean, loadedCode: string|null, abortCtrl: AbortController|null}} */
 const qaState = {
   conversationId: null,
   messages: [],
   busy: false,
   loadedCode: null,
+  abortCtrl: null,
 };
 
 /**
@@ -211,13 +212,15 @@ function buildStyledQuestion(question) {
 /**
  * Post a single Q&A question to the backend and return parsed response JSON.
  * @param {string} question User question text
+ * @param {AbortSignal} [signal] Optional abort signal to cancel waiting
  * @returns {Promise<Record<string, any>>} Backend answer payload
  */
-async function postQaAsk(question) {
+async function postQaAsk(question, signal) {
   const useWeb = !!(/** @type {HTMLInputElement | null} */ (document.getElementById('qaWebSearchToggle')))?.checked;
   const res = await fetch(`/api/courses/${currentStudyCourse.code}/qa/ask`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal,
     body: JSON.stringify({
       question: buildStyledQuestion(question),
       lecture_no: selectedQaLectureNo(),
@@ -231,23 +234,38 @@ async function postQaAsk(question) {
 }
 
 /**
+ * Abort the active Q&A request if one is currently waiting.
+ * @returns {void}
+ */
+function abortQaQuestion() {
+  if (qaState.abortCtrl) qaState.abortCtrl.abort();
+}
+
+/**
  * Send the user's question in the Q&A drawer to the backend.
- * @returns {Promise<void>} Resolves when the answer is rendered
+ * Clicking while busy aborts the in-flight request.
+ * @returns {Promise<void>} Resolves when the answer is rendered or aborted
  */
 async function sendQaQuestion() {
-  if (qaState.busy || typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return;
+  if (qaState.busy) {
+    abortQaQuestion();
+    return;
+  }
+  if (typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return;
   const input = /** @type {HTMLInputElement | null} */ (document.getElementById('qaQuestionInput'));
   const sendBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('qaSendBtn'));
   const question = (input?.value || '').trim();
   if (!question) return;
+  const ctrl = new AbortController();
+  qaState.abortCtrl = ctrl;
   qaState.busy = true;
-  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '等待中…'; }
+  if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '停止'; }
   qaState.messages.push({ role: 'user', text: question, references: [] });
   saveQaHistory();
   if (input) input.value = '';
   renderQaMessages();
   try {
-    const data = await postQaAsk(question);
+    const data = await postQaAsk(question, ctrl.signal);
     qaState.conversationId = data.conversation_id || qaState.conversationId;
     qaState.messages.push({
       role: 'ai',
@@ -258,9 +276,14 @@ async function sendQaQuestion() {
     });
     if (typeof window.registerQaCitations === 'function') window.registerQaCitations(data.references || []);
   } catch (err) {
-    qaState.messages.push({ role: 'ai', text: `提問失敗：${(/** @type {Error} */ (err)).message}`, references: [], error: true });
+    if ((/** @type {Error} */ (err)).name === 'AbortError') {
+      qaState.messages.push({ role: 'ai', text: '（已中斷提問）', references: [] });
+    } else {
+      qaState.messages.push({ role: 'ai', text: `提問失敗：${(/** @type {Error} */ (err)).message}`, references: [], error: true });
+    }
   } finally {
     qaState.busy = false;
+    qaState.abortCtrl = null;
     if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '發問'; }
     saveQaHistory();
     renderQaMessages();

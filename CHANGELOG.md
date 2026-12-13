@@ -19,6 +19,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(http): support optional username/password login form in remote login page (SPEC-039 R4) (by `@antigravity`)
 - feat(notebook): rank similar remote notebooks and support linking with sync (SPEC-040) (by `@antigravity`)
 - feat(notebook): auto-rename linked Gemini Notebook to canonical course title (SPEC-040 R4) (by `@antigravity`)
+- feat(ui): allow aborting in-flight QA drawer questions via Stop button (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)
