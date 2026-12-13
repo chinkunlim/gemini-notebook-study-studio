@@ -147,7 +147,7 @@ function prefillCourseIdentityFromPath(folderPath) {
   const nameEl = /** @type {HTMLInputElement | null} */ (document.getElementById('addCourseName'));
   if (!termEl || !noEl || !nameEl) return;
   if (!termEl.value && /^\d{2,4}-\d{1,2}$/.test(parent)) termEl.value = parent;
-  const m = base.match(/^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)-(.+)$/);
+  const m = base.match(/^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)[\s-]+(.+)$/);
   if (m) {
     if (!noEl.value) noEl.value = `${m[1]}${m[2]}`.toUpperCase();
     if (!nameEl.value) nameEl.value = m[3];
@@ -160,7 +160,16 @@ function prefillCourseIdentityFromPath(folderPath) {
 function renderPickedFolders() {
   (/** @type {HTMLTextAreaElement} */ (document.getElementById('folderPaths'))).value = pickedFolders.join('\n');
   (/** @type {HTMLButtonElement} */ (document.getElementById('btnConfirmAdd'))).disabled = true;
-  if (pickedFolders.length === 1) prefillCourseIdentityFromPath(pickedFolders[0]);
+  const noEl = /** @type {HTMLInputElement | null} */ (document.getElementById('addCourseNo'));
+  const nameEl = /** @type {HTMLInputElement | null} */ (document.getElementById('addCourseName'));
+  if (pickedFolders.length > 1) {
+    if (noEl) { noEl.value = ''; noEl.disabled = true; noEl.placeholder = '多門課會各自從資料夾解析'; }
+    if (nameEl) { nameEl.value = ''; nameEl.disabled = true; nameEl.placeholder = '多門課會各自從資料夾解析'; }
+  } else {
+    if (noEl) { noEl.disabled = false; noEl.placeholder = '課號（例如 CP90000）'; }
+    if (nameEl) { nameEl.disabled = false; nameEl.placeholder = '自動從資料夾解析'; }
+    if (pickedFolders.length === 1) prefillCourseIdentityFromPath(pickedFolders[0]);
+  }
   const pickedEl = document.getElementById('pickedFolders');
   if (pickedEl) {
     pickedEl.innerHTML = pickedFolders.length ? pickedFolders.map((p, i) =>

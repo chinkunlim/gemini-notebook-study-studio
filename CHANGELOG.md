@@ -45,6 +45,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(http): add charset=utf-8 to token 401/429 JSONResponse for Safari (by `@antigravity`)
 - fix(pwa): fast cache fallback when offline or network stalls in sw.js (by `@antigravity`)
 - fix(notebook): add CJK bigram matching for shortened remote notebook titles (by `@antigravity`)
+- fix(wizard): auto-clear and disable single-course fields when multiple folders are picked (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
