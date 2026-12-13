@@ -264,7 +264,7 @@ async function startNoteChapterGeneration() {
     chapter_title: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngChapterTitle')))?.value.trim() || '',
     pdf_path: (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPdfPath')))?.value.trim() || '',
     backend: (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngBackend')))?.value || 'gemini_web',
-    model: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngModel')))?.value.trim() || '4 Argon',
+    model: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngModel')))?.value.trim() || 'Hydrogen',
     notebook_id: (/** @type {HTMLInputElement | null} */ (document.getElementById('ngNotebookId')))?.value.trim() || '',
     source_ids: srcRaw ? srcRaw.split(',').map((s) => s.trim()).filter(Boolean) : [],
   };

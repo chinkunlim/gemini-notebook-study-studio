@@ -44,7 +44,7 @@ class McpNoteGenerateInput(BaseModel):
     chapter_title: str = ""
     pdf_path: str = ""
     backend: NoteBackend = NoteBackend.GEMINI_WEB
-    model: str = "4 Argon"
+    model: str = "Hydrogen"
     notebook_id: str = ""
     source_ids: list[str] = Field(default_factory=list)
     steps_override: list[str] | None = None

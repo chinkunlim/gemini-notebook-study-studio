@@ -48,7 +48,7 @@ class ChapterNoteRequest:
     chapter_title: str = ""
     pdf_path: Path | None = None
     backend: NoteBackend = NoteBackend.GEMINI_WEB
-    model: str = "4 Argon"
+    model: str = "Hydrogen"
     notebook_id: str = ""
     source_ids: list[str] = field(default_factory=list)
     steps_override: list[str] | None = None
