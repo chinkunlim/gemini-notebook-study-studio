@@ -892,6 +892,24 @@
             <div id="signInStatusList" class="stack"></div>
           </article>
 
+          <article class="card" id="obsidianSyncCard" data-style="grid-column:1/-1">
+            <div class="card-head">
+              <h2 class="h2">手動同步筆記到 Obsidian（iCloud）</h2>
+              <div class="row" data-style="gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-soft btn-sm" data-on-click="loadObsidianCandidates()">掃描可同步筆記</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-on-click="toggleObsidianAll(true)">全選</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-on-click="toggleObsidianAll(false)">全不選</button>
+                <button type="button" class="btn btn-primary btn-sm" data-on-click="syncSelectedObsidianNotes()">同步勾選的筆記</button>
+              </div>
+            </div>
+            <p class="small muted" data-style="margin-bottom:8px">完全由您手動決定何時同步，僅複製 <code>03 Notes/</code> 最終 <code>.md</code> 筆記（不含資料庫與暫存）。</p>
+            <label class="opt-field" data-style="margin-bottom:10px"><span>目標 Obsidian 資料夾</span>
+              <input id="obsidianTargetDir" type="text" class="input" placeholder="已從 .env OBSIDIAN_SYNC_DIR 載入">
+            </label>
+            <div id="obsidianSyncStatus" class="small muted" data-style="margin-bottom:8px"></div>
+            <div id="obsidianSyncList" class="stack" data-style="max-height:280px;overflow:auto"></div>
+          </article>
+
           <article class="card" id="offlineCard" data-style="grid-column:1/-1">
             <div class="card-head">
               <h2 class="h2">離線資料</h2>
@@ -1240,6 +1258,7 @@
 <script src="/static/studio-reader-highlights.js"></script>
 <script src="/static/studio-reader-notes.js"></script>
 <script src="/static/studio-pencil.js"></script>
+<script src="/static/studio-obsidian-sync.js"></script>
 <!-- bundle:end -->
 <script type="module" src="/static/studio-reader.js"></script>
 </body>

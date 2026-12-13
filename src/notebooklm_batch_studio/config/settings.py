@@ -108,6 +108,7 @@ class AppConfig:
     watch_in_web: bool = False
     study_root_dir_override: Path | None = None
     legacy_note_studio_dir: Path | None = None
+    obsidian_sync_dir: Path | None = None
     library_email: str = ""
     library_password: str = field(default="", repr=False)
     openathens_domain: str = ""
@@ -433,11 +434,13 @@ def load_config() -> AppConfig:
     os.environ["NOTEBOOKLM_HOME"] = str(notebooklm_home)
     study_root_raw = read_env("STUDY_ROOT_DIR")
     legacy_notes_raw = read_env("LEGACY_NOTE_STUDIO_DIR")
+    obsidian_raw = read_env("OBSIDIAN_SYNC_DIR")
     return AppConfig(
         data_dir=data_dir,
         notebooklm_home=notebooklm_home,
         study_root_dir_override=resolve_data_dir(study_root_raw) if study_root_raw else None,
         legacy_note_studio_dir=resolve_data_dir(legacy_notes_raw) if legacy_notes_raw else None,
+        obsidian_sync_dir=Path(obsidian_raw).expanduser() if obsidian_raw else None,
         study_categories=read_env("STUDY_CATEGORIES"),
         **core_settings(data_dir),
         **http_settings(),

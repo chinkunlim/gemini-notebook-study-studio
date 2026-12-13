@@ -53,6 +53,7 @@ from notebooklm_batch_studio.entrypoints.http.note_schedule import (
 )
 from notebooklm_batch_studio.entrypoints.http.notebook_login import notebook_login_router
 from notebooklm_batch_studio.entrypoints.http.notes import notes_router
+from notebooklm_batch_studio.entrypoints.http.obsidian_sync import obsidian_sync_router
 from notebooklm_batch_studio.entrypoints.http.plan import plan_router
 from notebooklm_batch_studio.entrypoints.http.preferences import preferences_router
 from notebooklm_batch_studio.entrypoints.http.qa_notes import qa_notes_router
@@ -187,6 +188,7 @@ _API_ROUTERS = (
     system_router,
     courses_router,
     artifacts_router,
+    obsidian_sync_router,
     remote_artifacts_router,
     queue_router,
     study_router,

@@ -24,6 +24,7 @@ from notebooklm_batch_studio.entrypoints.mcp_extensions import register_literatu
 from notebooklm_batch_studio.entrypoints.mcp_fonts import register_font_tools
 from notebooklm_batch_studio.entrypoints.mcp_job_prompts import register_job_prompt_tools
 from notebooklm_batch_studio.entrypoints.mcp_learning import register_learning_tools
+from notebooklm_batch_studio.entrypoints.mcp_obsidian_sync import register_obsidian_sync_tools
 from notebooklm_batch_studio.entrypoints.mcp_preferences import register_preferences_tools
 from notebooklm_batch_studio.entrypoints.mcp_qa_notes import (
     register_qa_notes_tools,
@@ -299,6 +300,7 @@ def build_mcp_server(service: BatchStudioService | None = None, **services: Any)
     register_queue_tools(mcp, active_service)
     register_retry_tool(mcp, active_service)
     register_sync_and_prompt_tools(mcp, active_service)
+    register_obsidian_sync_tools(mcp, active_service)
     register_settings_and_study_tools(mcp, active_service, active_study)
     register_course_settings_tools(mcp, active_service)
     register_job_prompt_tools(mcp, active_service)

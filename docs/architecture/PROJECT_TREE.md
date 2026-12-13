@@ -308,6 +308,7 @@ notebooklm-batch-studio/
 │   │   ├── 038-esp32-companion-bridge.md
 │   │   ├── 039-remote-login-page.md
 │   │   ├── 040-match-and-link-remote-notebook.md
+│   │   ├── 041-manual-obsidian-icloud-sync.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -506,6 +507,7 @@ notebooklm-batch-studio/
 │       │   │   ├── note_schedule.py
 │       │   │   ├── notebook_login.py
 │       │   │   ├── notes.py
+│       │   │   ├── obsidian_sync.py
 │       │   │   ├── plan.py
 │       │   │   ├── preferences.py
 │       │   │   ├── qa_notes.py
@@ -802,6 +804,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-notes-gen.js
 │       │   │   ├── studio-notes-library.js
 │       │   │   ├── studio-notes-tab.js
+│       │   │   ├── studio-obsidian-sync.js
 │       │   │   ├── studio-offline.js
 │       │   │   ├── studio-onboarding.js
 │       │   │   ├── studio-pencil.js
@@ -876,6 +879,7 @@ notebooklm-batch-studio/
 │       │   ├── mcp_maintenance.py
 │       │   ├── mcp_note_schedule.py
 │       │   ├── mcp_notes.py
+│       │   ├── mcp_obsidian_sync.py
 │       │   ├── mcp_preferences.py
 │       │   ├── mcp_qa_notes.py
 │       │   ├── mcp_queue_tools.py
@@ -985,6 +989,7 @@ notebooklm-batch-studio/
 │       │   ├── legacy_consolidation_planner.py
 │       │   ├── new_course_folders.py
 │       │   ├── notebook_login.py
+│       │   ├── obsidian_sync.py
 │       │   ├── orchestrator.py
 │       │   ├── preferences_service.py
 │       │   ├── prompt_generator.py
@@ -1138,6 +1143,7 @@ notebooklm-batch-studio/
 │   ├── test_notebooklm_adapter.py
 │   ├── test_notebooklm_generation.py
 │   ├── test_notebooklm_py_pin.py
+│   ├── test_obsidian_sync.py
 │   ├── test_old_layout_retired.py
 │   ├── test_overview_empty_state.py
 │   ├── test_path_pickers.py
