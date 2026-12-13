@@ -19,14 +19,19 @@ import time
 from collections import deque
 from collections.abc import Callable
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode
 
 from fastapi import Request, Response
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from notebooklm_batch_studio.adapters.db.remote_device_repository import RemoteDeviceRepository
 from notebooklm_batch_studio.entrypoints.http_conventions import error_body
+from notebooklm_batch_studio.entrypoints.http_login_page import (
+    LOGIN_CSS,
+    render_login_html,
+    safe_next_path,
+)
 from notebooklm_batch_studio.services.remote_devices import device_label
 
 logger = logging.getLogger(__name__)
@@ -116,6 +121,20 @@ class FailureLimiter:
         self._recent(source, stamp).append(stamp)
 
 
+def _wants_html(request: Request) -> bool:
+    """Whether the caller is a browser requesting an HTML page rather than an API/MCP client.
+
+    Args:
+        request: Incoming HTTP request.
+
+    Returns:
+        True when `Accept` includes `text/html` and the path is not an API/MCP route.
+    """
+    if request.url.path.startswith(("/api/", "/mcp")):
+        return False
+    return "text/html" in request.headers.get("accept", "").lower()
+
+
 class RemoteTokenMiddleware(BaseHTTPMiddleware):
     """Require a device session or the API token from non-local host names when a token is configured."""
 
@@ -167,18 +186,23 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
             SESSION_COOKIE, raw, httponly=True, samesite="strict", secure=https, max_age=COOKIE_DAYS * 86400
         )
 
-    def _sign_in(self, request: Request) -> Response:
+    def _sign_in(self, request: Request, next_path: str | None = None) -> Response:
         """Register this device and redirect to the address without the token.
 
         Args:
-            request: Request carrying a correct `?token=`.
+            request: Request carrying a correct `?token=` or login form submission.
+            next_path: Optional explicit relative redirect target.
 
         Returns:
             303 redirect that sets the session cookie.
         """
         _, raw = self._devices(request).create(device_label(request.headers.get("user-agent", "")))
-        rest = urlencode([(k, v) for k, v in request.query_params.multi_items() if k != "token"])
-        response = RedirectResponse(request.url.path + (f"?{rest}" if rest else ""), status_code=303)
+        if next_path is not None:
+            target = safe_next_path(next_path)
+        else:
+            rest = urlencode([(k, v) for k, v in request.query_params.multi_items() if k != "token"])
+            target = request.url.path + (f"?{rest}" if rest else "")
+        response = RedirectResponse(target, status_code=303)
         self._set_session(request, response, raw)
         response.delete_cookie(LEGACY_COOKIE)
         return response
@@ -199,15 +223,25 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
         response.delete_cookie(LEGACY_COOKIE)
         return response
 
-    def _refuse(self, request: Request, presented: bool) -> JSONResponse:
-        """401 (or 429 after too many wrong tokens).
+    def _refuse(
+        self,
+        request: Request,
+        presented: bool,
+        clear_session: bool = False,
+        next_path: str | None = None,
+        error_message: str = "",
+    ) -> Response:
+        """Return 401 (HTML login page for browsers, JSON for API) or 429 after too many wrong tokens.
 
         Args:
             request: Incoming request.
-            presented: Whether a credential was presented (and was wrong).
+            presented: Whether a token credential was presented (and was wrong).
+            clear_session: Whether to delete a stale/revoked `nbs_session` cookie.
+            next_path: Optional relative redirect path for the login form.
+            error_message: Optional error message to show on the HTML login form.
 
         Returns:
-            Error response.
+            HTML or JSON error response.
         """
         source = _source(request)
         if presented:
@@ -218,15 +252,54 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
             request.url.path,
             presented,
         )
-        if not presented and self.limiter.blocked(source):
-            return JSONResponse(
-                error_body(429, "錯誤的 token 太多次，請 10 分鐘後再試"),
-                status_code=429,
-                media_type="application/json; charset=utf-8",
-            )
-        body = error_body(401, "需要 API token")
-        body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
-        return JSONResponse(body, status_code=401, media_type="application/json; charset=utf-8")
+        blocked = not presented and self.limiter.blocked(source)
+        target = safe_next_path(
+            next_path
+            if next_path is not None
+            else request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        )
+        response: Response
+        if blocked:
+            msg = "錯誤的 token 太多次，請 10 分鐘後再試"
+            if _wants_html(request):
+                response = HTMLResponse(render_login_html(target, msg), status_code=429)
+            else:
+                response = JSONResponse(
+                    error_body(429, msg),
+                    status_code=429,
+                    media_type="application/json; charset=utf-8",
+                )
+        elif _wants_html(request):
+            response = HTMLResponse(render_login_html(target, error_message), status_code=401)
+        else:
+            body = error_body(401, "需要 API token")
+            body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
+            response = JSONResponse(body, status_code=401, media_type="application/json; charset=utf-8")
+        if clear_session:
+            response.delete_cookie(SESSION_COOKIE)
+        return response
+
+    async def _handle_login_post(self, request: Request) -> Response:
+        """Process `POST /_auth/login` form submissions from the remote login page.
+
+        Args:
+            request: Incoming form POST request.
+
+        Returns:
+            303 redirect on success, or 401/429 login page on failure.
+        """
+        raw_body = (await request.body()).decode("utf-8", errors="replace")
+        form = parse_qs(raw_body)
+        submitted = (form.get("token") or [""])[0].strip()
+        next_path = safe_next_path((form.get("next") or ["/"])[0])
+        if self._matches(submitted):
+            return self._sign_in(request, next_path=next_path)
+        return self._refuse(
+            request,
+            presented=True,
+            next_path=next_path,
+            error_message="Token 不正確，請再試一次。",
+        )
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Any]) -> Response:
         """Let local requests through; check the device session or token for remote host names.
@@ -238,10 +311,14 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
         Returns:
             The response, a redirect that sets the cookie, 401 or 429.
         """
+        if request.method == "GET" and request.url.path == "/_auth/login.css":
+            return Response(LOGIN_CSS, media_type="text/css; charset=utf-8")
         if not self.token or _host(request) in LOCAL_HOSTS:
             return await call_next(request)  # type: ignore[no-any-return]
         if self.limiter.blocked(_source(request)):
             return self._refuse(request, presented=False)
+        if request.method == "POST" and request.url.path == "/_auth/login":
+            return await self._handle_login_post(request)
         query_token = request.query_params.get("token")
         if query_token is not None:
             return self._sign_in(request) if self._matches(query_token) else self._refuse(request, True)
@@ -256,4 +333,4 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
         legacy = request.cookies.get(LEGACY_COOKIE)
         if legacy and self._matches(legacy):
             return await self._upgrade_legacy(request, call_next)
-        return self._refuse(request, presented=bool(session or legacy))
+        return self._refuse(request, presented=bool(legacy), clear_session=bool(session))

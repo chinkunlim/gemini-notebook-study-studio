@@ -127,6 +127,48 @@ class RemoteTokenTest(unittest.TestCase):
         client = self._client("")
         self.assertEqual(client.get("/api/status", headers={"host": REMOTE}).status_code, 200)
 
+    def test_revoked_cookie_does_not_trigger_429_and_is_cleared(self) -> None:
+        """@spec SPEC-039 S1: repeated requests with a revoked nbs_session stay 401 and clear cookie."""
+        client = self._client("s3cret-token")
+        session = self._sign_in(client, "Mozilla (iPhone) Safari/605")
+        dev_id = client.get("/api/remote-devices").json()["devices"][0]["id"]
+        self.assertEqual(client.delete(f"/api/remote-devices/{dev_id}").status_code, 200)
+        for _ in range(15):
+            res = client.get("/api/status", headers={"host": REMOTE, "cookie": f"nbs_session={session}"})
+            self.assertEqual(res.status_code, 401)
+            self.assertIn("nbs_session=", res.headers.get("set-cookie", "").lower())
+        reauth = client.get("/?token=s3cret-token", headers={"host": REMOTE})
+        self.assertEqual(reauth.status_code, 303)
+
+    def test_browser_html_gets_login_page_and_post_signs_in(self) -> None:
+        """@spec SPEC-039 S2: browser GET / gets 401 HTML login form; POST /_auth/login signs in."""
+        client = self._client("s3cret-token")
+        page = client.get("/", headers={"host": REMOTE, "accept": "text/html,application/xhtml+xml"})
+        self.assertEqual(page.status_code, 401)
+        self.assertIn("text/html", page.headers.get("content-type", ""))
+        self.assertIn('action="/_auth/login"', page.text)
+        self.assertIn("/_auth/login.css", page.text)
+        css = client.get("/_auth/login.css", headers={"host": REMOTE})
+        self.assertEqual(css.status_code, 200)
+        self.assertIn("text/css", css.headers.get("content-type", ""))
+
+        bad = client.post(
+            "/_auth/login",
+            headers={"host": REMOTE, "accept": "text/html"},
+            data={"token": "wrong", "next": "/?tab=notes"},
+        )
+        self.assertEqual(bad.status_code, 401)
+        self.assertIn("Token 不正確", bad.text)
+
+        good = client.post(
+            "/_auth/login",
+            headers={"host": REMOTE, "accept": "text/html", "user-agent": "Mozilla (iPhone) Safari/605"},
+            data={"token": "s3cret-token", "next": "/?tab=notes"},
+        )
+        self.assertEqual(good.status_code, 303)
+        self.assertEqual(good.headers["location"], "/?tab=notes")
+        self.assertIn("nbs_session=", good.headers.get("set-cookie", "").lower())
+
 
 class DeviceExpiryTest(unittest.TestCase):
     """SPEC-034 S5: unused sessions expire; old records are purged."""

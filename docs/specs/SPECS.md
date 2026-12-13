@@ -48,3 +48,4 @@
 | [036-data-export-import-and-seventh-review](036-data-export-import-and-seventh-review.md) | Implemented | 完整資料匯出／匯入（換電腦、舊版搬到公開版，路徑自動改寫）與第七輪審查修正：公開版獨立資料夾、說明正確、欄位標籤、pdf.js 延後載入、bundle 最小化、外鍵、使用統計、WebKit 測試、開機自動啟動、SECURITY.md | 2026-12-02 審查 |
 | [037-eighth-review-hardening-and-ux](037-eighth-review-hardening-and-ux.md) | Implemented | 第八輪審查強化：首頁新手引導卡、QUOTA_WAIT 倒數 UI、spec_trace 結構化標記、CI 平行 E2E 與 pnpm audit、20 個 Mixin 改組合、剩餘 55 個 JS 全面 // @ts-check | 2026-12-08 |
 | [038-esp32-companion-bridge](038-esp32-companion-bridge.md) | Implemented | ESP32 Companion 桌面裝置同步：CSP 只多允許本機 Bridge、番茄鐘與語音摘要狀態推送、裝置遙控播放／±15 秒／倍速／書籤、裝置開始或暫停專注 | 2026-12-13 |
+| [039-remote-login-page](039-remote-login-page.md) | Implemented | 遠端裝置登入頁面與撤銷 Cookie 防誤鎖：瀏覽器改回傳繁體中文登入表單、POST /_auth/login 驗證登入、已撤銷 nbs_session 不計入 429 鎖定並自動清除 | 2026-12-13 |

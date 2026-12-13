@@ -306,6 +306,7 @@ notebooklm-batch-studio/
 │   │   ├── 036-data-export-import-and-seventh-review.md
 │   │   ├── 037-eighth-review-hardening-and-ux.md
 │   │   ├── 038-esp32-companion-bridge.md
+│   │   ├── 039-remote-login-page.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -855,6 +856,7 @@ notebooklm-batch-studio/
 │       │   ├── http_guard.py
 │       │   ├── http_gzip.py
 │       │   ├── http_idempotency.py
+│       │   ├── http_login_page.py
 │       │   ├── http_middleware.py
 │       │   ├── http_token.py
 │       │   ├── mcp_confirm.py
