@@ -42,7 +42,7 @@ REAL_REFUSALS = [
 ]
 
 GOOD_REPLIES = {
-    "模組一": "# 模組一\n```flowchart\nA --> B\n```\n<!-- END -->",
+    "模組一": "# 模組一\n```mermaid\nflowchart LR\nA --> B\n```\n[END_OF_NOTE]",
     "模組三": "# 模組三\n:::QEC\nQ: q\nE: e\nC: c\n:::\n<!-- END -->",
     "模組五": "# 模組五\n| A | B |\n|---|---|\n| 1 | 2 |\n<!-- END -->",
 }

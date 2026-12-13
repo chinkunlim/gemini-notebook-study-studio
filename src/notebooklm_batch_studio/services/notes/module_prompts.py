@@ -34,7 +34,7 @@ _COMMON_OUTPUT_SUFFIX = (
     "（依課本複雜度自然寫到 3～5 層，禁止混用一、(一)、1. 充當縮排階層）。\n"
     "- 數學公式：一律使用 LaTeX（`$...$` 或 `$$...$$`）；遇到分數請務必使用 `\\dfrac{分子}{分母}`，"
     "使分子與分母維持與正文相同字體大小。\n"
-    "- 回答最後一行請務必單獨輸出純文字結束標記：`===END===`。\n"
+    "- 回答最後一行請務必單獨輸出純文字結束標記：`[END_OF_NOTE]`。\n"
 )
 
 
@@ -160,7 +160,7 @@ def load_module_prompt(
         ("{{CHAPTER_TITLE}}", context.chapter_title),
     ):
         prompt = prompt.replace(placeholder, value)
-    if "===END===" not in prompt and "<!-- END -->" not in prompt and "[END_OF_NOTE]" not in prompt:
+    if "[END_OF_NOTE]" not in prompt and "===END===" not in prompt and "<!-- END -->" not in prompt:
         prompt = prompt + _COMMON_OUTPUT_SUFFIX
     logger.debug("Loaded module prompt step=%s from %s (%d chars)", step_id, path.name, len(prompt))
     return prompt

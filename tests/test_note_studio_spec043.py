@@ -76,7 +76,7 @@ class NoteStudioSpec043Test(unittest.TestCase):
         self.assertTrue(any("5 層" in w for w in res_deep.warnings))
 
         rendered = load_module_prompt("01_mindmap", StepPromptContext("心理學", "ch01", "導論"))
-        self.assertIn("===END===", rendered)
+        self.assertIn("[END_OF_NOTE]", rendered)
         self.assertIn("\\dfrac", rendered)
         self.assertIn("5 層", rendered)
 
@@ -99,7 +99,7 @@ class NoteStudioSpec043Test(unittest.TestCase):
                 override_dir=override_dir,
             )
             self.assertIn("社會心理學 ch01 產生自訂心智圖", loaded)
-            self.assertIn("===END===", loaded)
+            self.assertIn("[END_OF_NOTE]", loaded)
 
             reset = reset_custom_prompt("01_mindmap", override_dir=override_dir)
             self.assertFalse(reset["is_custom"])

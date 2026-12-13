@@ -54,7 +54,7 @@ class _FakeGeminiWebDriver:
         del kwargs
         self.prompts_received.append(prompt)
         if "模組一" in prompt:
-            return "# 模組一\n```flowchart\nA --> B\n```\n<!-- END -->"
+            return "# 模組一\n```mermaid\nflowchart LR\nA --> B\n```\n[END_OF_NOTE]"
         if "模組三" in prompt:
             return "# 模組三\n:::QEC\nQ: Why?\nE: Evidence [cite: 12]\nC: Claim\n:::\n<!-- END -->"
         if "模組五" in prompt:
@@ -87,7 +87,7 @@ class NotePipelinePhase1Tests(unittest.TestCase):
         prompt = load_module_prompt("01_mindmap", ctx)
         self.assertIn("研究方法概論", prompt)
         self.assertIn("ch01 科學研究導論", prompt)
-        self.assertIn("===END===", prompt)
+        self.assertIn("[END_OF_NOTE]", prompt)
 
         override_dir = self.data_dir / "prompts" / "modular_specs"
         override_dir.mkdir(parents=True, exist_ok=True)
@@ -158,7 +158,7 @@ class NotePipelinePhase1Tests(unittest.TestCase):
         mock_client = MagicMock()
         mock_client.ask_in_conversation = AsyncMock(
             side_effect=[
-                ("# 模組一\n```flowchart\nA --> B\n```\n<!-- END -->", "conv-1"),
+                ("# 模組一\n```mermaid\nflowchart LR\nA --> B\n```\n[END_OF_NOTE]", "conv-1"),
                 ("# 模組二\n- [核心] {{定義:效度}}\n<!-- END -->", "conv-1"),
                 ("# 模組三\n:::QEC\nQ: q\nE: e\nC: c\n:::\n<!-- END -->", "conv-1"),
                 ("# 模組四\n筆記\n<!-- END -->", "conv-1"),

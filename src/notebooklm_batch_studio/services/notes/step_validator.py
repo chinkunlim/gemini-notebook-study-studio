@@ -16,8 +16,8 @@ from notebooklm_batch_studio.domain.note_pipeline import is_gemini_refusal
 
 logger = logging.getLogger(__name__)
 
-END_TAG = "===END==="
-END_TAGS = ("===END===", "[END_OF_NOTE]", "<!-- END -->")
+END_TAG = "[END_OF_NOTE]"
+END_TAGS = ("[END_OF_NOTE]", "===END===", "==END==", "= END =", "<!-- END -->")
 
 
 @dataclass
@@ -46,14 +46,11 @@ def _strip_end_tag(content: str) -> tuple[str, bool]:
     Returns:
         Tuple of `(clean_text, has_end_tag)`.
     """
-    best_idx = -1
     for tag in END_TAGS:
         idx = content.rfind(tag)
-        if idx > best_idx:
-            best_idx = idx
-    if best_idx == -1:
-        return content.strip(), False
-    return content[:best_idx].rstrip(), True
+        if idx != -1:
+            return content[:idx].rstrip(), True
+    return content.strip(), False
 
 
 def _check_list_depth(text: str, max_depth: int = 5) -> list[str]:

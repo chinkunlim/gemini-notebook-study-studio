@@ -70,7 +70,7 @@ class NotePipelineStep:
 
 
 STANDARD_NOTE_STEPS: tuple[NotePipelineStep, ...] = (
-    NotePipelineStep("01_mindmap", "心智圖與章節架構", "01_mindmap_spec.md", ("```flowchart",)),
+    NotePipelineStep("01_mindmap", "心智圖與章節架構", "01_mindmap_spec.md", ("```mermaid",)),
     NotePipelineStep("02_outline", "詳細階層筆記", "02_outline_spec.md", ()),
     NotePipelineStep("03_qec", "QEC 深度理解框架", "03_qec_spec.md", (":::QEC",)),
     NotePipelineStep("04_cornell", "康乃爾筆記", "04_cornell_spec.md", ()),
