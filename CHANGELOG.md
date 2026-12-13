@@ -23,6 +23,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(notes): add manual selective Obsidian/iCloud Markdown sync (SPEC-041) (by `@antigravity`)
 - feat(wizard): add folder checkboxes and count 01 Materials textbook PDFs (by `@antigravity`)
 - feat(onboarding): auto-split unsplit 01 Materials textbooks on course add (SPEC-042) (by `@antigravity`)
+- feat(ui): switch Batch Schedule to desktop master-detail and mobile inline accordion (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

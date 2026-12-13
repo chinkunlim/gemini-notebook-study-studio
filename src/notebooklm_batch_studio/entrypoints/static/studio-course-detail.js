@@ -34,6 +34,42 @@ function courseActionsHtml(code, paused, status = 'active') {
       ${deleteBtn}</div></details>`;
 }
 
+const BATCH_ACCORDION_MQ = window.matchMedia('(max-width: 859px)');
+
+/** Move `#courseDetailSection` back to `#batchSplit` before `#courseContainer` re-renders. */
+function rescueBatchDetailCard() {
+  const split = document.getElementById('batchSplit');
+  const detail = document.getElementById('courseDetailSection');
+  if (split && detail && detail.parentElement !== split) {
+    split.appendChild(detail);
+  }
+}
+
+/** Place `#courseDetailSection` in the right column on desktop, or inline under the selected course on mobile. */
+function syncBatchDetailPlacement() {
+  const split = document.getElementById('batchSplit');
+  const detail = document.getElementById('courseDetailSection');
+  if (!split || !detail) return;
+  const isOpen = detail.style.display !== 'none' && Boolean(activeCourseCode);
+  split.classList.toggle('has-detail', isOpen);
+  if (!isOpen || !BATCH_ACCORDION_MQ.matches) {
+    detail.classList.remove('is-accordion');
+    rescueBatchDetailCard();
+    return;
+  }
+  const activeBtn = document.querySelector(`#courseContainer button[data-code="${CSS.escape(activeCourseCode || '')}"]`);
+  const activeRow = activeBtn ? activeBtn.closest('li') : null;
+  if (activeRow) {
+    detail.classList.add('is-accordion');
+    activeRow.after(detail);
+  } else {
+    detail.classList.remove('is-accordion');
+    rescueBatchDetailCard();
+  }
+}
+
+BATCH_ACCORDION_MQ.addEventListener('change', () => syncBatchDetailPlacement());
+
 /**
  * Open a course on the batch page: settings, output selection and every job grouped by lecture.
  * @param {string} code Course code
@@ -45,6 +81,7 @@ async function viewCourseDetail(code, silent = false) {
   const content = /** @type {HTMLElement} */ (document.getElementById('detailContent'));
   /** @type {HTMLElement} */ (document.getElementById('courseDetailSection')).style.display = 'block';
   document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.code === code));
+  syncBatchDetailPlacement();
   if (!silent) {
     content.innerHTML = '<p class="loading-line">載入中…</p>';
     loadCourseOptions(code);

@@ -44,6 +44,7 @@ function closeNamingModal() {
 /** Hide the course detail on the batch page. */
 function closeDetail() {
   /** @type {HTMLElement} */ (document.getElementById('courseDetailSection')).style.display = 'none';
+  if (typeof syncBatchDetailPlacement === 'function') syncBatchDetailPlacement();
 }
 
 /**

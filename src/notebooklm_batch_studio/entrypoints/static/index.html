@@ -523,11 +523,12 @@
         <div id="newCourseFolderHost"></div>
         <div id="textbookPendingHost"></div>
         <div class="queue resizable" data-col-key="queue">
-          <div class="card">
-            <div class="card-head"><h2 class="h2">已註冊課程</h2><span class="eyebrow">點一門課查看與設定</span></div>
-            <ul class="course-rows" id="courseContainer"><li class="loading-line">載入課程中…</li></ul>
-            <div id="courseDetailSection" data-style="display:none">
-              <div class="divider"></div>
+          <div class="batch-split" id="batchSplit">
+            <div class="card batch-courses-card">
+              <div class="card-head"><h2 class="h2">已註冊課程</h2><span class="eyebrow">點一門課查看與設定</span></div>
+              <ul class="course-rows" id="courseContainer"><li class="loading-line">載入課程中…</li></ul>
+            </div>
+            <div class="card batch-detail-card" id="courseDetailSection" data-style="display:none">
               <div class="card-head"><div><h2 class="h2" id="detailTitle">課程</h2><p class="hint">每門課各自保存設定，新加入的課程從預設值開始。</p></div><div class="row" id="detailCourseActions" data-style="flex-wrap:wrap"></div></div>
               <details class="sec" id="detailSelectionBox" open>
                 <summary><span>批量選擇產出內容</span><span class="sec-sum">勾選整門課要生成的項目，儲存後按上方「開始生成」一次批量生成（已完成檔案會保留）</span><i class="icon-chevron-down"></i></summary>

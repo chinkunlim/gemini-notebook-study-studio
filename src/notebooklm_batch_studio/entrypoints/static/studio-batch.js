@@ -226,13 +226,16 @@ async function fetchCourses() {
     const courses = await res.json();
     currentCoursesList = courses;
     const container = /** @type {HTMLElement} */ (document.getElementById('courseContainer'));
+    if (typeof rescueBatchDetailCard === 'function') rescueBatchDetailCard();
     if (!courses || courses.length === 0) {
       container.innerHTML = `<li>${stateHtml('empty', '還沒有課程。點選放講義 PDF 的資料夾就能加入。', { label: '加入課程', call: 'openAddModal()' })}</li>`;
       renderCourseDirectory(); renderCoursePicker();
+      if (typeof syncBatchDetailPlacement === 'function') syncBatchDetailPlacement();
       return;
     }
     container.innerHTML = courses.map(courseRowHtml).join('');
     renderCourseDirectory(); renderCoursePicker();
+    if (typeof syncBatchDetailPlacement === 'function') syncBatchDetailPlacement();
   } catch (e) {
     console.error('Fetch courses failed:', e);
     const container = document.getElementById('courseContainer');
