@@ -34,8 +34,6 @@ function courseActionsHtml(code, paused, status = 'active') {
       ${deleteBtn}</div></details>`;
 }
 
-const BATCH_ACCORDION_MQ = window.matchMedia('(max-width: 859px)');
-
 /** Move `#courseDetailSection` back to `#batchSplit` before `#courseContainer` re-renders. */
 function rescueBatchDetailCard() {
   const split = document.getElementById('batchSplit');
@@ -45,14 +43,12 @@ function rescueBatchDetailCard() {
   }
 }
 
-/** Place `#courseDetailSection` in the right column on desktop, or inline under the selected course on mobile. */
+/** Place `#courseDetailSection` inline right under the active course row (accordion). */
 function syncBatchDetailPlacement() {
-  const split = document.getElementById('batchSplit');
   const detail = document.getElementById('courseDetailSection');
-  if (!split || !detail) return;
+  if (!detail) return;
   const isOpen = detail.style.display !== 'none' && Boolean(activeCourseCode);
-  split.classList.toggle('has-detail', isOpen);
-  if (!isOpen || !BATCH_ACCORDION_MQ.matches) {
+  if (!isOpen) {
     detail.classList.remove('is-accordion');
     rescueBatchDetailCard();
     return;
@@ -68,8 +64,6 @@ function syncBatchDetailPlacement() {
   }
 }
 
-BATCH_ACCORDION_MQ.addEventListener('change', () => syncBatchDetailPlacement());
-
 /**
  * Open a course on the batch page: settings, output selection and every job grouped by lecture.
  * @param {string} code Course code
@@ -77,9 +71,16 @@ BATCH_ACCORDION_MQ.addEventListener('change', () => syncBatchDetailPlacement());
  * @returns {Promise<void>}
  */
 async function viewCourseDetail(code, silent = false) {
+  const detailEl = /** @type {HTMLElement} */ (document.getElementById('courseDetailSection'));
+  if (!silent && activeCourseCode === code && detailEl.style.display !== 'none') {
+    activeCourseCode = null;
+    document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.remove('on'));
+    closeDetail();
+    return;
+  }
   activeCourseCode = code;
   const content = /** @type {HTMLElement} */ (document.getElementById('detailContent'));
-  /** @type {HTMLElement} */ (document.getElementById('courseDetailSection')).style.display = 'block';
+  detailEl.style.display = 'block';
   document.querySelectorAll('#courseContainer button[data-code]').forEach(b => b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.code === code));
   syncBatchDetailPlacement();
   if (!silent) {

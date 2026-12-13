@@ -50,6 +50,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(wizard): auto-clear and disable single-course fields when multiple folders are picked (by `@antigravity`)
 - fix(courses): accept space-separated course folder names in parser and wizard check (by `@antigravity`)
 - fix(textbook): prevent double-submit and temp-file collision during auto-split (by `@antigravity`)
+- fix(ui): use inline accordion under selected course in Batch Schedule to avoid 3-column squeeze (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
