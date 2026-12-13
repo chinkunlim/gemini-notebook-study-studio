@@ -223,7 +223,12 @@ def _register_routes_and_middlewares(app: FastAPI, cfg: AppConfig) -> None:
     """
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestGuardMiddleware, allowed_origins=cfg.http_allowed_origins)  # SPEC-032 R1/R5
-    app.add_middleware(RemoteTokenMiddleware, token=cfg.http_api_token)  # SPEC-031 R20
+    app.add_middleware(
+        RemoteTokenMiddleware,
+        token=cfg.http_api_token,
+        username=cfg.http_login_username,
+        password=cfg.http_login_password,
+    )  # SPEC-031 R20, SPEC-039 R4
     app.add_middleware(HostValidationMiddleware, allowed_hosts=cfg.http_allowed_hosts)
     app.add_middleware(DbSessionScopeMiddleware)
     app.add_middleware(

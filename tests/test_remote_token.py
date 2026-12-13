@@ -25,11 +25,13 @@ REMOTE = "mac.tail1234.ts.net"
 class RemoteTokenTest(unittest.TestCase):
     """SPEC-031 S9."""
 
-    def _client(self, token: str) -> TestClient:
+    def _client(self, token: str, login_username: str = "", login_password: str = "") -> TestClient:
         """App with a token and the Tailscale host allowed.
 
         Args:
             token: HTTP_API_TOKEN value ("" = off).
+            login_username: Optional remote login username.
+            login_password: Optional remote login password.
 
         Returns:
             Test client.
@@ -44,6 +46,8 @@ class RemoteTokenTest(unittest.TestCase):
             database_url=f"sqlite:///{data / 'db' / 'app.db'}",
             http_allowed_hosts=("127.0.0.1", "localhost", "testserver", REMOTE),
             http_api_token=token,
+            http_login_username=login_username,
+            http_login_password=login_password,
         )
         cfg.db_dir.mkdir(parents=True, exist_ok=True)
         Base.metadata.create_all(create_db_engine(cfg.database_url))
@@ -167,6 +171,30 @@ class RemoteTokenTest(unittest.TestCase):
         )
         self.assertEqual(good.status_code, 303)
         self.assertEqual(good.headers["location"], "/?tab=notes")
+        self.assertIn("nbs_session=", good.headers.get("set-cookie", "").lower())
+
+    def test_username_password_login_form_and_auth(self) -> None:
+        """@spec SPEC-039 S3: when username/password are configured, browser uses them to sign in."""
+        client = self._client("s3cret-token", login_username="alice", login_password="pass123")
+        page = client.get("/", headers={"host": REMOTE, "accept": "text/html"})
+        self.assertEqual(page.status_code, 401)
+        self.assertIn('name="username"', page.text)
+        self.assertIn('name="password"', page.text)
+
+        bad = client.post(
+            "/_auth/login",
+            headers={"host": REMOTE, "accept": "text/html"},
+            data={"username": "alice", "password": "wrong", "next": "/"},
+        )
+        self.assertEqual(bad.status_code, 401)
+        self.assertIn("帳號或密碼不正確", bad.text)
+
+        good = client.post(
+            "/_auth/login",
+            headers={"host": REMOTE, "accept": "text/html", "user-agent": "Mozilla (iPhone) Safari/605"},
+            data={"username": "alice", "password": "pass123", "next": "/"},
+        )
+        self.assertEqual(good.status_code, 303)
         self.assertIn("nbs_session=", good.headers.get("set-cookie", "").lower())
 
 

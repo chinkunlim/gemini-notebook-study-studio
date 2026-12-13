@@ -62,6 +62,8 @@ def http_settings() -> dict[str, Any]:
         "http_allowed_hosts": _csv(read_env("HTTP_ALLOWED_HOSTS", "127.0.0.1, localhost")),
         # Required from non-local host names such as Tailscale when set (SPEC-031 R20); never logged
         "http_api_token": read_env("HTTP_API_TOKEN", ""),
+        "http_login_username": read_env("HTTP_LOGIN_USERNAME", ""),
+        "http_login_password": read_env("HTTP_LOGIN_PASSWORD", ""),
         "mcp_toolset": read_env("MCP_TOOLSET", "full"),  # SPEC-032 R20: full | study
         "http_allowed_origins": _csv(
             read_env("HTTP_ALLOWED_ORIGINS", "http://127.0.0.1:8768, http://127.0.0.1:8080")

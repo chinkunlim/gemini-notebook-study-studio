@@ -100,6 +100,8 @@ class AppConfig:
     http_allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
     http_allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8768", "http://127.0.0.1:8080")
     http_api_token: str = field(default="", repr=False)
+    http_login_username: str = ""
+    http_login_password: str = field(default="", repr=False)
     mcp_toolset: str = "full"
     auto_start_queue: bool = False
     notify_on_complete: bool = False

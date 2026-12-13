@@ -138,16 +138,44 @@ def _wants_html(request: Request) -> bool:
 class RemoteTokenMiddleware(BaseHTTPMiddleware):
     """Require a device session or the API token from non-local host names when a token is configured."""
 
-    def __init__(self, app: Any, token: str) -> None:
-        """Remember the token.
+    def __init__(self, app: Any, token: str, username: str = "", password: str = "") -> None:
+        """Remember the token and optional username/password credentials.
 
         Args:
             app: The ASGI app.
             token: Configured `HTTP_API_TOKEN` (empty disables the check).
+            username: Optional login username for browser form auth.
+            password: Optional login password for browser form auth.
         """
         super().__init__(app)
         self.token = token
+        self.username = username
+        self.password = password
         self.limiter = FailureLimiter()
+
+    def _use_password_login(self) -> bool:
+        """Whether browser login should use username/password rather than raw token.
+
+        Returns:
+            True when both `username` and `password` are configured.
+        """
+        return bool(self.username and self.password)
+
+    def _matches_credentials(self, username: str, password: str) -> bool:
+        """Constant-time check for browser username/password credentials.
+
+        Args:
+            username: Submitted username.
+            password: Submitted password.
+
+        Returns:
+            True when username/password login is configured and both match.
+        """
+        if not self._use_password_login():
+            return False
+        u_ok = hmac.compare_digest(username.encode("utf-8"), self.username.encode("utf-8"))
+        p_ok = hmac.compare_digest(password.encode("utf-8"), self.password.encode("utf-8"))
+        return u_ok and p_ok
 
     def _matches(self, value: str | None) -> bool:
         """Constant-time comparison with the configured token.
@@ -262,7 +290,10 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
         if blocked:
             msg = "錯誤的 token 太多次，請 10 分鐘後再試"
             if _wants_html(request):
-                response = HTMLResponse(render_login_html(target, msg), status_code=429)
+                response = HTMLResponse(
+                    render_login_html(target, msg, use_password_login=self._use_password_login()),
+                    status_code=429,
+                )
             else:
                 response = JSONResponse(
                     error_body(429, msg),
@@ -270,7 +301,10 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
                     media_type="application/json; charset=utf-8",
                 )
         elif _wants_html(request):
-            response = HTMLResponse(render_login_html(target, error_message), status_code=401)
+            response = HTMLResponse(
+                render_login_html(target, error_message, use_password_login=self._use_password_login()),
+                status_code=401,
+            )
         else:
             body = error_body(401, "需要 API token")
             body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
@@ -290,15 +324,20 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
         """
         raw_body = (await request.body()).decode("utf-8", errors="replace")
         form = parse_qs(raw_body)
-        submitted = (form.get("token") or [""])[0].strip()
+        submitted_token = (form.get("token") or [""])[0].strip()
+        submitted_user = (form.get("username") or [""])[0].strip()
+        submitted_pass = (form.get("password") or [""])[0]
         next_path = safe_next_path((form.get("next") or ["/"])[0])
-        if self._matches(submitted):
+        if self._matches(submitted_token) or self._matches_credentials(submitted_user, submitted_pass):
             return self._sign_in(request, next_path=next_path)
+        err_msg = (
+            "帳號或密碼不正確，請再試一次。" if self._use_password_login() else "Token 不正確，請再試一次。"
+        )
         return self._refuse(
             request,
             presented=True,
             next_path=next_path,
-            error_message="Token 不正確，請再試一次。",
+            error_message=err_msg,
         )
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Any]) -> Response:

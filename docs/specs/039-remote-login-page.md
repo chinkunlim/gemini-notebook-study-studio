@@ -19,6 +19,7 @@
   - **R1 撤銷 Cookie 不計入猜測鎖定**：無效或已撤銷的 `nbs_session` Cookie 不應呼叫 `limiter.fail()`，並在拒絕回應中清除 `nbs_session` Cookie（`delete_cookie`）。僅錯誤的 `?token=`、`Authorization: Bearer` 或 `POST /_auth/login` 表單 Token 才計入 10 次失敗的 `429` 鎖定。
   - **R2 瀏覽器 HTML 登入頁與 `POST /_auth/login`**：非本機 `GET` 且 `Accept` 包含 `text/html`（排除 `/api/` 與 `/mcp`）的未認證請求，回傳 `401` 繁體中文 HTML 登入頁（嚴格 CSP，外部樣式 `/_auth/login.css`，無 inline script/style）。送出 `POST /_auth/login` 驗證正確後建立裝置 Session、設定 `nbs_session` Cookie 並 `303` 轉址回原路徑（防開放轉址，僅允許單斜線站內路徑）。
   - **R3 向下相容**：`?token=` 登入、`Authorization: Bearer`、JSON `401`（API 請求）與現有 `SPEC-031` / `SPEC-033` 測試行為完全保留。
+  - **R4 選用帳號密碼登入**：若 `.env` 同時設定 `HTTP_LOGIN_USERNAME` 與 `HTTP_LOGIN_PASSWORD`，登入頁改顯示帳號（`autocomplete="username"`）與密碼（`autocomplete="current-password"`）欄位，方便 iPhone Safari 密碼管理員／鑰匙圈自動填寫；未設定時維持 Token 輸入欄位。驗證採常數時間比對，密碼不進程式碼與 log。
 
 ## 4. 驗收場景（Scenarios）
 
@@ -30,3 +31,7 @@
   - **Given** 未登入的遠端瀏覽器（`Accept: text/html`）開啟 `/`
   - **When** 取得 `401` 登入頁、送出錯誤 Token、再送出正確 Token 至 `POST /_auth/login`
   - **Then** 初始頁面與錯誤送出回傳含中文表單與 `/_auth/login.css` 的 `401` HTML（錯誤時提示失敗並計入限流）；正確送出回傳 `303` 轉址並設定 `HttpOnly` `nbs_session` Cookie，不把 Token 放進網址列。
+- **S3（帳號密碼登入模式）**：
+  - **Given** 設定 `http_login_username` 與 `http_login_password`（及 `http_api_token`）
+  - **When** 遠端瀏覽器開啟 `/` 取得登入頁、先送出錯誤密碼、再送出正確帳號密碼至 `POST /_auth/login`
+  - **Then** 登入頁顯示 `name="username"` 與 `name="password"` 欄位；錯誤送出回傳 `401` 並提示「帳號或密碼不正確」；正確送出回傳 `303` 轉址並設定 `HttpOnly` `nbs_session` Cookie。

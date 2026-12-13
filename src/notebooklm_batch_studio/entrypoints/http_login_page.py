@@ -37,6 +37,7 @@ body {
 h1 { margin: 0 0 8px; font-size: 1.35rem; }
 p { margin: 0 0 16px; line-height: 1.55; opacity: 0.86; font-size: 0.95rem; }
 label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+input[type="text"],
 input[type="password"] {
   width: 100%;
   min-height: 48px;
@@ -88,18 +89,39 @@ def safe_next_path(raw: str) -> str:
     return cleaned
 
 
-def render_login_html(next_path: str, error_message: str = "") -> str:
+def render_login_html(next_path: str, error_message: str = "", use_password_login: bool = False) -> str:
     """Render the strict-CSP Traditional Chinese login form for remote browsers.
 
     Args:
         next_path: Relative path to redirect to after successful login.
         error_message: Optional error message to show above the form.
+        use_password_login: Whether to render username/password fields instead of a token field.
 
     Returns:
         Complete HTML5 document string.
     """
     safe_next = html.escape(safe_next_path(next_path), quote=True)
     err_block = f'<div class="err" role="alert">{html.escape(error_message)}</div>' if error_message else ""
+    if use_password_login:
+        intro = "請輸入您的帳號與密碼，登入一次後會記住這台裝置。"
+        fields = (
+            '<label for="username">帳號</label>'
+            '<input id="username" name="username" type="text" autocomplete="username" required autofocus>'
+            '<label for="password">密碼</label>'
+            '<input id="password" name="password" type="password" '
+            'autocomplete="current-password" required>'
+        )
+        hint = "支援 Safari / iCloud 鑰匙圈自動填寫；也可在原網址後加 ?token=... 登入。"
+    else:
+        intro = (
+            "請輸入 Mac 專案 <code>.env</code> 內的 <code>HTTP_API_TOKEN</code>，登入一次後會記住這台裝置。"
+        )
+        fields = (
+            '<label for="token">API Token</label>'
+            '<input id="token" name="token" type="password" '
+            'autocomplete="current-password" required autofocus>'
+        )
+        hint = "在 Mac 執行 <code>grep HTTP_API_TOKEN .env</code> 即可查看 Token。"
     return (
         "<!doctype html>"
         '<html lang="zh-Hant"><head>'
@@ -109,15 +131,13 @@ def render_login_html(next_path: str, error_message: str = "") -> str:
         '<link rel="stylesheet" href="/_auth/login.css">'
         '</head><body><main class="card">'
         "<h1>遠端裝置登入</h1>"
-        "<p>請輸入 Mac 專案 <code>.env</code> 內的 <code>HTTP_API_TOKEN</code>，"
-        "登入一次後會記住這台裝置。</p>"
+        f"<p>{intro}</p>"
         f"{err_block}"
         '<form method="post" action="/_auth/login">'
         f'<input type="hidden" name="next" value="{safe_next}">'
-        '<label for="token">API Token</label>'
-        '<input id="token" name="token" type="password" autocomplete="current-password" required autofocus>'
+        f"{fields}"
         '<button type="submit">登入工作室</button>'
         "</form>"
-        '<p class="hint">在 Mac 執行 <code>grep HTTP_API_TOKEN .env</code> 即可查看 Token。</p>'
+        f'<p class="hint">{hint}</p>'
         "</main></body></html>"
     )
