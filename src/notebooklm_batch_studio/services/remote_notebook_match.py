@@ -31,6 +31,22 @@ def _tokens_for(text: str) -> set[str]:
     return tokens
 
 
+def expected_notebook_title(course: Course) -> str:
+    """Return the canonical Gemini Notebook title for a course.
+
+    Args:
+        course: Course domain entity.
+
+    Returns:
+        Canonical title such as `[115-1_CP30210] 心理學研究法`.
+    """
+    return (
+        course.name
+        if course.code == course.name or course.code in course.name
+        else f"[{course.code}] {course.name}"
+    )
+
+
 def _score_notebook(title: str, course: Course) -> int:
     """Compute a similarity score between a remote notebook title and a course.
 
@@ -44,11 +60,7 @@ def _score_notebook(title: str, course: Course) -> int:
     low = title.strip().lower()
     if not low:
         return 0
-    expected = (
-        course.name
-        if course.code == course.name or course.code in course.name
-        else f"[{course.code}] {course.name}"
-    ).lower()
+    expected = expected_notebook_title(course).lower()
     if low == expected:
         return 100
     score = 0

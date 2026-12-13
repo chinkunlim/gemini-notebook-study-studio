@@ -20,7 +20,10 @@ from notebooklm_batch_studio.domain.repositories import (
     QueueRepositoryProtocol,
 )
 from notebooklm_batch_studio.services.prompt_generator import PromptGenerator
-from notebooklm_batch_studio.services.remote_notebook_match import rank_similar_notebooks
+from notebooklm_batch_studio.services.remote_notebook_match import (
+    expected_notebook_title,
+    rank_similar_notebooks,
+)
 from notebooklm_batch_studio.services.sync_service import RemoteSyncService
 
 logger = logging.getLogger(__name__)
@@ -197,6 +200,14 @@ class RemoteCourseOps:
         clean_id = notebook_id.strip()
         self.course_repo.update_notebook_id(course_code, clean_id)
         result: dict[str, Any] = {"course_code": course_code, "notebook_id": clean_id}
+        target_title = expected_notebook_title(course)
+        rename_fn = getattr(self.notebooklm_client, "rename_notebook", None)
+        if callable(rename_fn):
+            try:
+                await rename_fn(clean_id, target_title)
+                result["renamed_to"] = target_title
+            except Exception as err:
+                logger.warning("Could not rename notebook %s to %s: %s", clean_id, target_title, err)
         if sync_artifacts:
             result["sync"] = await self._sync_service().sync_course(course_code)
         return result

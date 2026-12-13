@@ -350,3 +350,12 @@ class NotebookLMAdapter:
         return await self.files.download_artifact_by_kind(
             notebook_id, artifact_id, kind, output_dir, title=title
         )
+
+    async def rename_notebook(self, notebook_id: str, title: str) -> None:
+        """Rename a remote Gemini Notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+            title: New notebook title.
+        """
+        await self.sources.rename_notebook(notebook_id, title)

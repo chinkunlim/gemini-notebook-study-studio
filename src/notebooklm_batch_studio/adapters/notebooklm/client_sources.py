@@ -221,3 +221,16 @@ class NotebookLMSources:
             logger.info("Deleting source %s from notebook %s", source_id, notebook_id)
             await client.sources.delete(notebook_id, source_id)
             logger.info("Deleted source %s from notebook %s", source_id, notebook_id)
+
+    @_translate_errors
+    async def rename_notebook(self, notebook_id: str, title: str) -> None:
+        """Rename a remote Gemini Notebook.
+
+        Args:
+            notebook_id: Notebook identifier.
+            title: New notebook title.
+        """
+        async with self._client_factory() as client:
+            logger.info("Renaming notebook %s to %s", notebook_id, title)
+            await client.notebooks.rename(notebook_id, title)
+            logger.info("Renamed notebook %s to %s", notebook_id, title)

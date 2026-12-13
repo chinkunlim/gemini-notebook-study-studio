@@ -38,6 +38,11 @@ class _MatchDummyClient(DummyStudioClient):
         """Return empty remote artifact list for sync check."""
         return []
 
+    async def rename_notebook(self, notebook_id: str, title: str) -> None:
+        """Record notebook rename calls."""
+        self.renamed_calls = getattr(self, "renamed_calls", [])
+        self.renamed_calls.append((notebook_id, title))
+
 
 class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
     """Verify SPEC-040 S1, S2, and S3."""
@@ -116,6 +121,8 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertEqual(data["notebook_id"], "nb-match")
+        self.assertEqual(data["renamed_to"], "[115-1_CP30210] 心理學研究法")
+        self.assertEqual(self.dummy.renamed_calls, [("nb-match", "[115-1_CP30210] 心理學研究法")])
         self.assertIn("sync", data)
         course_res = self.client.get("/api/courses/115-1_CP30210").json()
         self.assertEqual(course_res["notebook_id"], "nb-match")

@@ -20,6 +20,7 @@
   - **R1 相似度排序**：`rank_similar_notebooks(notebooks, course)` 依精確標題、課號／課程代碼比對、名稱子字串與詞彙重疊排序，標示 `score` 與 `matched`。
   - **R2 連結與可選同步**：`link_course_notebook(course_code, notebook_id, sync_artifacts=False)` 儲存 `notebook_id`、嘗試對齊遠端來源狀態，並在 `sync_artifacts=True` 時執行遠端產出同步。
   - **R3 三入口一致**：同時提供 HTTP 路由（`GET /api/courses/{code}/remote-notebooks`、`POST /api/courses/{code}/link-notebook`）、MCP 工具（`find_similar_notebooks`、`link_course_notebook` 含 `confirm` 參數）與 Web UI 操作介面。
+  - **R4 連結後自動正規化更名**：連結既有筆記本後，自動將遠端 Gemini Notebook 重新命名為標準課程標題（如 `[115-1_CP31000] 生涯諮商與實務`），避免日後需要重複查找。
 
 ## 4. 驗收場景（Scenarios）
 
@@ -30,7 +31,7 @@
 - **S2（連結筆記本與可選同步）**：
   - **Given** 一門尚未設定 `notebook_id` 的課程與遠端既有筆記本
   - **When** 呼叫 `POST /api/courses/{code}/link-notebook`（`sync_artifacts=True`）
-  - **Then** 課程的 `notebook_id` 更新為目標 ID、回傳同步結果；MCP 工具未傳 `confirm=True` 時拒絕執行。
+  - **Then** 課程的 `notebook_id` 更新為目標 ID、遠端筆記本自動更名為標準課程標題、回傳同步結果；MCP 工具未傳 `confirm=True` 時拒絕執行。
 - **S3（前端介面與型別檢查）**：
   - **Given** 課程詳情頁顯示未連結筆記本狀態
   - **When** 點擊「搜尋並連結既有筆記本」並選取目標
