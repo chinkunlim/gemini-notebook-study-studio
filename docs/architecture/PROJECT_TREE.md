@@ -809,6 +809,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-notes-gen.js
 │       │   │   ├── studio-notes-library.js
 │       │   │   ├── studio-notes-tab.js
+│       │   │   ├── studio-notestudio-viewer.js
 │       │   │   ├── studio-obsidian-sync.js
 │       │   │   ├── studio-offline.js
 │       │   │   ├── studio-onboarding.js

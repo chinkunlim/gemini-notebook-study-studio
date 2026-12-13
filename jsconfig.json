@@ -73,6 +73,7 @@
     "src/notebooklm_batch_studio/entrypoints/static/studio-wizard.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-quiz.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-notes-gen.js",
+    "src/notebooklm_batch_studio/entrypoints/static/studio-notestudio-viewer.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-literature-ui.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-literature.js",
     "src/notebooklm_batch_studio/entrypoints/static/studio-mindmap-designer.js",

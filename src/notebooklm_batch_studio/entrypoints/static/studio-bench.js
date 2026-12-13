@@ -25,7 +25,7 @@ $('#benchTiles').innerHTML = BENCH.map(t => `<div class="tile" role="button" tab
 $('#benchTiles').insertAdjacentHTML('afterend', '<p class="hint order-hint">拖曳卡片可以調整順序（鍵盤：Alt + 方向鍵），所有排列方式都會跟著這個順序。</p>');
 /* Order: users drag tiles to reorder; every arrangement follows the same order */
 const DEFAULT_ORDER = BENCH.map(t => t.id);
-const DEFAULT_PINS = ['notes', 'quiz', 'flash'];
+const DEFAULT_PINS = ['notes', 'notestudio', 'quiz', 'flash'];
 /**
  * The user's item order as stored in preferences (the default when the set of items changed).
  * @returns {Array<string>} Item ids
@@ -125,7 +125,7 @@ function ensurePendingReader() {
 /** Put every feature panel back in its hidden home (so moving them never destroys their state). */
 function parkPanels() {
   $('#readerHome').append(readerContent);
-  ['panelQuiz', 'panelFlash', 'panelReports', 'panelTutor', 'panelQaNotes'].forEach(id => $('#panelHome').append($('#' + id)));
+  ['panelQuiz', 'panelFlash', 'panelReports', 'panelTutor', 'panelQaNotes', 'panelNoteStudio'].forEach(id => $('#panelHome').append($('#' + id)));
 }
 /**
  * Select a workbench item: highlight it in every arrangement and show its panel in the stage.
@@ -196,6 +196,7 @@ function loadToolPanel(id) {
   else if (id === 'flash') ensureLoaded('flash', loadFlashcardsViewer);
   else if (id === 'tutor') ensureLoaded('tutor', loadTutor);
   else if (id === 'qa_notes') ensureLoaded('qa_notes', loadCourseNotes);
+  else if (id === 'notestudio') ensureLoaded('notestudio', loadStudyNoteStudioPanel);
 }
 /**
  * Return status kind ('done' | 'running' | 'queued' | 'missing') for a workbench item.
@@ -205,7 +206,7 @@ function loadToolPanel(id) {
 function toolStatusKind(id) {
   if (typeof currentStudyCourse === 'undefined' || !currentStudyCourse) return 'done';
   if (id === 'notes') return activeStudyLectureNo === null ? 'missing' : 'done';
-  if (id === 'tutor' || id === 'qa_notes') return 'done';
+  if (id === 'tutor' || id === 'qa_notes' || id === 'notestudio') return 'done';
   const lec = activeStudyLectureNo;
   const wanted = ((/** @type {Record<string, Array<string>>} */ (TOOL_TYPES))[id] || []).map(t => (lec === null ? `course_${t}` : t));
   const jobs = (currentStudyCourse.jobs || []).filter((/** @type {Record<string, any>} */ j) => wanted.includes(j.artifact_type) && (lec === null ? j.lecture_no === null : j.lecture_no === lec));

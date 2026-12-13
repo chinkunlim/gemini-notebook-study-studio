@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from notebooklm_batch_studio.adapters.db.repository import CourseRepository
@@ -18,6 +18,8 @@ from notebooklm_batch_studio.adapters.note_driver_factory import (
 )
 from notebooklm_batch_studio.domain.note_pipeline import NoteBackend
 from notebooklm_batch_studio.domain.path_safety import PathSafetyError
+from notebooklm_batch_studio.entrypoints.http_middleware import ARTIFACT_DOCUMENT_CSP
+from notebooklm_batch_studio.services.converters.report_converter import report_to_html
 from notebooklm_batch_studio.services.notes.module_prompts import (
     ModulePromptError,
     StepPromptContext,
@@ -339,6 +341,30 @@ def get_course_note_file(course_key: str, path: str, request: Request) -> dict[s
     if data["kind"] == "pdf":
         return FileResponse(data["path"], media_type="application/pdf")
     return data
+
+
+@notes_router.get("/view/{course_key}", response_class=HTMLResponse)
+def view_course_note_file(course_key: str, path: str, request: Request) -> HTMLResponse:
+    """Render a NoteStudio Markdown file as a styled HTML document for Study Studio.
+
+    Args:
+        course_key: Course identifier.
+        path: File path relative to the NoteStudio folder.
+        request: Incoming HTTP request.
+
+    Returns:
+        Rendered HTML document with generated-document CSP.
+
+    Raises:
+        HTTPException: 415 when the target file is not a Markdown note.
+    """
+    data = _run_notes_call(lambda: read_note_file(_service(request).paths.notes_course_dir(course_key), path))
+    if data["kind"] != "md":
+        raise HTTPException(status_code=415, detail="這裡只能預覽 Markdown 筆記")
+    return HTMLResponse(
+        report_to_html(Path(data["path"]).stem, data["content"]),
+        headers={"Content-Security-Policy": ARTIFACT_DOCUMENT_CSP},
+    )
 
 
 @notes_router.get("/chapters/{course_key}")

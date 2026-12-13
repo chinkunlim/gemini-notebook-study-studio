@@ -103,6 +103,15 @@ class NoteFilesTest(_Base):
         self.assertEqual(md.json()["content"], "# 總覽")
         pdf = client.get(f"/api/notes/file/{CODE}", params={"path": "學習筆記/PDF/Ch01_導論_學習筆記.pdf"})
         self.assertEqual((pdf.status_code, pdf.content), (200, b"%PDF"))
+        view_md = client.get(
+            f"/api/notes/view/{CODE}", params={"path": "學習筆記/原稿/Ch01_導論_學習筆記.md"}
+        )
+        self.assertEqual(view_md.status_code, 200)
+        self.assertIn("Ch01", view_md.text)
+        view_pdf = client.get(
+            f"/api/notes/view/{CODE}", params={"path": "學習筆記/PDF/Ch01_導論_學習筆記.pdf"}
+        )
+        self.assertEqual(view_pdf.status_code, 415)
         self.assertEqual(
             client.get(f"/api/notes/file/{CODE}", params={"path": "../../x.md"}).status_code, 400
         )
