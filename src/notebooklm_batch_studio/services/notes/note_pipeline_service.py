@@ -406,11 +406,9 @@ class NotePipelineService:
         composed = compose_chapter_from_modules(module_dir, request.chapter_id, request.chapter_title)
         stitched_path.parent.mkdir(parents=True, exist_ok=True)
         stitched_path.write_text(composed, encoding="utf-8")
-        self.state.update_chapter_state(
-            request.course_key,
-            request.chapter_id,
-            {"status": "done", "stitched_path": str(stitched_path), "last_error": ""},
-        )
+        self.paths.mirror_notebooklm_note(request, stitched_path, composed)
+        state_patch = {"status": "done", "stitched_path": str(stitched_path), "last_error": ""}
+        self.state.update_chapter_state(request.course_key, request.chapter_id, state_patch)
         logger.info("Stitched chapter note %s -> %s", request.chapter_id, stitched_path)
         return {
             "status": "done",

@@ -189,6 +189,44 @@ class NotePipelinePhase1Tests(unittest.TestCase):
         self.assertEqual(mock_client.ask_in_conversation.await_count, 7)
         self.assertEqual(Path(out["stitched_path"]).parent, self.data_dir / "scratch" / "notes" / "PSY201")
 
+    def test_notebooklm_backend_mirrors_to_notebooklm_notes_dir(self) -> None:
+        mock_client = MagicMock()
+        mock_client.ask_in_conversation = AsyncMock(
+            side_effect=[
+                ("# 模組一\n```mermaid\nflowchart LR\nA --> B\n```\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組二\n- [核心] {{定義:效度}}\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組三\n:::QEC\nQ: q\nE: e\nC: c\n:::\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組四\n筆記\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組五\n| A | B |\n|---|---|\n| 1 | 2 |\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組六\n白話\n[END_OF_NOTE]", "conv-1"),
+                ("# 模組七\n題目\n[END_OF_NOTE]", "conv-1"),
+            ]
+        )
+
+        from notebooklm_batch_studio.adapters.notebooklm.note_driver import NotebookLMNoteDriver
+
+        @contextmanager
+        def _nb_factory(req: ChapterNoteRequest) -> Generator[NotebookLMNoteDriver, None, None]:
+            yield NotebookLMNoteDriver(mock_client, req.notebook_id, req.source_ids)
+
+        study_dir = self.data_dir / "study" / "PSY201"
+        study_dir.mkdir(parents=True, exist_ok=True)
+        svc = NotePipelineService(self.cfg, driver_factory=_nb_factory)
+        req = ChapterNoteRequest(
+            course_key="PSY201",
+            course_name="研究方法概論",
+            chapter_id="ch01",
+            chapter_title="科學研究導論",
+            backend=NoteBackend.NOTEBOOKLM,
+            notebook_id="nb-123",
+            source_ids=["src-01"],
+            study_dir=study_dir,
+        )
+        out = svc.run_chapter(req)
+        self.assertEqual(out["status"], "done")
+        mirror = study_dir / "03 Notes" / "NotebookLM" / "NoteStudio" / "ch01_科學研究導論_學習筆記.md"
+        self.assertTrue(mirror.is_file())
+
     def test_http_and_mcp_routes_registered(self) -> None:
         app = create_app(config=self.cfg)
         client = TestClient(app, base_url="http://127.0.0.1:8768")

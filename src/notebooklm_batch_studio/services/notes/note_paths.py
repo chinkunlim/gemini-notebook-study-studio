@@ -21,7 +21,10 @@ from notebooklm_batch_studio.domain.path_safety import (
     ensure_within_roots,
     validate_path_segment,
 )
-from notebooklm_batch_studio.domain.study_hierarchy import resolve_note_studio_dir
+from notebooklm_batch_studio.domain.study_hierarchy import (
+    resolve_note_studio_dir,
+    resolve_notebooklm_notes_dir,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +97,32 @@ class NotePathResolver:
         if resolved is not None:
             return resolve_note_studio_dir(resolved)
         return self.config.scratch_kind_dir("notes") / course_key
+
+    def mirror_notebooklm_note(
+        self, request: ChapterNoteRequest, stitched_path: Path, content: str
+    ) -> Path | None:
+        """Mirror a stitched note generated via `notebooklm` backend into `03 Notes/NotebookLM/NoteStudio`.
+
+        Args:
+            request: Chapter note request.
+            stitched_path: Primary stitched note path under `03 Notes/NoteStudio`.
+            content: Final stitched Markdown text.
+
+        Returns:
+            Mirrored file path when `backend == notebooklm` and `study_dir` exists, else None.
+        """
+        if request.backend != NoteBackend.NOTEBOOKLM:
+            return None
+        resolved = request.study_dir or (
+            self._study_dir_resolver(request.course_key) if self._study_dir_resolver else None
+        )
+        if resolved is None:
+            return None
+        nb_dir = resolve_notebooklm_notes_dir(self.checked_study_dir(resolved))
+        mirror_path = nb_dir / "NoteStudio" / stitched_path.name
+        mirror_path.parent.mkdir(parents=True, exist_ok=True)
+        mirror_path.write_text(content, encoding="utf-8")
+        return mirror_path
 
     def checked_study_dir(self, study_dir: Path) -> Path:
         """Require a caller-supplied study folder to sit inside `DATA_DIR` or `STUDY_ROOT_DIR`.
