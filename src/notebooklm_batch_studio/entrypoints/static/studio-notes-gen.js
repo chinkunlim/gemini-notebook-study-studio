@@ -24,7 +24,9 @@ async function initNoteGenPanel() {
       sel.innerHTML = _ngPromptsCache
         .map((p) => `<option value="${escHtml(p.step_id)}">${escHtml(p.step_id)} — ${escHtml(p.title)}</option>`)
         .join('');
-      await previewNotePrompt();
+      const loadEditor = /** @type {any} */ (window).loadPromptEditorForSelectedStep;
+      if (typeof loadEditor === 'function') await loadEditor();
+      else await previewNotePrompt();
     }
   } catch (err) {
     console.error('Failed to load note prompt specs:', err);

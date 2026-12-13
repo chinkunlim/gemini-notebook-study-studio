@@ -24,6 +24,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(wizard): add folder checkboxes and count 01 Materials textbook PDFs (by `@antigravity`)
 - feat(onboarding): auto-split unsplit 01 Materials textbooks on course add (SPEC-042) (by `@antigravity`)
 - feat(ui): switch Batch Schedule to desktop master-detail and mobile inline accordion (by `@antigravity`)
+- feat(notes): unify prompt tags (===END===, 5-level, dfrac), add custom prompts, notebook picker, and PDF export (SPEC-043) (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

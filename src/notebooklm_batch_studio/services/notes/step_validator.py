@@ -16,7 +16,8 @@ from notebooklm_batch_studio.domain.note_pipeline import is_gemini_refusal
 
 logger = logging.getLogger(__name__)
 
-END_TAG = "<!-- END -->"
+END_TAG = "===END==="
+END_TAGS = ("===END===", "[END_OF_NOTE]", "<!-- END -->")
 
 
 @dataclass
@@ -37,7 +38,7 @@ class StepValidationResult:
 
 
 def _strip_end_tag(content: str) -> tuple[str, bool]:
-    """Remove trailing `<!-- END -->` tag and report whether it was present.
+    """Remove trailing end marker (`===END===`, `[END_OF_NOTE]`, or `<!-- END -->`).
 
     Args:
         content: Raw reply text.
@@ -45,10 +46,37 @@ def _strip_end_tag(content: str) -> tuple[str, bool]:
     Returns:
         Tuple of `(clean_text, has_end_tag)`.
     """
-    if END_TAG not in content:
+    best_idx = -1
+    for tag in END_TAGS:
+        idx = content.rfind(tag)
+        if idx > best_idx:
+            best_idx = idx
+    if best_idx == -1:
         return content.strip(), False
-    idx = content.rfind(END_TAG)
-    return content[:idx].rstrip(), True
+    return content[:best_idx].rstrip(), True
+
+
+def _check_list_depth(text: str, max_depth: int = 5) -> list[str]:
+    """Warn if any Markdown bullet list item exceeds `max_depth` levels (2-space indent per level).
+
+    Args:
+        text: Cleaned Markdown content.
+        max_depth: Maximum allowed nesting depth (default 5).
+
+    Returns:
+        Warning messages if nesting exceeds `max_depth`.
+    """
+    stripped = re.sub(r"```[\s\S]*?```", "", text)
+    max_seen = 0
+    for line in stripped.splitlines():
+        m = re.match(r"^( *)- ", line)
+        if m:
+            depth = len(m.group(1)) // 2 + 1
+            if depth > max_seen:
+                max_seen = depth
+    if max_seen > max_depth:
+        return [f"條列層級達 {max_seen} 層，超過建議上限 {max_depth} 層。"]
+    return []
 
 
 def _check_math_balance(text: str) -> list[str]:
@@ -95,12 +123,9 @@ def validate_step_output(
     clean_md, has_end = _strip_end_tag(content)
     if require_end_tag and not has_end:
         errors.append(f"缺少結束標記 {END_TAG}，輸出可能遭到截斷。")
-
+    warnings = _check_list_depth(clean_md)
     errors.extend(_check_math_balance(clean_md))
-    for token in required_tokens:
-        if token not in clean_md:
-            errors.append(f"缺少必要結構標記：{token}")
-
+    errors.extend(f"缺少必要結構標記：{tok}" for tok in required_tokens if tok not in clean_md)
     if errors:
         logger.warning("Step validation failed (%d errors): %s", len(errors), errors)
-    return StepValidationResult(is_valid=len(errors) == 0, errors=errors, clean_markdown=clean_md)
+    return StepValidationResult(not errors, errors, warnings, clean_md)

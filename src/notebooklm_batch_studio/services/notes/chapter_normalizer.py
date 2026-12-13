@@ -74,7 +74,7 @@ def clean_markdown_fences(text: str) -> str:
     Returns:
         Clean inner Markdown preserving internal code fences (e.g. ```flowchart).
     """
-    s = re.sub(r"\s*<!--\s*END\s*-->\s*$", "", text.strip()).strip()
+    s = re.sub(r"\s*(?:<!--\s*END\s*-->|===END===|\[END_OF_NOTE\])\s*$", "", text.strip()).strip()
     if not (s.startswith("```markdown") or s.startswith("```md")):
         return s
     first_nl = s.find("\n")

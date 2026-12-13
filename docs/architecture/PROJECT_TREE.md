@@ -310,6 +310,7 @@ notebooklm-batch-studio/
 │   │   ├── 040-match-and-link-remote-notebook.md
 │   │   ├── 041-manual-obsidian-icloud-sync.md
 │   │   ├── 042-auto-split-textbook-on-course-add.md
+│   │   ├── 043-note-studio-unified-tags-custom-prompts-and-pdf.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -450,6 +451,7 @@ notebooklm-batch-studio/
 │       │   ├── __init__.py
 │       │   ├── locks.py
 │       │   ├── note_driver_factory.py
+│       │   ├── pdf_html_renderer.py
 │       │   ├── pdf_textbook.py
 │       │   ├── private_dir.py
 │       │   ├── system_notify.py
@@ -508,6 +510,7 @@ notebooklm-batch-studio/
 │       │   │   ├── note_schedule.py
 │       │   │   ├── notebook_login.py
 │       │   │   ├── notes.py
+│       │   │   ├── notes_custom.py
 │       │   │   ├── obsidian_sync.py
 │       │   │   ├── plan.py
 │       │   │   ├── preferences.py
@@ -802,6 +805,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-modals.js
 │       │   │   ├── studio-nav.js
 │       │   │   ├── studio-note-schedule.js
+│       │   │   ├── studio-notes-custom.js
 │       │   │   ├── studio-notes-gen.js
 │       │   │   ├── studio-notes-library.js
 │       │   │   ├── studio-notes-tab.js
@@ -880,6 +884,7 @@ notebooklm-batch-studio/
 │       │   ├── mcp_maintenance.py
 │       │   ├── mcp_note_schedule.py
 │       │   ├── mcp_notes.py
+│       │   ├── mcp_notes_custom.py
 │       │   ├── mcp_obsidian_sync.py
 │       │   ├── mcp_preferences.py
 │       │   ├── mcp_qa_notes.py
@@ -927,12 +932,14 @@ notebooklm-batch-studio/
 │       │   ├── notes/
 │       │   │   ├── __init__.py
 │       │   │   ├── chapter_normalizer.py
+│       │   │   ├── custom_prompts.py
 │       │   │   ├── gemini_auth_service.py
 │       │   │   ├── module_composer.py
 │       │   │   ├── module_prompts.py
 │       │   │   ├── note_files.py
 │       │   │   ├── note_library.py
 │       │   │   ├── note_paths.py
+│       │   │   ├── note_pdf_export.py
 │       │   │   ├── note_pipeline_service.py
 │       │   │   ├── note_scheduler.py
 │       │   │   ├── note_sync.py
@@ -1142,6 +1149,7 @@ notebooklm-batch-studio/
 │   ├── test_note_pipeline_phase1.py
 │   ├── test_note_pipeline_phase2.py
 │   ├── test_note_schedule_file_lock.py
+│   ├── test_note_studio_spec043.py
 │   ├── test_notebook_chrome_login.py
 │   ├── test_notebooklm_adapter.py
 │   ├── test_notebooklm_generation.py

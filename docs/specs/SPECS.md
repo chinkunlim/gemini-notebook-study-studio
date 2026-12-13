@@ -52,3 +52,4 @@
 | [040-match-and-link-remote-notebook](040-match-and-link-remote-notebook.md) | Implemented | 連結前先列出相近遠端筆記本供使用者選擇：依課號/課名排序遠端筆記本、支援連結並可選同步既有產出（HTTP/MCP/UI 三入口一致） | 2026-12-13 |
 | [041-manual-obsidian-icloud-sync](041-manual-obsidian-icloud-sync.md) | Implemented | 手動勾選同步最終筆記至 Obsidian（iCloud Drive）：只同步 03 Notes 最終 .md 筆記、支援清單勾選、不自動排程且權限不足時誠實回報指令 | 2026-12-13 |
 | [042-auto-split-textbook-on-course-add](042-auto-split-textbook-on-course-add.md) | Implemented | 加入新課程時若尚無講次且 01 Materials 有整本課本，自動依目錄切章再掃描排程；後期新增課本仍保留手動切割 | 2026-12-14 |
+| [043-note-studio-unified-tags-custom-prompts-and-pdf](043-note-studio-unified-tags-custom-prompts-and-pdf.md) | Implemented | 筆記生成統一標記（===END===、5層縮排、\dfrac）、模型與Notebook直選、自訂提示詞版本與確定性PDF匯出 | 2026-12-14 |

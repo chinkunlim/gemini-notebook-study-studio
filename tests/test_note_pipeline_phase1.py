@@ -87,7 +87,7 @@ class NotePipelinePhase1Tests(unittest.TestCase):
         prompt = load_module_prompt("01_mindmap", ctx)
         self.assertIn("研究方法概論", prompt)
         self.assertIn("ch01 科學研究導論", prompt)
-        self.assertIn("<!-- END -->", prompt)
+        self.assertIn("===END===", prompt)
 
         override_dir = self.data_dir / "prompts" / "modular_specs"
         override_dir.mkdir(parents=True, exist_ok=True)

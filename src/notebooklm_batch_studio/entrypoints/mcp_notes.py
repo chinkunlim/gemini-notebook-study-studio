@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from notebooklm_batch_studio.domain.note_pipeline import NoteBackend
 from notebooklm_batch_studio.domain.path_safety import PathSafetyError
+from notebooklm_batch_studio.entrypoints.mcp_notes_custom import register_custom_note_tools
 from notebooklm_batch_studio.services.notes.module_prompts import StepPromptContext
 from notebooklm_batch_studio.services.notes.note_files import list_note_files, read_note_file
 from notebooklm_batch_studio.services.notes.note_pipeline_service import (
@@ -364,4 +365,5 @@ def register_note_pipeline_tools(
     _register_pause_tool(mcp, service)
     _register_push_tool(mcp, service, upload_fn)
     _register_legacy_import_tool(mcp, service)
+    register_custom_note_tools(mcp, lambda: service)
     logger.debug("Registered Phase 1 & 2 note pipeline MCP tools")

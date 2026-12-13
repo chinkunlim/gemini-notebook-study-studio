@@ -19,7 +19,7 @@
 - 稽核（`golden_audit.py`）只自動檢查：葉節點 ≥ 35、深度 4~5 層、有流程圖且箭頭有文字標籤。「大節小節 100% 覆蓋」與「不可有孤立節點」只是對模型的要求，程式沒有檢查（note-studio ISSUE-049）。
 - 流程圖由自製渲染器（`adapters/renderer/flowchart*.js`）畫成直角折線；`flowchart LR` / `TD` 的方向宣告會被忽略，有 `subgraph` 的圖一律由上往下分階段排列。解析不了或排不出來時會改用 Mermaid 畫，並在自檢（`tree_check.flow`）報錯（note-studio ISSUE-049）。
 - `{{COURSE_NAME}}`、`{{CHAPTER_ID}}`、`{{CHAPTER_TITLE}}` 由程式填入，不要刪。
-- 「結尾加 `<!-- END -->`」「標註課本頁碼」這幾條共通規則由程式統一附在後面，這裡不用重複寫。
+- 「結尾加 `===END===`」「標註課本頁碼」這幾條共通規則由程式統一附在後面，這裡不用重複寫。
 
 ## Gemini 提示詞
 

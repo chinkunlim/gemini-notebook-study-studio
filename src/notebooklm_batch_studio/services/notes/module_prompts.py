@@ -27,9 +27,13 @@ _PROMPT_BLOCK = re.compile(
 )
 
 _COMMON_OUTPUT_SUFFIX = (
-    "\n\n【輸出結尾與格式提醒】\n"
+    "\n\n【輸出結尾與統一格式規範】\n"
     "- 核心定義與重點請標註課本頁碼 `(p.xx)`。\n"
-    "- 回答最後一行請務必加上 `<!-- END -->`。\n"
+    "- 正文層級：標題（`#`/`##`/`###`）不計入層級；正文條列一律使用標準 2 空白縮排 `- `，最多不超過 5 層"
+    "（依課本複雜度自然寫到 3～5 層，禁止混用一、(一)、1. 充當縮排階層）。\n"
+    "- 數學公式：一律使用 LaTeX（`$...$` 或 `$$...$$`）；遇到分數請務必使用 `\\dfrac{分子}{分母}`，"
+    "使分子與分母維持與正文相同字體大小。\n"
+    "- 回答最後一行請務必單獨輸出純文字結束標記：`===END===`。\n"
 )
 
 
@@ -129,7 +133,7 @@ def load_module_prompt(
         ("{{CHAPTER_TITLE}}", context.chapter_title),
     ):
         prompt = prompt.replace(placeholder, value)
-    if "<!-- END -->" not in prompt:
+    if "===END===" not in prompt and "<!-- END -->" not in prompt and "[END_OF_NOTE]" not in prompt:
         prompt = prompt + _COMMON_OUTPUT_SUFFIX
     logger.debug("Loaded module prompt step=%s from %s (%d chars)", step_id, path.name, len(prompt))
     return prompt
