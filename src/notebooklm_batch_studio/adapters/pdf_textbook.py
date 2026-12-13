@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -69,7 +70,7 @@ class PypdfTextbookTools:
             parents[mark.level] = writer.add_outline_item(  # keyword-only since pypdf 7
                 title=mark.title, page_number=mark.page - 1, parent=parents.get(mark.level - 1)
             )
-        tmp = job.dest.with_name(f".{job.dest.name}.part")
+        tmp = job.dest.with_name(f".{job.dest.name}.{os.getpid()}.{threading.get_ident()}.part")
         with tmp.open("wb") as fh:
             writer.write(fh)
         os.replace(tmp, job.dest)

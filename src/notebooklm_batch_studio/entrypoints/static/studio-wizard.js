@@ -259,6 +259,10 @@ function changedAddOptions() {
  * @returns {Promise<void>} Resolves after creating courses
  */
 async function confirmAddFolders() {
+  const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('btnConfirmAdd'));
+  if (btn && btn.disabled) return;
+  const origLabel = btn ? btn.textContent : '確認加入';
+  if (btn) { btn.disabled = true; btn.textContent = '處理中…'; }
   const folders = (/** @type {HTMLTextAreaElement} */ (document.getElementById('folderPaths'))).value.split('\n').map(s => s.trim()).filter(Boolean);
   const { chapterArts, courseArts, language } = getSelectedArtifacts();
   const autoStart = (/** @type {HTMLInputElement} */ (document.getElementById('autoStartQueue'))).checked;
@@ -297,6 +301,8 @@ async function confirmAddFolders() {
     if (typeof loadNewCourseFolders === 'function') await loadNewCourseFolders();  // SPEC-027
   } catch (e) {
     showToast('加入失敗：' + (/** @type {Error} */ (e)).message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = origLabel; }
   }
 }
 
