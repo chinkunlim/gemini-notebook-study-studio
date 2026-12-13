@@ -8,8 +8,6 @@ driver factories, step validation, version archiving, and chapter `.md` stitchin
 from __future__ import annotations
 
 import logging
-import re
-import shutil
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +15,6 @@ from typing import Any, Callable, Generator
 
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.note_pipeline import (
-    STANDARD_NOTE_STEPS,
     DriverUnavailableError,
     GenerationPausedError,
     NotePipelineStep,
@@ -25,6 +22,7 @@ from notebooklm_batch_studio.domain.note_pipeline import (
 )
 from notebooklm_batch_studio.domain.path_safety import validate_path_segment
 from notebooklm_batch_studio.services.notes.chapter_normalizer import normalize_step_markdown
+from notebooklm_batch_studio.services.notes.custom_prompts import select_pipeline_steps
 from notebooklm_batch_studio.services.notes.module_composer import compose_chapter_from_modules
 from notebooklm_batch_studio.services.notes.module_prompts import (
     StepPromptContext,
@@ -32,41 +30,18 @@ from notebooklm_batch_studio.services.notes.module_prompts import (
     load_module_prompt,
 )
 from notebooklm_batch_studio.services.notes.note_library import NoteLibraryHelper
-from notebooklm_batch_studio.services.notes.note_paths import ChapterNoteRequest, NotePathResolver
+from notebooklm_batch_studio.services.notes.note_paths import (
+    ChapterNoteRequest,
+    NotePathResolver,
+    archive_existing_file,
+    format_chapter_chat_title,
+)
 from notebooklm_batch_studio.services.notes.state_manager import NoteStateManager
 from notebooklm_batch_studio.services.notes.step_validator import validate_step_output
 
 __all__ = ["ChapterNoteRequest", "NotePipelineService"]
 
 logger = logging.getLogger(__name__)
-
-
-def _select_steps(steps_override: list[str] | None) -> list[NotePipelineStep]:
-    """Filter standard 7 steps when `steps_override` is provided.
-
-    Args:
-        steps_override: Optional list of step IDs such as `["03_qec"]`.
-
-    Returns:
-        Ordered list of `NotePipelineStep` items to execute.
-    """
-    if not steps_override:
-        return list(STANDARD_NOTE_STEPS)
-    wanted = set(steps_override)
-    return [step for step in STANDARD_NOTE_STEPS if step.step_id in wanted]
-
-
-def _archive_existing_file(path: Path, archive_dir: Path) -> None:
-    """Copy an existing file into `archive_dir` before overwriting on rerun.
-
-    Args:
-        path: Existing file to preserve.
-        archive_dir: Timestamped archive folder.
-    """
-    if not path.is_file():
-        return
-    archive_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(path, archive_dir / path.name)
 
 
 class NotePipelineService:
@@ -273,7 +248,7 @@ class NotePipelineService:
 
     @staticmethod
     def _format_chat_title(request: ChapterNoteRequest) -> str:
-        """Format chapter chat title as `[<course> ChNN] <title>` aligned with NotebookLM.
+        """Delegate chapter chat title formatting to `format_chapter_chat_title`.
 
         Args:
             request: Chapter note request.
@@ -281,10 +256,7 @@ class NotePipelineService:
         Returns:
             Standardized chat title string.
         """
-        m = re.match(r"^(?:ch)?0*(\d+)$", request.chapter_id.strip(), re.IGNORECASE)
-        ch_label = f"Ch{int(m.group(1)):02d}" if m else request.chapter_id.strip()
-        prefix = f"[{request.course_name} {ch_label}]".strip() if request.course_name else f"[{ch_label}]"
-        return f"{prefix} {request.chapter_title}".strip()
+        return format_chapter_chat_title(request)
 
     def _prepare_chat(self, driver: Any, request: ChapterNoteRequest) -> str:
         """Initialize chat session, model, and source PDF upload on the driver.
@@ -342,7 +314,7 @@ class NotePipelineService:
             for step in steps:
                 if self.state.is_pause_requested(request.course_key):
                     raise GenerationPausedError("使用者已請求暫停生成。")
-                _archive_existing_file(module_dir / f"{step.step_id}.md", archive_dir)
+                archive_existing_file(module_dir / f"{step.step_id}.md", archive_dir)
                 self._run_step_with_policy(driver, step, request, module_dir)
                 if not renamed:
                     self._try_rename_chat(driver, chat_title)
@@ -373,16 +345,15 @@ class NotePipelineService:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         archive_dir = notes_dir / "versions" / request.chapter_id / stamp
 
-        _archive_existing_file(stitched_path, archive_dir)
+        archive_existing_file(stitched_path, archive_dir)
         self.state.update_chapter_state(
             request.course_key,
             request.chapter_id,
             {"status": "in_progress", "backend": request.backend.value, "completed_steps": []},
         )
         try:
-            completed = self._execute_steps(
-                request, _select_steps(request.steps_override), module_dir, archive_dir
-            )
+            steps = select_pipeline_steps(request.steps_override, self.override_prompt_dir)
+            completed = self._execute_steps(request, steps, module_dir, archive_dir)
         except (GenerationPausedError, QuotaExceededError) as exc:
             return self._record_interruption(request, exc)
         return self._stitch_chapter(request, module_dir, stitched_path, completed)

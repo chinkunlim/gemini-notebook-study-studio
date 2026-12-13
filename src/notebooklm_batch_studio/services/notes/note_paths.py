@@ -8,6 +8,8 @@ would escape `DATA_DIR`, `STUDY_ROOT_DIR`, or the course's registered PDF folder
 from __future__ import annotations
 
 import logging
+import re
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -173,3 +175,31 @@ class NotePathResolver:
         safe_title = title.replace("/", "_").replace("\\", "_")
         notes_dir = self.notes_course_dir(request.course_key, request.study_dir)
         return notes_dir / f"{request.chapter_id}_{safe_title}_學習筆記.md"
+
+
+def format_chapter_chat_title(request: ChapterNoteRequest) -> str:
+    """Format chapter chat title as `[<course> ChNN] <title>` aligned with NotebookLM.
+
+    Args:
+        request: Chapter note request.
+
+    Returns:
+        Standardized chat title string.
+    """
+    m = re.match(r"^(?:ch)?0*(\d+)$", request.chapter_id.strip(), re.IGNORECASE)
+    ch_label = f"Ch{int(m.group(1)):02d}" if m else request.chapter_id.strip()
+    prefix = f"[{request.course_name} {ch_label}]".strip() if request.course_name else f"[{ch_label}]"
+    return f"{prefix} {request.chapter_title}".strip()
+
+
+def archive_existing_file(path: Path, archive_dir: Path) -> None:
+    """Copy an existing file into `archive_dir` before overwriting on rerun.
+
+    Args:
+        path: Existing file to preserve.
+        archive_dir: Timestamped archive folder.
+    """
+    if not path.is_file():
+        return
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(path, archive_dir / path.name)

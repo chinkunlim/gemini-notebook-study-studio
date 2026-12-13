@@ -489,9 +489,11 @@
             <div class="card-head"><h2 class="h2">提示詞編輯與自訂版本</h2><span class="badge badge-neutral" id="ngPromptVersionBadge">原廠預設</span></div>
             <div class="row" data-style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
               <select id="ngPromptStep" class="input" data-on-change="loadPromptEditorForSelectedStep()" aria-label="提示詞步驟"></select>
-              <button class="btn btn-soft btn-sm" data-on-click="loadPromptEditorForSelectedStep()">編輯範本</button>
-              <button class="btn btn-primary btn-sm" data-on-click="saveCustomNotePrompt()">另存我的版本</button>
-              <button class="btn btn-ghost btn-sm" data-on-click="resetCustomNotePrompt()">還原原廠</button>
+              <select id="ngPromptVersionSelect" class="input" data-on-change="onPromptVersionChange()" aria-label="提示詞版本"><option value="default">原廠預設</option></select>
+              <button class="btn btn-primary btn-sm" data-on-click="saveCustomNotePrompt()">另存新版本</button>
+              <button class="btn btn-ghost btn-sm" data-on-click="deleteActivePromptVersion()">刪除版本</button>
+              <button class="btn btn-soft btn-sm" data-on-click="createNewCustomStep()">＋ 新增步驟</button>
+              <button class="btn btn-soft btn-sm" data-on-click="aiDraftNotePrompt()">✨ AI 幫寫</button>
               <button class="btn btn-soft btn-sm" data-on-click="previewNotePrompt()">預覽填入</button>
               <button class="btn btn-soft btn-sm" data-on-click="copyNotePrompt()">複製</button>
             </div>

@@ -11,6 +11,8 @@ from mcp.server.mcpserver import MCPServer
 
 from notebooklm_batch_studio.adapters.pdf_html_renderer import PlaywrightHtmlToPdfRenderer
 from notebooklm_batch_studio.services.notes.custom_prompts import (
+    activate_prompt_version,
+    create_custom_step,
     get_prompt_editor_state,
     reset_custom_prompt,
     save_custom_prompt,
@@ -36,11 +38,8 @@ def _wrap_json(fn: Callable[[], Any]) -> str:
         return json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2)
 
 
-def _register_prompt_override_tools(
-    mcp: MCPServer,
-    get_service: Callable[[], NotePipelineService],
-) -> None:
-    """Register `notes_save_custom_prompt` and `notes_reset_custom_prompt`.
+def _register_prompt_save_tool(mcp: MCPServer, get_service: Callable[[], NotePipelineService]) -> None:
+    """Register `notes_save_custom_prompt`.
 
     Args:
         mcp: Target MCP server instance.
@@ -48,12 +47,15 @@ def _register_prompt_override_tools(
     """
 
     @mcp.tool()
-    def notes_save_custom_prompt(step_id: str, template: str, confirm: bool = False) -> str:
-        """Save a user-customized prompt template under DATA_DIR (requires confirm=True).
+    def notes_save_custom_prompt(
+        step_id: str, template: str, version_name: str = "我的自訂版", confirm: bool = False
+    ) -> str:
+        """Save a named user-customized prompt version under DATA_DIR (requires confirm=True).
 
         Args:
             step_id: Pipeline step identifier (e.g. `01_mindmap`).
             template: Edited prompt template body.
+            version_name: User-chosen version label.
             confirm: Must be True to persist the custom prompt.
 
         Returns:
@@ -62,7 +64,60 @@ def _register_prompt_override_tools(
         override_dir = get_service().override_prompt_dir
         if not confirm:
             return _wrap_json(lambda: {"confirmed": False, **get_prompt_editor_state(step_id, override_dir)})
-        return _wrap_json(lambda: {"confirmed": True, **save_custom_prompt(step_id, template, override_dir)})
+        return _wrap_json(
+            lambda: {
+                "confirmed": True,
+                **save_custom_prompt(step_id, template, override_dir, version_name=version_name),
+            }
+        )
+
+
+def _register_prompt_version_tools(mcp: MCPServer, get_service: Callable[[], NotePipelineService]) -> None:
+    """Register `notes_activate_prompt_version` and `notes_create_custom_step`.
+
+    Args:
+        mcp: Target MCP server instance.
+        get_service: Callable returning the active `NotePipelineService`.
+    """
+
+    @mcp.tool()
+    def notes_activate_prompt_version(step_id: str, version_name: str, confirm: bool = False) -> str:
+        """Switch the active prompt version for `step_id` (requires confirm=True).
+
+        Args:
+            step_id: Pipeline step identifier.
+            version_name: `default` or saved version name.
+            confirm: Must be True to switch the active version.
+
+        Returns:
+            JSON string with updated prompt editor state.
+        """
+        override_dir = get_service().override_prompt_dir
+        if not confirm:
+            return _wrap_json(lambda: {"confirmed": False, **get_prompt_editor_state(step_id, override_dir)})
+        return _wrap_json(
+            lambda: {"confirmed": True, **activate_prompt_version(step_id, version_name, override_dir)}
+        )
+
+    @mcp.tool()
+    def notes_create_custom_step(step_id: str, title: str, template: str = "", confirm: bool = False) -> str:
+        """Create a new custom prompt step (`09+`) using the standard skeleton (requires confirm=True).
+
+        Args:
+            step_id: Lowercase step identifier (e.g. `09_clinical_case`).
+            title: Step title.
+            template: Optional prompt body (defaults to standard compliant skeleton).
+            confirm: Must be True to create the step.
+
+        Returns:
+            JSON string with the new step's editor state.
+        """
+        override_dir = get_service().override_prompt_dir
+        if not confirm:
+            return json.dumps({"confirmed": False, "step_id": step_id, "title": title}, ensure_ascii=False)
+        return _wrap_json(
+            lambda: {"confirmed": True, **create_custom_step(step_id, title, template, override_dir)}
+        )
 
     @mcp.tool()
     def notes_reset_custom_prompt(step_id: str, confirm: bool = False) -> str:
@@ -130,5 +185,6 @@ def register_custom_note_tools(
         mcp: Target MCP server instance.
         get_service: Callable returning the active `NotePipelineService`.
     """
-    _register_prompt_override_tools(mcp, get_service)
+    _register_prompt_save_tool(mcp, get_service)
+    _register_prompt_version_tools(mcp, get_service)
     _register_pdf_export_tool(mcp, get_service)

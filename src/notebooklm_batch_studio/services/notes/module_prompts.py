@@ -7,6 +7,7 @@ fills in `{{COURSE_NAME}}`, `{{CHAPTER_ID}}`, and `{{CHAPTER_TITLE}}`.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from dataclasses import dataclass
@@ -56,6 +57,27 @@ class ModulePromptError(RuntimeError):
     """Raised when a prompt template file is missing or lacks a prompt block."""
 
 
+def _custom_step_rows(override_dir: Path | None) -> list[dict[str, str]]:
+    """Read custom extra steps from `override_dir/custom_steps.json` if present.
+
+    Args:
+        override_dir: Optional user override directory.
+
+    Returns:
+        List of `{step_id, title, prompt_file}` dicts.
+    """
+    if override_dir is None:
+        return []
+    path = override_dir / "custom_steps.json"
+    if not path.is_file():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return [r for r in raw if isinstance(r, dict) and r.get("step_id")]
+    except Exception:
+        return []
+
+
 def resolve_prompt_path(
     step_id: str,
     prompt_dir: Path | None = None,
@@ -64,7 +86,7 @@ def resolve_prompt_path(
     """Resolve the Markdown prompt file for a step, preferring user override if present.
 
     Args:
-        step_id: Step code such as `01_mindmap`.
+        step_id: Step code such as `01_mindmap` or a user-created step.
         prompt_dir: Base directory containing bundled `modular_specs/*.md`.
         override_dir: Optional `DATA_DIR/prompts/modular_specs` override folder.
 
@@ -75,6 +97,11 @@ def resolve_prompt_path(
         ModulePromptError: If `step_id` is unknown.
     """
     filename = MODULE_PROMPT_FILES.get(step_id)
+    if not filename:
+        for row in _custom_step_rows(override_dir):
+            if row["step_id"] == step_id:
+                filename = row.get("prompt_file") or f"{step_id}_spec.md"
+                break
     if not filename:
         raise ModulePromptError(f"未知的筆記模組步驟：{step_id}")
     if override_dir is not None:
@@ -160,6 +187,19 @@ def list_module_prompt_specs(
                 "step_id": step.step_id,
                 "title": step.title,
                 "filename": step.prompt_file,
+                "path": str(resolved),
+                "exists": "true" if resolved.is_file() else "false",
+            }
+        )
+    for row in _custom_step_rows(override_dir):
+        sid = row["step_id"]
+        fname = row.get("prompt_file") or f"{sid}_spec.md"
+        resolved = resolve_prompt_path(sid, prompt_dir=prompt_dir, override_dir=override_dir)
+        items.append(
+            {
+                "step_id": sid,
+                "title": row.get("title") or sid,
+                "filename": fname,
                 "path": str(resolved),
                 "exists": "true" if resolved.is_file() else "false",
             }

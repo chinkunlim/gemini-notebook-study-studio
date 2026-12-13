@@ -11,7 +11,10 @@ from fastapi.testclient import TestClient
 
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.entrypoints.api import create_app
+from notebooklm_batch_studio.services.notes.custom_prompt_ai import ai_draft_prompt
 from notebooklm_batch_studio.services.notes.custom_prompts import (
+    activate_prompt_version,
+    create_custom_step,
     get_prompt_editor_state,
     reset_custom_prompt,
     save_custom_prompt,
@@ -167,3 +170,27 @@ class NoteStudioSpec043Test(unittest.TestCase):
         rendered = load_module_prompt("01_mindmap", StepPromptContext("心理學研究法", "ch01", "導論"))
         self.assertIn("Markmap", rendered)
         self.assertIn("'defaultRenderer': 'elk'", rendered)
+
+    def test_s6_multi_version_custom_steps_and_ai_draft(self) -> None:
+        """Multi-version prompt switching, custom steps (09+), and AI drafting preserve placeholders."""
+        with tempfile.TemporaryDirectory() as tmp:
+            override_dir = Path(tmp) / "prompts" / "custom"
+            s1 = save_custom_prompt("01_mindmap", "版本A內容", override_dir, version_name="考前版")
+            s2 = save_custom_prompt("01_mindmap", "版本B內容", override_dir, version_name="深度版")
+            self.assertEqual(set(s2["versions"]), {"考前版", "深度版"})
+            self.assertEqual(s2["active_version"], "深度版")
+            self.assertIn("{{COURSE_NAME}}", s1["template"])
+
+            sw = activate_prompt_version("01_mindmap", "考前版", override_dir)
+            self.assertEqual(sw["active_version"], "考前版")
+            self.assertIn("版本A內容", sw["template"])
+
+            step9 = create_custom_step("09_clinical", "臨床案例", "", override_dir)
+            self.assertTrue(step9["is_custom_step"])
+            self.assertIn("{{COURSE_NAME}}", step9["template"])
+            self.assertIn("\\dfrac", step9["template"])
+
+            draft = ai_draft_prompt("強調考點比較", "09_clinical", "臨床案例", ollama_client=None)
+            self.assertFalse(draft["used_ai"])
+            self.assertIn("{{COURSE_NAME}}", draft["template"])
+            self.assertIn("強調考點比較", draft["meta_prompt"])

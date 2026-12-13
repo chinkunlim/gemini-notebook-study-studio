@@ -1,10 +1,36 @@
 // @ts-check
 /**
- * Custom prompt editor, remote Notebook selector, and deterministic PDF export for Note Studio (SPEC-043).
+ * Multi-version prompt editor, AI prompt drafting, custom steps, Notebook selector, and PDF export (SPEC-043).
  * Loaded immediately after studio-notes-gen.js.
  */
 
-/** Load the editable raw template for the currently selected step into `#ngPromptPreview`. */
+/** @param {Record<string, any>} data Prompt editor state from API */
+function _applyPromptEditorState(data) {
+  const previewEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
+  const pathEl = document.getElementById('ngPromptPath');
+  const badgeEl = document.getElementById('ngPromptVersionBadge');
+  const verSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptVersionSelect'));
+  if (previewEl) previewEl.value = data.template || '';
+  if (pathEl) {
+    pathEl.textContent = data.is_custom
+      ? `目前啟用版本：${data.active_version || '自訂'}（${data.custom_path}）`
+      : `目前使用原廠檔：${data.bundled_path}`;
+  }
+  if (badgeEl) {
+    badgeEl.textContent = data.is_custom ? `自訂：${data.active_version || 'custom'}` : '原廠預設';
+    badgeEl.className = data.is_custom ? 'badge badge-success' : 'badge badge-neutral';
+  }
+  if (verSel) {
+    const opts = data.is_custom_step ? [] : ['<option value="default">原廠預設</option>'];
+    (/** @type {Array<string>} */ (data.versions || [])).forEach((v) => {
+      opts.push(`<option value="${escHtml(v)}">${escHtml(v)}</option>`);
+    });
+    verSel.innerHTML = opts.join('') || '<option value="default">預設</option>';
+    verSel.value = data.active_version || 'default';
+  }
+}
+
+/** Load the editable raw template and version list for the currently selected step. */
 async function loadPromptEditorForSelectedStep() {
   const stepEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
   const stepId = stepEl?.value || '';
@@ -13,58 +39,136 @@ async function loadPromptEditorForSelectedStep() {
     const res = await fetch(`/api/notes/prompts/editor/${encodeURIComponent(stepId)}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || '載入失敗');
-    const previewEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
-    const pathEl = document.getElementById('ngPromptPath');
-    const badgeEl = document.getElementById('ngPromptVersionBadge');
-    if (previewEl) previewEl.value = data.template || '';
-    if (pathEl) pathEl.textContent = data.is_custom ? `目前使用自訂檔：${data.custom_path}` : `目前使用原廠檔：${data.bundled_path}`;
-    if (badgeEl) {
-      badgeEl.textContent = data.is_custom ? '我的自訂版本' : '原廠預設';
-      badgeEl.className = data.is_custom ? 'badge badge-success' : 'badge badge-neutral';
-    }
+    _applyPromptEditorState(data);
   } catch (err) {
-    showToast(`載入提示詞失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+    const ngView = document.getElementById('view-notesgen');
+    if (ngView && ngView.classList.contains('on')) {
+      showToast(`載入提示詞失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+    }
   }
 }
 
-/** Save the edited template in `#ngPromptPreview` as the user's custom version under DATA_DIR. */
+/** Switch the active version when `#ngPromptVersionSelect` changes. */
+async function onPromptVersionChange() {
+  const stepId = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep')))?.value || '';
+  const versionName = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptVersionSelect')))?.value || '';
+  if (!stepId || !versionName) return;
+  try {
+    const res = await fetch('/api/notes/prompts/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step_id: stepId, version_name: versionName }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '切換失敗');
+    _applyPromptEditorState(data);
+    showToast(`已切換為「${versionName === 'default' ? '原廠預設' : versionName}」`, 'success');
+  } catch (err) {
+    showToast(`切換版本失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+  }
+}
+
+/** Save the edited template in `#ngPromptPreview` as a named custom version under DATA_DIR. */
 async function saveCustomNotePrompt() {
-  const stepEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
-  const previewEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
-  const stepId = stepEl?.value || '';
-  const template = previewEl?.value || '';
+  const stepId = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep')))?.value || '';
+  const template = (/** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview')))?.value || '';
   if (!stepId || !template.trim()) {
     showToast('請先選擇步驟並輸入提示詞內容。', 'warning');
     return;
   }
+  const curVer = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptVersionSelect')))?.value || '';
+  const defaultName = curVer && curVer !== 'default' ? curVer : '我的自訂版';
+  const versionName = window.prompt('輸入這個提示詞版本的名稱（例如：考前速成版、深度推論版）：', defaultName);
+  if (!versionName || !versionName.trim()) return;
   try {
     const res = await fetch(`/api/notes/prompts/custom/${encodeURIComponent(stepId)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ template }),
+      body: JSON.stringify({ template, version_name: versionName.trim() }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || '儲存失敗');
-    showToast('已儲存為你的自訂提示詞版本（生成與預覽將自動套用）', 'success');
-    await loadPromptEditorForSelectedStep();
+    _applyPromptEditorState(data);
+    showToast(`已儲存版本「${versionName.trim()}」（系統已保留必要佔位符與結尾規範）`, 'success');
   } catch (err) {
-    showToast(`儲存自訂提示詞失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+    showToast(`儲存失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 
-/** Delete the user's custom prompt override and revert to the bundled default. */
-async function resetCustomNotePrompt() {
-  const stepEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
-  const stepId = stepEl?.value || '';
-  if (!stepId) return;
+/** Delete the currently selected custom version (or revert to default). */
+async function deleteActivePromptVersion() {
+  const stepId = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep')))?.value || '';
+  const versionName = (/** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptVersionSelect')))?.value || '';
+  if (!stepId || versionName === 'default') {
+    showToast('目前是原廠預設版本，無需刪除。', 'info');
+    return;
+  }
   try {
-    const res = await fetch(`/api/notes/prompts/custom/${encodeURIComponent(stepId)}`, { method: 'DELETE' });
+    const url = `/api/notes/prompts/custom/${encodeURIComponent(stepId)}?version_name=${encodeURIComponent(versionName)}`;
+    const res = await fetch(url, { method: 'DELETE' });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || '還原失敗');
-    showToast('已還原為原廠預設提示詞', 'info');
-    await loadPromptEditorForSelectedStep();
+    if (!res.ok) throw new Error(data.detail || '刪除失敗');
+    _applyPromptEditorState(data);
+    showToast(`已刪除版本「${versionName}」`, 'info');
   } catch (err) {
-    showToast(`還原失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+    showToast(`刪除失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+  }
+}
+
+/** Create a brand-new custom step (`09+`) initialized with the standard compliant skeleton. */
+async function createNewCustomStep() {
+  const stepId = window.prompt('輸入新步驟代號（小寫英文/數字/底線，例如 09_clinical_case）：', '09_custom');
+  if (!stepId || !stepId.trim()) return;
+  const title = window.prompt('輸入新步驟標題（例如：臨床案例演練）：', '自訂延伸模組');
+  if (!title || !title.trim()) return;
+  try {
+    const res = await fetch('/api/notes/prompts/steps', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step_id: stepId.trim().toLowerCase(), title: title.trim(), template: '' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '建立失敗');
+    await initNoteGenPanel();
+    const stepSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
+    if (stepSel) {
+      stepSel.value = data.step_id;
+      await loadPromptEditorForSelectedStep();
+    }
+    showToast(`已建立新步驟「${data.title}」並填入標準基本框架`, 'success');
+  } catch (err) {
+    showToast(`建立步驟失敗：${(/** @type {Error} */ (err)).message}`, 'error');
+  }
+}
+
+/** Ask local AI (or generate a standard skeleton + meta-prompt) to draft a compliant prompt version. */
+async function aiDraftNotePrompt() {
+  const stepSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('ngPromptStep'));
+  const stepId = stepSel?.value || '09_custom';
+  const stepTitle = stepSel?.options[stepSel.selectedIndex]?.text || stepId;
+  const baseTemplate = (/** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview')))?.value || '';
+  const goal = window.prompt('告訴 AI 你希望這個版本怎麼寫（例如：強調實驗設計比較與考題盲點）：', '');
+  if (goal === null) return;
+  const banner = document.getElementById('ngStatusBanner');
+  if (banner) banner.textContent = 'AI 正在依系統框架撰寫提示詞…';
+  try {
+    const res = await fetch('/api/notes/prompts/ai-draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step_id: stepId, title: stepTitle, goal, base_template: baseTemplate }),
+    });
+    const data = await res.json();
+    const previewEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('ngPromptPreview'));
+    if (previewEl && data.template) previewEl.value = data.template;
+    if (data.used_ai) {
+      if (banner) banner.textContent = 'AI 已產生符合系統框架的新版提示詞，確認後點「另存新版本」即可使用。';
+      showToast('AI 已依基本框架產生新提示詞，確認後請點「另存新版本」', 'success');
+    } else {
+      if (banner) banner.textContent = data.warning || '已填入標準基本框架。';
+      showToast(data.warning || '已填入標準基本框架', 'info');
+    }
+  } catch (err) {
+    showToast(`AI 幫寫失敗：${(/** @type {Error} */ (err)).message}`, 'error');
   }
 }
 

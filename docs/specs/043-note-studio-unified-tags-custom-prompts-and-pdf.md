@@ -18,10 +18,10 @@
 - **When** `validate_step_output` 驗證該步驟輸出
 - **Then** 驗證通過並自動剝除結束標記；若縮排超過 5 層（> 8 個前導空白的條列）則發出結構警告／錯誤，且所有 8 份 `modular_specs/*.md` 皆反映統一格式規範
 
-### S2：使用者自訂提示詞版本的讀取、儲存、切換與還原
-- **Given** 使用者在 UI／HTTP／MCP 編輯某步驟（例如 `01_mindmap`）的提示詞並儲存為自訂版本
-- **When** 儲存、預覽或執行生成
-- **Then** 自訂版本寫入 `DATA_DIR/prompts/custom/01_mindmap_spec.md`（原廠 `assets/prompts/modular_specs/` 維持不變）；預覽與生成管線自動讀取該自訂版本；刪除／還原後立即回復原廠提示詞
+### S2：使用者自訂提示詞多版本與新增自訂步驟（`09+`）
+- **Given** 使用者在 UI／HTTP／MCP 編輯某步驟並以版本名稱儲存（例如 `考前速成版`），或新增額外自訂步驟（例如 `09_clinical_case`）
+- **When** 儲存、切換啟用版本、刪除版本或執行生成
+- **Then** 命名版本獨立存於 `DATA_DIR/prompts/custom/versions/<step_id>/<version>.md` 並記錄於 `active.json`，新增步驟記錄於 `custom_steps.json`；切換版本後預覽與生成立即採用該版本，且原廠 `assets/prompts/modular_specs/` 維持不變
 
 ### S3：確定性 PDF 匯出（懸掛縮排 + Justified + `\dfrac` 等大分子分母）
 - **Given** 一份已生成的單章 `.md` 筆記（含多層 `- ` 清單、`:::QEC`／`:::康乃爾`／`:::題目` 區塊與 LaTeX 分數）
