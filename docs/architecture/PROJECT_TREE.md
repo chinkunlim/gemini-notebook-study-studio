@@ -307,6 +307,7 @@ notebooklm-batch-studio/
 │   │   ├── 037-eighth-review-hardening-and-ux.md
 │   │   ├── 038-esp32-companion-bridge.md
 │   │   ├── 039-remote-login-page.md
+│   │   ├── 040-match-and-link-remote-notebook.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -997,6 +998,7 @@ notebooklm-batch-studio/
 │       │   ├── remote_admin_service.py
 │       │   ├── remote_course_ops.py
 │       │   ├── remote_devices.py
+│       │   ├── remote_notebook_match.py
 │       │   ├── reporter.py
 │       │   ├── reverse_import.py
 │       │   ├── reverse_import_files.py
@@ -1153,6 +1155,7 @@ notebooklm-batch-studio/
 │   ├── test_release_tags.py
 │   ├── test_remaining_fixes.py
 │   ├── test_remote_artifacts.py
+│   ├── test_remote_notebook_match.py
 │   ├── test_remote_token.py
 │   ├── test_rename.py
 │   ├── test_restore_drill.py

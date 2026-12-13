@@ -20,6 +20,7 @@ from notebooklm_batch_studio.domain.repositories import (
     QueueRepositoryProtocol,
 )
 from notebooklm_batch_studio.services.prompt_generator import PromptGenerator
+from notebooklm_batch_studio.services.remote_notebook_match import rank_similar_notebooks
 from notebooklm_batch_studio.services.sync_service import RemoteSyncService
 
 logger = logging.getLogger(__name__)
@@ -151,3 +152,51 @@ class RemoteCourseOps:
         return await self._sync_service().delete_remote_artifact(
             course_code, artifact_id, delete_local=delete_local
         )
+
+    async def find_similar_notebooks(self, course_code: str) -> dict[str, Any]:
+        """List remote Gemini Notebooks ranked by similarity to a registered course.
+
+        Args:
+            course_code: Course identifier.
+
+        Returns:
+            Dictionary with `course_code`, `current_notebook_id`, and ranked `notebooks`.
+
+        Raises:
+            CourseNotFoundError: When the course does not exist.
+        """
+        course = self.course_repo.get_course(course_code)
+        if course is None:
+            raise CourseNotFoundError(f"Course not found: {course_code}")
+        notebooks = await self.notebooklm_client.list_notebooks()
+        return {
+            "course_code": course_code,
+            "current_notebook_id": course.notebook_id,
+            "notebooks": rank_similar_notebooks(notebooks, course),
+        }
+
+    async def link_course_notebook(
+        self, course_code: str, notebook_id: str, sync_artifacts: bool = False
+    ) -> dict[str, Any]:
+        """Link an existing Gemini Notebook ID to a course and optionally sync its artifacts.
+
+        Args:
+            course_code: Course identifier.
+            notebook_id: Target remote Gemini Notebook ID.
+            sync_artifacts: Whether to also download existing remote artifacts.
+
+        Returns:
+            Dictionary with `course_code`, `notebook_id`, and optional `sync` summary.
+
+        Raises:
+            CourseNotFoundError: When the course does not exist.
+        """
+        course = self.course_repo.get_course(course_code)
+        if course is None:
+            raise CourseNotFoundError(f"Course not found: {course_code}")
+        clean_id = notebook_id.strip()
+        self.course_repo.update_notebook_id(course_code, clean_id)
+        result: dict[str, Any] = {"course_code": course_code, "notebook_id": clean_id}
+        if sync_artifacts:
+            result["sync"] = await self._sync_service().sync_course(course_code)
+        return result

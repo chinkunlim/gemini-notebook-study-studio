@@ -8,6 +8,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.entrypoints.schemas import (
@@ -221,6 +222,13 @@ async def retry_remote_artifact_endpoint(code: str, artifact_id: str, request: R
         raise http_error(exc, 404) from exc
 
 
+class LinkNotebookRequest(BaseModel):
+    """Body for linking an existing remote Gemini Notebook to a course."""
+
+    notebook_id: str = Field(..., min_length=1, description="Target Gemini Notebook ID")
+    sync_artifacts: bool = Field(False, description="Whether to also sync existing remote artifacts")
+
+
 @remote_artifacts_router.post(
     "/api/courses/{code}/remote-artifacts/generate",
     tags=["Artifacts"],
@@ -245,3 +253,52 @@ async def generate_scoped_remote_artifact_endpoint(
         )
     except ValueError as exc:
         raise http_error(exc, 400) from exc
+
+
+@remote_artifacts_router.get(
+    "/api/courses/{code}/remote-notebooks",
+    tags=["Courses"],
+    operation_id="find_similar_notebooks",
+)
+async def find_similar_notebooks_endpoint(code: str, request: Request) -> dict[str, Any]:
+    """List remote Gemini Notebooks ranked by similarity to a course.
+
+    Args:
+        code: Course identifier.
+        request: Incoming HTTP request context.
+
+    Returns:
+        Dictionary with `course_code`, `current_notebook_id`, and ranked `notebooks`.
+    """
+    service: BatchStudioService = request.app.state.service
+    try:
+        return await service.remote_ops.find_similar_notebooks(code)
+    except Exception as exc:
+        raise http_error(exc, 404) from exc
+
+
+@remote_artifacts_router.post(
+    "/api/courses/{code}/link-notebook",
+    tags=["Courses"],
+    operation_id="link_course_notebook",
+)
+async def link_course_notebook_endpoint(
+    code: str, payload: LinkNotebookRequest, request: Request
+) -> dict[str, Any]:
+    """Link an existing remote Gemini Notebook to a course and optionally sync artifacts.
+
+    Args:
+        code: Course identifier.
+        payload: Target notebook ID and optional sync flag.
+        request: Incoming HTTP request context.
+
+    Returns:
+        Dictionary with `course_code`, `notebook_id`, and optional `sync` summary.
+    """
+    service: BatchStudioService = request.app.state.service
+    try:
+        return await service.remote_ops.link_course_notebook(
+            code, payload.notebook_id, sync_artifacts=payload.sync_artifacts
+        )
+    except Exception as exc:
+        raise http_error(exc, 404) from exc

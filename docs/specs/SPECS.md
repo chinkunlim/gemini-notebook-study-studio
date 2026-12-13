@@ -49,3 +49,4 @@
 | [037-eighth-review-hardening-and-ux](037-eighth-review-hardening-and-ux.md) | Implemented | 第八輪審查強化：首頁新手引導卡、QUOTA_WAIT 倒數 UI、spec_trace 結構化標記、CI 平行 E2E 與 pnpm audit、20 個 Mixin 改組合、剩餘 55 個 JS 全面 // @ts-check | 2026-12-08 |
 | [038-esp32-companion-bridge](038-esp32-companion-bridge.md) | Implemented | ESP32 Companion 桌面裝置同步：CSP 只多允許本機 Bridge、番茄鐘與語音摘要狀態推送、裝置遙控播放／±15 秒／倍速／書籤、裝置開始或暫停專注 | 2026-12-13 |
 | [039-remote-login-page](039-remote-login-page.md) | Implemented | 遠端裝置登入頁面與撤銷 Cookie 防誤鎖：瀏覽器改回傳繁體中文登入表單、POST /_auth/login 驗證登入、已撤銷 nbs_session 不計入 429 鎖定並自動清除 | 2026-12-13 |
+| [040-match-and-link-remote-notebook](040-match-and-link-remote-notebook.md) | Implemented | 連結前先列出相近遠端筆記本供使用者選擇：依課號/課名排序遠端筆記本、支援連結並可選同步既有產出（HTTP/MCP/UI 三入口一致） | 2026-12-13 |

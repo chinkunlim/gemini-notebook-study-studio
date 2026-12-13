@@ -169,3 +169,49 @@ def register_sync_and_prompt_tools(mcp: MCPServer, active_service: BatchStudioSe
             JSON string with updated job count.
         """
         return _refine_prompts_payload(active_service, course_code, confirm)
+
+    @mcp.tool()
+    async def find_similar_notebooks(course_code: str) -> str:
+        """List remote Gemini Notebooks ranked by similarity to a course.
+
+        Args:
+            course_code: Course identifier (e.g. '115-1_CP30210').
+
+        Returns:
+            JSON string with `course_code`, `current_notebook_id`, and ranked `notebooks`.
+        """
+        try:
+            res = await active_service.remote_ops.find_similar_notebooks(course_code)
+            return json.dumps(res, ensure_ascii=False, indent=2)
+        except Exception as exc:
+            logger.warning("mcp_queue_tools: find_similar_notebooks error: %s", exc, exc_info=True)
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
+    @mcp.tool()
+    async def link_course_notebook(
+        course_code: str, notebook_id: str, sync_artifacts: bool = False, confirm: bool = False
+    ) -> str:
+        """Link an existing remote Gemini Notebook to a course (requires confirm=True).
+
+        Args:
+            course_code: Course identifier (e.g. '115-1_CP30210').
+            notebook_id: Target Gemini Notebook ID.
+            sync_artifacts: Whether to also download existing remote artifacts.
+            confirm: Must be True to modify the course's linked notebook.
+
+        Returns:
+            JSON string with link result and optional sync summary.
+        """
+        if not confirm:
+            return confirm_warning(
+                f"Action not confirmed. Pass confirm=True to link notebook '{notebook_id}' "
+                f"to course '{course_code}'."
+            )
+        try:
+            res = await active_service.remote_ops.link_course_notebook(
+                course_code, notebook_id, sync_artifacts=sync_artifacts
+            )
+            return json.dumps(res, ensure_ascii=False, indent=2)
+        except Exception as exc:
+            logger.warning("mcp_queue_tools: link_course_notebook error: %s", exc, exc_info=True)
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)

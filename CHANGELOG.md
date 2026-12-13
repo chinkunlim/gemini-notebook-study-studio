@@ -17,6 +17,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(companion): sync focus timer and lecture audio with the ESP32 Companion bridge (TASK-001) (`TASK-001`, by `@claude-code`)
 - feat(http): add strict-CSP remote login page and prevent revoked cookies from triggering 429 (SPEC-039) (by `@antigravity`)
 - feat(http): support optional username/password login form in remote login page (SPEC-039 R4) (by `@antigravity`)
+- feat(notebook): rank similar remote notebooks and support linking with sync (SPEC-040) (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

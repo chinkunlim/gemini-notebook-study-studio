@@ -22,6 +22,7 @@ function courseActionsHtml(code, paused, status = 'active') {
     ? `<span class="badge badge-warning">暫停中</span><button class="btn btn-primary btn-sm" data-on-click="setCoursePaused(${jsAttr(code)}, false)">開始生成</button>`
     : `<button class="btn btn-soft btn-sm" data-on-click="setCoursePaused(${jsAttr(code)}, true)">暫停這門課</button>`) +
     `<details class="more-menu"><summary class="btn btn-ghost btn-sm">進階工具</summary><div class="menu">
+      <button class="btn btn-ghost" data-on-click="loadCourseRemoteNotebooks(${jsAttr(code)})">搜尋並連結既有筆記本…</button>
       <button class="btn btn-ghost" data-on-click="syncFromNotebookLM(${jsAttr(code)})">從 Gemini Notebook 同步網頁上做的產出</button>
       <button class="btn btn-ghost" data-on-click="openAdoptOutputsFlow(${jsAttr(code)})">從既有檔案建立產出紀錄</button>
       <button class="btn btn-ghost" data-on-click="openCourseProfileFlow(${jsAttr(code)})">變更產出模式…</button>
@@ -161,5 +162,59 @@ async function regenerateArtifact(code, lectureNo, artifactType, opts) {
     await viewCourseDetail(code, true);
   } catch (e) {
     showToast('重新生成失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
+  }
+}
+
+/**
+ * Fetch remote Gemini Notebooks ranked by similarity to the course and let the user pick one to link.
+ * @param {string} code Course code
+ * @returns {Promise<void>} Resolves when user picks or cancels
+ */
+async function loadCourseRemoteNotebooks(code) {
+  try {
+    const res = await fetch(`/api/courses/${encodeURIComponent(code)}/remote-notebooks`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    const list = /** @type {Array<{id: string, title: string, matched?: boolean, sources_count?: number}>} */ (data.notebooks || []);
+    if (list.length === 0) {
+      showToast('Gemini Notebook 帳號內目前沒有遠端筆記本，啟動時會自動新建。', 'info');
+      return;
+    }
+    const choices = list.map(nb => ({
+      value: nb.id,
+      label: `${nb.matched ? '★ 相近｜' : ''}${nb.title || nb.id}${nb.sources_count !== undefined ? ` (${nb.sources_count} 來源)` : ''}`,
+    }));
+    const pickedId = await askPick('選擇要連結的既有 Gemini Notebook（取消則不變更，啟動時會自動新建）：', choices, { okLabel: '連結這本' });
+    if (!pickedId) return;
+    const sync = await askConfirm('是否同時將這本筆記本裡已生成的遠端產出同步下載回本機？', { okLabel: '連結並同步' });
+    await linkCourseRemoteNotebook(code, pickedId, sync);
+  } catch (e) {
+    showToast('查詢遠端筆記本失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
+  }
+}
+
+/**
+ * Link an existing remote notebook ID to a course and optionally sync its artifacts.
+ * @param {string} code Course code
+ * @param {string} notebookId Target remote notebook ID
+ * @param {boolean} syncArtifacts Whether to also sync remote artifacts
+ * @returns {Promise<void>} Resolves after updating course detail
+ */
+async function linkCourseRemoteNotebook(code, notebookId, syncArtifacts = false) {
+  try {
+    const res = await fetch(`/api/courses/${encodeURIComponent(code)}/link-notebook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notebook_id: notebookId, sync_artifacts: syncArtifacts }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    const synced = data.sync && typeof data.sync.synced_count === 'number' ? `，已同步 ${data.sync.synced_count} 件產出` : '';
+    showToast(`已連結筆記本 ${notebookId}${synced}`, 'success');
+    await fetchCourses();
+    await viewCourseDetail(code, true);
+    await initStudyPortal();
+  } catch (e) {
+    showToast('連結筆記本失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }
 }
