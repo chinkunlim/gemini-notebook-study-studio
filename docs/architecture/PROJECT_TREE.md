@@ -1118,6 +1118,7 @@ notebooklm-batch-studio/
 │   ├── test_fonts.py
 │   ├── test_frontend_toolchain.py
 │   ├── test_frontend_types.py
+│   ├── test_gemini_web_driver_contract.py
 │   ├── test_guides_and_reports.py
 │   ├── test_install_scripts.py
 │   ├── test_job_settings.py

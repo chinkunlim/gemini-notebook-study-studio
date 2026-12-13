@@ -108,10 +108,8 @@ class GeminiWebDriver:
 
     def _find_rename_menu_button(self, menu_sel: str) -> Any:
         """尋找對話選單觸發按鈕。
-
         Args:
             menu_sel: 選單按鈕 CSS 選擇器。
-
         Returns:
             Playwright Locator 實體（若找到可見元素），否則為 None。
         """
@@ -119,12 +117,10 @@ class GeminiWebDriver:
 
     def _submit_rename_input(self, target_title: str, input_sel: str, save_sel: str) -> bool:
         """在重命名輸入框填入新標題並送出確認。
-
         Args:
             target_title: 欲設定之新標題。
             input_sel: 輸入框選擇器。
             save_sel: 確認按鈕選擇器。
-
         Returns:
             若輸入框成功填寫並送出回傳 True，否則為 False。
         """
@@ -132,10 +128,8 @@ class GeminiWebDriver:
 
     def rename_current_chat(self, new_title: str = "") -> bool:
         """嘗試在 Gemini 網頁前端側邊欄將當前對話重命名為指定標題。
-
         Args:
             new_title: 欲設定之新標題（若為空則採用 start_new_chat 時暫存之標題）。
-
         Returns:
             若成功重命名回傳 True，否則為 False。
         """
@@ -370,13 +364,13 @@ class GeminiWebDriver:
         self._record_send_baselines()
         self._fill_and_submit_prompt(prompt)
 
-    def upload_files(self, file_paths: list[Path]) -> None:
+    def upload_files(self, file_paths: list[Path | str]) -> None:
         """上傳檔案至當前 Chat。
 
         Args:
             file_paths: 待上傳之本機檔案路徑清單。
         """
-        chat_actions.upload_files(self, file_paths, GeminiAutomationError)
+        chat_actions.upload_files(self, [Path(p) for p in file_paths], GeminiAutomationError)
 
     def _copy_via_button(self) -> str | None:
         """Delegate clipboard copy reading to the composed response reader.
@@ -415,3 +409,40 @@ class GeminiWebDriver:
             Raw Markdown string.
         """
         return self._response_reader.get_last_response_markdown(timeout_seconds)
+
+    def open_chapter_chat(self, title: str = "") -> None:
+        """Start a fresh Gemini Web chat for a chapter (`NotePipelineService` contract).
+        Args:
+            title: Desired chapter chat title.
+        """
+        self.start_new_chat(title)
+
+    def set_model(self, model_name: str) -> None:
+        """Select the target Gemini Web model (`NotePipelineService` contract).
+        Args:
+            model_name: Target model display name (e.g. `4 Argon`).
+        """
+        self.select_model(model_name)
+
+    def rename_chat(self, title: str = "") -> bool:
+        """Rename the current Gemini Web chat (`NotePipelineService` contract).
+        Args:
+            title: Desired chat title.
+        Returns:
+            True when renamed, False otherwise.
+        """
+        return self.rename_current_chat(title)
+
+    def send_prompt_and_read(self, prompt: str, expected_model: str = "", timeout_seconds: int = 360) -> str:
+        """Send a prompt and wait for the Markdown reply (`NotePipelineService` contract).
+        Args:
+            prompt: Prompt text to send.
+            expected_model: Optional model name to verify before sending.
+            timeout_seconds: Maximum wait time in seconds.
+        Returns:
+            Generated Markdown response.
+        """
+        if expected_model:
+            self.verify_pre_send_model(expected_model)
+        self.send_prompt(prompt)
+        return self.get_last_response_markdown(timeout_seconds=timeout_seconds)

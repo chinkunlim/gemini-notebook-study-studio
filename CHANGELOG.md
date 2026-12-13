@@ -51,6 +51,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(courses): accept space-separated course folder names in parser and wizard check (by `@antigravity`)
 - fix(textbook): prevent double-submit and temp-file collision during auto-split (by `@antigravity`)
 - fix(ui): use inline accordion under selected course in Batch Schedule to avoid 3-column squeeze (by `@antigravity`)
+- fix(gemini): implement NotePipelineService driver contract methods on GeminiWebDriver (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
