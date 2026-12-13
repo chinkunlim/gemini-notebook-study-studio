@@ -505,7 +505,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     <div style="display:flex; flex-direction:column; gap:14px;">
       <div class="card green"><h3>規則：上層可以用下層，下層不能用上層</h3><p class="small">實際檢查：services 裡沒有任何檔案用到 adapters（0 個）。</p></div>
       <div class="card gold"><h3>那 services 怎麼連到 Gemini？</h3><p class="small">像牆上的插座：services 先訂好「插座規格」，adapters 照規格做插頭。services 不用知道插的是哪個牌子，換牌子只要換插頭。這叫<b>依賴反轉</b>（Dependency Inversion）。</p></div>
-      <div class="card"><h3>好處</h3><p class="small">Google 改版只要修 adapters；網頁、API、AI 三種入口共用同一套流程，不會「網頁修好了、AI 工具還是壞的」。</p></div>
+      <div class="card"><h3>好處與出處</h3><p class="small">Google 改版只要修 adapters；三種入口共用同一套流程。參考分層架構、六角形架構與整潔架構調整而成，不是正式標準。</p></div>
     </div>
   </div>
   <div class="terms"><b>依賴</b>（Dependency）：A 用到 B 的程式，就叫 A 依賴 B。　<b>Protocol</b>（協定）：Python 寫「插座規格」的方式，只說要有哪些功能。　<b>依賴注入</b>（Dependency Injection）：程式啟動時才把真的插頭插上；測試時插假的，不用真的連網。</div>
@@ -658,6 +658,48 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 </section>
 <aside class="notes">技術上主要是 Python 和 FastAPI，資料庫用 SQLite。比較特別的是用 Playwright 控制真實的 Chrome 去操作 Gemini 網頁版，因為一般的自動化瀏覽器會被擋。最後一項 ESP32 是延伸到創客課程的期末作品。名詞解釋放在最後的附錄。</aside></div>
 
+<!-- ============ 標準模式 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">用到的標準做法</div>
+  <h2>零件大多是業界標準，自己設計的是「怎麼組合」</h2>
+  <div class="grid-3" style="align-items:start; gap:16px;">
+    <div class="card green">
+      <h3>開發流程</h3>
+      <ul class="clean small">
+        <li>TDD 測試驅動（Kent Beck）</li>
+        <li>BDD 行為驅動（Dan North）＋ Gherkin 寫法</li>
+        <li>ADR 架構決策紀錄（Michael Nygard）</li>
+        <li>根本原因分析、回歸測試、CI</li>
+        <li><span class="chip part">新興</span> SDD 規格驅動</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h3>程式設計</h3>
+      <ul class="clean small">
+        <li>依賴反轉原則（SOLID 的 D）</li>
+        <li>依賴注入、轉接器模式</li>
+        <li>組合優於繼承（GoF）</li>
+        <li>儲存庫模式、工作佇列</li>
+        <li>資料庫遷移（Alembic）</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h3>網頁、安全、設定</h3>
+      <ul class="clean small">
+        <li>OpenAPI、MCP 開放協定</li>
+        <li>CSP、CSRF、路徑穿越防護（OWASP）</li>
+        <li>冪等鍵、最小權限</li>
+        <li>PWA（W3C 標準）</li>
+        <li>Twelve-Factor：設定放環境變數</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>五層架構不是正式標準</b>：參考分層架構、六角形架構（Ports and Adapters）與整潔架構（Clean Architecture），依專案需要調整。<b>自訂的部分</b>：五層的名稱順序、config 獨立成一層、多 AI 交接看板與 Skills。</p></div>
+  <div class="terms"><b>SOLID</b>：物件導向設計五原則。　<b>GoF</b>（Gang of Four）：《設計模式》四位作者。　<b>OWASP</b>（Open Worldwide Application Security Project）：網頁資安指南。　<b>W3C</b>（World Wide Web Consortium）：網頁標準組織。　<b>Twelve-Factor App</b>：網路服務十二原則。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">專案用到的大部分做法都是業界標準：TDD、BDD、架構決策紀錄、依賴反轉、組合優於繼承、OpenAPI、網頁資安的防護等等。SDD 是隨 AI 寫程式出現的新說法，還沒有統一定義。五層架構不是正式標準，是參考分層架構、六角形架構和整潔架構調整出來的。真正我自己設計的，是怎麼把這些組合起來，讓兩個 AI 能穩定接力。</aside></div>
+
 <!-- ============ 個人習慣 ============ -->
 <div class="slide-wrap"><section class="slide">
   <div class="kicker">誠實說明</div>
@@ -707,6 +749,36 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
 <aside class="notes">限制方面，最大的風險是依賴非官方套件和網頁介面，Google 一改版就可能壞。心得是：AI 寫程式很快，但需求要人講清楚；AI 的報告也要驗證；而且很多問題只有實際用了才會發現。</aside></div>
+
+<!-- ============ 對未來的幫助 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">帶得走的東西</div>
+  <h2>這套流程，讓我以後做個人小工具更快、更穩</h2>
+  <div class="grid-2" style="align-items:start; gap:18px;">
+    <ul class="clean small" style="padding-left:24px;">
+      <li><b>開新專案不用從零開始</b>：規則檔、指令工具、Skills、規格範本、資料夾結構直接套用</li>
+      <li><b>踩過的坑不再踩</b>：101 份問題紀錄是個人知識庫，例如「iPhone 離線要 HTTPS」</li>
+      <li><b>AI 接手更穩</b>：交接看板、決策紀錄讓換 AI 或隔一個月回來都能接著做</li>
+      <li><b>改東西不怕改壞</b>：自動化測試是安全網</li>
+      <li><b>需求先講清楚</b>：Given / When / Then 逼自己先想好</li>
+      <li><b>可重複用的本機模式</b>：資料放程式外＋只在本機跑＋Tailscale 從手機連，不用租伺服器</li>
+    </ul>
+    <div>
+      <table>
+        <thead><tr><th style="width:36%;">工具規模</th><th>流程要做到哪裡</th></tr></thead>
+        <tbody>
+          <tr><td class="small">週末小腳本</td><td class="small">資料放程式外、問題紀錄、幾個測試</td></tr>
+          <tr><td class="small">會用幾個月</td><td class="small">再加規格書、分層、交接看板</td></tr>
+          <tr><td class="small">要給別人用</td><td class="small">全套：多角度審核、一鍵安裝、公開與私人版分開</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:10px;">代價：全套流程很重，小工具照做反而拖慢，所以要依規模取捨。</p>
+    </div>
+  </div>
+  <div class="terms"><b>Skills</b>：寫給 AI 的標準作業流程。　<b>決策紀錄</b>（ADR，Architecture Decision Record）：寫「為什麼選 A 不選 B」。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這個專案對我最大的收穫，是一套以後做個人小工具可以直接帶走的流程：開新專案不用從零開始、踩過的坑有紀錄、AI 接手更穩、有測試就不怕改壞。但我也發現全套流程很重，所以以後會依工具規模取捨：小腳本只做最基本的，要給別人用才做全套。</aside></div>
 
 <!-- ============ 22. 結尾 ============ -->
 <div class="slide-wrap"><section class="slide dark" style="justify-content:center;">
@@ -811,6 +883,34 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     <div><b>SHA-256</b>（Secure Hash Algorithm 256-bit）：檔案的「指紋」，內容一改指紋就不同，用來發現講義被更新。</div>
     <div><b>LaunchAgent</b>：macOS 開機時自動執行程式的機制。</div>
     <div><b>GitHub Pages / .app</b>：GitHub 免費網站空間／Mac 上可以雙擊打開的應用程式。</div>
+  </div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section></div>
+
+<!-- ============ A4. 名詞（四） ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 A · 技術名詞（四）標準模式與原則</div>
+  <div class="gloss">
+    <div><b>分層架構</b>（Layered Architecture）：程式分成幾層，上層只能用下層，像大樓樓層。</div>
+    <div><b>六角形架構</b>（Hexagonal Architecture，又稱 Ports and Adapters）：核心放中間，外部工具都經「轉接頭」接進來。</div>
+    <div><b>整潔架構</b>（Clean Architecture）：外圈依賴內圈，核心規則完全不知道外面用了什麼工具。</div>
+    <div><b>SOLID</b>：物件導向設計五原則；本專案用到的是 D，依賴反轉原則。</div>
+    <div><b>設計模式</b>（Design Patterns）：常見問題的標準解法，經典出自 GoF（Gang of Four）四位作者的書。</div>
+    <div><b>組合優於繼承</b>（Composition over Inheritance）：用「裝零件」取代「一層層繼承」，比較好改。</div>
+    <div><b>轉接器模式</b>（Adapter Pattern）：把外部工具包成統一的樣子，像萬國轉接頭。</div>
+    <div><b>儲存庫模式</b>（Repository Pattern）：讀寫資料庫的事集中在一個地方，其他程式只問它要資料。</div>
+    <div><b>工作佇列</b>（Job Queue）：工作先排隊，背景依序處理，像餐廳出餐單。</div>
+    <div><b>生產者／消費者</b>（Producer–Consumer）：一邊產生工作、一邊處理工作，兩邊互不等待。</div>
+    <div><b>資料庫遷移</b>（Database Migration）：用有編號的腳本，一步步更新資料表結構。</div>
+    <div><b>回歸測試</b>（Regression Test）：修好的 bug 寫成測試，防止它再出現。</div>
+    <div><b>根本原因分析</b>（Root Cause Analysis）：問到「為什麼會這樣」的最底層，而不只修表面。</div>
+    <div><b>最小權限</b>（Least Privilege）：每個部分只給剛好夠用的權限，例如伺服器只接受本機連線。</div>
+    <div><b>Twelve-Factor App</b>（十二要素應用程式）：寫網路服務的十二條原則，例如「設定放在環境變數」。</div>
+    <div><b>環境變數</b>（Environment Variable）：放在程式外面的設定值，本專案寫在 <code>.env</code> 檔。</div>
+    <div><b>OWASP</b>（Open Worldwide Application Security Project）：公開的網頁資安指南與常見風險清單。</div>
+    <div><b>W3C</b>（World Wide Web Consortium，全球資訊網協會）：制定網頁標準的組織。</div>
+    <div><b>IETF</b>（Internet Engineering Task Force）：制定網路通訊標準的組織；冪等鍵已有它的草案。</div>
+    <div><b>Spec Kit</b>：GitHub 推出的規格驅動開發（SDD）工具，SDD 一詞因 AI 寫程式而流行。</div>
   </div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section></div>
