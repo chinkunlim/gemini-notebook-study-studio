@@ -271,6 +271,8 @@ notebooklm-batch-studio/
 │   │   │   ├── home.jpg
 │   │   │   ├── literature.jpg
 │   │   │   ├── notes.jpg
+│   │   │   ├── qr-demo.svg
+│   │   │   ├── qr-repo.svg
 │   │   │   └── quiz.jpg
 │   │   └── index.html
 │   ├── product/
