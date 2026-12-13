@@ -132,3 +132,25 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("loadCourseRemoteNotebooks", js_text)
         self.assertIn("linkCourseRemoteNotebook", js_text)
+
+    def test_cjk_bigrams_match_shortened_notebook_title(self) -> None:
+        """@spec SPEC-040 S1: shortened CJK notebook titles (e.g. '[115-1] 生涯諮商') rank first."""
+        from notebooklm_batch_studio.services.remote_notebook_match import rank_similar_notebooks
+
+        course = Course(
+            code="115-1_CP31000",
+            name="生涯諮商與實務",
+            source_dir=".",
+            term="115-1",
+            course_no="CP31000",
+            subject="生涯諮商與實務",
+        )
+        ranked = rank_similar_notebooks(
+            [
+                {"id": "a", "title": "114-1 認知心理學"},
+                {"id": "b", "title": "[115-1] 生涯諮商"},
+            ],
+            course,
+        )
+        self.assertEqual(ranked[0]["id"], "b")
+        self.assertTrue(ranked[0]["matched"])

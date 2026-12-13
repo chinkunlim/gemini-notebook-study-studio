@@ -10,7 +10,25 @@ from notebooklm_batch_studio.domain.models import Course
 
 logger = logging.getLogger(__name__)
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]{2,}", re.IGNORECASE)
+_CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]{2,}")
+_ASCII_TOKEN_RE = re.compile(r"[a-z0-9]{2,}", re.IGNORECASE)
+
+
+def _tokens_for(text: str) -> set[str]:
+    """Extract ASCII words and 2-char CJK bigrams for fuzzy title matching.
+
+    Args:
+        text: Course name or subject string.
+
+    Returns:
+        Set of lowercase tokens/bigrams.
+    """
+    tokens = {t.lower() for t in _ASCII_TOKEN_RE.findall(text)}
+    for run in _CJK_RUN_RE.findall(text):
+        tokens.add(run)
+        for idx in range(len(run) - 1):
+            tokens.add(run[idx : idx + 2])
+    return tokens
 
 
 def _score_notebook(title: str, course: Course) -> int:
@@ -43,10 +61,11 @@ def _score_notebook(title: str, course: Course) -> int:
         if clean_label and clean_label in low:
             score = max(score, 65)
         elif clean_label:
-            tokens = {t.lower() for t in _TOKEN_RE.findall(clean_label) if len(t) >= 2}
+            tokens = _tokens_for(clean_label)
             hits = sum(1 for t in tokens if t in low)
             if hits:
-                score = max(score, min(55, 25 + hits * 15))
+                term_bonus = 10 if (course.term and course.term.lower() in low) else 0
+                score = max(score, min(60, 25 + hits * 10 + term_bonus))
     return score
 
 
