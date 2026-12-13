@@ -490,11 +490,11 @@
     <!-- SLIDE 8: Development Process - SDD -> BDD -> TDD -> Review -->
     <section class="slide">
       <span class="kicker">05 · 完整開發流程（SDD ➔ BDD ➔ TDD ➔ 微調 ➔ 多角度審核）</span>
-      <h2>每一個功能從構想到上線的標準作業流程</h2>
+      <h2>從 SDD 規格、BDD 驗收標準（Given/When/Then）到 TDD 測試</h2>
       <div class="flow">
         <span class="flow-step">1. SDD 定規格</span>
         <span class="flow-arrow">➔</span>
-        <span class="flow-step">2. BDD 寫場景</span>
+        <span class="flow-step">2. BDD 寫驗收標準</span>
         <span class="flow-arrow">➔</span>
         <span class="flow-step">3. TDD 紅綠重構</span>
         <span class="flow-arrow">➔</span>
@@ -505,28 +505,34 @@
       <div class="grid-3">
         <div class="card accent">
           <h3>① SDD（規格驅動）</h3>
-          <p><strong>先寫 <code>docs/specs/NNN-*.md</code></strong></p>
+          <p><strong>對應產出：<code>docs/specs/NNN-*.md</code> §1–§4</strong></p>
           <ul class="clean" style="margin-top:6px;">
-            <li>明確定義「做什麼、不做什麼（Out of Scope）」、資料欄位、HTTP 路由與 MCP 介面。</li>
-            <li>防止 AI 在未對齊需求前就動手寫出不符預期的程式碼。</li>
+            <li>先定清楚目標、使用情境、Must / Out of Scope（做什麼、不做什麼）、API 欄位與錯誤格式。</li>
+            <li>避免 AI 在需求未對齊前就開始寫程式。</li>
           </ul>
         </div>
         <div class="card accent">
           <h3>② BDD（行為驅動）</h3>
-          <p><strong>寫 <code>Given / When / Then</code></strong></p>
+          <p><strong>對應產出：Spec §5「驗收標準」<code>S1, S2…</code></strong></p>
           <ul class="clean" style="margin-top:6px;">
-            <li>在 Spec §5 列出使用者角度的正常、邊界與錯誤情境（例如「額度不足時應暫停而非扣重試次數」）。</li>
-            <li>測試碼加上 <code>@spec SPEC-NNN S1</code> 標記，確保每條場景都有對應測試。</li>
+            <li>每條驗收標準一律用 <code>Given</code>（前提）、<code>When</code>（動作）、<code>Then</code>（結果）寫清楚，覆蓋正常、邊界與錯誤情境。</li>
+            <li>不額外裝 Cucumber，直接作為可驗證的規格契約。</li>
           </ul>
         </div>
         <div class="card gold">
           <h3>③ TDD（測試驅動）</h3>
-          <p><strong>紅燈 ➔ 綠燈 ➔ 重構</strong></p>
+          <p><strong>對應產出：<code>tests/</code> 測試 + <code>@spec</code> 追蹤</strong></p>
           <ul class="clean" style="margin-top:6px;">
-            <li>修 Bug 或內部重構直接走 TDD：先寫出會失敗的測試（紅燈），再寫最小實作通過測試（綠燈），最後整理結構。</li>
-            <li>所有測試皆以假物件隔離網路與真實帳號，不碰真實資料。</li>
+            <li>把 §5 每條 <code>S1, S2</code> 轉成測試（標註 <code>@spec SPEC-NNN S1</code>）：先跑出紅燈 ➔ 最小實作轉綠燈 ➔ 重構。</li>
+            <li><code>scripts/spec_trace.py</code> 自動檢查每條驗收標準是否都有測試覆蓋。</li>
           </ul>
         </div>
+      </div>
+      <div class="card" style="margin-top: 12px; padding: 11px 16px; background: var(--accent-soft); border-color: var(--accent);">
+        <p style="font-size: 13px; line-height: 1.5; margin: 0;">
+          <strong>實際對應範例（SPEC §5 驗收標準 ➔ TDD 測試）：</strong>
+          <code>S1</code> <strong>Given</strong> 遠端登入已撤銷 Cookie <strong>When</strong> 瀏覽器發送請求 <strong>Then</strong> 應清除 Cookie 並回傳繁中登入頁，且不計入 429 鎖定次數 ➔ 對應測試標註 <code>@spec SPEC-039 S1</code>，先寫失敗測試再實作。
+        </p>
       </div>
       <div class="slide-foot"><span>Gemini Notebook 學習工作室</span><span>8 / 16</span></div>
     </section>
