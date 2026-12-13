@@ -13,6 +13,7 @@ from typing import Any
 
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import InvalidInputError
+from notebooklm_batch_studio.domain.study_layout import DEFAULT_LAYOUT, CategoryRole
 from notebooklm_batch_studio.services.course_parser import count_lecture_pdfs
 
 logger = logging.getLogger(__name__)
@@ -21,10 +22,11 @@ SHORTCUT_NAMES = ("Desktop", "Documents", "Downloads")
 
 
 def _pdf_count(folder: Path) -> int:
-    """Count the lecture PDFs a folder would give as a course.
+    """Count the lecture PDFs (or unsplit 01 Materials textbook PDFs) a folder offers.
 
-    A plain folder counts the PDFs directly inside it; a folder in the study layout also counts the
-    PDFs in `02 Handouts` (or textbook chapters), so a course folder can be picked (SPEC-033 S6).
+    A plain folder counts the PDFs directly inside it; a folder in the study layout counts
+    `02 Handouts` / split chapters first, and falls back to top-level PDFs inside `01 Materials`
+    so a newly prepared textbook course folder can still be picked (SPEC-033 S6).
 
     Args:
         folder: Folder to inspect.
@@ -32,7 +34,18 @@ def _pdf_count(folder: Path) -> int:
     Returns:
         Number of `.pdf` files (0 when the folder cannot be read).
     """
-    return count_lecture_pdfs(folder)
+    count = count_lecture_pdfs(folder)
+    if count > 0:
+        return count
+    try:
+        return sum(
+            1
+            for mat_dir in DEFAULT_LAYOUT.category_dirs(folder, CategoryRole.MATERIALS)
+            for p in mat_dir.iterdir()
+            if p.is_file() and p.suffix.lower() == ".pdf" and not p.name.startswith(".")
+        )
+    except OSError:
+        return 0
 
 
 def _entry(folder: Path, label: str | None = None, count: bool = True) -> dict[str, Any]:

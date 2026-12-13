@@ -1051,6 +1051,9 @@ img, iframe, video, audio { max-width: 100%; }
 .folder-item .folder-open { flex: 1; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 12px; border-radius: var(--radius-s); font-size: 14px; }
 .folder-item .folder-open:hover { background: var(--surface); }
 .folder-item .folder-open [class^="icon-"] { font-size: 16px; color: var(--muted); }
+.folder-check-wrap { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-s); border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap; }
+.folder-check-wrap:hover { border-color: var(--accent); }
+.folder-check-wrap input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 .picked { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .picked .badge { display: inline-flex; align-items: center; gap: 8px; }
 .picked .badge button { color: var(--danger); font-size: 14px; line-height: 1; }

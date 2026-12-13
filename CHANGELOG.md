@@ -21,6 +21,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - feat(notebook): auto-rename linked Gemini Notebook to canonical course title (SPEC-040 R4) (by `@antigravity`)
 - feat(ui): allow aborting in-flight QA drawer questions via Stop button (by `@antigravity`)
 - feat(notes): add manual selective Obsidian/iCloud Markdown sync (SPEC-041) (by `@antigravity`)
+- feat(wizard): add folder checkboxes and count 01 Materials textbook PDFs (by `@antigravity`)
 
 ### Changed
 - refactor: type-check studio-core.js and sync ROADMAP mixin count (by `@antigravity`)

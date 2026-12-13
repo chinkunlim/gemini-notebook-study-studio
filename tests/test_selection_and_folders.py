@@ -266,6 +266,22 @@ class FolderBrowserTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 browse_folders("/", cfg, home=home)
 
+    def test_folder_browser_counts_materials_textbook_pdfs(self) -> None:
+        """A course folder with only an unsplit textbook PDF in 01 Materials is pickable."""
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            cfg = AppConfig(data_dir=home / "data", log_to_file=False)
+            cfg.ensure_data_dirs()
+            term = cfg.study_root_dir / "114-2"
+            course = term / "CP__20100 社會心理學"
+            materials = course / "01 Materials"
+            materials.mkdir(parents=True)
+            (materials / "Textbook.pdf").write_bytes(b"%PDF")
+            listed = browse_folders(str(term), cfg, home=home)
+            self.assertEqual(listed["folders"][0]["pdf_count"], 1)
+            inside = browse_folders(str(course), cfg, home=home)
+            self.assertEqual(inside["pdf_count"], 1)
+
 
 class WeeklyQuotaTest(unittest.TestCase):
     """The preview reports the weekly window and warns when it is nearly used up."""

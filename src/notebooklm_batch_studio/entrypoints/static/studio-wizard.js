@@ -42,6 +42,35 @@ const FOLDER_BROWSE_TIMEOUT_MS = 15000;
 let pickedFolders = [];
 
 /**
+ * Render sub-folder rows with direct checkboxes into the picker list.
+ * @param {HTMLElement} list Target container element
+ * @param {Array<Record<string, any>>} folders Folder entries from /api/folders
+ */
+function renderFolderList(list, folders) {
+  list.innerHTML = folders.length ? folders.map((f, i) => {
+    const checked = pickedFolders.includes(f.path) ? ' checked' : '';
+    return `
+    <div class="folder-item">
+      <button type="button" data-idx="${i}" class="folder-open"><i class="icon-folder"></i>${escHtml(f.name)} ${f.pdf_count ? `<span class="badge badge-success">${f.pdf_count} 個 PDF</span>` : ''}</button>
+      ${f.pdf_count ? `<label class="folder-check-wrap" title="勾選這個課程資料夾"><input type="checkbox" data-path="${escHtml(f.path)}" class="folder-check"${checked}><span>選擇</span></label>` : ''}
+    </div>`;
+  }).join('') : '<p class="small muted">（這裡沒有子資料夾）</p>';
+  list.querySelectorAll('.folder-open').forEach(node => {
+    const b = /** @type {HTMLElement} */ (node);
+    b.onclick = () => browseFolder(folders[Number(b.dataset.idx)].path);
+  });
+  list.querySelectorAll('.folder-check').forEach(node => {
+    const cb = /** @type {HTMLInputElement} */ (node);
+    cb.onchange = () => {
+      const folderPath = cb.dataset.path || '';
+      if (!folderPath) return;
+      if (cb.checked) addPickedFolder(folderPath);
+      else removePickedFolderByPath(folderPath);
+    };
+  });
+}
+
+/**
  * Show the sub-folders of a folder (the start location when path is null).
  * @param {string|null} path Folder path
  * @returns {Promise<void>} Resolves when folder listing is rendered
@@ -61,13 +90,7 @@ async function browseFolder(path) {
     if (curEl) curEl.textContent = data.path ? `${data.path}（${data.pdf_count} 個 PDF）` : '從這裡開始找課程資料夾';
     (/** @type {HTMLButtonElement} */ (document.getElementById('btnFolderUp'))).disabled = !data.parent;
     (/** @type {HTMLButtonElement} */ (document.getElementById('btnPickFolder'))).disabled = !data.path || data.pdf_count === 0;
-    list.innerHTML = data.folders.length ? data.folders.map((/** @type {Record<string, any>} */ f, /** @type {number} */ i) => `
-      <div class="folder-item">
-        <button type="button" data-idx="${i}" class="folder-open"><i class="icon-folder"></i>${escHtml(f.name)} ${f.pdf_count ? `<span class="badge badge-success">${f.pdf_count} 個 PDF</span>` : ''}</button>
-        ${f.pdf_count ? `<button type="button" data-idx="${i}" class="folder-pick btn btn-soft btn-sm">選</button>` : ''}
-      </div>`).join('') : '<p class="small muted">（這裡沒有子資料夾）</p>';
-    list.querySelectorAll('.folder-open').forEach(node => { const b = /** @type {HTMLElement} */ (node); b.onclick = () => browseFolder(data.folders[Number(b.dataset.idx)].path); });
-    list.querySelectorAll('.folder-pick').forEach(node => { const b = /** @type {HTMLElement} */ (node); b.onclick = () => addPickedFolder(data.folders[Number(b.dataset.idx)].path); });
+    renderFolderList(list, data.folders || []);
   } catch (e) {
     const err = /** @type {Error} */ (e);
     const msg = err.name === 'AbortError'
@@ -99,6 +122,15 @@ function addPickedFolder(path) {
  */
 function removePickedFolder(idx) {
   pickedFolders.splice(idx, 1);
+  renderPickedFolders();
+}
+
+/**
+ * Remove one picked folder by its path.
+ * @param {string} path Folder path
+ */
+function removePickedFolderByPath(path) {
+  pickedFolders = pickedFolders.filter(p => p !== path);
   renderPickedFolders();
 }
 
@@ -135,6 +167,10 @@ function renderPickedFolders() {
       `<span class="badge">${escHtml(p.split('/').pop())}<button type="button" data-on-click="removePickedFolder(${i})" aria-label="移除">✕</button></span>`).join('')
       : '<span class="muted small">（還沒選）</span>';
   }
+  document.querySelectorAll('#folderList .folder-check').forEach(node => {
+    const cb = /** @type {HTMLInputElement} */ (node);
+    cb.checked = pickedFolders.includes(cb.dataset.path || '');
+  });
 }
 
 /** Close the wizard and forget the picks. */
