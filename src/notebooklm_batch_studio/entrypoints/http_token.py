@@ -219,10 +219,14 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
             presented,
         )
         if not presented and self.limiter.blocked(source):
-            return JSONResponse(error_body(429, "錯誤的 token 太多次，請 10 分鐘後再試"), status_code=429)
+            return JSONResponse(
+                error_body(429, "錯誤的 token 太多次，請 10 分鐘後再試"),
+                status_code=429,
+                media_type="application/json; charset=utf-8",
+            )
         body = error_body(401, "需要 API token")
         body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
-        return JSONResponse(body, status_code=401)
+        return JSONResponse(body, status_code=401, media_type="application/json; charset=utf-8")
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Any]) -> Response:
         """Let local requests through; check the device session or token for remote host names.

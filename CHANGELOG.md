@@ -35,6 +35,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 ### Fixed
 - fix(services): wire start_queue_hook on QueueControl and update upload helper test path (by `@antigravity`)
 - fix(ui): add record-only preset and reset stale wizard preview state (by `@antigravity`)
+- fix(http): add charset=utf-8 to token 401/429 JSONResponse for Safari (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
