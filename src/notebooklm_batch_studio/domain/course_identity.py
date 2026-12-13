@@ -18,8 +18,8 @@ logger = logging.getLogger(__name__)
 #: Academic term folder format, e.g. `113-1`, `115-2`, `2026-1`.
 TERM_PATTERN = re.compile(r"^\d{2,4}-\d{1,2}$")
 
-#: School course folder format: `<dept>_{1,2}<num>-<title>`, e.g. `CP__90000-細胞生理學`.
-_COURSE_FOLDER_PATTERN = re.compile(r"^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)-(.+)$")
+#: School course folder format: `<dept>_{1,2}<num>[- ]<title>`, e.g. `CP__90000-細胞生理學`.
+_COURSE_FOLDER_PATTERN = re.compile(r"^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)[\s-]+(.+)$")
 
 
 @dataclass(frozen=True)

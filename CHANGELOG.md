@@ -46,6 +46,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(pwa): fast cache fallback when offline or network stalls in sw.js (by `@antigravity`)
 - fix(notebook): add CJK bigram matching for shortened remote notebook titles (by `@antigravity`)
 - fix(wizard): auto-clear and disable single-course fields when multiple folders are picked (by `@antigravity`)
+- fix(courses): accept space-separated course folder names in parser and wizard check (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)

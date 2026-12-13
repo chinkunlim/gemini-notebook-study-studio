@@ -165,7 +165,7 @@ function wizardNeedsCourseNo() {
     const parts = f.replace(/\\/g, '/').split('/').filter(Boolean);
     const base = parts[parts.length - 1] || '';
     const parent = parts[parts.length - 2] || '';
-    return /^\d{2,4}-\d{1,2}$/.test(parent) && !/^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)-(.+)$/.test(base);
+    return /^\d{2,4}-\d{1,2}$/.test(parent) && !/^([A-Za-z]{1,6})_{1,2}([0-9A-Za-z]+)[\s-]+(.+)$/.test(base);
   });
 }
 
