@@ -312,6 +312,9 @@ function setPreset(name) {
   } else if (name === 'quiz') {
     chapBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = ['quiz_1', 'quiz_2', 'quiz_3', 'flashcards'].includes(b.value); });
     courseBoxes.forEach(node => { const b = /** @type {HTMLInputElement} */ (node); b.checked = b.value === 'course_mock_exam'; });
+  } else if (name === 'record-only') {
+    chapBoxes.forEach(node => { (/** @type {HTMLInputElement} */ (node)).checked = false; });
+    courseBoxes.forEach(node => { (/** @type {HTMLInputElement} */ (node)).checked = false; });
   }
 }
 

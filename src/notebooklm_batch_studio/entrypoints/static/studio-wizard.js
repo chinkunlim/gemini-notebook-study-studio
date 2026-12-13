@@ -5,8 +5,26 @@
  * renderOptionField, collectOptions, getSelectedArtifacts, escHtml, showToast, wizardGo, fetchStatus, fetchCourses, initStudyPortal).
  */
 
+/** Clear stale wizard preview and selection state. */
+function resetAddWizardState() {
+  const preview = document.getElementById('previewResults');
+  if (preview) {
+    preview.style.display = 'none';
+    preview.innerHTML = '';
+  }
+  const confirmBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('btnConfirmAdd'));
+  if (confirmBtn) confirmBtn.disabled = true;
+  ['folderPaths', 'addTerm', 'addCourseNo', 'addCourseName'].forEach(id => {
+    const el = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById(id));
+    if (el) el.value = '';
+  });
+  pickedFolders = [];
+  renderPickedFolders();
+}
+
 /** Open the add-course modal, load folder browser and default options, and jump to step 1. */
 function openAddModal() {
+  resetAddWizardState();
   const modal = document.getElementById('addModal');
   if (modal) modal.style.display = 'flex';
   browseFolder(null);
@@ -122,15 +140,8 @@ function renderPickedFolders() {
 /** Close the wizard and forget the picks. */
 function closeAddModal() {
   const modal = document.getElementById('addModal');
-  const preview = document.getElementById('previewResults');
   if (modal) modal.style.display = 'none';
-  if (preview) preview.style.display = 'none';
-  ['addTerm', 'addCourseNo', 'addCourseName'].forEach(id => {
-    const el = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
-    if (el) el.value = '';
-  });
-  pickedFolders = [];
-  renderPickedFolders();
+  resetAddWizardState();
 }
 
 /**
@@ -207,17 +218,19 @@ async function confirmAddFolders() {
   const { chapterArts, courseArts, language } = getSelectedArtifacts();
   const autoStart = (/** @type {HTMLInputElement} */ (document.getElementById('autoStartQueue'))).checked;
   const reuseNotebook = (/** @type {HTMLInputElement} */ (document.getElementById('reuseNotebook'))).checked;
+  const profile = (chapterArts.length === 0 && courseArts.length === 0) ? 'record-only' : 'full';
+  const startNow = autoStart && profile !== 'record-only';
   try {
     const res = await fetch('/api/courses', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         folders,
-        profile: 'full',
+        profile,
         chapter_artifacts: chapterArts,
         course_artifacts: courseArts,
         language,
-        paused: !autoStart,
+        paused: !startNow,
         reuse_notebook: reuseNotebook,
         options: changedAddOptions(),
         term: ((/** @type {HTMLInputElement | null} */ (document.getElementById('addTerm')))?.value || '').trim(),
@@ -227,8 +240,11 @@ async function confirmAddFolders() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || res.statusText);
-    if (autoStart) await fetch('/api/queue/start', { method: 'POST' });
-    showToast(autoStart ? '已加入課程，開始自動生成。' : '已加入課程並暫停。確認設定後按「開始生成」。', 'success');
+    if (startNow) await fetch('/api/queue/start', { method: 'POST' });
+    const msg = profile === 'record-only'
+      ? '已加入課程（只記錄、不產生）。'
+      : (startNow ? '已加入課程，開始自動生成。' : '已加入課程並暫停。確認設定後按「開始生成」。');
+    showToast(msg, 'success');
     closeAddModal();
     await fetchStatus();
     await fetchCourses();
