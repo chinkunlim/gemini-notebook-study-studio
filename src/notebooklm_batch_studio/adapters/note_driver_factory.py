@@ -49,7 +49,8 @@ def build_note_driver_factory(cfg: AppConfig) -> Callable[[Any], Any]:
             return
 
         mgr = BrowserSessionManager(config=cfg)
-        opts = DriverOptions(headless=False, model=request.model, auto_close=False)
+        # Defer model selection until _prepare_chat opens the target Notebook/chat.
+        opts = DriverOptions(headless=False, model="", auto_close=False)
         with mgr.open_driver(options=opts) as drv:
             yield drv
 
