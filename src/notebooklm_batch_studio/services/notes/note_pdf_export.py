@@ -85,7 +85,17 @@ table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt
 th, td { border: 1px solid #d0d7de; padding: 6px 8px; text-align: left; }
 th { background: #eaeef2; }
 pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9pt; }
-pre { background: #f6f8fa; padding: 10px; border-radius: 6px; overflow-x: auto; }
+pre {
+  background: #f6f8fa;
+  padding: 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+svg { max-width: 100%; height: auto; }
 """.strip()
 
 

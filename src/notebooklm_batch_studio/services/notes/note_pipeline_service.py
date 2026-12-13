@@ -8,6 +8,7 @@ driver factories, step validation, version archiving, and chapter `.md` stitchin
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -270,20 +271,51 @@ class NotePipelineService:
         out_path.write_text(cleaned, encoding="utf-8")
         return out_path
 
-    def _prepare_chat(self, driver: Any, request: ChapterNoteRequest) -> None:
+    @staticmethod
+    def _format_chat_title(request: ChapterNoteRequest) -> str:
+        """Format chapter chat title as `[<course> ChNN] <title>` aligned with NotebookLM.
+
+        Args:
+            request: Chapter note request.
+
+        Returns:
+            Standardized chat title string.
+        """
+        m = re.match(r"^(?:ch)?0*(\d+)$", request.chapter_id.strip(), re.IGNORECASE)
+        ch_label = f"Ch{int(m.group(1)):02d}" if m else request.chapter_id.strip()
+        prefix = f"[{request.course_name} {ch_label}]".strip() if request.course_name else f"[{ch_label}]"
+        return f"{prefix} {request.chapter_title}".strip()
+
+    def _prepare_chat(self, driver: Any, request: ChapterNoteRequest) -> str:
         """Initialize chat session, model, and source PDF upload on the driver.
 
         Args:
             driver: Active generation driver.
             request: Chapter note request.
+
+        Returns:
+            Standardized chat title to apply once the first reply creates the sidebar item.
         """
-        chat_title = f"[{request.chapter_id}] {request.chapter_title}".strip()
+        chat_title = self._format_chat_title(request)
         driver.open_chapter_chat(chat_title)
         if request.model:
             driver.set_model(request.model)
         if request.pdf_path is not None:
             driver.upload_files([request.pdf_path])
-        driver.rename_chat(chat_title)
+        return chat_title
+
+    @staticmethod
+    def _try_rename_chat(driver: Any, chat_title: str) -> None:
+        """Best-effort post-reply chat rename so a sidebar selector hiccup never aborts generation.
+
+        Args:
+            driver: Active generation driver.
+            chat_title: Standardized chat title (`[<course> ChNN] <title>`).
+        """
+        try:
+            driver.rename_chat(chat_title)
+        except Exception as exc:
+            logger.warning("Post-reply chat rename skipped (%s): %s", chat_title, exc)
 
     def _execute_steps(
         self,
@@ -304,13 +336,17 @@ class NotePipelineService:
             List of completed step IDs.
         """
         completed: list[str] = []
+        renamed = False
         with self._acquire_driver(request) as driver:
-            self._prepare_chat(driver, request)
+            chat_title = self._prepare_chat(driver, request)
             for step in steps:
                 if self.state.is_pause_requested(request.course_key):
                     raise GenerationPausedError("使用者已請求暫停生成。")
                 _archive_existing_file(module_dir / f"{step.step_id}.md", archive_dir)
                 self._run_step_with_policy(driver, step, request, module_dir)
+                if not renamed:
+                    self._try_rename_chat(driver, chat_title)
+                    renamed = True
                 completed.append(step.step_id)
                 self.state.update_chapter_state(
                     request.course_key,

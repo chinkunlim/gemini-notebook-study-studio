@@ -54,6 +54,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(ui): use inline accordion under selected course in Batch Schedule to avoid 3-column squeeze (by `@antigravity`)
 - fix(gemini): implement NotePipelineService driver contract methods on GeminiWebDriver (by `@antigravity`)
 - fix(gemini): update default model to Hydrogen and add model mapping (by `@antigravity`)
+- fix(notes): rename Gemini chat post-reply with [Course ChNN] and upgrade mindmap to Markmap + ELK (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)

@@ -21,6 +21,10 @@ from notebooklm_batch_studio.services.notes.note_pdf_export import (
     build_note_pdf_html,
     export_note_markdown_to_pdf,
 )
+from notebooklm_batch_studio.services.notes.note_pipeline_service import (
+    ChapterNoteRequest,
+    NotePipelineService,
+)
 from notebooklm_batch_studio.services.notes.step_validator import validate_step_output
 
 logger = logging.getLogger(__name__)
@@ -147,3 +151,19 @@ class NoteStudioSpec043Test(unittest.TestCase):
             r_del = client.delete("/api/notes/prompts/custom/01_mindmap")
             self.assertEqual(r_del.status_code, 200)
             self.assertFalse(r_del.json()["is_custom"])
+
+    def test_s5_chat_title_format_and_markmap_elk_prompt(self) -> None:
+        """Chat title uses `[course ChNN] title` and 01_mindmap uses markmap + ELK."""
+        req = ChapterNoteRequest(
+            course_key="115-1_CP30210",
+            course_name="心理學研究法",
+            chapter_id="ch01",
+            chapter_title="Introduction-to-Scientific-Research",
+        )
+        self.assertEqual(
+            NotePipelineService._format_chat_title(req),
+            "[心理學研究法 Ch01] Introduction-to-Scientific-Research",
+        )
+        rendered = load_module_prompt("01_mindmap", StepPromptContext("心理學研究法", "ch01", "導論"))
+        self.assertIn("Markmap", rendered)
+        self.assertIn("'defaultRenderer': 'elk'", rendered)
