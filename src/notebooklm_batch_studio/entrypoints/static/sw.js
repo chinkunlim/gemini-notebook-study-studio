@@ -85,15 +85,39 @@ function cacheable(req) {
 }
 
 /**
+ * Fetch with an optional timeout so an offline/stalled Tailscale socket falls back to cache quickly.
+ * @param {Request} req Request
+ * @param {number} timeoutMs Timeout in milliseconds (0 = no timeout)
+ * @returns {Promise<Response>} Network response
+ */
+async function fetchWithTimeout(req, timeoutMs) {
+  if (!timeoutMs || typeof AbortController === 'undefined') return fetch(req);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(req, { signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Network first; store good answers within the limits; fall back to the cache when offline.
+ * When a cached copy already exists and the device is offline (or network stalls > 2s),
+ * return the cached copy immediately instead of hanging on TCP/DNS timeouts.
  * @param {Request} req Request
  * @returns {Promise<Response>} Response
  */
 async function networkFirst(req) {
   const name = cacheFor(req.url);
   const cache = await caches.open(name);
+  const hit = await cache.match(req)
+    || (req.mode === 'navigate' ? await (await caches.open(PAGE_CACHE)).match('/') : undefined);
+  if (hit && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return hit;
+  }
   try {
-    const res = await fetch(req);
+    const res = await fetchWithTimeout(req, hit ? 2000 : 0);
     if (res.status === 401) {
       await clearOffline();
     } else if (res.status === 200) {
@@ -102,7 +126,6 @@ async function networkFirst(req) {
     }
     return res;
   } catch (err) {
-    const hit = await cache.match(req) || (req.mode === 'navigate' ? await (await caches.open(PAGE_CACHE)).match('/') : undefined);
     if (hit) return hit;
     throw err;
   }
