@@ -48,6 +48,8 @@
 | 2026-12-14 | **B19【流程】實作計畫進版本控制：每版都存、附心智圖；TODO 與 walkthrough 的定位**：計畫目前留在 Agent 工具的暫存資料夾、每次覆蓋，無法溯源；改成 `docs/plans/` 每版一檔、附 Mermaid 心智圖，walkthrough 當驗收紀錄保留，TODO 由任務卡取代（詳見 B19） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`~/.gemini/antigravity/brain/` 盤點 | 待決定 |
 | 2026-12-14 | **B20【流程】BDD 要不要改用 Gherkin 檔＋Cucumber**：結論是預設不用，維持「規格裡寫 Given/When/Then＋`@spec` 標註＋`spec_trace`」，只對少數關鍵使用者流程選用 pytest-bdd，並加 AI 的「情境與測試內容一致」審查（詳見 B20） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、簡報 p.18、附錄 C-3 | 待決定 |
 | 2026-12-14 | **B21【流程】「完整專案」的完成定義（Definition of Done）**：把本專案後期補上的能力（安裝更新、資料搬家、備份還原、存取模式、可觀察性、第一次使用、設定可自訂、文件、測試、CI、功能檢討）列成清單，`agentctl finish` 逐項檢查（詳見 B21） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.36–39 | 待決定 |
+| 2026-12-14 | **B22【框架】不同 Agent 工具的外掛、skills、MCP 要對齊**：Antigravity 裝了 chrome-devtools、modern-web-guidance、swarm 外掛與 note-studio、video-studio 的 MCP，Claude 不知道；反過來本專案的 MCP 只接在 Claude。加能力對照表、`agentctl doctor --agents` 比對與 `agentctl sync` 同步註冊（詳見 B22） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`~/.gemini/antigravity/`、`~/.claude/skills/` 盤點 | 待決定 |
+| 2026-12-14 | **B23【流程】每次開發自動維護 ROADMAP、任務卡、計畫，不靠使用者提問**：Agent 每步都更新，開工自動顯示，收工比對對話的「下一步」與 ROADMAP，漏掉的列出來（詳見 B23） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`docs/ROADMAP.md` 標頭過期的實例 | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -547,6 +549,45 @@
   11. **發版**：版本標籤、CHANGELOG、GitHub Release、發版前功能檢討（B13、B11）。
 - **建議母版**：`agentctl finish` 已有驗收清單，改成依專案的規模分級逐項檢查上面 11 類（能自動檢查的自動檢查，例如 CI 狀態、README 數字、install／update 存在；不能的列成要使用者勾選的項目）；`new_project` 結束時印出這份清單，讓一開始就知道終點長什麼樣。
 - **出處**：使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.14、p.36–39。
+
+
+### B22. 不同 Agent 工具的外掛、skills、MCP 要對齊
+
+- **使用者詢問（2026-12-14）**：Antigravity 有的 plugins，Claude 會不會有？如果沒有，Antigravity 在用，但是 Claude 卻不知道。
+- **2026-12-14 盤點結果**（只看名稱，沒有讀任何憑證或設定內容）：
+  - **Antigravity 外掛**（`~/.gemini/antigravity/plugin_data/`）：`chrome-devtools-plugin`、`modern-web-guidance-plugin`、`superpowers`、`swarm`；內建 skills（`builtin/skills/`）多半是 Antigravity 自己的功能（swarm、workflow、UI 外掛）。
+  - **Antigravity 的 MCP**（`~/.gemini/antigravity-cli/mcp/`）：`note-studio`（約 60 個工具）、`video-studio`（14 個）、`agent-made`；**沒有本專案（notebooklm-batch-studio）的 MCP**。
+  - **Claude**（`~/.claude/skills/`）：superpowers 的各個 skill（brainstorming、test-driven-development、writing-plans、systematic-debugging…）、母版框架 skills（adr-issue-tracker、code-review-guard、session-closeout…）、`graphify`、`frontend-design`、`legacy-migration`；本專案的 MCP 已接上；**沒有 note-studio、video-studio 的 MCP**。
+- **逐項對照**：
+  - `superpowers`：**兩邊都有**（Claude 是以 skills 安裝）。但版本可能不同，需要比對。
+  - `chrome-devtools`（Antigravity 操作與檢查瀏覽器）：Claude **沒有同名外掛**，但有對等能力：Claude 桌面 App 的內建瀏覽器（讀頁面、看 console 與網路請求、截圖）與 Claude in Chrome。所以「能力有、名稱不同」，要在文件寫清楚各自用什麼。
+  - `modern-web-guidance`（網頁開發指引）：Claude **沒有這個外掛**。母版已把它的內容整理成 `docs/standards/web/modern_web_guidance.md`，所以只要 Claude 依 §4 載入這份文件就知道；但外掛如果更新，文件不會跟著更新。
+  - `swarm`（Antigravity 多個 Agent 平行工作）：Claude 沒有同名功能，對等的是子代理（subagent）與另開工作階段。
+  - **MCP 不對稱**：Antigravity 能用 note-studio、video-studio 的工具，Claude 不行；本專案的工具則只有 Claude 能用。換工具接手時，「上一個 Agent 用某工具做了什麼」，下一個 Agent 可能根本沒有那個工具。
+- **建議母版**：
+  1. **能力對照表**：`AGENTS.md` §2.5（Agent 分工）擴充成「能力 × 工具」對照：瀏覽器檢查、平行工作、網頁指引、TDD 流程、圖譜查詢、各專案 MCP，每格寫該工具用哪個外掛或內建功能；交接時看這張表就知道對方有沒有同樣的能力。
+  2. **`agentctl doctor --agents`**：讀各工具的安裝位置（Antigravity 的 `plugin_data/`、`antigravity-cli/mcp/`；Claude 的 `~/.claude/skills/`、`~/.claude/plugins/`、專案的 `.mcp.json`；VS Code 的 `.vscode/mcp.json`），**只讀名稱與版本**，列出「A 有、B 沒有」的差異，並提示怎麼補。
+  3. **MCP 一次註冊到所有工具**：`agentctl sync` 除了產生 `CLAUDE.md`、`GEMINI.md` 等入口檔，也把本專案的 MCP 寫進 Claude Code（`.mcp.json`）、Antigravity（`antigravity-cli/mcp/` 或其設定）、VS Code（`.vscode/mcp.json`）（G4）。
+  4. **外掛提供的「知識」要落成文件**：像 modern-web-guidance 這種主要提供規則與知識的外掛，把核心規則整理進 `docs/standards/`（母版已對它這樣做），並記下來源版本；外掛更新時 `agentctl doctor --agents` 提示重新比對。只提供「操作能力」的外掛（chrome-devtools、swarm），在對照表寫明另一個工具的對等做法即可。
+  5. 交接看板記錄「這次用了哪些外掛或 MCP 工具」，下一個 Agent 沒有時可以先看到。
+- **出處**：使用者詢問（2026-12-14）；`~/.gemini/antigravity/plugin_data/`、`~/.gemini/antigravity/builtin/`、`~/.gemini/antigravity-cli/mcp/`、`~/.claude/skills/` 盤點；`docs/standards/web/modern_web_guidance.md`。
+
+### B23. 每次開發自動維護 ROADMAP、任務卡、計畫，不靠使用者提問
+
+- **使用者要求（2026-12-14）**：是不是每一次的開發，都要有 roadmap、to do 之類的？不然每次我都要提問，或者要 Agent 生成 md 檔案，變成每次我都要檢查對話；若請 Agent 檢查，可能會丟三落四。
+- **回答**：是，而且應該是 **Agent 自動做、工具自動檢查**，不是使用者記得去問。檔案本身母版大多已經有（ROADMAP、任務卡、交接看板），問題在「沒有被持續更新」：
+  - 本專案的 `docs/ROADMAP.md` 標頭寫「最後更新：2026-12-08（v0.1.5）」，但表格裡已有 2026-12-14 完成的項目，代表內容有人改、標頭沒人改；第 1 節還寫「v0.2 要等 #12、#13、#15」，實際上 v0.2.0 已經發布。
+  - AGENTS.md 規定「新工作 → `agentctl task create`」，但它是靠使用者說出「新工作」這個詞才觸發；這次整理 feedback 的對話做了 9 個 commit，卻沒有建立任何任務卡。
+  - 計畫、TODO、walkthrough 留在工具暫存資料夾（B19）。
+- **建議（寫進 AGENTS.md 核心規則，並由工具強制）**：
+  1. **任何會改檔案的請求，Agent 自動建立或接手任務卡**，不等使用者說「新工作」；任務卡連到 SPEC／PLAN。
+  2. **每完成一步就更新**：任務卡 checklist 打勾；需要使用者本人測的，立刻加進 ROADMAP「待你測試」（B10）；發現但這次不做的事，立刻加進 ROADMAP「待辦」並寫來源（哪次對話、哪個 commit）。
+  3. **開工自動顯示**：`agentctl status` 列出 ROADMAP 的未完成項目、待你測試、進行中的任務卡、圖譜與 CI 狀態（B18、F3）。用 Claude Code 的 SessionStart hook（以及其他工具的對應機制）**自動執行**，Agent 不用記得跑。
+  4. **收工自動比對，抓丟三落四**：`closeout` 把這次對話摘要的「下一步」「使用者提到但沒做」與 ROADMAP、任務卡比對，**沒有對應項目的逐條列出**請 Agent 補上；檢查 ROADMAP 的「最後更新」日期與版本是否和實際一致；有改程式卻沒有任何任務卡或 CHANGELOG 項目時警告。
+  5. **`project-auditor` 定期總檢**：掃描所有對話摘要的「下一步」與「使用者要求」，找出沒有落到 ROADMAP、任務卡、SPEC 或 TEMPLATE_FEEDBACK 的項目。
+  6. **使用者只要看一個地方**：`docs/ROADMAP.md`（或 `agentctl status` 的輸出）就知道全部待辦、待測、暫停與已完成，不需要翻對話。
+- **驗收**：新對話開始時不用提問就看到待辦；收工時若對話裡提到的事沒進 ROADMAP，closeout 會列出來；ROADMAP 標頭日期與版本永遠是最新。
+- **出處**：使用者要求（2026-12-14）；`docs/ROADMAP.md`（標頭過期）；本次對話未建立任務卡的實例；B10、B19。
 
 ## C. 架構與後端
 
