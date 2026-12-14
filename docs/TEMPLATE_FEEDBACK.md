@@ -1658,6 +1658,7 @@
     - commit 的作者與提交者 email 全部是 GitHub 的 noreply 位址（`users.noreply.github.com`），沒有用真實信箱。這點很重要：**每個推上去的 commit 都會公開作者 email**，用真實 Gmail 設定 `git config user.email` 就等於公開它。
     - **有問題的**：疑似真實的課號與課名（本檔刻意不寫出值）出現在 3 個測試檔與 2 個程式檔的註解與測試資料中（`tests/test_obsidian_sync.py`、`tests/test_remote_notebook_match.py`、`tests/test_note_studio_spec043.py`、`entrypoints/mcp_queue_tools.py`、`services/remote_notebook_match.py`），違反本專案「範例、測試、文件一律去識別化，禁止寫入真實課程」（ADR-027、PROJECT_RULES）；程式註解也寫了學校縮寫與圖書館 EBSCO 帳號代碼（`adapters/literature/airiti.py`、`ebsco.py`、`browser.py`，以及 `tests/literature/test_literature.py`），而 ADR-013 規定學校網域不寫死在程式碼。這些都已在公開 repo 的歷史裡。
     - 本檔先前也把另一個專案的資料夾名稱（含學校縮寫與課號）寫進 E14、G7 並已推送；2026-12-14 已在本檔改成 `<BART 專案資料夾>`，但舊版仍在歷史裡。
+    - **處理結果（2026-12-14，使用者選擇「換成虛構值」、不改寫歷史）**：測試與註解中的課號課名改成虛構的 `CP91001`／範例研究法（保留「研究法」三字，相似度排序測試才有原本的意義）與專案規則裡的虛構範例 `CP90000`／細胞生理學；學校改成 the library／`example.edu`；EBSCO 代碼改成「設定在 `.env` 的 `EBSCO_PROFILE`」，測試用 `demo123`；受影響的 48 個測試與全部 855 個快速測試通過。**教訓**：去識別化不要用「把真實值換一個數字」（例：真實課號的 3 換成 9），容易被反推；一律用和真實值無關的虛構值，對照表只存在本機 denylist。
 - **建議做法**：
   1. **pre-push 掃描「要推出去的全部 commit」**：hook 收到要推送的範圍（`<遠端舊 sha>..<本機新 sha>`），對這段範圍內每個 commit 的**完整內容、commit 訊息、作者與提交者 email**掃描；有任何命中就擋下並列出位置（檔名、行號、commit），不顯示秘密本身。
   2. **掃描規則分三類**：

@@ -38,7 +38,7 @@ def expected_notebook_title(course: Course) -> str:
         course: Course domain entity.
 
     Returns:
-        Canonical title such as `[115-1_CP30210] 心理學研究法`.
+        Canonical title such as `[115-1_CP90000] 細胞生理學`.
     """
     return (
         course.name

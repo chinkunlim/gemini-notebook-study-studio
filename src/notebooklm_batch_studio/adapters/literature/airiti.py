@@ -1,6 +1,6 @@
 """Airiti Library (華藝線上圖書館) adapter for Chinese references (ADR-007).
 
-NDHU subscribes to Airiti (IP access on campus, OpenAthens off campus). The site needs a real browser:
+The library subscribes to Airiti (IP access on campus, OpenAthens off campus). The site needs a real browser:
 - search: type the query into the search box; result titles carry the article DocID in their onclick;
 - metadata: article pages (`/Article/Detail/<DocID>`) have full `citation_*` meta tags (incl. DOI);
 - download: "Download" opens a confirmation dialog; "Yes" makes the browser download the PDF.

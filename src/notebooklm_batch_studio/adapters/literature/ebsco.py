@@ -32,7 +32,7 @@ def ebsco_results_url(profile: str, query: str) -> str:
     """Build the EBSCO search-results URL.
 
     Args:
-        profile: The library's EBSCO profile id (NDHU: `3pnjf3`).
+        profile: The library's EBSCO profile id (set `EBSCO_PROFILE` in `.env`).
         query: DOI or title.
 
     Returns:

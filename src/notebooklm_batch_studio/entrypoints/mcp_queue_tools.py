@@ -175,7 +175,7 @@ def register_sync_and_prompt_tools(mcp: MCPServer, active_service: BatchStudioSe
         """List remote Gemini Notebooks ranked by similarity to a course.
 
         Args:
-            course_code: Course identifier (e.g. '115-1_CP30210').
+            course_code: Course identifier (e.g. '115-1_CP90000').
 
         Returns:
             JSON string with `course_code`, `current_notebook_id`, and ranked `notebooks`.
@@ -194,7 +194,7 @@ def register_sync_and_prompt_tools(mcp: MCPServer, active_service: BatchStudioSe
         """Link an existing remote Gemini Notebook to a course (requires confirm=True).
 
         Args:
-            course_code: Course identifier (e.g. '115-1_CP30210').
+            course_code: Course identifier (e.g. '115-1_CP90000').
             notebook_id: Target Gemini Notebook ID.
             sync_artifacts: Whether to also download existing remote artifacts.
             confirm: Must be True to modify the course's linked notebook.

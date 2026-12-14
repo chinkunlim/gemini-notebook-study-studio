@@ -41,7 +41,7 @@ class ObsidianSyncTest(unittest.IsolatedAsyncioTestCase):
             obsidian_sync_dir=self.vault,
         )
         self.cfg.ensure_data_dirs()
-        course_root = self.cfg.study_root_dir / "115-1" / "CP__30210-心理學研究法"
+        course_root = self.cfg.study_root_dir / "115-1" / "CP__91001-範例研究法"
         qa_dir = course_root / "03 Notes" / "QA_Notes"
         ns_dir = course_root / "03 Notes" / "NoteStudio"
         mat_dir = course_root / "01 Materials"
@@ -74,21 +74,21 @@ class ObsidianSyncTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             rels,
             {
-                "115-1/CP__30210-心理學研究法/03 Notes/QA_Notes/note-1.md",
-                "115-1/CP__30210-心理學研究法/03 Notes/NoteStudio/ch01.md",
+                "115-1/CP__91001-範例研究法/03 Notes/QA_Notes/note-1.md",
+                "115-1/CP__91001-範例研究法/03 Notes/NoteStudio/ch01.md",
             },
         )
 
     def test_selective_sync_path_safety_and_incremental_skip(self) -> None:
         """@spec SPEC-041 S2: only selected .md files copy, ../ is rejected, unchanged skips."""
-        picked = "115-1/CP__30210-心理學研究法/03 Notes/QA_Notes/note-1.md"
+        picked = "115-1/CP__91001-範例研究法/03 Notes/QA_Notes/note-1.md"
         res1 = self.client.post("/api/obsidian/sync", json={"rel_paths": [picked]})
         self.assertEqual(res1.status_code, 200)
         body1 = res1.json()
         self.assertTrue(body1["ok"])
         self.assertEqual(body1["copied_count"], 1)
         self.assertTrue((self.vault / picked).is_file())
-        self.assertFalse((self.vault / "115-1/CP__30210-心理學研究法/03 Notes/NoteStudio/ch01.md").exists())
+        self.assertFalse((self.vault / "115-1/CP__91001-範例研究法/03 Notes/NoteStudio/ch01.md").exists())
 
         res2 = self.client.post("/api/obsidian/sync", json={"rel_paths": [picked]})
         self.assertEqual(res2.json()["skipped_count"], 1)
@@ -98,7 +98,7 @@ class ObsidianSyncTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_permission_denied_reports_honestly_and_mcp_requires_confirm(self) -> None:
         """@spec SPEC-041 S3: PermissionError returns fallback_commands; MCP guards confirm."""
-        picked = "115-1/CP__30210-心理學研究法/03 Notes/QA_Notes/note-1.md"
+        picked = "115-1/CP__91001-範例研究法/03 Notes/QA_Notes/note-1.md"
         blocked = await self.mcp.call_tool(
             "sync_notes_to_obsidian", {"rel_paths": [picked], "confirm": False}
         )

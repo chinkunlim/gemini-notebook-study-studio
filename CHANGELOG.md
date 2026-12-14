@@ -5,6 +5,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+### Fixed
+- fix(privacy): replace real course, school and library identifiers in comments and tests with fictional values (by `@claude-code`)
+
 ### Documentation
 - docs(docs): update docs documentation (ADR-017, ADR-026, ISSUE-102) (by `@claude-code`)
 

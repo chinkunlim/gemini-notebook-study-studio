@@ -30,7 +30,7 @@ class _MatchDummyClient(DummyStudioClient):
         """Return sample remote notebooks with varying similarity."""
         return [
             {"id": "nb-other", "title": "Unrelated Cooking Notes", "sources_count": 3},
-            {"id": "nb-match", "title": "心理學研究法 CP30210", "sources_count": 5},
+            {"id": "nb-match", "title": "範例研究法 CP91001", "sources_count": 5},
             {"id": "nb-partial", "title": "研究法筆記", "sources_count": 1},
         ]
 
@@ -69,13 +69,13 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
         s_repo = StudyRepository(self.session)
         c_repo.save_course(
             Course(
-                code="115-1_CP30210",
-                name="心理學研究法",
-                source_dir=str(self.cfg.study_root_dir / "115-1" / "CP__30210-心理學研究法"),
-                study_dir=str(self.cfg.study_root_dir / "115-1" / "CP__30210-心理學研究法"),
+                code="115-1_CP91001",
+                name="範例研究法",
+                source_dir=str(self.cfg.study_root_dir / "115-1" / "CP__91001-範例研究法"),
+                study_dir=str(self.cfg.study_root_dir / "115-1" / "CP__91001-範例研究法"),
                 term="115-1",
-                course_no="CP30210",
-                subject="心理學研究法",
+                course_no="CP91001",
+                subject="範例研究法",
                 lectures=[Lecture(no=1, topic="Ch01", filename="Ch01.pdf", sha256="abc123")],
             )
         )
@@ -88,10 +88,10 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
 
     def test_rank_similar_notebooks_via_http(self) -> None:
         """@spec SPEC-040 S1: similar remote notebooks are ranked first with matched=True."""
-        res = self.client.get("/api/courses/115-1_CP30210/remote-notebooks")
+        res = self.client.get("/api/courses/115-1_CP91001/remote-notebooks")
         self.assertEqual(res.status_code, 200)
         body = res.json()
-        self.assertEqual(body["course_code"], "115-1_CP30210")
+        self.assertEqual(body["course_code"], "115-1_CP91001")
         nbs = body["notebooks"]
         self.assertEqual(nbs[0]["id"], "nb-match")
         self.assertTrue(nbs[0]["matched"])
@@ -100,7 +100,7 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
     async def test_link_notebook_and_sync_via_http_and_mcp(self) -> None:
         """@spec SPEC-040 S2: link_course_notebook updates notebook_id, syncs, and guards MCP."""
         # MCP read tool
-        listed = await self.mcp.call_tool("find_similar_notebooks", {"course_code": "115-1_CP30210"})
+        listed = await self.mcp.call_tool("find_similar_notebooks", {"course_code": "115-1_CP91001"})
         listed_text = listed.content[0].text if hasattr(listed, "content") else listed[0].text  # type: ignore[union-attr]
         parsed = json.loads(listed_text)
         self.assertEqual(parsed["notebooks"][0]["id"], "nb-match")
@@ -108,23 +108,23 @@ class RemoteNotebookMatchTest(unittest.IsolatedAsyncioTestCase):
         # MCP write tool requires confirm=True
         blocked = await self.mcp.call_tool(
             "link_course_notebook",
-            {"course_code": "115-1_CP30210", "notebook_id": "nb-match", "confirm": False},
+            {"course_code": "115-1_CP91001", "notebook_id": "nb-match", "confirm": False},
         )
         blocked_text = blocked.content[0].text if hasattr(blocked, "content") else blocked[0].text  # type: ignore[union-attr]
         self.assertIn("confirm=True", blocked_text)
 
         # HTTP link + sync
         res = self.client.post(
-            "/api/courses/115-1_CP30210/link-notebook",
+            "/api/courses/115-1_CP91001/link-notebook",
             json={"notebook_id": "nb-match", "sync_artifacts": True},
         )
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertEqual(data["notebook_id"], "nb-match")
-        self.assertEqual(data["renamed_to"], "[115-1_CP30210] 心理學研究法")
-        self.assertEqual(self.dummy.renamed_calls, [("nb-match", "[115-1_CP30210] 心理學研究法")])
+        self.assertEqual(data["renamed_to"], "[115-1_CP91001] 範例研究法")
+        self.assertEqual(self.dummy.renamed_calls, [("nb-match", "[115-1_CP91001] 範例研究法")])
         self.assertIn("sync", data)
-        course_res = self.client.get("/api/courses/115-1_CP30210").json()
+        course_res = self.client.get("/api/courses/115-1_CP91001").json()
         self.assertEqual(course_res["notebook_id"], "nb-match")
 
     def test_course_detail_ui_wires_remote_notebook_picker(self) -> None:

@@ -159,8 +159,8 @@ class BrowserHelpersTest(unittest.TestCase):
     def test_entry_url_uses_openathens_redirector(self) -> None:
         """With a domain the DOI link is wrapped in the OpenAthens redirector."""
         self.assertEqual(
-            entry_url("10.1/a", "ndhu.edu.tw"),
-            "https://go.openathens.net/redirector/ndhu.edu.tw?url=https%3A%2F%2Fdoi.org%2F10.1%2Fa",
+            entry_url("10.1/a", "example.edu"),
+            "https://go.openathens.net/redirector/example.edu?url=https%3A%2F%2Fdoi.org%2F10.1%2Fa",
         )
         self.assertEqual(entry_url("10.1/a", ""), "https://doi.org/10.1/a")
 
@@ -199,21 +199,21 @@ class EbscoHelpersTest(unittest.TestCase):
     def test_urls(self) -> None:
         """Search and viewer URLs use the library's EBSCO profile id."""
         self.assertEqual(
-            ebsco_results_url("3pnjf3", "10.1037/a0027600"),
-            "https://research.ebsco.com/c/3pnjf3/search/results?q=10.1037%2Fa0027600",
+            ebsco_results_url("demo123", "10.1037/a0027600"),
+            "https://research.ebsco.com/c/demo123/search/results?q=10.1037%2Fa0027600",
         )
         self.assertEqual(
-            ebsco_viewer_url("3pnjf3", "zghjhqze7r"),
-            "https://research.ebsco.com/c/3pnjf3/viewer/pdf/zghjhqze7r",
+            ebsco_viewer_url("demo123", "zghjhqze7r"),
+            "https://research.ebsco.com/c/demo123/viewer/pdf/zghjhqze7r",
         )
 
     def test_only_results_with_the_cited_title_are_kept(self) -> None:
         """Papers that merely cite the DOI are skipped; detail ids are taken from the links."""
         results = [
-            ("Self-distancing in children", "/c/3pnjf3/search/details/aaa111?pos=1&q=x"),
+            ("Self-distancing in children", "/c/demo123/search/details/aaa111?pos=1&q=x"),
             (
                 "Dealing With Feeling: A Meta-Analysis of the Effectiveness of Strategies",
-                "/c/3pnjf3/search/details/zghjhqze7r?pos=2",
+                "/c/demo123/search/details/zghjhqze7r?pos=2",
             ),
             ("no link", ""),
         ]

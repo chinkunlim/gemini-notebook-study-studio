@@ -69,7 +69,7 @@ def entry_url(doi: str, openathens_domain: str) -> str:
 
     Args:
         doi: DOI without prefix.
-        openathens_domain: OpenAthens organisation domain (e.g. `ndhu.edu.tw`); empty = plain DOI link.
+        openathens_domain: OpenAthens organisation domain (e.g. `example.edu`); empty = plain DOI link.
 
     Returns:
         The OpenAthens redirector URL, or the doi.org URL.
