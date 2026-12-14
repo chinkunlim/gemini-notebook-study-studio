@@ -75,6 +75,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - docs(presentation): add Given/When/Then acceptance criteria mapping across SDD, BDD, and TDD (by `@antigravity`)
 - docs(presentation): explain Mixin/Cucumber/terms, step-by-step SDD-BDD-TDD, Maker ESP32 note, and fix cover code contrast (by `@antigravity`)
 - docs(presentation): scan-me QR frames, numbered timeline, aligned layer arrows, SPEC-039 example as steps, and appendix C on standard practices (by `@claude-code`)
+- docs(presentation): restyle QR codes as scan-me cards labelled Demo and GitHub (by `@claude-code`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

@@ -124,13 +124,19 @@
     .qr span { display: block; font-size: 16px; font-weight: 700; margin-top: 6px; }
     .qr small { display: block; font-size: 12.5px; color: var(--muted); word-break: break-all; line-height: 1.35; }
 
-    /* scan-me QR frame */
-    .scanme { display: flex; flex-direction: column; align-items: center; }
-    .scanme .frame { background: #fff; border: 6px solid var(--gold); border-radius: 20px; padding: 12px; }
-    .scanme .frame img { width: 172px; height: 172px; display: block; }
-    .scanme .tab { background: var(--gold); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .2em; padding: 5px 20px 7px 24px; border-radius: 0 0 12px 12px; }
-    .scanme .lbl { margin-top: 10px; font-size: 26px; font-weight: 700; }
-    .dark .scanme .lbl { color: #fff; }
+    /* scan-me QR card */
+    .scanme { --c: #1d2320; width: 224px; box-sizing: border-box; background: var(--c); border-radius: 22px; padding: 10px 10px 0; display: flex; flex-direction: column; align-items: center; }
+    .scanme.gold { --c: var(--gold); }
+    .scanme .frame { position: relative; width: 100%; box-sizing: border-box; background: #fff; border-radius: 14px; padding: 20px; }
+    .scanme .frame img { width: 164px; height: 164px; display: block; margin: 0 auto; }
+    .scanme .frame::before { content: ""; position: absolute; inset: 9px; pointer-events: none;
+      background:
+        linear-gradient(var(--c), var(--c)) left top / 24px 4px no-repeat, linear-gradient(var(--c), var(--c)) left top / 4px 24px no-repeat,
+        linear-gradient(var(--c), var(--c)) right top / 24px 4px no-repeat, linear-gradient(var(--c), var(--c)) right top / 4px 24px no-repeat,
+        linear-gradient(var(--c), var(--c)) left bottom / 24px 4px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 4px 24px no-repeat,
+        linear-gradient(var(--c), var(--c)) right bottom / 24px 4px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 4px 24px no-repeat; }
+    .scanme .frame::after { content: ""; position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); border: 14px solid transparent; border-top: 14px solid #fff; border-bottom: 0; }
+    .scanme .lbl { color: #fff; font-family: var(--sans); font-size: 32px; font-weight: 800; line-height: 1; padding: 22px 0 18px; }
 
     /* two-column comparison */
     .vs th:first-child, .vs td:first-child { width: 22%; font-weight: 700; }
@@ -239,8 +245,8 @@
       <p class="small" style="color:#cde3d7; margin-top:14px;">期中版 wk09（2026-11-01）➔ 期末版（2026-12-14）</p>
     </div>
     <div class="qr-row" style="gap:36px;">
-      <div class="scanme"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">Demo</div></div>
-      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">GitHub</div></div>
+      <div class="scanme gold"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="lbl">Demo</div></div>
+      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="lbl">GitHub</div></div>
     </div>
   </div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1075,8 +1081,8 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
       <p class="lead" style="font-size:22px; margin-top:18px;">43 份規格 · 28 份架構決策<br>101 份問題紀錄 · 861 個自動化測試</p>
     </div>
     <div class="qr-row" style="gap:36px;">
-      <div class="scanme"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">Demo</div></div>
-      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">GitHub</div></div>
+      <div class="scanme gold"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="lbl">Demo</div></div>
+      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="lbl">GitHub</div></div>
     </div>
   </div>
   <div class="foot"><span>附錄 A 技術名詞 · B 失敗案例 · C 標準做法</span><span class="pn"></span></div>
