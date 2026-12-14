@@ -65,6 +65,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(notes): require mermaid fence on step 01 and switch end tag to [END_OF_NOTE] (by `@antigravity`)
 - fix(gemini): defer model selection until after opening sidebar Notebook (by `@antigravity`)
 - fix(docs/entrypoints): fix docs/entrypoints logic (by `@antigravity`)
+- fix(ui): tighten header spacing, unify input and select styling across light and dark modes, fix record course title layout (by `@antigravity`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)

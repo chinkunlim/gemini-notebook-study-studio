@@ -252,7 +252,7 @@ function _recordCourseHtml(course, layoutMap) {
   }).join('');
   return `<article class="card rec-course" data-style="margin-bottom:12px">
     <div class="card-head">
-      <div><b>${escHtml(course.name)}</b> <span class="small muted num">${escHtml(course.code)}</span></div>
+      <div class="rec-course-title"><b>${escHtml(course.name)}</b><span class="small muted num">${escHtml(course.code)}</span></div>
       <span class="badge ${badge.cls}">${escHtml(badge.text)}</span>
     </div>
     <div class="rec-stats small muted num" data-style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px">
