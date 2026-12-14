@@ -217,6 +217,13 @@
     .ow td { font-size: 13.5px; line-height: 1.32; padding: 3px 10px; }
     .ow th { font-size: 15px; padding: 6px 10px; }
 
+    /* Commons figures in appendix C */
+    .cm { margin: 0; display: flex; flex-direction: column; align-items: center; background: #fff; border: 1px dashed var(--border); border-radius: 10px; padding: 8px; }
+    .cm img { display: block; max-width: 100%; max-height: 230px; object-fit: contain; }
+    .cm figcaption { margin-top: 4px; font-size: 11.5px; line-height: 1.35; color: var(--muted); text-align: center; }
+    .cm figcaption a { color: var(--accent); }
+    .dd .cm + ul { font-size: 14.5px; line-height: 1.45; }
+
     /* glossary pages */
     .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
     .gloss div { font-size: 15px; line-height: 1.42; padding: 3px 0; border-bottom: 1px solid #ebe6da; }
@@ -370,6 +377,27 @@
   <div class="foot"><span>Gemini Notebook 學習工作室（畫面取自示範版）</span><span class="pn"></span></div>
 </section>
 <aside class="notes">左邊是批次排程，勾選要的產出就交給佇列跑。右邊是期末新增的筆記生成，把一章拆成 7 個固定模組分別生成再組合，提示詞可以存成不同版本，也可以請 AI 幫忙改寫。</aside></div>
+
+<!-- ============ 介面演進 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">介面演進</div>
+  <h2>從「很 AI」的介面，到有自己風格的介面</h2>
+  <div class="grid-2" style="gap:20px;">
+    <figure style="margin:0;"><div class="shot-box" style="height:240px; border:1px solid #cfc8b8;"><img class="shot" src="img/midterm-quiz.jpg" alt="期中版的測驗畫面"></div><figcaption class="small" style="margin-top:6px;"><span class="chip part">期中 11/01</span>　紫色漸層、emoji 圖示、按鈕全部平鋪</figcaption></figure>
+    <figure style="margin:0;"><div class="shot-box" style="height:240px; border:1px solid #cfc8b8;"><img class="shot" src="img/quiz.jpg" alt="期末版的研讀工作室畫面"></div><figcaption class="small" style="margin-top:6px;"><span class="chip done">期末 12/14</span>　墨綠與米色、線條圖示、分區與留白</figcaption></figure>
+  </div>
+  <table style="margin-top:14px;">
+    <thead><tr><th style="width:14%;">項目</th><th style="width:40%;">期中：AI 的預設長相</th><th>期末：自己決定的長相</th></tr></thead>
+    <tbody>
+      <tr><td class="small">色彩</td><td class="small">紫色漸層＋橘、綠、紅多種亮色</td><td class="small">墨綠一個主色，米色底，低飽和</td></tr>
+      <tr><td class="small">圖示</td><td class="small">emoji 當圖示（📚🎓📝🍅）</td><td class="small">統一粗細的線條圖示</td></tr>
+      <tr><td class="small">版面</td><td class="small">頂端一排膠囊按鈕，所有功能擠在同一頁</td><td class="small">左側導覽列＋麵包屑；測驗、語音、產出物分區，可收合</td></tr>
+    </tbody>
+  </table>
+  <div class="terms"><b>「很 AI」的介面</b>：AI 做網頁的常見預設：紫色漸層、emoji、膠囊按鈕、陰影卡片；功能對，但長得都一樣。規範裡的 <code>taste_design.md</code> 用來約束它。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">左邊是期中的介面，右邊是現在。期中那版是 AI 直接產生的，功能都對，但長相是 AI 的預設：紫色漸層、emoji 當圖示、按鈕一排排平鋪。期末我重新定了風格：一個主色、線條圖示、左側導覽、內容分區。不過我自己覺得設計感還沒到要求，這也是後面說的要再精進的地方。</aside></div>
 
 <!-- ============ 7. 資料夾結構 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
@@ -1152,7 +1180,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="row" style="align-items:center; gap:48px;">
     <div style="flex:1;">
       <div class="kicker">謝謝聆聽</div>
-      <h1 style="font-size:48px;"><span class="hl">歡迎掃描<br>直接打開試用</span></h1>
+      <h1 style="font-size:48px;">歡迎掃描<br>直接打開試用</h1>
       <p class="lead" style="font-size:22px; margin-top:18px;">43 份規格 · 28 份架構決策<br>101 份問題紀錄 · 861 個自動化測試</p>
     </div>
     <div class="qr-row" style="gap:36px;">
@@ -1444,7 +1472,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-1 · 開發流程</div>
   <h2 style="font-size:30px; margin-bottom:12px;">TDD 測試驅動開發（Test-Driven Development）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd r">① 寫測試<small>紅燈：失敗</small></span><span class="ar">→</span><span class="nd ">② 寫程式<small>綠燈：通過</small></span><span class="ar">→</span><span class="nd o">③ 重構<small>整理，仍是綠燈</small></span></div><ul><li>Kent Beck 在 2002 年的書中整理：每次只寫一個小測試，再寫「剛好讓它通過」的程式。</li><li>三步一直循環：紅 → 綠 → 重構。測試先寫，所以一開始一定是紅燈。</li><li>目的：程式的每個行為都有測試保護，之後敢改。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/tdd.svg" alt="Test-driven_development.svg" style="max-height:185px;"><figcaption>圖：Excirial；derivative work: Jarozwj · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:Test-driven_development.svg">Wikimedia Commons</a></figcaption></figure><ul><li>Kent Beck 在 2002 年的書中整理：每次只寫一個小測試，再寫「剛好讓它通過」的程式。</li><li>三步一直循環：紅 → 綠 → 重構。測試先寫，所以一開始一定是紅燈。</li><li>目的：程式的每個行為都有測試保護，之後敢改。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd o">ISSUE<small>bug 紀錄</small></span><span class="ar">→</span><span class="nd r">重現測試<small>先紅燈</small></span><span class="ar">→</span><span class="nd ">修程式<small>變綠燈</small></span><span class="ar">→</span><span class="nd f">留下來<small>回歸測試</small></span></div><ul><li>修 bug 一定先寫「能重現這個 bug 的測試」，看到它失敗，才准修。</li><li><code>tdd-bugfix</code> skill 把這個順序寫成 AI 的固定流程；測試不准連網、不准碰真帳號。</li><li>修好後測試永遠留著，目前共 861 個；pre-commit 與 CI 每次都跑。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 TDD 是「寫每個功能」都這樣做；我們把重點放在修 bug 和新功能的驗收條件，內部整理（重構）只要求測試維持綠燈。因為 AI 很會「說修好了」，先看到紅燈是最直接的證據。　參考：<a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">martinfowler.com/bliki/TestDrivenDevelopment.html</a></p></div>
@@ -1554,7 +1582,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-8 · 開發流程</div>
   <h2 style="font-size:30px; margin-bottom:12px;">CI 持續整合（Continuous Integration）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">每天多次推送</span><span class="ar">→</span><span class="nd ">自動建置</span><span class="ar">→</span><span class="nd ">自動測試</span><span class="ar">→</span><span class="nd r">壞了立刻修</span></div><ul><li>Martin Fowler 整理的做法：每個人每天至少把程式合併回主線一次。</li><li>每次合併都由機器自動建置、自動測試。</li><li>主線壞掉是最優先要修的事。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/ci.svg" alt="Continuous_Delivery_process_diagram.svg" style="max-height:185px;"><figcaption>圖：Grégoire Détrez, original by Jez Humble · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Continuous_Delivery_process_diagram.svg">Wikimedia Commons</a>（圖為持續交付流程，前半段就是 CI）</figcaption></figure><ul><li>Martin Fowler 整理的做法：每個人每天至少把程式合併回主線一次。</li><li>每次合併都由機器自動建置、自動測試。</li><li>主線壞掉是最優先要修的事。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd ">安裝依賴</span><span class="nd ">前端型別檢查</span><span class="nd ">前端套件漏洞</span></div><span class="ar">↓</span><div class="row2"><span class="nd ">目錄樹</span><span class="nd o">agentctl check<small>註解、分層、秘密</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd ">測試＋覆蓋率</span><span class="nd ">各模組覆蓋率下限</span><span class="nd ">Python 套件漏洞</span></div><span class="ar">↓</span><span class="nd f">另一條：建置並部署示範網站</span></div><ul><li><code>ci.yml</code> 依序跑左邊這些步驟，任何一步失敗就是紅燈。</li><li><code>pages.yml</code> 把目前的網頁做成示範版，部署到 GitHub Pages。</li><li>後來加了 <code>ci_status.py</code> 查看結果，並寫進規則「推送後一定看 CI」。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 CI 假設有團隊盯著紅燈；我們只有一個人，紅燈曾經兩次沒人發現（附錄 B-7）。工具做好了，最難的是養成「推完就看」的習慣。　參考：<a href="https://martinfowler.com/articles/continuousIntegration.html">martinfowler.com/articles/continuousIntegration.html</a></p></div>
@@ -1580,7 +1608,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-10 · 程式設計</div>
   <h2 style="font-size:30px; margin-bottom:12px;">依賴注入（Dependency Injection）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg v"><div class="row2"><span class="nd r">自己 new<small>Service 裡寫死 Gemini()</small></span></div><span class="ar">改成</span><div class="row2"><span class="nd ">外面組裝</span><span class="ar">→</span><span class="nd f">把 Gemini 傳進 Service</span></div></div><ul><li>Martin Fowler 在 2004 年整理這個名稱。</li><li>物件不自己建立它需要的工具，而是由外面「注入」（傳進來）。</li><li>最常見的是在建構時傳入；換工具或測試時，傳不同的東西就好。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/di.svg" alt="Dependency_injection_example_app.svg" style="max-height:170px;"><figcaption>圖：Frap · CC0 · <a href="https://commons.wikimedia.org/wiki/File:Dependency_injection_example_app.svg">Wikimedia Commons</a>（PetRepository 注入 PetManager，PetManager 注入 PetController）</figcaption></figure><ul><li>Martin Fowler 在 2004 年整理這個名稱。</li><li>物件不自己建立它需要的工具，而是由外面「注入」（傳進來）。</li><li>最常見的是在建構時傳入；換工具或測試時，傳不同的東西就好。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><pre class="cd"><b>build_core_services</b>(cfg, engine, **overrides)
   ├─ 真的：Gemini、SQLite、Ollama
   └─ 測試：overrides 換成假的
@@ -1596,7 +1624,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-11 · 程式設計</div>
   <h2 style="font-size:30px; margin-bottom:12px;">轉接器模式（Adapter Pattern）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">使用者</span><span class="ar">→</span><span class="nd o">想要的介面<small>Target</small></span><span class="ar">→</span><span class="nd f">轉接器<small>Adapter</small></span><span class="ar">→</span><span class="nd ">現有的東西<small>介面不合</small></span></div><ul><li>GoF《設計模式》（1994）的 23 個模式之一。</li><li>現有的東西介面不合，就加一個轉接器，把它包成我們想要的樣子。</li><li>像出國用的轉接插頭：電器不用改，插座也不用改。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/adapter.svg" alt="Adapter_using_delegation_UML_class_diagram.svg" style="max-height:170px;"><figcaption>圖：Trashtoy · 公有領域 · <a href="https://commons.wikimedia.org/wiki/File:Adapter_using_delegation_UML_class_diagram.svg">Wikimedia Commons</a></figcaption></figure><ul><li>GoF《設計模式》（1994）的 23 個模式之一。</li><li>現有的東西介面不合，就加一個轉接器，把它包成我們想要的樣子。</li><li>像出國用的轉接插頭：電器不用改，插座也不用改。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd ">services</span><span class="ar">→</span><span class="nd o">Protocol</span><span class="ar">→</span><span class="nd f">adapters/<small>notebooklm、db…</small></span><span class="ar">→</span><span class="nd ">Gemini Notebook<small>網頁會改版</small></span></div><ul><li><code>adapters/</code> 包住所有外部世界：Gemini Notebook、資料庫、Chrome、Ollama、文獻搜尋。</li><li>Google 改版時，只改 adapters 裡的那一個檔案。</li><li>外部回傳的錯誤都轉成我們自己的錯誤類型，上層不用懂外部的錯誤格式。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的模式是「一個類別」；我們把它放大成「一整層」，連資料夾名稱都叫 adapters，跟六角形架構的說法一致（附錄 C 後面的架構頁）。　參考：<a href="https://refactoring.guru/design-patterns/adapter">refactoring.guru/design-patterns/adapter</a></p></div>
@@ -1609,7 +1637,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-12 · 程式設計</div>
   <h2 style="font-size:30px; margin-bottom:12px;">組合優於繼承（Composition over Inheritance）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><div class="dg v"><span class="nd r">大類別</span><span class="ar">↓</span><span class="nd ">繼承 A＋B＋C<small>共用同一組資料</small></span></div><span class="ar">改成</span><div class="dg v"><span class="nd f">小服務</span><span class="ar">↓</span><div class="row2"><span class="nd ">A</span><span class="nd ">B</span><span class="nd ">C</span></div></div></div><ul><li>GoF《設計模式》（1994）的建議：優先用「把零件裝進來」，少用「一層層繼承」。</li><li>繼承會讓子類別和父類別綁很緊，改父類別容易牽動所有子類別。</li><li>Mixin 是一種多重繼承：把功能拆成小類別，再混進同一個大類別。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/composition.svg" alt="UML_diagram_of_composition_over_inheritance.svg" style="max-height:140px;"><figcaption>圖：Sae1962 · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:UML_diagram_of_composition_over_inheritance.svg">Wikimedia Commons</a>（鴨子的飛行、叫聲做成可替換的零件）</figcaption></figure><ul><li>GoF《設計模式》（1994）的建議：優先用「把零件裝進來」，少用「一層層繼承」。</li><li>繼承會讓子類別和父類別綁很緊，改父類別容易牽動所有子類別。</li><li>Mixin 是一種多重繼承：把功能拆成小類別，再混進同一個大類別。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd o">SPEC-030：AI 用 Mixin 拆大檔<small>為了每檔 ≤ 450 行</small></span><span class="ar">↓</span><span class="nd ">SPEC-033：設上限 29 個，只減不增</span><span class="ar">↓</span><span class="nd f">SPEC-037：剩下 20 個全改組合<small>MAX_MIXINS = 0</small></span></div><ul><li>Mixin 是 AI 為了把大檔案拆小而引進的，當時看起來很方便。</li><li>後來發現共用隱藏的資料，很難追是誰改的，於是先設上限、再全部改掉。</li><li>現在審查守衛規定 Mixin 上限 0，新功能一律用組合。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：這是一個「AI 解決 A 問題、製造 B 問題」的例子：拆檔案的目標達成了，但換來難追的耦合。用「上限只減不增」的方式分三次還清技術債。　參考：<a href="https://en.wikipedia.org/wiki/Composition_over_inheritance">en.wikipedia.org/wiki/Composition_over_inheritance</a></p></div>
@@ -1764,7 +1792,7 @@ object-src 'none'   base-uri 'none'</pre><ul><li><code>http_middleware.py</code>
   <div class="kicker">附錄 C-24 · 資安</div>
   <h2 style="font-size:30px; margin-bottom:12px;">路徑穿越防護（Path Traversal）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd ">允許的資料夾：/data/courses</span><span class="ar">↓</span><span class="nd r">輸入：../../etc/passwd</span><span class="ar">↓</span><span class="nd r">讀到系統檔案</span></div><ul><li>攻擊者在檔名裡塞 <code>../</code>，一層層往上跳，讀到不該讀的檔案。</li><li>OWASP 建議：把路徑轉成完整路徑後，確認它仍在允許的資料夾內。</li><li>對應 OWASP A01 存取控制失效。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/traversal.png" alt="Directory_traversal.png" style="max-height:185px;"><figcaption>圖：hacktips.it · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Directory_traversal.png">Wikimedia Commons</a></figcaption></figure><ul><li>攻擊者在檔名裡塞 <code>../</code>，一層層往上跳，讀到不該讀的檔案。</li><li>OWASP 建議：把路徑轉成完整路徑後，確認它仍在允許的資料夾內。</li><li>對應 OWASP A01 存取控制失效。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd o">validate_path_segment<small>檔名不准有 ../、/</small></span><span class="ar">↓</span><span class="nd f">ensure_within_roots<small>最後路徑必須在允許的資料夾內</small></span><span class="ar">↓</span><span class="nd ">網頁：路徑一律用選的</span></div><ul><li><code>domain/path_safety.py</code> 統一兩個檢查，所有讀寫檔案的地方都要用。</li><li>網頁上沒有可以手打路徑的欄位，一律用資料夾選擇器（第 28 頁）。</li><li>曾經漏掉筆記管線和文獻 PDF 檔名兩處（ISSUE-045、047）。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：原本只是「檢查」；我們多了一層「不讓人輸入」：介面上直接拿掉手打路徑，從源頭減少風險。　參考：<a href="https://owasp.org/www-community/attacks/Path_Traversal">owasp.org/www-community/attacks/Path_Traversal</a></p></div>
@@ -1807,7 +1835,7 @@ object-src 'none'   base-uri 'none'</pre><ul><li><code>http_middleware.py</code>
   <div class="kicker">附錄 C-27 · 架構出處</div>
   <h2 style="font-size:30px; margin-bottom:12px;">分層架構（Layered Architecture）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd f">展示層<small>畫面</small></span><span class="ar">→</span><span class="nd ">業務層<small>規則與流程</small></span><span class="ar">→</span><span class="nd o">資料層<small>資料庫</small></span></div><ul><li>最傳統的架構：程式分成上下幾層，最常見是三層。</li><li>上層可以用下層，下層不能用上層。</li><li>缺點：業務層通常直接依賴資料層，換資料庫會牽動業務邏輯。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/layered.svg" alt="Overview_of_a_three-tier_application_vectorVersion.svg" style="max-height:185px;"><figcaption>圖：Bartledan, based on a file by Foofy · 公有領域 · <a href="https://commons.wikimedia.org/wiki/File:Overview_of_a_three-tier_application_vectorVersion.svg">Wikimedia Commons</a></figcaption></figure><ul><li>最傳統的架構：程式分成上下幾層，最常見是三層。</li><li>上層可以用下層，下層不能用上層。</li><li>缺點：業務層通常直接依賴資料層，換資料庫會牽動業務邏輯。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd f">entrypoints<small>網頁、HTTP、MCP</small></span><span class="ar">→</span><span class="nd ">adapters<small>外部世界</small></span><span class="ar">→</span><span class="nd o">services<small>流程</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd o">domain<small>規則與 Protocol</small></span><span class="ar">→</span><span class="nd ">config<small>唯一讀設定</small></span></div></div><ul><li>分成五層，方向一樣是「上層用下層」。</li><li>不同的是 adapters 放在 services 上面：外部工具依賴核心，而不是核心依賴外部工具。</li><li>方向由 code-review-guard 自動檢查，違反就擋下存檔。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：把傳統三層的「資料層」往上搬到 adapters，正好解決換資料庫會牽動流程的缺點；這一步就是接下來兩頁六角形架構和整潔架構的想法。　參考：<a href="https://en.wikipedia.org/wiki/Multitier_architecture">en.wikipedia.org/wiki/Multitier_architecture</a></p></div>
@@ -1820,15 +1848,7 @@ object-src 'none'   base-uri 'none'</pre><ul><li><code>http_middleware.py</code>
   <div class="kicker">附錄 C-28 · 架構出處</div>
   <h2 style="font-size:30px; margin-bottom:12px;">六角形架構（Hexagonal Architecture／Ports and Adapters）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><svg viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="六角形架構示意圖">
- <polygon points="100,20 200,20 245,75 200,130 100,130 55,75" fill="#e4efe9" stroke="#21573f" stroke-width="3"/>
- <text x="150" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#21573f">核心</text>
- <text x="150" y="90" text-anchor="middle" font-size="12" fill="#5a6a62">業務邏輯</text>
- <rect x="2" y="55" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="26" y="80" text-anchor="middle" font-size="12">畫面</text>
- <rect x="250" y="20" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="274" y="45" text-anchor="middle" font-size="12">資料庫</text>
- <rect x="250" y="92" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="274" y="117" text-anchor="middle" font-size="12">外部 API</text>
- <circle cx="55" cy="75" r="6" fill="#8f6320"/><circle cx="222" cy="47" r="6" fill="#8f6320"/><circle cx="222" cy="103" r="6" fill="#8f6320"/>
-</svg></div><ul><li>Alistair Cockburn 在 2005 年提出，正式名稱是「埠與轉接器」。</li><li>核心放中間，不知道外面是誰；外面透過「埠」（規格）和「轉接器」接進來。</li><li>六角形只是畫法，代表「可以有很多個埠」，不是剛好六個。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/hexagonal.svg" alt="Hexagonal_Architecture.svg" style="max-height:140px;"><figcaption>圖：Cth027 · CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Hexagonal_Architecture.svg">Wikimedia Commons</a></figcaption></figure><ul><li>Alistair Cockburn 在 2005 年提出，正式名稱是「埠與轉接器」。</li><li>核心放中間，不知道外面是誰；外面透過「埠」（規格）和「轉接器」接進來。</li><li>六角形只是畫法，代表「可以有很多個埠」，不是剛好六個。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg"><svg viewBox="0 0 340 150" width="340" height="150" role="img" aria-label="本專案對應六角形架構">
  <polygon points="115,20 225,20 268,75 225,130 115,130 74,75" fill="#e4efe9" stroke="#21573f" stroke-width="3"/>
  <text x="171" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#21573f">services＋domain</text>
@@ -1848,7 +1868,7 @@ object-src 'none'   base-uri 'none'</pre><ul><li><code>http_middleware.py</code>
   <div class="kicker">附錄 C-29 · 架構出處</div>
   <h2 style="font-size:30px; margin-bottom:12px;">整潔架構（Clean Architecture）</h2>
   <div class="dd">
-    <div class="card"><h3>原本的概念</h3><div class="dg"><svg viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="整潔架構同心圓"><circle cx="90" cy="85" r="80" fill="#f7efe0" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="60" fill="#fbf6ea" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="40" fill="#e4efe9" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="20" fill="#cfe3d7" stroke="#21573f" stroke-width="1.5"/><line x1="162" y1="51" x2="190" y2="26" stroke="#8f6320" stroke-width="1"/><text x="196" y="30" font-size="13" font-weight="600" fill="#1d2320">外圈：框架與工具</text><line x1="142" y1="56" x2="190" y2="62" stroke="#8f6320" stroke-width="1"/><text x="196" y="66" font-size="13" font-weight="600" fill="#1d2320">介面轉接層</text><line x1="122" y1="61" x2="190" y2="98" stroke="#8f6320" stroke-width="1"/><text x="196" y="102" font-size="13" font-weight="600" fill="#1d2320">使用案例</text><line x1="96" y1="85" x2="190" y2="134" stroke="#8f6320" stroke-width="1"/><text x="196" y="138" font-size="13" font-weight="600" fill="#1d2320">核心：實體</text></svg></div><ul><li>Robert C. Martin 在 2012 年整理，把分層、六角形等架構的共同點畫成同心圓。</li><li>依賴規則：程式只能依賴「更內圈」的東西。</li><li>最內圈的實體與使用案例，完全不知道資料庫、網頁的存在。</li></ul></div>
+    <div class="card"><h3>原本的概念</h3><figure class="cm"><img src="img/commons/clean.svg" alt="Clean_Architecture_core.svg" style="max-height:160px;"><figcaption>圖：Wikimedia Deutschland · CC0 · <a href="https://commons.wikimedia.org/wiki/File:Clean_Architecture_core.svg">Wikimedia Commons</a>（洋蔥式畫法；UC＝Use Case 使用案例）</figcaption></figure><ul><li>Robert C. Martin 在 2012 年整理，把分層、六角形等架構的共同點畫成同心圓。</li><li>依賴規則：程式只能依賴「更內圈」的東西。</li><li>最內圈的實體與使用案例，完全不知道資料庫、網頁的存在。</li></ul></div>
     <div class="card green"><h3>我們怎麼做</h3><div class="dg"><svg viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="本專案對應同心圓"><circle cx="90" cy="85" r="80" fill="#f7efe0" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="60" fill="#fbf6ea" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="40" fill="#e4efe9" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="20" fill="#cfe3d7" stroke="#21573f" stroke-width="1.5"/><line x1="162" y1="51" x2="190" y2="26" stroke="#8f6320" stroke-width="1"/><text x="196" y="30" font-size="13" font-weight="600" fill="#1d2320">FastAPI、SQLAlchemy、Chrome</text><line x1="142" y1="56" x2="190" y2="62" stroke="#8f6320" stroke-width="1"/><text x="196" y="66" font-size="13" font-weight="600" fill="#1d2320">entrypoints＋adapters</text><line x1="122" y1="61" x2="190" y2="98" stroke="#8f6320" stroke-width="1"/><text x="196" y="102" font-size="13" font-weight="600" fill="#1d2320">services</text><line x1="96" y1="85" x2="190" y2="134" stroke="#8f6320" stroke-width="1"/><text x="196" y="138" font-size="13" font-weight="600" fill="#1d2320">domain</text></svg></div><ul><li>domain ＝ 實體：命名、記憶強度、路徑檢查等純規則。</li><li>services ＝ 使用案例：排程、額度、轉檔、複習。</li><li>entrypoints 與 adapters ＝ 介面轉接層；最外圈是 FastAPI、資料庫、瀏覽器這些框架。</li></ul></div>
   </div>
   <div class="card gold why"><p><b>差在哪、為什麼</b>：整潔架構沒有說設定放哪裡；我們把 config 獨立成最底層、唯一能讀環境變數的地方，讓秘密只有一個出入口（AGENTS.md 第 5 條）。　參考：<a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html</a></p></div>

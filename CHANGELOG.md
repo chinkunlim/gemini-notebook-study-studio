@@ -81,6 +81,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - docs(presentation): expand appendix C into one page per practice with original-vs-ours diagrams, plus OWASP Top 10:2025 and Twelve-Factor mapping pages (by `@claude-code`)
 - docs(presentation): add UI/UX, DevOps and security to areas to improve, and a next-steps slide on multi-role planning, wireframes and more test types (by `@claude-code`)
 - docs(presentation): add 'wire tests and setup into CLI commands' to next steps (by `@claude-code`)
+- docs(presentation): use openly licensed Wikimedia Commons diagrams in appendix C, add midterm-vs-final UI comparison, drop closing-slide highlight (by `@claude-code`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)

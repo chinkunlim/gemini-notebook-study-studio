@@ -267,9 +267,20 @@ notebooklm-batch-studio/
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
 │   │   ├── img/
+│   │   │   ├── commons/
+│   │   │   │   ├── adapter.svg
+│   │   │   │   ├── ci.svg
+│   │   │   │   ├── clean.svg
+│   │   │   │   ├── composition.svg
+│   │   │   │   ├── di.svg
+│   │   │   │   ├── hexagonal.svg
+│   │   │   │   ├── layered.svg
+│   │   │   │   ├── tdd.svg
+│   │   │   │   └── traversal.png
 │   │   │   ├── batch.jpg
 │   │   │   ├── home.jpg
 │   │   │   ├── literature.jpg
+│   │   │   ├── midterm-quiz.jpg
 │   │   │   ├── notes.jpg
 │   │   │   ├── qr-demo.svg
 │   │   │   ├── qr-repo.svg
