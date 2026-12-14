@@ -5,6 +5,8 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 - feat(ci,spec): add SPEC-037, structured @spec tags, parallel e2e job and pnpm audit (by `@antigravity`)
 - feat(ui): add first-run onboarding card and live QUOTA_WAIT countdown (by `@antigravity`)
