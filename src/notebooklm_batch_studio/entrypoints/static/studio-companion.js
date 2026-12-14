@@ -3,7 +3,8 @@
    The device talks BLE to a bridge on this Mac, which serves ws://127.0.0.1:8765 (the only extra
    connect-src the CSP allows, ADR-028). The page sends its focus timer (pomo) and lecture audio state;
    the device sends back audio remote commands (play/pause, ±15 s, speed, bookmark) and focus start/pause.
-   Nothing breaks when the bridge is not running: the socket retries quietly with a growing delay.
+   Off by default (preference "companion", ISSUE-102): only when switched on does the page connect,
+   then it retries quietly with a growing delay while the bridge is not running.
    Loaded after studio-focus.js (pomo, setPomoRunning) and studio-player.js (player, setPlaying, seek). */
 
 const COMPANION_URL = 'ws://127.0.0.1:8765';
@@ -124,17 +125,38 @@ function companionOnMessage(msg, send) {
 }
 
 /**
- * Open the socket, mirror the timer and audio, and retry quietly when the bridge is not there.
+ * Send the timer and audio state to the device when they changed (called every second).
+ * @param {{pomo: {running: boolean, phase: string, left: number}|null, audio: string, audioAt: number}} last What was sent last (updated in place)
+ * @param {(o: object) => void} send Sends one message to the device
  * @returns {void}
+ */
+function companionMirror(last, send) {
+  if (typeof pomo !== 'undefined') {
+    const cur = { running: pomo.running, phase: pomo.phase, left: pomo.left };
+    const m = companionPomoMessage(last.pomo, cur);
+    if (m) send(m);
+    last.pomo = cur;
+  }
+  if (typeof player !== 'undefined' && player.src) {
+    const a = companionAudioMessage(player);
+    const key = `${a.a_title}|${a.a_play}|${a.a_rate}`;
+    if (key !== last.audio || (a.a_play && Date.now() - last.audioAt >= COMPANION_AUDIO_EVERY_MS)) {
+      send(a); last.audio = key; last.audioAt = Date.now();
+    }
+  }
+}
+
+/**
+ * Mirror the timer and audio, keeping a socket to the bridge only while the Companion is switched on.
+ * A refused connection always leaves an error in the browser console, so nothing connects until the
+ * user turns the Companion on (ISSUE-102); while on, the socket retries with a growing delay.
+ * @returns {(on: boolean) => void} Switches the connection on or off
  */
 function companionStart() {
   /** @type {WebSocket|null} */
   let ws = null;
-  let delay = 1500;
-  /** @type {{running: boolean, phase: string, left: number}|null} */
-  let lastPomo = null;
-  let lastAudio = '';
-  let lastAudioAt = 0;
+  let delay = 1500, enabled = false, retry = 0;
+  const last = { pomo: /** @type {{running: boolean, phase: string, left: number}|null} */ (null), audio: '', audioAt: 0 };
   /**
    * Send one message to the device when the socket is open (dropped otherwise).
    * @param {object} o Message
@@ -142,32 +164,38 @@ function companionStart() {
    */
   const send = o => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(o)); };
   /**
-   * Open the socket; on close, try again after a growing delay (1.5 s up to 10 s).
+   * Open the socket; on close, try again after a growing delay (1.5 s up to 10 s) while still switched on.
    * @returns {void}
    */
   const connect = () => {
-    try { ws = new WebSocket(COMPANION_URL); } catch (e) { setTimeout(connect, delay); return; }
-    ws.onopen = () => { delay = 1500; lastPomo = null; lastAudio = ''; };
-    ws.onclose = () => { delay = Math.min(10000, Math.round(delay * 1.5)); setTimeout(connect, delay); };
-    ws.onerror = () => {};
-    ws.onmessage = ev => { try { companionOnMessage(JSON.parse(String(ev.data)), send); } catch (e) { /* not JSON */ } };
+    if (!enabled) return;
+    try { ws = new WebSocket(COMPANION_URL); } catch (e) { retry = Number(setTimeout(connect, delay)); return; }
+    const sock = ws;
+    sock.onopen = () => { delay = 1500; last.pomo = null; last.audio = ''; };
+    sock.onclose = () => {
+      if (ws !== sock || !enabled) return;
+      ws = null; delay = Math.min(10000, Math.round(delay * 1.5)); retry = Number(setTimeout(connect, delay));
+    };
+    sock.onerror = () => {};
+    sock.onmessage = ev => { try { companionOnMessage(JSON.parse(String(ev.data)), send); } catch (e) { /* not JSON */ } };
   };
-  setInterval(() => {
-    if (typeof pomo !== 'undefined') {
-      const cur = { running: pomo.running, phase: pomo.phase, left: pomo.left };
-      const m = companionPomoMessage(lastPomo, cur);
-      if (m) send(m);
-      lastPomo = cur;
-    }
-    if (typeof player !== 'undefined' && player.src) {
-      const a = companionAudioMessage(player);
-      const key = `${a.a_title}|${a.a_play}|${a.a_rate}`;
-      if (key !== lastAudio || (a.a_play && Date.now() - lastAudioAt >= COMPANION_AUDIO_EVERY_MS)) {
-        send(a); lastAudio = key; lastAudioAt = Date.now();
-      }
-    }
-  }, 1000);
-  connect();
+  setInterval(() => companionMirror(last, send), 1000);
+  return on => {
+    enabled = on;
+    clearTimeout(retry);
+    if (on && !ws) { delay = 1500; connect(); }
+    if (!on && ws) { const old = ws; ws = null; old.close(); }
+  };
 }
 
-if (typeof WebSocket !== 'undefined' && typeof document !== 'undefined') companionStart();
+/** @type {(on: boolean) => void} */
+let companionToggle = () => {};
+
+/**
+ * Switch the ESP32 Companion connection on or off (preference "companion", off by default).
+ * @param {boolean} on True to connect to the bridge
+ * @returns {void}
+ */
+function companionSetEnabled(on) { companionToggle(on); }
+
+if (typeof WebSocket !== 'undefined' && typeof document !== 'undefined') companionToggle = companionStart();

@@ -110,6 +110,7 @@ bindSwitch('#swHorizon', 'horizon', v => { $('#deck').classList.toggle('with-hor
 bindSwitch('#swFocusOpen', 'focusOpen', () => {}, 'false');
 bindSwitch('#swGlass', 'glass', v => { root.dataset.glass = v ? 'on' : 'off'; }, 'false');
 bindSwitch('#swPomoAuto', 'pomo.auto', () => {}, 'false');
+bindSwitch('#swCompanion', 'companion', v => { if (typeof companionSetEnabled === 'function') companionSetEnabled(v); }, 'false');
 
 /* ---------- Avatar: photo, initials, presets ---------- */
 /**

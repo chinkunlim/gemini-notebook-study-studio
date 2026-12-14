@@ -65,3 +65,31 @@ test('S6 focus_start starts the page timer only when it is stopped', () => {
   ctx.companionHandleAction('focus_pause', { running: true }, on => runs.push(on));
   assert.deepEqual(runs, [true, false]);
 });
+
+/** Fake WebSocket that records every connection attempt (ISSUE-102). */
+function fakeSockets() {
+  const made = [];
+  class FakeWS {
+    constructor(url) { this.url = url; this.readyState = 0; this.closed = false; made.push(this); }
+    close() { this.closed = true; if (this.onclose) this.onclose(); }
+  }
+  FakeWS.OPEN = 1;
+  return { made, FakeWS };
+}
+
+test('S7 no connection to the Bridge until the Companion is switched on, and none after it is switched off', () => {
+  const { made, FakeWS } = fakeSockets();
+  const timers = [];
+  const ctx = loadScript('entrypoints/static/studio-companion.js', {
+    WebSocket: FakeWS, document: {}, setInterval: () => 0,
+    setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: () => {},
+  });
+  assert.equal(made.length, 0, 'loading the page must not open a socket');
+  ctx.companionSetEnabled(true);
+  assert.equal(made.length, 1);
+  assert.equal(made[0].url, 'ws://127.0.0.1:8765');
+  ctx.companionSetEnabled(false);
+  assert.equal(made[0].closed, true);
+  timers.forEach(fn => fn());
+  assert.equal(made.length, 1, 'no retry after switching off');
+});

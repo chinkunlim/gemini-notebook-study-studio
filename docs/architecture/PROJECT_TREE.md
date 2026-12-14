@@ -263,6 +263,7 @@ notebooklm-batch-studio/
 │   │   ├── 099-first-load-pdfjs-and-unlabeled-inputs.md
 │   │   ├── 100-import-archive-hardening.md
 │   │   ├── 101-private-file-permissions-and-public-dependabot.md
+│   │   ├── 102-companion-socket-console-error.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/

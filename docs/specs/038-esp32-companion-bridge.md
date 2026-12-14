@@ -19,7 +19,7 @@
 
 - **必須 (Must)**：
   - R1 頁面的內容安全政策只多允許 `ws://127.0.0.1:8765` 這一個連線目的地，其他對外連線照舊封鎖。
-  - R2 `studio-companion.js` 連線失敗時以 1.5 → 10 秒逐步拉長重試，不顯示錯誤。
+  - R2 預設不連線：只有在設定頁打開「同步 ESP32 桌面裝置」（偏好設定 `companion`，預設 `false`）後才連線；開啟期間連線失敗時以 1.5 → 10 秒逐步拉長重試；關閉時關掉連線並停止重試（ISSUE-102：瀏覽器會把連線失敗寫進主控台，程式擋不掉）。
   - R3 番茄鐘開始／暫停／進入休息時，送出 `pomo_cmd`（1 專注、2 休息、3 暫停）與剩餘秒數 `pomo_sec`。
   - R4 語音播放、暫停、換速度時立即送出狀態；播放中每 5 秒送一次進度（`a_pos`、`a_dur`）。
   - R5 收到裝置的 `audio_ctrl`（`play_pause`、`seek_back`、`seek_fwd`、`rate_cycle`、`bookmark`、`sync`）時，操作頁面自己的播放器（`setPlaying`、`seek`），沒有載入語音時不動作。
@@ -47,6 +47,7 @@ WebSocket 文字訊息，每則一個 JSON 物件（完整協定見 wk16-final `
 - [x] **S4** Given 收到 `{"cmd":"audio_ctrl","act":"seek_back"}`，When 處理，Then 呼叫 `seek(目前秒數-15)`，且不小於 0。
 - [x] **S5** Given 收到 `bookmark`，When 處理，Then 本機書籤多一筆含講次與秒數的紀錄，超過 200 筆時丟掉最舊的。
 - [x] **S6** Given 收到 `{"cmd":"studio_action","action":"focus_start"}`，When 番茄鐘沒在跑，Then 呼叫 `setPomoRunning(true)`。
+- [x] **S7** Given 頁面剛載入、Companion 開關是關的，When 經過任何時間，Then 不開任何 WebSocket；When 打開開關，Then 連到 `ws://127.0.0.1:8765`；When 再關掉，Then 關閉連線且不再重試。
 
 ## 6. 未決問題
 

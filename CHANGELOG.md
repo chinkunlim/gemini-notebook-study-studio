@@ -66,6 +66,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - fix(gemini): defer model selection until after opening sidebar Notebook (by `@antigravity`)
 - fix(docs/entrypoints): fix docs/entrypoints logic (by `@antigravity`)
 - fix(ui): tighten header spacing, unify input and select styling across light and dark modes, fix record course title layout (by `@antigravity`)
+- fix(companion): connect to the ESP32 bridge only when switched on in settings, so pages stay free of console errors without a bridge (ISSUE-102) (by `@claude-code`)
 
 ### Documentation
 - docs(spec-037): mark SPEC-037 Implemented and update ROADMAP and feature inventory (by `@antigravity`)
