@@ -1435,18 +1435,18 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ B-7 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
   <div class="kicker">附錄 B-7 · AI 犯過的錯：自動檢查失敗，卻沒人看</div>
-  <h2 style="font-size:32px; margin-bottom:16px;">本機全部通過，GitHub 上卻一直紅燈（ISSUE-081，以及現在）</h2>
+  <h2 style="font-size:32px; margin-bottom:16px;">本機全部通過，GitHub 上卻一直紅燈（ISSUE-081、ISSUE-102）</h2>
   <div class="grid-2" style="gap:14px 20px; align-items:start;">
-    <div class="card red"><h3>發生了什麼</h3><p class="small">11/30 起多次推送後，GitHub 上的自動測試一直失敗、示範網站也沒更新，但本機測試全部通過，所以沒人發現。12/13 起又發生：瀏覽器端到端測試因為 ESP32 連線的錯誤訊息，連續失敗 3 次（包含這份簡報第一次推送）。</p></div>
-    <div class="card gold"><h3>真正的原因</h3><p class="small">第一次：GitHub 的機器沒裝測試用瀏覽器、網站產生器把文件裡的 <code>{{</code> 當成語法。第二次：網頁一打開就嘗試連 ESP32，沒有硬體時在主控台留下錯誤，而測試規定「不能有任何錯誤」。兩次的共同原因：沒有人看 CI 結果。</p></div>
-    <div class="card green"><h3>怎麼修</h3><p class="small">第一次：安裝瀏覽器、關掉網站產生器的語法處理、寫了查看 CI 結果的腳本並加進規則。第二次：還沒修，要讓 ESP32 只在啟用時才連線。</p></div>
+    <div class="card red"><h3>發生了什麼</h3><p class="small">11/30 起多次推送後，GitHub 上的自動測試一直失敗、示範網站也沒更新，但本機測試全部通過，所以沒人發現。12/13 起又發生：瀏覽器端到端測試因為 ESP32 連線的錯誤訊息，連續失敗 4 次（包含這份簡報的推送）。</p></div>
+    <div class="card gold"><h3>真正的原因</h3><p class="small">第一次：GitHub 的機器沒裝測試用瀏覽器、網站產生器把文件裡的 <code>{{</code> 當成語法。第二次：網頁一打開就嘗試連 ESP32，沒有 Bridge 時在主控台留下錯誤；我的電腦開著 Bridge，所以本機一直通過。兩次的共同原因：沒有人看 CI 結果。</p></div>
+    <div class="card green"><h3>怎麼修</h3><p class="small">第一次：安裝瀏覽器、關掉網站產生器的語法處理、寫了查看 CI 結果的腳本並加進規則。第二次（12/14）：ESP32 改成在設定頁打開開關才連線，先寫失敗的測試再修。</p></div>
     <div class="card"><h3>怎麼防止再發生</h3><p class="small">規則已經寫了「推送後一定看 CI」，但 AI 和我都沒有照做。工具和規則都有了，缺的是習慣。</p></div>
   </div>
   <div class="card gold" style="margin-top:14px; padding:12px 22px;"><p class="small"><b>給 Vibe Coding 的教訓</b>：規則寫進文件不等於會被執行。最好讓檢查變成「不看就不能繼續」，例如推送後自動等 CI 結果。</p></div>
   <div class="terms"><b>CI</b>（Continuous Integration）：每次上傳程式自動跑測試。　<b>主控台</b>（Console）：瀏覽器顯示錯誤訊息的地方。</div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">這個問題發生了兩次，第二次就是現在。規則和工具都有了，但沒有人照做。這也是我要改的：讓檢查變成強制的步驟。</aside></div>
+<aside class="notes">這個問題發生了兩次。第二次的原因很有代表性：我的電腦一直開著 ESP32 的 Bridge，所以本機測試都過，只有 GitHub 的乾淨機器會失敗。12/14 已經修好：預設不連線，要在設定頁打開開關才連。規則和工具都有了，缺的是推完就看 CI 的習慣。</aside></div>
 
 <!-- ============ C-0 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
