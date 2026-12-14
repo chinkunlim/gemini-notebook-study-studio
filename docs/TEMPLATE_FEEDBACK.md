@@ -71,7 +71,7 @@
 | 2026-12-14 | **C14【架構】MCP 與 OpenAPI 細節**：`confirm` 的統一回傳、精簡工具組、給 Open WebUI 的精簡 OpenAPI、HEAD 另外註冊避免 operationId 重複（詳見 C14） | gemini-notebook-study-studio / ADR-013、SPEC-031 R12、SPEC-032 R20、ISSUE-048、087 | 待決定 |
 | 2026-12-14 | **C15【架構】時間規則：資料庫存 UTC、給人看的日期用本機時區**（詳見 C15） | gemini-notebook-study-studio / ADR-022、ISSUE-090 | 待決定 |
 | 2026-12-14 | **C16【架構】log 規則補強**：每個 except 都記 log、禁止 `except: pass`、uvicorn 存取 log 遮蔽 token（詳見 C16） | gemini-notebook-study-studio / ISSUE-085、093 | 待決定 |
-| 2026-12-14 | **C17【架構】執行狀態即時看得到：完整 log、心跳、進度、卡住與迴圈偵測**：使用者分不出系統是在處理中、卡住了，還是掉進無窮迴圈；每個長工作回報階段、進度與心跳，網頁與終端機**即時**顯示進度與 log 串流，並依「心跳、進度、重複」三個訊號自動判斷「處理中／疑似迴圈／沒有反應」（詳見 C17） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ISSUE-035、054、079、097；note-studio ISSUE-050、065 | 待決定 |
+| 2026-12-14 | **C17【架構】執行狀態即時看得到：符合 OWASP 的完整 log、心跳、進度、卡住與迴圈偵測**：log 依 OWASP 規範記事件、欄位與安全事件，內建查詢、時間線與錯誤分組，分析問題不用另外寫程式；使用者分不出系統是在處理中、卡住了，還是掉進無窮迴圈；每個長工作回報階段、進度與心跳，網頁與終端機**即時**顯示進度與 log 串流，並依「心跳、進度、重複」三個訊號自動判斷「處理中／疑似迴圈／沒有反應」（詳見 C17） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ISSUE-035、054、079、097；note-studio ISSUE-050、065 | 待決定 |
 | 2026-12-14 | **C18【規範】CRUD 規範**：每種資料的新增、讀取、修改、刪除在 HTTP、MCP、網頁的對應方式、狀態碼、驗證、衝突、刪除與封存、更新不清空欄位、測試矩陣（詳見 C18） | gemini-notebook-study-studio / ISSUE-006、014、034、037、065、067、簡報 p.38 ④ | 待決定 |
 | 2026-12-14 | **C19【規範】設計模式規範檔**：轉接器、儲存庫、依賴注入與組合根、組合優於繼承、工作佇列、冪等鍵、原子寫入，各自何時用、範本規則與反模式（詳見 C19） | gemini-notebook-study-studio / 簡報附錄 C-9～C-16、C-27～C-29 | 待決定 |
 | 2026-12-14 | **D1【前端】嚴格 CSP `script-src 'self'`**：不寫 inline 事件與 script，改用 `data-on-*` 由受限文法分派（詳見 D1） | gemini-notebook-study-studio / ADR-019、SPEC-030、ISSUE-080；延續私人 repo 2026-12-01 | 待決定 |
@@ -471,7 +471,7 @@
   | `docs/standards/architecture/access_modes.md`（新） | E14 |
   | `docs/standards/coding/crud.md`（新） | C18 |
   | `docs/standards/coding/patterns.md`（新） | C19 |
-  | `docs/standards/coding/observability.md`（新，或擴充 `CODING_PRINCIPLES.md` §0.4） | C17 |
+  | `docs/standards/coding/observability.md`（新，或擴充 `CODING_PRINCIPLES.md` §0.4；含 OWASP log 規格） | C17 |
   | `docs/standards/coding/external_services.md`（新） | C7 |
   | `coding/principles.md` 的 Atomic 一節（擴充） | C11：原子寫入、跨程序檔案鎖、工作程序鎖三者的差別 |
   | `coding/data_guard.md`（擴充） | B4：Spike、Dry-run、只封存不刪除 |
@@ -888,7 +888,7 @@
 - **出處**：ISSUE-085、093、SPEC-032 R3。
 
 
-### C17. 執行狀態即時看得到：完整 log、心跳、進度、卡住與迴圈偵測
+### C17. 執行狀態即時看得到：符合 OWASP 的完整 log、心跳、進度、卡住與迴圈偵測
 
 - **使用者要求（2026-12-14）**：要看到 log，要有完整的 logging 和訊息。每次系統在執行，不知道是掉入無窮迴圈、卡住了，還是正在處理中。
 - **真實案例**（都是「看起來在跑，其實沒在跑」）：
@@ -930,6 +930,59 @@
   9. **前端也一樣**：每個請求有逾時與明確的「讀取中／逾時／錯誤／空白」狀態（D7）；超過預期時間顯示「比平常久」並說明可能原因（例：macOS 正在詢問權限，ISSUE-079）。
   10. **安全**：log 頁、串流與 API 只在本機或已登入時可看（E14）；token 與個資照樣遮蔽（C16）。
   11. **Agent 也照做**：Agent 跑可能超過 2 分鐘的指令時先說預估時間，放背景執行並定期回報看到的 log，不要讓使用者面對一個沒有輸出的終端機。
+- **log 規格（符合 OWASP，分析問題時不用另外寫程式）**（使用者要求，2026-12-14：「logging 要符合 OWASP 之類的規範，要夠仔細，要分析問題的時候，可以容易知道，不用再特地寫程式來看」）。依據：OWASP Logging Cheat Sheet（記什麼、記哪些欄位、不能記什麼、怎麼保護）、OWASP Logging Vocabulary Cheat Sheet（安全事件的標準名稱）、OWASP ASVS（應用程式安全驗證標準）的安全日誌與錯誤處理章節、OWASP Top 10:2025 A09（日誌與警示失效，E8）。
+  - **本專案 2026-12-14 的現況與缺口**（實際看 `DATA_DIR/logs/`）：
+    - 一行文字格式，有時間、等級、run id、模組、函式、行號（好）；但沒有固定的「事件名稱」「結果」「耗時」「對象」欄位，要分析只能 grep 或寫程式。
+    - 保存只靠大小輪替（`app.log` 5 MB × 5 份），實際只保留約 11 天（最舊到 12/3），問題晚發現就查不到。
+    - 錯誤內容會遺失：例 `Unexpected error communicating with Gemini Notebook: ` 冒號後面是空的（例外的訊息字串是空的，只記了 `str(exc)`）。
+    - `errors.log` 有 141 個 traceback，沒有分組，看不出是同一個問題重複 100 次，還是 100 個不同問題。
+    - 安全事件（Host 不合、CSRF 擋下、token 錯誤、429）有記成 WARNING，但沒有統一的事件名稱，也沒有獨立的稽核紀錄。
+    - 使用者輸入（課程名稱、檔名）直接用 `%s` 寫進文字 log，含換行時會假造出新的一行（log injection）。
+  - **1. 兩種輸出，同一筆紀錄**：
+    - 給人看：終端機與 `app.log` 維持現在的一行文字格式。
+    - 給查詢用：同時寫 `app.jsonl`（一行一個 JSON，結構化），所有查詢工具與網頁都讀這個檔；`audit.jsonl` 另存安全與高風險事件（只附加、不輪替刪除）。
+  - **2. 每筆紀錄的欄位**（依 OWASP 的「何時、何處、何人、何事、結果」整理；沒有值就省略）：
+    - **何時**：`ts`（ISO 8601、UTC、到毫秒，例 `2026-12-14T06:34:19.528Z`；網頁顯示時轉本機時區）。
+    - **何處**：`app`、`version`（`git describe`）、`host`、`pid`、`thread`、`module`、`func`、`line`、HTTP 的 `method` 與 `path`（不含查詢字串中的 token）。
+    - **串接用的 id**：`run_id`（一次程序執行）、`request_id`（一個 HTTP 或 MCP 請求）、`job_id`（一個背景工作）、`parent_id`（由誰觸發），一個 id 就能撈出整條流程。
+    - **何人**：`actor`（`local`、`device:<裝置 id 雜湊前 8 碼>`、`mcp:<用戶端名稱>`、`cli`、`scheduler`），遠端連線加 `source_ip` 與截短的 `user_agent`。
+    - **何事**：`event`（固定的事件名稱，見第 3 點）、`category`（`security`／`audit`／`app`／`perf`）、`level`、`message`（一句白話：發生什麼、對誰、結果）。
+    - **對象與結果**：`object`（例 `course=115-1_CP90000 lecture=3 artifact=quiz_1`；檔案寫 DATA_DIR 內的相對路徑）、`outcome`（`success`／`failure`／`skip`／`retry`／`blocked`）、`reason`、`error_code`、`http_status`、`duration_ms`、`count`、`attempt` 與 `max_attempts`、`elapsed_s` 與 `timeout_s`。
+    - **錯誤**：`error.type`、`error.message`（空字串時改記 `repr(exc)` 與類型名稱，不能留空）、`error.stack`（完整 traceback）、`error.cause`（例外鏈）、`error_id`（給使用者看的錯誤代碼，見第 7 點）。
+    - `schema`：欄位格式版本，之後改格式時查詢工具能相容。
+  - **3. 要記哪些事件**（OWASP 清單對到本專案；安全事件用 OWASP Logging Vocabulary 的名稱，應用事件用 `領域.動作` 命名）：
+    - **身分驗證**：`authn_login_success`、`authn_login_fail`、`authn_login_lock`（429）、`authn_token_created`、`authn_token_revoked`（撤銷裝置）、`session_created`、`session_expired`、`session_use_after_expire`（被撤銷的舊 cookie）。
+    - **授權與存取**：`authz_fail`（Host 不合、CSRF 擋下、路徑檢查失敗、未封存就刪除）、`malicious_direct_reference`（路徑穿越嘗試）、`malicious_excess_404`（短時間大量 404）。
+    - **輸入**：`input_validation_fail`（422／400，記欄位名與錯誤類型，不記值）、`upload_validation`、`upload_stored`。
+    - **過量使用**：`excess_rate_limit_exceeded`（請求頻率、外部額度）。
+    - **系統**：`sys_startup`（版本、DATA_DIR、存取模式、啟用的背景工作；不含秘密）、`sys_shutdown`、`sys_crash`（未接住的例外）、log 設定啟動與變更。
+    - **高風險與資料變更（寫進 `audit.jsonl`）**：新增、修改、刪除、封存、改代碼（`course.create`、`course.rename`…，附影響筆數）；資料匯入、匯出、還原、備份；設定變更；`confirm=True` 的 MCP 動作（附工具名與參數摘要）；外部帳號登入與登出。
+    - **應用流程**（C17 前面各點）：`job.start`、`job.phase`、`job.heartbeat`、`job.retry`、`job.done`、`job.failed`、`job.stalled`、`job.looping`；`ext.call`（外部服務：對象、耗時、狀態、重試）；`http.request`（方法、路徑、狀態碼、耗時）。
+  - **4. 不能記的**（OWASP 排除清單）：密碼、token、session id、cookie、API key、連線字串、加密金鑰（需要比對時只記 SHA-256 前 8 碼）；完整個資（email 只留部分，例 `j***@example.com`）；檔案內容、提示詞與 AI 回覆全文（記長度與雜湊，DEBUG 時才記截短的前 200 字）。遮蔽由**中央過濾器**對所有 handler 統一處理（C16 的 token 遮蔽擴充），不靠每次呼叫時記得。
+  - **5. 防 log injection**：外部來的字串一律轉義換行與控制字元（`\r`→`\\r`、`\n`→`\\n`），JSON 輸出本身會轉義；每個欄位長度上限（例 2,000 字，超過標 `…(截斷 N 字)`）。
+  - **6. 保護與保存**：
+    - log 放 `DATA_DIR/logs/`，不在網頁可下載的路徑；資料夾 700、檔案 600（E3）。
+    - 依**時間**保存，不只看大小：`app.jsonl` 每天輪替並壓縮、保留 90 天；`errors` 與 `audit` 保留 1 年；資料保留政策統一管理（G5）。
+    - `audit.jsonl` 只附加；每行帶上一行的雜湊（雜湊鏈），被改過或刪掉一行時檢查得出來（OWASP 的防竄改建議）。
+    - 時間一律 UTC（C15）。
+    - log 自己失敗時（磁碟滿、權限錯）要退回寫 stderr 並在網頁顯示警告，不能默默停止記錄。
+  - **7. 不用寫程式就能分析**（內建查詢工具，HTTP、MCP、CLI、網頁四個入口都有）：
+    - `<專案> logs query --run-id X --job-id Y --event job.failed --level WARNING --since 2h --course 115-1_CP90000`：條件篩選，輸出成表格（時間、事件、對象、結果、耗時、訊息）。
+    - `<專案> logs timeline <run_id 或 job_id>`：依時間列出這次執行的每個階段、耗時、重試與錯誤，最後給總結：總耗時、最久的是哪一步、失敗在第幾次、最後狀態、是否被判為卡住或迴圈（C17 第 8 點）。
+    - `<專案> logs errors --since 24h`：同類錯誤分組（錯誤類型＋程式位置），列出次數、第一次與最後一次發生時間、一個代表性的 traceback，一眼看出是「一個問題重複 100 次」還是「很多不同問題」。
+    - `<專案> logs stats --since 7d`：各事件數量、失敗率、平均與 p95 耗時（例：「Gemini 語音生成平均 3 分 40 秒、p95 6 分鐘」），也用來校正 `expected_seconds`。
+    - `<專案> logs security --since 7d`：只看安全事件（登入失敗、429、CSRF、路徑穿越嘗試）。
+    - 每個指令都有 `--format table|json|md`，`md` 可以直接貼給 Agent 或寫進 ISSUE。
+    - 網頁「紀錄」頁提供同樣的篩選、時間線、錯誤分組與統計；MCP 提供 `query_logs`、`get_timeline`、`get_error_groups`，Agent 分析問題時直接查。
+    - **錯誤代碼**：使用者看到的錯誤訊息附代碼與 run id（例「發生錯誤（代碼 E-7F3A，run a8ea6ab6）」），代碼就是那筆 log 的 `error_id`，`logs query --error-id E-7F3A` 直接找到完整內容。
+    - 文件附幾個 `jq` 範例，給臨時想查的人用。
+  - **8. 訊息品質規則**（code-review-guard 與測試檢查）：
+    - 每則訊息要寫「發生什麼＋對誰＋結果」，不能只有「失敗」「error」。
+    - 例外一律 `exc_info=True` 並記 `error.type`；`str(exc)` 是空的時候記 `repr(exc)`。
+    - 同一則訊息短時間大量重複時合併成「已重複 37 次（60 秒內）」，避免洗版；但計數照樣交給迴圈偵測（C17 第 8 點）。
+    - 等級用法固定：DEBUG 細節、INFO 正常流程、WARNING 不正常但可繼續、ERROR 失敗、CRITICAL 系統無法繼續；可在網頁對單一模組暫時調成 DEBUG，不用重開伺服器。
+  - **9. 測試**：每行 `app.jsonl` 都是合法 JSON 且有必填欄位；遮蔽測試（token、cookie、密碼不會出現）；injection 測試（課程名稱含換行仍是一行）；事件覆蓋測試（錯誤登入一定產生 `authn_login_fail`、刪除課程一定寫進 `audit.jsonl`）；雜湊鏈被改一行時檢查會失敗；`logs timeline`、`logs errors` 用固定的 fixture log 檢查輸出。
+  - **建議母版**：`config/logging_setup.py` 範本加 JSON 輸出、欄位規格、中央遮蔽與轉義、時間輪替；`--with api` 附 `logs` 查詢指令、HTTP、MCP 與網頁「紀錄」頁；`docs/standards/coding/observability.md` 收錄本節；`CODING_PRINCIPLES.md` §0.4 改成指向它。
 - **測試**：假時鐘測卡住偵測（沒心跳超過門檻 → stalled）；同一訊息重複且進度不動 → looping；心跳在跳且進度前進 → 不誤判；SSE 串流在新 log 出現後送出、斷線重連不重複；重試迴圈到上限一定停止；同錯誤重複 N 次停止；`/api/logs` 不含 token；每個外部呼叫都有逾時參數（可用靜態檢查找沒帶 timeout 的 `requests`／`httpx`／`subprocess.run`）。
 - **建議母版**：`config/logging_setup.py` 範本加 `track()`／心跳工具；`--with db` 附 `activity` 資料表與看門狗；`--with api` 附 `/api/activity`、`/api/logs` 與兩者的 SSE 串流、MCP 工具（含 `since` 游標）、網頁「執行狀態」元件與全域狀態列；`code-review-guard` 對沒有逾時的外部呼叫、沒有上限的 `while True` 重試提出警告。
 - **出處**：使用者要求（2026-12-14）、ISSUE-035、038、054、079、097、CODING_PRINCIPLES §0.4、`config/logging_setup.py`；note-studio ISSUE-050、065。
@@ -1341,6 +1394,7 @@
   2. 記安全事件：登入失敗、429、CSRF 擋下、路徑檢查失敗、裝置撤銷。
   3. 不記秘密與個資（token 遮蔽）。
   4. 重要失敗要「推」給人：系統通知、網頁橫幅、CI 紅燈自動提示（F3），不能只寫進 log。
+  5. 欄位、事件名稱（OWASP Logging Vocabulary）、不能記的內容、防 injection、保存與防竄改、查詢工具，詳見 C17 的「log 規格」。
 - **怎麼驗證**：測試確認上述事件有 log 且不含 token；CI 結果在推送後自動檢查。
 - **本專案**：logger 與 run id 齊全；**缺口**：CI 紅燈曾兩次沒人看（簡報附錄 B-7），安全事件沒有集中的檢視頁。
 
