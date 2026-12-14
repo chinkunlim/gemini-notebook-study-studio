@@ -367,7 +367,8 @@ notebooklm-batch-studio/
 │   │   └── TESTING_AND_QUALITY.md          # 測試金字塔與 DoD 驗收清單
 │   ├── .nojekyll
 │   ├── index.html
-│   └── ROADMAP.md
+│   ├── ROADMAP.md
+│   └── TEMPLATE_FEEDBACK.md
 ├── scripts/                                # 【專案腳本】agentctl.py 是框架的單一入口；其餘放本專案自己的腳本
 │   ├── demo/
 │   │   ├── demo-data.js
