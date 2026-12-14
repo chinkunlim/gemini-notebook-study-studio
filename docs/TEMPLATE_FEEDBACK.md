@@ -8,6 +8,7 @@
 - **總表**只放一句話摘要，給母版的 `scripts/collect_feedback.py` 讀（它只讀表格列）。**每一條的完整說明在下方同編號的小節**：為什麼需要、本專案怎麼做（可以直接照抄的檔案）、建議母版放哪裡、怎麼驗收、出處。
 - **已對照母版**（`01 project_template` commit `198555e`）：母版已有的 SO_REUSEADDR／TIME_WAIT 處理、`NoCacheStaticFiles`、Request-Scoped DB Session、`safe_resolve_under`、CSRF pack、`test_web_contracts`、`testing/sdd_bdd_tdd.md` 規範、`taste_design.md` 的 ASCII 原型關卡，不再重複提；有部分重疊的會寫明「母版目前有什麼、還缺什麼」。
 - **和私人 repo 的關係**：本專案前身 `notebooklm-batch-studio`（私人、已封存）的 `docs/TEMPLATE_FEEDBACK.md` 有 42 列建議（9 列母版已採用、33 列待決定）。2026-12-14 已逐列比對並整合進本檔（對照見「與 notebooklm-batch-studio 舊建議的整合對照」一節），私人 repo 那 33 列的狀態改為「已整合（移至 gemini-notebook-study-studio …）」。**母版處理時以本檔為準。**
+- **寫法規則**（使用者要求，2026-12-14）：TEMPLATE_FEEDBACK 不要精簡，每條都要寫清楚為什麼、怎麼做、放哪裡、怎麼驗收、出處，否則母版看不懂。母版範本的說明也照這個寫法。
 - **狀態**只用：`待決定`（新建議）、`已採用`（母版已更新）、`不採用`。
 - **編號**：A 使用者要求與協作習慣、B 流程與框架工具、C 架構與後端、D 網頁前端、E 資安、F 測試與 CI、G 安裝、更新與維運。
 
@@ -1679,6 +1680,11 @@
 **7. 程式品質（本專案已在 `agentctl check`）**
 - `ruff`（lint 與格式）、`mypy --strict`（Python 型別）、`tsc`（JS 型別，D5）、`code-review-guard`（註解、分層、函式大小、技術債上限）、`spec_trace.py`（B1）、`db_migration_check.py`（C10）。
 
+- **要不要用 uv 安裝**（使用者詢問，2026-12-14）：**Python 工具用 uv，但不是每個工具都是 Python 套件**：
+  - **用 `uv add --dev`**（裝在專案的 `.venv`、版本鎖在 `uv.lock`，CI 用同一版）：pytest、coverage（本專案已裝）、pip-audit（已裝）、time-machine、respx、vcrpy、hypothesis、mutmut、schemathesis、Locust、pytest-benchmark、bandit、semgrep、pip-licenses、pytest-bdd、Playwright 的 Python 套件、axe-playwright-python。
+  - **偶爾才跑的可以用 `uvx <工具>`**（暫時環境，不寫進專案依賴，例：`uvx bandit -r src`）；但要進 CI 的一律 `uv add --dev`，版本才固定。
+  - **JS 工具用 `pnpm add -D`**（`pnpm exec` 執行）：TypeScript 與 openapi-typescript（本專案已裝）、axe-core、Lighthouse、pixelmatch。
+  - **不是套件、要另外處理的**：Playwright 的瀏覽器本體用 `uv run playwright install chromium webkit` 下載（存到 `~/.cache/ms-playwright`，不在 uv 管理範圍）；k6（Go 程式）與 OWASP ZAP（Java 程式）不能用 uv 或 pnpm 安裝，核心規則 8 禁止全域安裝，所以建議用 Docker 映像執行（本機目前沒有 Docker），或由腳本下載到專案內被 git 忽略的 `.tools/` 資料夾。負載測試優先用 Locust（Python、可用 uv），就不需要 k6。
 - **建議母版**：`testing/` 新增 `tools.md`（就是本節），並在 `[testing.optional]`（A4）對應開關；預設啟用 `time-machine`、`respx`、`hypothesis`、`schemathesis`（有 API 時）、`axe-core`（有網頁時）、`bandit`、`pip-licenses`，其他依需要開啟。
 - **出處**：使用者詢問（2026-12-14）、A4、ISSUE-023、084、090。
 
