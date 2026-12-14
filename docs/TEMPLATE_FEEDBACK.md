@@ -1690,11 +1690,15 @@
   - **semgrep 不能裝進專案**：它目前的版本和專案既有依賴衝突，uv 只能退回 2022 年的 0.86.3，而那一版建置失敗。改用 `uvx semgrep@1.189.0 …` 在獨立環境執行（版本固定、不影響專案）。**教訓**：大型掃描工具先用 `uvx` 試，確定不衝突才 `uv add --dev`。
   - **驗證**（實際輸出）：8 個工具都能匯入、`--version` 正常；`bandit -r src` 結果 High 0、Medium 6、Low 20，6 個 Medium 都是 B310（`urlopen` 的網址協定），網址都是程式寫死的（Google Fonts、Ollama、本機 Chrome 除錯埠、網頁搜尋、Gemini 登入檢查），和 ISSUE-100 記錄的「已確認安全的 urlopen」同類；`pip-licenses` 找不到 GPL／AGPL 套件；axe 在故意寫錯的測試頁抓到 6 個無障礙問題，確認可用；裝完後快速測試 848 個通過（47.8 秒）、`agentctl check` 通過。
   - **已具備、不用再裝**：Playwright 的 Chromium 與 WebKit 瀏覽器本機已下載（`~/Library/Caches/ms-playwright/`），CI 由 `playwright install` 安裝並快取。
-  - **沒有裝、由使用者決定**（需要另外的程式或用途較少）：
-    - k6（Go 程式）與 OWASP ZAP（Java 程式）：uv、pnpm 都裝不了，又不能全域安裝，要先安裝 Docker（Docker Desktop）再用官方映像執行，或下載到專案內被 git 忽略的 `.tools/`。負載測試已有 Locust，k6 不是必要；ZAP 是對執行中網頁的攻擊模擬，給要公開或多人使用的專案。
-    - mutmut（變異測試）、pytest-benchmark、pytest-bdd：都需要改用 pytest 執行測試（本專案用 unittest），而且 mutmut 對 800 多個測試跑一輪要很久。
-    - vcrpy：測試已擋掉網路並有假物件（F1、F9），目前用不到。
-    - Lighthouse（pnpm，需要 Chrome）：效能與 PWA 分數報告，需要時再裝。
+  - **選用工具：使用者選擇全部安裝（2026-12-14）**：
+    - **用 `uv add --dev`**：pytest 9.2.0（schemathesis 已帶入）、mutmut 3.10.0、pytest-benchmark 5.3.1、pytest-bdd 9.0.1、vcrpy 9.4.2。安裝前後比對，既有套件版本都沒變。pytest 可以直接執行本專案的 unittest 測試，`tests/__init__.py` 的隔離守衛照常生效（`test_test_isolation` 在 pytest 下通過）。
+    - **用 `pnpm add -D`**：Lighthouse 13.8.0；`pnpm audit --audit-level=high` 沒有已知漏洞。
+    - **k6、OWASP ZAP**：不裝 Docker Desktop（要系統管理員密碼與同意授權條款，只能由使用者本人做，也違反「不全域安裝」）。改由新腳本 `scripts/test_tools.py` 從官方 GitHub 釋出下載到專案內、被 git 忽略的 `.tools/`：k6 v2.4.0（macOS arm64，約 31 MB）、ZAP 2.17.1 跨平台版（約 304 MB）。本機沒有 Java，ZAP 需要 Java，所以腳本同時下載 Temurin Java 21 JRE（約 48 MB，也在 `.tools/`，不裝到系統）。
+    - `scripts/test_tools.py` 的做法（可直接搬進母版）：版本與官方公布的 SHA-256 寫死在腳本裡，下載後核對，不符就刪除；只接受轉址到 github.com 與 GitHub 的檔案主機；解壓前檢查每個成員都留在目標資料夾內、連結不指向外面（ISSUE-100 的教訓）；先解到暫存資料夾、成功才換上；下載每 10% 記一行進度（C17）；已安裝就跳過，可以重跑；`run zap` 會自動把 `JAVA_HOME` 指到 `.tools/` 裡的 Java。指令：`uv run python scripts/test_tools.py install｜status｜run <工具> -- <參數>`。測試：`tests/test_test_tools.py`（7 項，離線：檢查碼不符、`../` 路徑、外指連結、清單都是官方網址）。
+    - 新增 `.gitignore`：`.tools/`、`mutants/`（mutmut）、`.benchmarks/`（pytest-benchmark）、`.hypothesis/`（hypothesis）。
+    - **實際驗證**（2026-12-14）：三個下載檔的 SHA-256 都核對通過（k6 4 秒、ZAP 約 2 分鐘、Java 5 秒）；`run k6 -- version` 顯示 `k6 v2.4.0`；Java 顯示 `openjdk 21.0.13.1 LTS`；`run zap -- -cmd -version` 顯示 `2.17.1`；Lighthouse 用 Playwright 的 Chromium（`CHROME_PATH`）對本機 127.0.0.1 測試頁產生報告成功；裝完後快速測試 855 個通過、`agentctl check` 通過。
+    - **踩到的坑**：ZAP 第一次執行時把設定與外掛寫到使用者家目錄的 `~/Library/Application Support/ZAP`（跑出專案外）。修正：腳本執行 ZAP 時預設加 `-dir .tools/zap-home`，資料留在專案內；那次產生的資料夾（414 個檔案，全部是當次建立）已移到垃圾桶。**通則**：外部工具常把設定寫到家目錄，下載到 `.tools/` 時要一併把它的資料夾參數（`-dir`、`--config`、`XDG_*`、`HOME`）指到 `.tools/` 底下。
+    - **建議母版**：`--with web` 或 `[testing.optional]` 開啟負載與資安掃描時，附 `scripts/test_tools.py` 範本（依作業系統與 CPU 選下載檔）；`ENVIRONMENT_AND_DEPENDENCIES.md` 加一條「不是 Python／npm 套件的工具，下載到專案內 `.tools/` 並核對官方檢查碼，不全域安裝」。
   - **還沒做的**：這些工具已安裝，但還沒寫進測試與 CI（例：用 hypothesis 測課程代碼與路徑解析、用 schemathesis 跑 `/openapi.json`、e2e 加 axe 檢查、CI 加 bandit 與 pip-licenses）。這屬於本專案 ROADMAP 的後續工作。
 - **建議母版**：`testing/` 新增 `tools.md`（就是本節），並在 `[testing.optional]`（A4）對應開關；預設啟用 `time-machine`、`respx`、`hypothesis`、`schemathesis`（有 API 時）、`axe-core`（有網頁時）、`bandit`、`pip-licenses`，其他依需要開啟。
 - **出處**：使用者詢問（2026-12-14）、A4、ISSUE-023、084、090。

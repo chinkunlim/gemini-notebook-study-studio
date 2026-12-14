@@ -72,7 +72,7 @@
 | R-09 | 本機模型批改簡答題 | 附加 | 待辦 | 期中提出、尚未做；目前測驗仍是選擇題，本機模型只用在改寫筆記提示詞 | 期末簡報 p.14 |
 | R-10 | 全班錯題統計 | 附加 | 待辦 | 已能匯出／匯入整包資料，「全班錯題統計」尚未做 | 期末簡報 p.14 |
 | R-12 | 修復紀錄系統的聯動 | 核心 | 待辦 | 42 個 TASK 引用指向已封存私人 repo 的任務卡，且公開 repo 的 TASK-001 與私人 repo 的 TASK-001 是不同的事；ADR、ISSUE 連到規格的反向連結很少。依 TEMPLATE_FEEDBACK B25 的聯動表補連結、處理跨 repo 編號 | TEMPLATE_FEEDBACK B25（2026-12-14 量測） |
-| R-13 | 把新裝的測試工具接進測試與 CI | 核心 | 待辦 | 2026-12-14 已安裝 time-machine、respx、hypothesis、schemathesis、locust、bandit、pip-licenses、axe-playwright-python（semgrep 用 `uvx`）；還要寫進測試（hypothesis 測課程代碼與路徑解析、schemathesis 跑 OpenAPI、e2e 加 axe）與 CI（bandit、pip-licenses）；k6、ZAP、mutmut 等由使用者決定是否安裝 | TEMPLATE_FEEDBACK F10、A4 |
+| R-13 | 把新裝的測試工具接進測試與 CI | 核心 | 待辦 | 2026-12-14 已安裝 time-machine、respx、hypothesis、schemathesis、locust、bandit、pip-licenses、axe-playwright-python（semgrep 用 `uvx`）；還要寫進測試（hypothesis 測課程代碼與路徑解析、schemathesis 跑 OpenAPI、e2e 加 axe）與 CI（bandit、pip-licenses）；2026-12-14 使用者選擇選用工具全部安裝：pytest、mutmut、pytest-benchmark、pytest-bdd、vcrpy（uv）、Lighthouse（pnpm）、k6 與 OWASP ZAP（含 Java，`scripts/test_tools.py` 下載到 `.tools/`）；待做的是把它們寫進測試與 CI | TEMPLATE_FEEDBACK F10、A4 |
 | R-11 | 筆記生成「階段三」的品質檢查與排版 | 附加 | 待辦（延後） | 流程圖語法與 Mermaid 檢查、佔位字（待補充／TODO）檢查、模組密度與字數檢查、向量排版引擎；單章 PDF 匯出已由 SPEC-043 完成，這項只剩檢查與排版引擎 | [ADR-012](adr/012-note-studio-phase1-markdown-pipeline.md) §5、[SPEC-013](specs/013-note-studio-markdown-notes.md) 未決問題 |
 
 ## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
