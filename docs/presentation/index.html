@@ -1096,13 +1096,14 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 下一步的開發方式 ============ -->
 <div class="slide-wrap"><section class="slide">
   <div class="kicker">下一步</div>
-  <h2>下一個專案，我要改的三件事</h2>
-  <div class="grid-3" style="gap:16px; align-items:start;">
-    <div class="card green"><h3>① 動工前就多角度設計</h3><p class="small">這次 11 種角度的審核在做完<b>之後</b>才做，改得很辛苦。下次寫實作計畫（implementation plan）時，先讓 UI/UX、資安、DevOps、測試等角色各自提要求。</p></div>
-    <div class="card green"><h3>② 用 PPT 畫介面給 AI 看</h3><p class="small">「設計感」很難用文字講清楚。先在 PPT 畫簡易的線框圖：哪裡放什麼、按了會怎樣，連同規格一起交給 Agent，當成驗收的對照圖。</p></div>
-    <div class="card green"><h3>③ 補上更多專業測試</h3><p class="small">目前有單元、整合、瀏覽器端到端、覆蓋率、套件漏洞掃描。下面這些還沒有，可以寫進模板，依專案需要開啟。</p></div>
+  <h2>下一個專案，我要改的四件事</h2>
+  <div class="grid-4" style="gap:14px; align-items:stretch;">
+    <div class="card green" style="padding:14px 18px;"><h3 style="font-size:19px;">① 動工前就多角度設計</h3><p class="small" style="font-size:16px;">這次 11 種角度的審核在做完<b>之後</b>才做，改得很辛苦。下次寫實作計畫時，先讓 UI/UX、資安、DevOps、測試等角色各自提要求。</p></div>
+    <div class="card green" style="padding:14px 18px;"><h3 style="font-size:19px;">② 用 PPT 畫介面給 AI 看</h3><p class="small" style="font-size:16px;">「設計感」很難用文字講清楚。先在 PPT 畫線框圖，連同規格交給 Agent，當成驗收的對照圖。</p></div>
+    <div class="card green" style="padding:14px 18px;"><h3 style="font-size:19px;">③ 測試和設定都串成指令</h3><p class="small" style="font-size:16px;">能用指令做的就不手動設定，例如 Open WebUI 接 MCP 也用指令處理。這次的檢查、測試、看 CI 都已是指令。</p></div>
+    <div class="card green" style="padding:14px 18px;"><h3 style="font-size:19px;">④ 補上更多專業測試</h3><p class="small" style="font-size:16px;">目前有單元、整合、端到端、覆蓋率、套件漏洞掃描；下面這些還沒有，可以寫進模板。</p></div>
   </div>
-  <table style="margin-top:14px;">
+  <table style="margin-top:12px;">
     <thead><tr><th style="width:24%;">可以加的測試</th><th>檢查什麼</th><th style="width:26%;">常用工具</th></tr></thead>
     <tbody>
       <tr><td class="small">CRUD 測試</td><td class="small">每種資料的新增、讀取、修改、刪除都測，含權限與錯誤情況</td><td class="small">pytest＋API 說明書</td></tr>
@@ -1111,10 +1112,10 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
       <tr><td class="small">無障礙與視覺回歸</td><td class="small">色彩對比、鍵盤操作；畫面和上一版比對有沒有跑掉</td><td class="small">axe、Playwright 截圖比對</td></tr>
     </tbody>
   </table>
-  <div class="terms"><b>CRUD</b>（Create, Read, Update, Delete）：新增、讀取、修改、刪除；不是測試標準，而是「每種操作都要測到」的清單。　<b>線框圖</b>（Wireframe）：只畫位置和功能的介面草圖。</div>
+  <div class="terms"><b>CRUD</b>（Create, Read, Update, Delete）：資料的四種基本操作，每種都要測到。　<b>線框圖</b>（Wireframe）：只畫位置和功能的介面草圖。　<b>CLI</b>（Command-Line Interface）：打指令操作，AI 能直接執行、可重現。</div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">下一個專案我要改三件事。第一，多角度審核要提前到寫實作計畫的時候，而不是做完才審。第二，設計感很難用文字講，我會先用 PPT 畫簡單的介面草圖交給 AI。第三，補上更多專業測試，例如每種資料的新增讀取修改刪除都要測、壓力測試、資安掃描、無障礙和畫面比對，寫進專案模板，依專案需要開啟。</aside></div>
+<aside class="notes">下一個專案我要改四件事。第一，多角度審核要提前到寫實作計畫的時候，而不是做完才審。第二，設計感很難用文字講，我會先用 PPT 畫簡單的介面草圖交給 AI。第三，所有測試和設定都盡量串成指令，例如 Open WebUI 要接 MCP，也用指令處理，不要自己到網頁上一個個設定；指令 AI 可以直接執行，結果也能重現。這次已經有 agentctl check 做檢查、test_fast.py 跑快速測試、isolated_server.py 開隔離的測試伺服器、ci_status.py 看 CI 結果。第四，補上更多專業測試，例如每種資料的新增讀取修改刪除都要測、壓力測試、資安掃描、無障礙和畫面比對，寫進專案模板，依專案需要開啟。</aside></div>
 
 <!-- ============ 對未來的幫助 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
