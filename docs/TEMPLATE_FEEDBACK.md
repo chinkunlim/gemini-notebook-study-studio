@@ -53,6 +53,8 @@
 | 2026-12-14 | **B23【流程】每次開發自動維護 ROADMAP、任務卡、計畫，不靠使用者提問**：Agent 每步都更新，開工自動顯示，收工比對對話的「下一步」與 ROADMAP，漏掉的列出來（詳見 B23） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`docs/ROADMAP.md` 標頭過期的實例 | 待決定 |
 | 2026-12-14 | **B24【流程】持續更新的文件（ROADMAP 等）怎麼防誤刪、怎麼處理放棄與改用新方法**：項目有固定編號、不刪除只改狀態（含「放棄」「被取代」並寫原因與取代者）、結束的移到「已結束」區、只用小範圍修改、工具檢查項目數不減少、決策衝突以 ADR 的取代鏈為準（詳見 B24） | gemini-notebook-study-studio / 使用者詢問（2026-12-14） | 待決定 |
 | 2026-12-14 | **B25【流程】所有紀錄文件之間要聯動，否則紀錄系統沒有實際功能**：每種文件負責一件事、用編號雙向引用；定出「誰必須連到誰」的聯動表；ADR 延後事項、未解決 ISSUE、規格未決問題都進 ROADMAP；工具檢查斷鏈、缺少的反向連結、孤兒文件與跨 repo 編號衝突（詳見 B25） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、ADR-012、013、027 的實例 | 待決定 |
+| 2026-12-14 | **B26【框架】`collect_feedback.py` 只讀「總表」，並略過已封存的專案**：目前會把檔案裡任何 4 欄以上的表格（包括詳細說明裡的對照表與它的表頭）當成建議，也會繼續收集已封存專案的列（詳見 B26） | gemini-notebook-study-studio / 2026-12-14 以 `parse_rows` 實測 | 待決定 |
+| 2026-12-14 | **B27【流程】收工時比對對話與 TEMPLATE_FEEDBACK**：使用者要求「所有討論的東西都要寫進 feedback」；收工時把對話中的通用規則、習慣、問答結論逐條對到 TEMPLATE_FEEDBACK 的編號，沒有對應的列出來補（詳見 B27） | gemini-notebook-study-studio / 使用者要求（2026-12-14） | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -706,6 +708,27 @@
   - 第 4 節的 ISSUE 變成 🟢 時，提示搬到第 7 節。
 - **建議母版**：`adr-issue-tracker` 的 `--add-issue` 與 `--add-adr` 加 `--roadmap` 選項，自動建立對應的 R 項目；`--add-adr --supersedes ADR-NNN` 時列出 ROADMAP 中受影響的項目；ROADMAP 範本開頭寫上這些聯動規則。
 - **出處**：使用者詢問（2026-12-14）；`docs/known-issues/KNOWN_ISSUES.md`、`docs/adr/DECISIONS.md`、ADR-012 §5、ADR-013 §2、ADR-027 §3、SPEC-043。
+
+
+### B26. `collect_feedback.py` 只讀「總表」，並略過已封存的專案
+
+- **實測（2026-12-14）**：母版 `src/project_template/services/feedback.py` 的 `parse_rows()` 會讀檔案裡**每一行**以 `|` 開頭、4 欄以上的表格列，只跳過表頭為「日期」的列。所以詳細說明裡任何 4 欄以上的表格（例：工具對照表）都會被當成建議，連它的表頭（例：「能力｜Antigravity｜Claude｜差異」）也算一筆。本專案這次是刻意把說明裡的表格控制在 3 欄以內，才沒有產生假建議；這不該靠每個寫的人記得。
+- **另一個問題**：已封存的專案（例：notebooklm-batch-studio）仍會被收集，它的列會和接手專案的列重複出現（B16）。
+- **建議母版**：
+  1. 只讀「`## 總表`」（或第一個以「日期｜建議｜來源｜狀態」為表頭的表格）到下一個 `#` 標題之間的列；或要求建議列的第一欄必須是 `YYYY-MM-DD` 日期。
+  2. 專案的 `.agents/project.toml` 加 `[project] archived = true`（或 `successor = "<專案>"`），收集器略過或標示這類專案。
+  3. 附測試：詳細說明裡的 4 欄表格不會被讀成建議。
+- **出處**：2026-12-14 以 `parse_rows` 實測（詳細說明的 4 欄表格被讀成 2 筆建議）；`01 project_template/src/project_template/services/feedback.py`。
+
+### B27. 收工時比對對話與 TEMPLATE_FEEDBACK
+
+- **使用者要求（2026-12-14）**：所有討論的東西都要增加到 TEMPLATE_FEEDBACK（例如 ROADMAP、md 檔案之間的聯動、工具對齊、測試工具），不然要每次提問或檢查對話。
+- **現況**：`closeout --habits` 會把「使用者習慣」寫進對話摘要；B23 建議收工時比對對話的「下一步」與 ROADMAP。但沒有任何步驟檢查「對話中出現的通用規則、使用者習慣、問答的結論」是否都已寫進 TEMPLATE_FEEDBACK。本次對話是使用者主動問「已經增加了嗎」，Agent 才逐項核對（當時 20 個主題都有，另外補了一條漏掉的寫法規則）。
+- **建議**：
+  1. `closeout` 新增一步：從對話中找出使用者說的通用規則（「以後」「每個專案」「都要」「不要」等字眼）、使用者提出的問題與 Agent 給的結論、Agent 發現的跨專案教訓，逐條對到 TEMPLATE_FEEDBACK 的編號；沒有對應的列出來，Agent 補寫或請使用者確認不需要。
+  2. 對話摘要加一節「寫進 TEMPLATE_FEEDBACK 的編號」，方便之後溯源（B25 的聯動表）。
+  3. 補寫時照本檔的寫法規則：每條寫清楚為什麼、怎麼做、放哪裡、怎麼驗收、出處，不精簡。
+- **出處**：使用者要求（2026-12-14）；本次對話的核對紀錄。
 
 ## C. 架構與後端
 
@@ -1700,6 +1723,7 @@
     - **踩到的坑**：ZAP 第一次執行時把設定與外掛寫到使用者家目錄的 `~/Library/Application Support/ZAP`（跑出專案外）。修正：腳本執行 ZAP 時預設加 `-dir .tools/zap-home`，資料留在專案內；那次產生的資料夾（414 個檔案，全部是當次建立）已移到垃圾桶。**通則**：外部工具常把設定寫到家目錄，下載到 `.tools/` 時要一併把它的資料夾參數（`-dir`、`--config`、`XDG_*`、`HOME`）指到 `.tools/` 底下。
     - **建議母版**：`--with web` 或 `[testing.optional]` 開啟負載與資安掃描時，附 `scripts/test_tools.py` 範本（依作業系統與 CPU 選下載檔）；`ENVIRONMENT_AND_DEPENDENCIES.md` 加一條「不是 Python／npm 套件的工具，下載到專案內 `.tools/` 並核對官方檢查碼，不全域安裝」。
   - **還沒做的**：這些工具已安裝，但還沒寫進測試與 CI（例：用 hypothesis 測課程代碼與路徑解析、用 schemathesis 跑 `/openapi.json`、e2e 加 axe 檢查、CI 加 bandit 與 pip-licenses）。這屬於本專案 ROADMAP 的後續工作。
+- **CI 怎麼跑這些工具**：輕量的（bandit、pip-licenses、hypothesis、respx、time-machine、schemathesis 對 OpenAPI、axe）放進每次推送的 CI；重量的（OWASP ZAP 對執行中網頁的掃描、k6 或 Locust 負載測試、mutmut 變異測試、Lighthouse）另開一個每週排程或手動觸發的 workflow（例：`extended-tests.yml`，`schedule` 與 `workflow_dispatch`），結果寫成報告上傳為 artifact，失敗時一樣要有人看（F3）。`.tools/` 用 `actions/cache` 快取（key 用 `scripts/test_tools.py` 的雜湊，版本一改就重新下載），CI 是 Linux，腳本要依作業系統與 CPU 選對下載檔與檢查碼。
 - **建議母版**：`testing/` 新增 `tools.md`（就是本節），並在 `[testing.optional]`（A4）對應開關；預設啟用 `time-machine`、`respx`、`hypothesis`、`schemathesis`（有 API 時）、`axe-core`（有網頁時）、`bandit`、`pip-licenses`，其他依需要開啟。
 - **出處**：使用者詢問（2026-12-14）、A4、ISSUE-023、084、090。
 
