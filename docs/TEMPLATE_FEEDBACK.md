@@ -7,7 +7,7 @@
 - **來源**：2026-12-14 全面盤點本專案（v0.2.0）後整理：`AGENTS.md`、`docs/standards/PROJECT_RULES.md`、28 份 ADR、102 份 ISSUE、43 份 SPEC、`scripts/` 的 19 支專案腳本、`.github/workflows/`、`tests/` 的結構與守衛、`.agents/` 框架被本專案改過的地方、本機對話摘要的「使用者習慣」段落，以及期末報告簡報（`DATA_DIR/final-submission/期末專題報告簡報.pdf`，82 頁）。
 - **總表**只放一句話摘要，給母版的 `scripts/collect_feedback.py` 讀（它只讀表格列）。**每一條的完整說明在下方同編號的小節**：為什麼需要、本專案怎麼做（可以直接照抄的檔案）、建議母版放哪裡、怎麼驗收、出處。
 - **已對照母版**（`01 project_template` commit `198555e`）：母版已有的 SO_REUSEADDR／TIME_WAIT 處理、`NoCacheStaticFiles`、Request-Scoped DB Session、`safe_resolve_under`、CSRF pack、`test_web_contracts`、`testing/sdd_bdd_tdd.md` 規範、`taste_design.md` 的 ASCII 原型關卡，不再重複提；有部分重疊的會寫明「母版目前有什麼、還缺什麼」。
-- **和私人 repo 的關係**：本專案前身 `notebooklm-batch-studio`（私人、已封存）的 `docs/TEMPLATE_FEEDBACK.md` 還有 33 條「待決定」，母版的收集器也會讀到。下方標了「延續私人 repo」的條目是同一件事的完整展開版；母版處理時以本檔為準，處理完可一併把私人 repo 那幾列改成相同狀態。
+- **和私人 repo 的關係**：本專案前身 `notebooklm-batch-studio`（私人、已封存）的 `docs/TEMPLATE_FEEDBACK.md` 有 42 列建議（9 列母版已採用、33 列待決定）。2026-12-14 已逐列比對並整合進本檔（對照見「與 notebooklm-batch-studio 舊建議的整合對照」一節），私人 repo 那 33 列的狀態改為「已整合（移至 gemini-notebook-study-studio …）」。**母版處理時以本檔為準。**
 - **狀態**只用：`待決定`（新建議）、`已採用`（母版已更新）、`不採用`。
 - **編號**：A 使用者要求與協作習慣、B 流程與框架工具、C 架構與後端、D 網頁前端、E 資安、F 測試與 CI、G 安裝、更新與維運。
 
@@ -42,6 +42,7 @@
 | 2026-12-14 | **B13【流程】發版與 GitHub Release**：`release_tag.py` 取最新標籤與該版 CHANGELOG，`gh release create`，`update.sh` 預設更新到最新標籤（詳見 B13） | gemini-notebook-study-studio / SPEC-034 R4、ADR-024、ADR-027 | 待決定 |
 | 2026-12-14 | **B14【框架】把 `design-psychology-master` skill 收進母版**：本專案獨有，母版沒有（詳見 B14） | gemini-notebook-study-studio / `.agents/skills/design-psychology-master/` | 待決定 |
 | 2026-12-14 | **B15【框架】code-review-guard 的「刪除註解」誤判**：CSS 的 `#id`、Markdown 的 `#` 標題被當註解；拆檔搬移的註解也被算刪除（詳見 B15） | gemini-notebook-study-studio / 延續私人 repo 2026-11-25、2026-12-01 | 待決定 |
+| 2026-12-14 | **B16【框架】`collect_feedback.py` 認得「已整合」狀態**：建議移到另一個專案整合後，舊列標「已整合」就不再列為待決定，避免母版看到兩份（詳見 B16） | gemini-notebook-study-studio / 本次整合 notebooklm-batch-studio 的 33 列 | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -80,11 +81,13 @@
 | 2026-12-14 | **E5【資安】帳號登入**：程式不輸入、不保存密碼；需要登入的網站用獨立資料夾的真 Chrome＋CDP，登入狀態驗證後才取代舊檔（詳見 E5） | gemini-notebook-study-studio / ADR-001、002、017、ISSUE-043、053 | 待決定 |
 | 2026-12-14 | **E6【資安】提示注入的威脅模型**：AI 讀到的內容和 AI 的產出都當成陌生人寫的資料；會改資料的 MCP 工具一律要 `confirm`（詳見 E6） | gemini-notebook-study-studio / ADR-013、ISSUE-046、048、簡報 p.24 | 待決定 |
 | 2026-12-14 | **E7【資安】供應鏈**：`pip-audit`、`pnpm audit`、Actions 用 SHA 鎖版、workflow 權限 `contents: read`、Dependabot 忽略大版本、授權檢查（禁用 AGPL）（詳見 E7） | gemini-notebook-study-studio / ISSUE-082、089、SPEC-034 R3、簡報 p.25 | 待決定 |
-| 2026-12-14 | **E8【資安】OWASP Top 10:2025 對照表**：每個專案逐條填做法與 ISSUE 編號，多角色審核的資安角色以它為清單（詳見 E8） | gemini-notebook-study-studio / 簡報附錄 C-21～C-26 | 待決定 |
-| 2026-12-14 | **E9【規範】Twelve-Factor 對照表**：每個專案填「照做／調整／不適用」與理由（詳見 E9） | gemini-notebook-study-studio / 簡報附錄 C-20 | 待決定 |
+| 2026-12-14 | **E8【資安】OWASP Top 10:2025 規範檔與對照表**：母版與本專案都還沒有獨立檔案；本節完整列出 10 類各自的意思、必做規則、驗證方式與範本內建防線，可直接當 `docs/standards/security/owasp_top10.md`（詳見 E8） | gemini-notebook-study-studio / 簡報附錄 C-21～C-26 | 待決定 |
+| 2026-12-14 | **E9【規範】Twelve-Factor 規範檔與對照表**：本節完整列出 12 條原文規則、白話、檢查清單、本機個人工具的調整與範本預設，可直接當 `docs/standards/architecture/twelve_factor.md`（詳見 E9） | gemini-notebook-study-studio / 簡報附錄 C-20 | 待決定 |
 | 2026-12-14 | **E10【資安】`SECURITY.md` 範本**（詳見 E10） | gemini-notebook-study-studio / SPEC-036 R13 | 待決定 |
 | 2026-12-14 | **E11【資安】「開工第一天」資安清單**：建立專案時就做好，不要事後補；含「帳密不要貼進 AI 對話」（詳見 E11） | gemini-notebook-study-studio / 簡報 p.25 | 待決定 |
 | 2026-12-14 | **E12【資安】公開 repo 衛生**：範例與測試去識別化、發布前掃描個資、公開版預設資料夾名稱不同、Agent 入口檔不進 git（詳見 E12） | gemini-notebook-study-studio / ISSUE-096、098、ADR-025、027、SPEC-035；延續私人 repo 2026-12-02 | 待決定 |
+| 2026-12-14 | **E13【資安】瀏覽器自動化的登入與被擋：完整解法手冊**：Google 拒絕登入、重複要求登入、登入誤判、Cloudflare 循環、出版社 403、額度限流、模型靜默降級、Playwright 卡死，各自的原因與做法（詳見 E13） | gemini-notebook-study-studio / ADR-017、SPEC-019、SPEC-022、ISSUE-041、043、053；note-studio ISSUE-025、030、039、043、050、065、066 | 待決定 |
+| 2026-12-14 | **E14【架構】系統存取的三種模式：直接開啟／預設 token／登入**：用一個設定 `ACCESS_MODE`（open／token／login）切換，之後可擴充 Google 帳號登入；每種模式的適用情境、必備防線與實作方式（詳見 E14） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ADR-021、023、SPEC-039 | 待決定 |
 | 2026-12-14 | **F1【測試】測試隔離守衛 `tests/__init__.py`**：資料與登入資料夾指向暫存、不讀 `.env`、擋掉非本機連線（詳見 F1） | gemini-notebook-study-studio / ISSUE-015、094、ADR-024、SPEC-034 R1–R2；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F2【CI】完整 CI 範本**：檢查 job 與 e2e job 平行，含型別檢查、漏洞掃描、覆蓋率、規格追蹤、產生檔過期檢查、遷移檢查（詳見 F2） | gemini-notebook-study-studio / `.github/workflows/ci.yml`、SPEC-031、032、037 R3；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F3【CI】`scripts/ci_status.py --wait`：推送後一定看 CI**（只看目前分支、等 HEAD 的結果）（詳見 F3） | gemini-notebook-study-studio / ISSUE-081、088、簡報附錄 B-7；延續私人 repo 2026-12-02 | 待決定 |
@@ -100,6 +103,52 @@
 | 2026-12-14 | **G4【安裝】自動產生 Agent 工具設定檔**：`.claude/launch.json`、`.vscode/mcp.json`（詳見 G4） | gemini-notebook-study-studio / `.claude/launch.json`、`.vscode/mcp.json` | 待決定 |
 | 2026-12-14 | **G5【維運】資料保留政策**：`deleted/` 列出超過 90 天、匯出超過 30 天移走、備份只留 8 份、磁碟用量卡片（詳見 G5） | gemini-notebook-study-studio / SPEC-031 R23、SPEC-032 R23、R25、ISSUE-101 | 待決定 |
 | 2026-12-14 | **G6【維運】加密的異地備份**：`backup-export` 產生需要密碼的備份檔，不能寫到 iCloud 路徑，只還原到空資料夾（詳見 G6） | gemini-notebook-study-studio / SPEC-032 R24、SPEC-033 R8 | 待決定 |
+
+
+## 與 notebooklm-batch-studio 舊建議的整合對照
+
+> 用條列而不是表格：母版的收集器會把任何 4 欄以上的表格列當成建議。
+> 私人 repo 的 42 列逐列比對結果如下。「補充」是舊列有、本檔原本沒寫到、這次補進對應小節的細節。
+
+**母版已採用的 9 列（不需處理，列出以便查證）**：2026-11-01 `setup_env` 的 IMPORT_HINTS；2026-11-01 埠號總表與 SO_REUSEADDR；2026-11-15 動畫與語彙一致（Motion Tokens）；2026-11-22 Request-Scoped DB Session；2026-11-22 NoCacheStaticFiles＋Host 白名單＋`is_relative_to`；2026-11-22 前端 API 路徑契約測試；2026-11-22 domain Protocol＋DummyClient；2026-11-22 入口平行領域拆分；2026-11-22 前端三件套（`api_client.js`；其中 EventBus／StateStore 與「伺服器回應前禁止回寫」見 D7、C13）。
+
+**待決定的 33 列 → 本檔編號**：
+
+- 2026-11-01 一鍵開啟的 macOS App → **G2**
+- 2026-11-15 網頁開發流程固定順序 → **A6**
+- 2026-11-15 版面參考線複製完整路徑 → **D12**
+- 2026-11-15 版面拖拉微調模式 → **D12**
+- 2026-11-15 跨裝置互動與 Apple Pencil → **D13**（補充：舊列原寫觸控區 ≥ 36 px，母版已改採 44 px）
+- 2026-11-22 背景任務框架規範 → **C6**
+- 2026-11-22 單檔無後端 Demo → **D15**
+- 2026-11-25 code-review-guard 依副檔名判斷註解 → **B15**（補充：逐副檔名的註解語法對照）
+- 2026-11-30 禁用原生對話框 → **D3**（補充：本專案改了 38 處）
+- 2026-11-30 使用者測試追蹤習慣 → **B10**（補充：使用者原話、由 Agent 判定是否達標）
+- 2026-11-30 隔離測試啟動器 → **F6**
+- 2026-11-30 任務卡只經 agentctl 改 → **B9**（補充：TASK-042／043 的實例）
+- 2026-12-01 `script-src 'self'` 與 data-on-* → **D1**（補充：改寫了 249 個 inline 事件）
+- 2026-12-01 搬移的註解被算成刪除 → **B15**（補充：未追蹤的新檔也要算進來）
+- 2026-12-01 測試指令加 `-b` → **B8**
+- 2026-12-01 檔案 450 行留空間 → **C4**
+- 2026-12-01 macOS 起始畫面不讀受保護資料夾 → **D11**
+- 2026-12-02 CI 預設步驟 → **F2**、**F3**
+- 2026-12-02 `style-src 'self'` 與 data-style → **D2**
+- 2026-12-02 SQLite WAL、backup API、單一排程器、錯誤格式、冪等鍵、精簡 OpenAPI → **C9**、**C10**、**C5**、**C3**、**C8**、**C14**
+- 2026-12-02 `@ts-check`、`node --test`、字串版 `wait_for_function` → **D5**、**D1**
+- 2026-12-02 請求防護中介層 → **E1**
+- 2026-12-02 422、token 遮蔽、遷移檢查、HEAD → **C3**、**C16**、**C10**、**C14**
+- 2026-12-02 跨檔全域檢查、`api.d.ts`、功能盤點 → **D5**、**B11**
+- 2026-12-02 規格追蹤分兩級 → **B1**
+- 2026-12-02 `ci_status.py` 分支與 Dependabot → **F3**、**E7**
+- 2026-12-02 任務卡 deferred／waiting_user → **B6**
+- 2026-12-02 個別覆蓋率下限、技術債上限、engine 快取、裝置 session、script 合併 → **F4**、**C4**、**C9**、**E2**、**D6**
+- 2026-12-02 測試隔離守衛 → **F1**（補充：斷網跑測試、記錄對外連線的檢查方法）
+- 2026-12-02 SQLite 還原、回復演練、`update.sh` 依標籤、CI 權限 → **C10**、**G1**、**E7**
+- 2026-12-02 私人開發＋去識別化公開發布、空白安裝測試 → **E12**、**F5**
+- 2026-12-02 完整資料匯出／匯入、公開版資料夾名稱 → **C12**、**A11**
+- 2026-12-02 WebKit e2e、欄位標籤、外鍵、LaunchAgent、公開 repo 的 GitHub 安全設定 → **F5**、**D8**、**C9**、**G2**、**E12**（補充：Dependabot 警示、自動安全修補、私下回報漏洞、main 禁止強推）
+
+**結論**：33 列都已涵蓋，沒有遺漏；7 列的細節已補進對應小節。
 
 ---
 
@@ -334,7 +383,8 @@
 
 - **做法**：Agent 能自己驗證的（隔離環境、腳本、瀏覽器）就直接驗證並貼證據；需要使用者本人的（真實帳號、手機、額度、外部 App、真實事件）寫進 `docs/ROADMAP.md` §3「待你測試」：每項有步驟、預期結果、達標條件、對應的任務卡或規格。使用者問「還有什麼要做」時一併提醒。公開 repo 版本去識別化，真實細節只寫在私人的任務 checklist。
 - **本專案 ROADMAP 的結構**（可當範本）：1. 發版門檻、2. 暫停中的功能（使用者決定）、3. 待你測試、4. 要持續觀察的已知問題（根因在外部）、5. 技術債（只減不增）。
-- **建議母版**：新專案附 `docs/ROADMAP.md` 範本（上面 5 節）；`session-closeout` 收工時更新第 3 節；配合 B6 的 `waiting_user` 狀態。
+- **使用者原話（2026-11-30）**：「要我做的，先寫在一份記錄……只要我過後達標，你就要告訴我是否完成。每次我詢問還有什麼要做的時候，如果我還沒測試，你也要提醒我。」所以除了列清單，使用者回報測試結果後，**由 Agent 依達標條件判定是否完成並更新紀錄**，不是只把回報貼上去。
+- **建議母版**：新專案附 `docs/ROADMAP.md` 範本（上面 5 節）；`session-closeout` 收工時更新第 3 節；`agentctl status` 開工時列出未測項目；配合 B6 的 `waiting_user` 狀態。
 - **出處**：PROJECT_RULES「實機驗收用隔離環境」、`docs/ROADMAP.md`；延續私人 repo 2026-11-30「使用者測試追蹤習慣」。
 
 ### B11. 功能盤點、本機使用統計、發版前功能檢討
@@ -371,8 +421,20 @@
 - **延續私人 repo（2026-11-25、2026-12-01）**：
   1. `removed_comment_issues()` 只看被刪的行是否以 `#`、`//`、`"""`、`/*`、`*` 開頭，不分檔案類型：改 CSS 時刪掉 `#confirmOverlay {` 這類 id 選擇器、改 Markdown 時刪掉 `#` 標題，都被當成刪除註解。
   2. 拆檔搬移程式時，同一段註解原樣出現在新檔也被算成刪除（一次 1017 行中有 1006 行是搬移）。
-- **建議母版**：依副檔名判斷註解語法（CSS 只認 `/* */`、Markdown 不檢查）；計算時扣掉在同一個 diff 中被原樣加回的註解行。
+- **建議母版**：
+  1. 依副檔名判斷註解語法：`.py` → `#`、`"""`；`.js`／`.ts`／`.mjs` → `//`、`/* */`；`.css` → 只認 `/* */`（`#id` 是選擇器）；`.html` → 只認 `<!-- -->`；`.md` 不檢查（`#` 是標題、`*` 是清單）。
+  2. 計算時扣掉在同一個 diff 中被原樣加回的註解行（拆檔搬移）；未追蹤的新檔也要算進來（先 `git add -N` 或讀 `git status`），否則搬到新檔的註解看起來像被刪掉。
 - **出處**：私人 repo `docs/TEMPLATE_FEEDBACK.md` 2026-11-25、2026-12-01 列。
+
+
+### B16. `collect_feedback.py` 認得「已整合」狀態
+
+- **為什麼**：一個專案的建議被另一個專案整合後（例：本次把 notebooklm-batch-studio 的 33 列整合進本檔），舊的那幾列既不是「已採用」也不是「不採用」。母版的 `services/feedback.py` 只把 `CLOSED_STATUSES = {"已採用", "不採用", "adopted", "rejected", "done"}` 開頭的狀態當成已處理，其他一律算待決定，所以收集結果會同時出現舊列和本檔的新列，看起來像重複。
+- **建議母版**：
+  1. 狀態規則加第四種：`已整合（移至 <專案> <編號>）`，表示「內容已併入另一份建議，以那份為準」。
+  2. `CLOSED_STATUSES` 加入 `已整合`、`merged`；`collect_feedback.py --all` 仍列出它們，方便查證。
+  3. 各專案 `TEMPLATE_FEEDBACK.md` 開頭的狀態說明同步更新。
+- **出處**：本次整合（2026-12-14），`01 project_template/src/project_template/services/feedback.py` 第 33 行。
 
 ## C. 架構與後端
 
@@ -536,7 +598,7 @@
 ### D1. 嚴格 CSP `script-src 'self'`：用 `data-on-*` 取代 inline 事件
 
 - **為什麼**：AI 產出的內容可能夾帶程式（提示注入，E6）。只要頁面允許 `'unsafe-inline'`，跳脫漏一處就會被執行；拿掉後，即使漏了瀏覽器也不會執行（第二道防線）。ISSUE-080 也顯示 inline `onclick='f(${JSON.stringify(x)})'` 在資料含單引號時會壞掉，甚至讓資料變成程式碼。
-- **本專案的做法**（ADR-019、SPEC-030）：
+- **本專案的做法**（ADR-019、SPEC-030，共改寫 249 個 inline 事件；改寫時順帶找到一個沒跳脫的按鈕，即 ISSUE-080）：
   - HTML 不寫 `on<事件>=` 與 inline `<script>`。按鈕寫 `data-on-click="函式名(參數)"`，也有 `data-on-change`／`-input`／`-keydown`／`-submit`；按鍵篩選 `data-on-key="Enter"`、`"Mod+Enter"`。
   - `static/studio-actions.js` 用事件委派與**受限文法**解析：只能呼叫頁面用 `function 名稱` 宣告的全域函式，且不能是瀏覽器內建函式（原始碼是 `[native code]` 的，例如 `eval`、`fetch`、`setTimeout`、`alert`、`open`）；參數只能是字面值、`this.value`／`this.checked`／`this.dataset.x`、`event`，以及 `event.stopPropagation()`／`preventDefault()`。需要運算式就寫成具名小函式。不用 eval。
   - 必須最早執行的（配色與深淺模式初始化）放到 `studio-boot.js`，在 `<head>` 同步載入，避免畫面閃。
@@ -558,7 +620,7 @@
 
 ### D3. 禁用 `prompt/confirm/alert`，改用頁內對話框
 
-- **真實案例（ISSUE-076）**：Claude 桌面 App 的內建瀏覽器對 `prompt()` 直接拋錯、`confirm()` 一律回傳取消、`alert()` 不顯示，按鈕「按了沒反應」；平常用 Chrome 都正常，所以一直沒發現。
+- **真實案例（ISSUE-076，全專案共 38 處要改）**：Claude 桌面 App 的內建瀏覽器對 `prompt()` 直接拋錯、`confirm()` 一律回傳取消、`alert()` 不顯示，按鈕「按了沒反應」；平常用 Chrome 都正常，所以一直沒發現。
 - **做法**：`askText`（文字輸入，Enter 確認、Esc／點背景取消並回傳 null）、`askConfirm`、`askPick`（下拉選擇，要選的就不要讓人打字）、`showToast`（取代 alert），共用 `.modal` 樣式。`tests/test_no_native_dialogs.py` 掃描全部 `static/*.js`，出現 `prompt(`、`confirm(`、`alert(` 就失敗。
 - **對話框版面（ISSUE-074）**：內容太長時按鈕跑出畫面；對話框要 `max-height: calc(100dvh - 32px)`＋直向 flex，文字區 `overflow-y: auto; min-height: 0`，按鈕列 `flex-shrink: 0`。
 - **建議母版**：網頁範本內建這四個函式與樣式、`test_no_native_dialogs.py`、`test_confirm_dialog_scroll.py`。
@@ -667,7 +729,7 @@
 
 - **使用者原話**：「所有功能，都要支援平板和手機，iPad 需支援 Apple Pencil。」
 - **本專案已實作**：觸控裝置放大熱區、拖曳把手加 `touch-action: none`、無鍵盤裝置有按鈕入口；`static/studio-pencil.js` 偵測 `pointerType === 'pen'` 時自動落筆書寫或螢光筆（即使模式是關閉），手指維持捲動與雙指縮放；平板斷點（641～900 px）側欄自動收合成圖示列。
-- **母版目前**：`pointer: coarse` ≥ 44 px 已納入 v3.6.0；Apple Pencil 仍待決定。
+- **母版目前**：`pointer: coarse` 觸控區已納入 v3.6.0（私人 repo 原建議 ≥ 36 px，母版採用時提高為 44 px，和 D8 一致）；Apple Pencil 仍待決定。
 - **建議母版**：網頁範本附 `pencil.js` 範例（筆與手指分流）；`taste_design.md` 規定「所有功能三種裝置都能用、無鍵盤也能操作」。
 - **出處**：延續私人 repo 2026-11-15；`studio-pencil.js`；2026-12-14 Antigravity 對話摘要。
 
@@ -759,32 +821,203 @@
 - **建議母版**：CI 範本（F2）內建前兩點；附 `dependabot.yml` 範本（忽略 major）；`ENVIRONMENT_AND_DEPENDENCIES.md` 加授權規則與檢查指令。
 - **出處**：ISSUE-082、089、SPEC-031 R8、SPEC-033 R2–R3、SPEC-034 R3、SPEC-037 R3、簡報 p.25；延續私人 repo 2026-12-02。
 
-### E8. OWASP Top 10:2025 對照表
+### E8. OWASP Top 10:2025 規範檔與對照表
 
-- **為什麼**：OWASP Top 10 是十大風險「類別」，不是十條規則。逐條對照能看出哪一類還沒處理，也讓多角色審核的資安角色有固定清單（A2）。
-- **本專案的對照**（可當範例，母版範本留空讓每個專案填）：
-  | 類別 | 本專案的對應 |
-  |---|---|
-  | A01 存取控制失效 | 只聽 127.0.0.1；遠端要登入、可逐台撤銷；路徑檢查；MCP 要確認 |
-  | A02 安全設定錯誤 | CSP 等安全標頭；檢查 Host 標頭（ISSUE-049） |
-  | A03 軟體供應鏈失效 | 鎖定版本檔；CI 跑套件漏洞掃描（ISSUE-082） |
-  | A04 加密失效 | 手機經 Tailscale HTTPS；不存主要帳號密碼；憑證權限 600 |
-  | A05 注入攻擊 | AI 產出的提示注入 XSS（ISSUE-046）；CSP；資料庫用參數化查詢 |
-  | A06 不安全的設計 | 規格寫「不做什麼」；8 輪多角色審核 |
-  | A07 身分驗證失效 | 錯 10 次鎖 10 分鐘（429）；token 不進 log（ISSUE-085） |
-  | A08 軟體或資料完整性失效 | 原子寫入；冪等鍵；匯入壓縮檔防炸彈（ISSUE-100） |
-  | A09 日誌與警示失效 | 每個模組都有 logger、run id；但 CI 紅燈曾沒人看（附錄 B-7） |
-  | A10 例外狀況處理不當 | 錯誤類型對應狀態碼（ADR-022）；籠統錯誤處理只減不增 |
-- **附各類的標準防法頁**：CSP（D1）、CSRF（E1）、路徑穿越（E4）、冪等鍵（C8）、最小權限（E3、E6）。
-- **建議母版**：新增 `docs/standards/security/owasp_top10.md`：每類的意思、常見做法、本範本已內建的防線；新專案的 `docs/architecture/ARCHITECTURE.md` 附空白對照表，`compliance-scanner` 檢查有沒有填。
-- **出處**：簡報附錄 C-21～C-26。
+- **現況（回答「有沒有獨立檔案」）**：**沒有**。本專案與母版都沒有獨立的 OWASP 規範檔；之前只有簡報附錄 C-21 的一頁對照表，只寫了「本專案對應做了什麼」，沒寫每一類的規則是什麼、要檢查什麼。下面的內容寫成可以直接放進母版 `docs/standards/security/owasp_top10.md` 的樣子。
+- **OWASP Top 10 是什麼**：OWASP（Open Worldwide Application Security Project）是非營利的網頁資安組織，Top 10 是它整理的「十大網頁風險**類別**」，每類底下有很多具體弱點（CWE 編號）。它不是十條規則，而是十個要逐一檢查的方向。2025 版的十類如下。
+- **用法**：多角色計畫（A2）的資安角色逐類寫要求；每個專案在 `docs/architecture/ARCHITECTURE.md` 附「本專案對照」（每類寫做法、ISSUE 編號、還沒做的缺口）；`compliance-scanner` 檢查有沒有填。
 
-### E9. Twelve-Factor 對照表
+#### A01 存取控制失效（Broken Access Control）
 
-- **為什麼**：Twelve-Factor 是 2011 年 Heroku 為「雲端、多人用」的服務寫的；本機個人工具不一定全部適用，但逐條判斷能確認重要的幾條（特別是第 III 條：設定放環境變數）沒漏。
-- **本專案的對照**（6 照做、5 調整、1 不適用）：I 程式碼庫（照做：一個 git repo）、II 依賴（照做：uv.lock／pnpm-lock，禁止全域安裝）、III 設定（照做：`.env`，只有 config 層讀）、IV 外部服務（照做：資料庫、Ollama 都用網址設定可換）、V 建置發布執行（調整：沒有建置步驟，發布用版本標籤）、VI 程序（調整：狀態在資料庫與 DATA_DIR，部分 JSON 要加鎖）、VII 綁定埠（照做：127.0.0.1:8768）、VIII 並行（不適用：一個人用）、IX 可隨時丟棄（調整：啟動時救回卡住的工作）、X 開發與正式一致（調整：同一台 Mac，示範版是靜態頁）、XI 日誌（調整：寫到 `DATA_DIR/logs`，用 run id 串起一次執行）、XII 管理工作（照做：一次性指令 agentctl、db-restore、init-data）。
-- **建議母版**：新增 `docs/standards/architecture/twelve_factor.md`（每條原意＋本範本預設怎麼做），新專案在 `ARCHITECTURE.md` 填「照做／調整／不適用」與理由。
-- **出處**：簡報附錄 C-20。
+- **意思**：使用者（或 AI、或其他網站）能做超出自己權限的事：看到別人的資料、改不該改的東西、讀到資料夾外的檔案。2025 版把 SSRF（讓伺服器替攻擊者去連內部網址）也併進這一類。
+- **常見例子**：路徑穿越（`../`）；用網址上的 id 直接存取別人的資料；跨站請求偽造（CSRF）；沒有登入也能呼叫的 API；伺服器去抓使用者給的任意網址。
+- **必做規則**：
+  1. 預設拒絕：沒明確允許的就不給（伺服器只綁 127.0.0.1；遠端一律要登入，見 E14）。
+  2. 每個讀寫檔案的地方經過路徑檢查（E4）；識別碼不准含路徑符號。
+  3. 會改資料的 HTTP 方法擋跨站（E1）；會改資料的 MCP 工具要 `confirm`（C14）。
+  4. 伺服器要替使用者抓外部網址時，限制網域白名單並檢查跳轉後的主機（本專案下載學習網頁只准 `*.google.com`，ISSUE-070）。
+  5. 多使用者時，每個查詢都帶「目前使用者」條件，不能只靠前端隱藏按鈕。
+- **怎麼驗證**：路徑穿越測試（`../`、`..` 當 id、前綴相同的資料夾）；CSRF 測試（`Origin: https://evil.example`、`null`）；未登入呼叫每個 API 應得 401（可從 OpenAPI 自動列出）。
+- **範本內建**：Host 白名單、`safe_resolve_under`、CSRF pack（母版已有）；E1、E4、E14 建議補上的部分。
+- **本專案**：只聽 127.0.0.1；遠端要登入、可逐台撤銷；路徑檢查；MCP 要確認（ISSUE-010、045、047、049、083）。
+
+#### A02 安全設定錯誤（Security Misconfiguration）
+
+- **意思**：程式本身沒錯，但設定讓它不安全：預設帳密、開了不該開的功能、缺安全標頭、錯誤頁洩漏內部資訊、權限過寬。
+- **常見例子**：伺服器綁 `0.0.0.0`；除錯模式開著；沒有 CSP；錯誤訊息帶出堆疊與路徑；`.env` 與資料庫所有人可讀；空的 Host 標頭被放行。
+- **必做規則**：
+  1. 安全的預設值：只綁 127.0.0.1（核心規則 9）、除錯關閉、嚴格 CSP（D1、D2）、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`frame-ancestors 'self'`。
+  2. 500 錯誤不回傳內部訊息（C3）。
+  3. 私人檔案 600／700（E3）。
+  4. 每個環境的設定只來自 `.env` 並有範例檔（`.env.example` 不放真值）。
+- **怎麼驗證**：測試檢查回應標頭；e2e 監聽 CSP 違規；空 Host、未知 Host 回 400；權限測試（`test_private_tree.py`）。
+- **本專案**：CSP 等安全標頭、Host 檢查（ISSUE-049）、權限收緊（ISSUE-101）。
+
+#### A03 軟體供應鏈失效（Software Supply Chain Failures）
+
+- **意思**：用到有漏洞、被竄改或來路不明的套件、工具、CI 動作。2025 版從「使用有漏洞的元件」擴大成整條供應鏈。
+- **常見例子**：套件有已知 CVE；CI 用 `@v4` 這種可變標籤，被換掉內容；CI token 權限過大；安裝時不鎖版本。
+- **必做規則**：
+  1. 依賴一律鎖定（`uv.lock`、`pnpm-lock.yaml`），CI 用 `--locked`／`--frozen-lockfile`。
+  2. CI 每次掃漏洞（`pip-audit`、`pnpm audit`），有漏洞就紅燈。
+  3. GitHub Actions 用 commit SHA 鎖版；workflow 預設 `permissions: contents: read`。
+  4. Dependabot 只自動提出小版本，大版本手動評估；授權檢查（避免 AGPL）。
+  5. 只從官方來源安裝；不 `curl | sh` 不明腳本。
+- **怎麼驗證**：CI 的漏洞掃描步驟；測試檢查 workflow 內每個 `uses:` 都是 40 字元 SHA。
+- **本專案**：見 E7（ISSUE-082、089）。
+
+#### A04 加密失效（Cryptographic Failures）
+
+- **意思**：敏感資料沒有加密、加密方式太弱，或金鑰管理不當。
+- **常見例子**：密碼明文存放或用 MD5／SHA-1；用 http 傳登入資料；token 用可預測的亂數；備份檔沒加密就放雲端。
+- **必做規則**：
+  1. 傳輸：本機以外一律 HTTPS（本專案靠 Tailscale serve）；cookie 在 https 時加 `Secure`，並一律 `HttpOnly`、`SameSite=Lax`。
+  2. 密碼：不存明文；要存就用慢雜湊（`hashlib.scrypt`、argon2、bcrypt）加鹽；比對用常數時間（`hmac.compare_digest`）。
+  3. token 與 session id 用 `secrets.token_urlsafe(32)` 產生；資料庫只存它的 SHA-256。
+  4. 不保存第三方主要帳號的密碼（E5）。
+  5. 離開這台電腦的備份要加密（G6）。
+- **怎麼驗證**：程式掃描禁止 `random` 產生 token、禁止 `md5`／`sha1` 用在密碼；測試確認資料庫裡找不到 token 原文。
+- **本專案**：Tailscale HTTPS；session 只存 SHA-256；加密備份。**缺口**：登入模式的密碼目前放在 `.env` 明文比對（SPEC-039 R4），多人登入時要改成雜湊（E14）。
+
+#### A05 注入攻擊（Injection）
+
+- **意思**：外部輸入被當成程式或指令執行：SQL、作業系統指令、HTML／JavaScript（XSS），以及 AI 時代的提示注入。
+- **常見例子**：用字串組 SQL；`subprocess(shell=True)` 接使用者輸入；把 AI 產出直接塞進 `innerHTML`；Markdown 的 `javascript:` 連結（ISSUE-046）。
+- **必做規則**：
+  1. 資料庫一律參數化查詢或 ORM；識別字（資料表名）不得來自輸入，必要時用 `""` 跳脫（ISSUE-100）。
+  2. 不用 `shell=True`；指令參數用清單傳。
+  3. 顯示外部或 AI 內容一律經跳脫工具（D4）；Markdown 連結白名單。
+  4. 嚴格 CSP 當第二道防線（D1、D2）。
+  5. 提示注入當成威脅模型處理（E6）。
+- **怎麼驗證**：XSS 測試字串（含 `"`、`'`、`javascript:`）；`bandit` 掃 `shell=True` 與字串 SQL；e2e CSP 違規 0。
+- **本專案**：ISSUE-046、080、100；ADR-013、019、021。
+
+#### A06 不安全的設計（Insecure Design）
+
+- **意思**：問題不在程式寫錯，而是設計時就沒考慮威脅（例：沒想到別的網站能對 127.0.0.1 送請求）。
+- **必做規則**：
+  1. 規格寫「不做什麼」與威脅（B2）；動工前多角色計畫，資安角色以本表逐類提要求（A2）。
+  2. 會改資料的流程先預覽、要確認、只封存不刪除（B4）。
+  3. 設定上限：請求大小、次數、檔案數、解壓縮總量（E1、C12）。
+  4. 重要決策寫 ADR，記下考慮過的攻擊方式。
+- **怎麼驗證**：每份規格的資安角色要求都有對應驗收情境與測試（B1）。
+- **本專案**：8 輪多角色審核（SPEC-030～037）；但都是事後做，A2 建議改到動工前。
+
+#### A07 身分驗證失效（Authentication Failures）
+
+- **意思**：登入機制可被猜、被繞過，或 session 管理不當。
+- **常見例子**：沒有猜測次數限制；token 放在網址被記進歷史與 log；session 永不過期；登出後 cookie 仍有效；撤銷後的裝置把使用者鎖住。
+- **必做規則**：
+  1. 失敗次數限制：同一來源 10 分鐘 10 次後回 429（被撤銷的舊 cookie 不算失敗，SPEC-039 R1）。
+  2. 憑證不放網址；`?token=` 只用來登入一次並立即轉走換成 HttpOnly cookie。
+  3. 每台裝置自己的 session，可撤銷，閒置 30 天失效。
+  4. log 遮蔽 token（C16）。
+  5. 三種存取模式的規則見 E14。
+- **怎麼驗證**：`test_remote_token.py` 類的測試（錯 10 次 429、撤銷後回登入頁、cookie 不含 token）。
+- **本專案**：ADR-021、023、SPEC-039、ISSUE-085。
+
+#### A08 軟體或資料完整性失效（Software or Data Integrity Failures）
+
+- **意思**：資料或更新在沒被驗證的情況下被接受或寫壞：不完整的寫入、被竄改的匯入檔、重複執行造成重複扣款。
+- **必做規則**：
+  1. 原子寫入＋跨程序鎖（C11）。
+  2. 匯入檔驗 manifest 與 SHA-256，先驗證再寫入（C12）。
+  3. 會花錢或額度的請求用冪等鍵（C8）。
+  4. 更新前備份、還原用 backup API（C10、G1）。
+  5. 只從自己的發布標籤更新（G1）。
+- **怎麼驗證**：兩個程序同時寫的測試；竄改過的匯入檔被拒絕；同一冪等鍵重送不重做。
+- **本專案**：ISSUE-075、095、100；ADR-026。
+
+#### A09 日誌與警示失效（Security Logging and Alerting Failures）
+
+- **意思**：出事了卻沒有紀錄，或有紀錄但沒人知道。2025 版特別強調「警示」。
+- **必做規則**：
+  1. 每個模組有 logger，例外一律記 log（C16）；用 run id 串起一次執行。
+  2. 記安全事件：登入失敗、429、CSRF 擋下、路徑檢查失敗、裝置撤銷。
+  3. 不記秘密與個資（token 遮蔽）。
+  4. 重要失敗要「推」給人：系統通知、網頁橫幅、CI 紅燈自動提示（F3），不能只寫進 log。
+- **怎麼驗證**：測試確認上述事件有 log 且不含 token；CI 結果在推送後自動檢查。
+- **本專案**：logger 與 run id 齊全；**缺口**：CI 紅燈曾兩次沒人看（簡報附錄 B-7），安全事件沒有集中的檢視頁。
+
+#### A10 例外狀況處理不當（Mishandling of Exceptional Conditions）
+
+- **意思**：錯誤沒處理好，造成當機、洩漏資訊，或「失敗時反而放行」（fail open）。2025 版新增的類別。
+- **常見例子**：驗證程式出錯時直接放行；`except: pass` 吞掉錯誤；外部服務回 failed 狀態卻當成功（ISSUE-005）；錯誤處理器本身出錯變 500（ISSUE-084）。
+- **必做規則**：
+  1. 失敗時拒絕（fail closed）：驗證、權限、路徑檢查出錯一律當成不通過。
+  2. 錯誤類型決定狀態碼，不看訊息文字（C3）；500 不洩漏內部訊息。
+  3. 禁止 `except: pass`，籠統的 `except Exception` 數量只減不增（C4）。
+  4. 外部服務的回傳狀態也要檢查失敗（C7）。
+- **怎麼驗證**：送壞掉的 JSON、超大請求、外部服務回 failed 的測試；技術債上限測試。
+- **本專案**：ADR-022、ISSUE-005、084、093。
+
+### E9. Twelve-Factor 規範檔與對照表
+
+- **現況**：**沒有**獨立檔案；之前只有簡報附錄 C-20 的對照表。下面的內容寫成可以直接放進母版 `docs/standards/architecture/twelve_factor.md` 的樣子。
+- **Twelve-Factor 是什麼**：Heroku 在 2011 年整理的「寫網路服務的十二條原則」（12factor.net），原本針對放在雲端、很多人用的服務。本機個人工具不一定每條都適用，但逐條判斷能確保最重要的幾條（設定放環境變數、依賴明確、日誌與管理工作）不漏。
+- **用法**：每個專案在 `ARCHITECTURE.md` 附對照表，每條寫「照做／調整／不適用」與理由；範本預設已照做的不用再寫理由。
+
+#### I. 程式碼庫（Codebase）
+- **原文規則**：一份程式碼，用版本控制追蹤，可以部署很多次。一個 app 對應一個 repo；共用的程式抽成套件，不要複製。
+- **檢查清單**：只有一個 git repo；不同環境（開發、正式）用同一份程式、不同設定；不在 repo 外放「另一份改過的版本」。
+- **範本預設**：照做（git＋agentctl）。**本專案**：照做；私人 repo 只是舊歷史（ADR-027）。
+
+#### II. 依賴（Dependencies）
+- **原文規則**：明確宣告並隔離所有依賴，不依賴系統上剛好裝了的套件或工具。
+- **檢查清單**：所有套件寫在 `pyproject.toml`／`package.json` 並有 lock 檔；只用 `uv`／`pnpm` 裝在專案內（核心規則 8）；外部工具（Chrome、Node）的版本與路徑寫進設定並在 `doctor` 檢查。
+- **範本預設**：照做。**本專案**：照做（uv.lock、pnpm-lock，禁止全域安裝）。
+
+#### III. 設定（Config）
+- **原文規則**：會隨環境改變的設定（資料庫網址、金鑰、外部服務位址）放在環境變數，不寫在程式裡。判斷方法：這個 repo 現在公開，會不會洩漏任何憑證？
+- **檢查清單**：設定都在 `.env`，只有 config 層讀（核心規則 5、C1）；`.env.example` 列出所有鍵但不放真值；程式裡沒有寫死的路徑、網址、金鑰。
+- **範本預設**：照做。**本專案**：照做，這是最重要的一條。
+
+#### IV. 外部服務（Backing Services）
+- **原文規則**：資料庫、佇列、外部 API 都當成「附加的資源」，用網址或設定接上，換掉不用改程式。
+- **檢查清單**：資料庫網址、Ollama 位址等都在設定裡；外部服務都經 adapter（C7），可以換成假的（F9）。
+- **範本預設**：照做。**本專案**：照做（資料庫網址空白用 SQLite、可換 PostgreSQL）。
+
+#### V. 建置、發布、執行（Build, Release, Run）
+- **原文規則**：三個階段嚴格分開：建置（產生可執行的東西）→ 發布（建置結果＋設定，給一個版本號）→ 執行。執行中不能改程式。
+- **檢查清單**：每個發布有版本標籤與 CHANGELOG；更新只到發布標籤（G1）；有產生檔的話在建置階段產生並檢查過期。
+- **範本預設**：調整。**本專案**：調整——沒有建置步驟（前端不打包，Python 直接執行），發布用版本標籤，`update.sh` 更新到標籤。
+
+#### VI. 程序（Processes）
+- **原文規則**：程式以一個或多個「無狀態」程序執行，彼此不共用記憶體；需要保存的狀態放在外部服務（資料庫）。
+- **檢查清單**：狀態不只放在記憶體（C6 的教訓：記憶體集合和資料庫不同步讓佇列卡死）；多個程序（網頁、MCP、watch）同時寫同一檔案要加鎖（C11）；重開程式不會遺失工作。
+- **範本預設**：調整。**本專案**：調整——狀態在資料庫與 DATA_DIR，部分 JSON 檔要加檔案鎖。
+
+#### VII. 綁定埠（Port Binding）
+- **原文規則**：程式自己開一個埠提供服務，不依賴外部的網頁伺服器容器。
+- **檢查清單**：`uvicorn` 由程式自己啟動；埠號在設定裡並登記在 `PORTS.md`（G3）；只綁 127.0.0.1。
+- **範本預設**：照做。**本專案**：照做（127.0.0.1:8768）。
+
+#### VIII. 並行（Concurrency）
+- **原文規則**：要處理更多工作時，靠增加程序（水平擴充）而不是把單一程序做大。
+- **檢查清單**：工作類型分開（網頁程序、背景工作）；背景工作用佇列（C6）；單機工具可註明不適用。
+- **範本預設**：視專案。**本專案**：不適用——一個人用，只有網頁與 MCP 兩個程序。
+
+#### IX. 可隨時丟棄（Disposability）
+- **原文規則**：程序可以快速啟動、被停止時優雅結束；突然當掉也不會留下壞掉的狀態。
+- **檢查清單**：啟動時救回卡住的工作（C6）；結束時完成或放回進行中的工作；寫檔用原子寫入（C11）；Playwright 等外部程序有逾時保護（E13）。
+- **範本預設**：照做。**本專案**：調整——啟動時救回卡住的工作（ISSUE-038、054、057）。
+
+#### X. 開發與正式一致（Dev/Prod Parity）
+- **原文規則**：開發、測試、正式環境盡量相同：同樣的程式版本、同樣的外部服務種類、同一批人。
+- **檢查清單**：測試用和正式同一種資料庫（SQLite）；隔離伺服器（F6）用真實程式＋假資料；CI 是乾淨環境，用來抓「只在開發機成立」的假設（ISSUE-094、102）。
+- **範本預設**：照做。**本專案**：調整——同一台 Mac；示範版是靜態頁。
+
+#### XI. 日誌（Logs）
+- **原文規則**：把日誌當成事件流輸出到標準輸出，由執行環境收集，程式不自己管檔案。
+- **檢查清單**：每個模組用 logger（核心規則 12）；用 run id 串起一次執行；不記秘密；有固定位置與保留期限。
+- **範本預設**：調整。**本專案**：調整——本機工具沒有收集日誌的平台，所以寫到 `DATA_DIR/logs/`，用 run id 串接。
+
+#### XII. 管理工作（Admin Processes）
+- **原文規則**：資料庫遷移、修資料、一次性的維護工作，用和正式程式同一份程式碼與設定，以一次性指令執行。
+- **檢查清單**：維護工作都是指令（`agentctl`、`db-restore`、`init-data`、`db_migration_check.py`），不是手動改資料庫；指令先預覽（B4）。
+- **範本預設**：照做。**本專案**：照做。
+
+- **本專案小結**：6 條照做（I、II、III、IV、VII、XII）、5 條調整（V、VI、IX、X、XI）、1 條不適用（VIII）。
 
 ### E10. `SECURITY.md` 範本
 
@@ -815,8 +1048,122 @@
 - **真實案例**：repo 一開始就公開，範例設定直接複製自個人設定，測試與紀錄用真實課程當範例，含使用者信箱與名字縮寫（ISSUE-096）；公開版的預設資料夾名稱和私人版一樣，clone 在同一層會讀寫舊資料（ISSUE-098）；發布流程把 `dependabot.yml` 帶到公開 repo，它開的 PR 會被下次發布覆蓋（ISSUE-101）。
 - **本專案的演進**：ADR-025 先改成「私人 repo 開發＋每個版本去識別化後發布到公開 repo」（`publish_public.py`：git archive 標籤 → 排除任務卡、交接、Agent 入口、規劃文件 → 替換清單 → 禁用字樣掃描 → 在副本跑完整測試 → 才推送並建 Release）；ADR-027 再改成「直接在公開 repo 開發」，條件是範例、測試、文件一律去識別化，Agent 入口檔（`CLAUDE.md`、`GEMINI.md`、`.cursor/`、`.windsurf/`、`.github/copilot-instructions.md`）與個人工作紀錄放進 `.gitignore`。
 - **規則**：範例用 `example.com` 與中性名稱，網頁不寫死人名或縮寫（SPEC-035 R2）；真實資料只放 `DATA_DIR` 或私人的任務 checklist；公開 repo 附 MIT LICENSE（SPEC-035 R9）；公開版預設資料夾與登入資料夾用公開專案名稱（A11）；別人的圖只用開放授權並標註（A8）。`tests/test_public_repo_hygiene.py` 掃描範例與頁面中的個資字樣。
+- **GitHub 端的安全設定**（公開 repo 預設開啟，最好用指令設定，呼應 A1）：Dependabot 警示（alerts）、Dependabot 自動安全修補（security updates）、私下回報漏洞（private vulnerability reporting，配合 E10 的 `SECURITY.md`）、main 分支保護（禁止強制推送與刪除）。可用 `gh api` 一次設定，例如 `gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts`、`gh api -X PUT repos/<owner>/<repo>/automated-security-fixes`、`gh api -X PUT repos/<owner>/<repo>/private-vulnerability-reporting`，分支保護用 `gh api -X PUT repos/<owner>/<repo>/branches/main/protection`。
 - **建議母版**：`new_project` 問「這個 repo 會公開嗎？」，會公開就預設上面的 `.gitignore`、`test_public_repo_hygiene.py`（禁用字樣清單放 `.env` 或私人設定）、LICENSE、`SECURITY.md`；需要私人開發＋公開發布的專案再提供 `publish_public.py` 範本。
 - **出處**：ISSUE-096、098、101、ADR-025、027、SPEC-035 R1–R2、R7、R9；延續私人 repo 2026-12-02。
+
+
+### E13. 瀏覽器自動化的登入與被擋：完整解法手冊
+
+- **背景**：本專案與前身 note-studio 用 Playwright 操作 Gemini Notebook、Gemini 網頁版與出版社網站，遇過幾乎所有登入與被擋的狀況。下面依「現象 → 原因 → 做法」整理，可直接當母版 `docs/standards/coding/browser_automation.md`。
+
+#### 1. Google 拒絕登入（「這個瀏覽器或應用程式可能不安全」「Couldn't sign you in」）
+- **原因**：Playwright 啟動的瀏覽器帶自動化特徵：`--enable-automation`、`navigator.webdriver = true`、假的 user agent，而且登入當下 Playwright 已經接在頁面上（note-studio ISSUE-039、本專案 ADR-017、SPEC-022）。
+- **做法**：
+  1. **用一般方式啟動真的 Google Chrome**：獨立的使用者資料夾（每個用途一個，例：`DATA_DIR/state/notebooklm_chrome_profile`、`DATA_DIR/state/gemini_profile/chrome_user_data/`）、**固定的**本機除錯埠、不帶任何自動化參數（`adapters/gemini/chrome_session.py:ensure_chrome`）。
+  2. **登入期間不接上頁面**：只透過除錯埠的 HTTP 介面讀分頁網址（`list_tab_urls`），使用者自己在 Chrome 裡登入。
+  3. 分頁回到目標網站、而且有有效的 Google 登入 cookie 時，才用 `connect_over_cdp` **短暫接上**、存下 `storage_state.json`（權限 600）、馬上斷開。
+  4. 細節：`--remote-debugging-port=0`（隨機埠）會讓 `navigator.webdriver` 變成 true，固定埠才是 false；固定埠時 Chrome 不會寫 `DevToolsActivePort` 檔，所以埠號要由設定提供。
+  5. **不要**連使用者平常用的 Chrome 主設定檔（Chrome 136 起不允許對預設資料夾開遠端除錯埠，風險也過大）；**不要**用「讀主要 Chrome 所有 cookie」的方式（notebooklm-py 的 `--browser-cookies`，範圍過大）。
+
+#### 2. 一直要求重新登入
+- **原因與做法**：
+  1. **把 cookie 搬到另一個瀏覽器容易被 Google 判定失效**：Gemini 網頁版生成時不再用 `storage_state` 開新瀏覽器，而是用 CDP 接上**同一個已登入的 Chrome 設定檔**，登入狀態留在設定檔裡（note-studio ISSUE-039）。
+  2. **一次檢查失敗就刪掉憑證**（note-studio ISSUE-030）：即時檢查（live check）因為網路暫時失敗，程式直接呼叫登出把憑證檔刪了，使用者被迫重登。規則：**檢查失敗只標「未通過」，永遠不刪檔；只有使用者明確按登出才刪**。
+  3. **新登入覆蓋了可用的舊登入**：新存的憑證先寫到暫存檔，用它**實際讀一次資料驗證成功才取代原檔**；逾時或驗證失敗，原檔不變（SPEC-022 S2、S3）。
+  4. **兩個用途共用一個 Chrome 設定檔互相干擾**：Gemini 筆記可能以無視窗模式佔用 Chrome，登入視窗就看不到；所以每個用途各自一個設定檔（ADR-017）。同一個設定檔同時只能有一個 Chrome：`ensure_chrome` 發現已在執行就沿用，並有啟動鎖（鎖有逾時，避免死鎖）。
+  5. **憑證保留天數可設定**：預設 30 天，0 表示跟隨 Google 的到期日，網頁可改（SPEC-019）。
+  6. **登入狀態要看得到**：設定頁的「登入狀態」卡片對每個需要登入的服務顯示 ready／expired／missing，旁邊有「登入」按鈕；CLI、HTTP、MCP（要 `confirm`）三個入口都能登入（`services/auth_status.py`、SPEC-022 R3）。外部服務未登入時 API 回 200 `{"signed_in": false}`，不是錯誤（ISSUE-097）。
+  7. **不在已接上的視窗裡登入**：生成時發現未登入，直接報錯請使用者先按「登入」，不要在 Playwright 已接上的視窗裡登入（會被拒絕）。
+
+#### 3. 登入誤判（視窗一開就說登入成功並關掉）
+- **原因**：用畫面元素判斷登入（例：頁面有輸入框），但未登入的首頁也有輸入框預覽（note-studio ISSUE-025）。
+- **做法**：檢查瀏覽器裡的 Google 核心登入 cookie（`SID`、`SSID`、`__Secure-1PSID` 等）存在且未過期，並確認網址在目標網站、不在 `accounts.google.com`；再加上頁面沒有「登入」連結。
+
+#### 4. 機器人檢查（Cloudflare）一直循環
+- **原因**：Cloudflare 偵測到受自動化控制的瀏覽器；驗證頁會短暫消失再重導向，只檢查一次就以為通過（ISSUE-043）。
+- **做法**：
+  1. 改用第 1 點的真 Chrome＋CDP，`navigator.webdriver=false`；使用者勾選一次通常就通過（2026-11-26 實測）。
+  2. 等待時要**連續兩次**檢查都不是驗證頁才算通過；讀頁面標題失敗視為仍在跳轉。
+  3. **絕不自動點驗證、不改瀏覽器指紋、不繞過**（ADR-011）：遇到驗證就等使用者處理；無人值守模式（`wait_seconds=0`）直接拋 `NeedsUserError`，該項標成待處理，不卡住整批。
+  4. 備案：讓使用者用自己的瀏覽器手動下載，放進指定資料夾（`scratch/literature/`），系統自動掃描補入。
+
+#### 5. 下載需要授權的檔案被擋（403）
+- **原因**：Playwright 的 `context.request` 是在瀏覽器外送出的請求，連線指紋和真 Chrome 不同（ISSUE-041）。
+- **做法**：在頁面內執行 `fetch(url, {credentials: 'include'})`，以 base64 傳回；網址改用直接下載的變體（例：Wiley `/doi/pdfdirect/...?download=true`）。
+
+#### 6. 額度用完、被限流
+- **做法**：
+  1. 多語言偵測限流橫幅（英文 `Limit reached · Resets 1:43 PM`、中文「已達上限」「配額」），不只靠 `role="alert"`（note-studio ISSUE-043）。
+  2. Playwright 嚴格模式下多個元素符合會拋錯：用 `locator.count() > 0 and locator.first.is_visible()`。
+  3. **解析恢復時間**並存起來，到點前一律不送出；解析時間要用**本機時區**再轉 UTC 存（曾把「下午 2:15」存成 14:15 UTC，晚了 8 小時，note-studio ISSUE-065）；解析不到才保底 1 小時（原本寫死 60 秒，造成頻繁重試）。
+  4. 有官方用量 API 的（notebooklm-py `get_usage()`）就讀回報的 `resets_at`，動工前先查額度（ISSUE-005、008）。
+  5. **不用多個帳號繞過限制**（PROJECT_RULES）。
+
+#### 7. 模型被靜默降級
+- **原因**：Gemini 網頁版會把模型從高階靜默換成低階（例：4 Argon → 3.5 Flash-Lite），產出品質下降但沒有錯誤（note-studio ISSUE-066）。
+- **做法**：送出前核對模型選單；收到回覆後從「更多選項 → 回應詳情」讀出實際使用的模型（`[data-test-id="model-line"]`），不符就重試或標記待檢查。選擇器要用真實頁面的屬性（`aria-label` 大小寫、圖示名稱），並有測試鎖住。
+
+#### 8. Playwright 卡死
+- **原因**：`sync_playwright()` 啟動時和 node 驅動程式的握手可能永久卡住；等待使用者關視窗也可能無限等待（note-studio ISSUE-050）。
+- **做法**：啟動加 60 秒看門狗，逾時就結束驅動子程序並重試；等待視窗關閉要有逾時與斷線偵測；無視窗模式改送一般 Chrome 的 user agent（無視窗的 UA 會暴露）。
+
+#### 9. 其他規則
+- 程式不輸入、不保存主要帳號密碼（E5）；登出會刪除該用途的 Chrome 設定檔。
+- 登入資料夾 700、憑證檔 600（E3）。
+- 測試用假的 CDP 端點與假瀏覽器物件（`tests/test_notebook_chrome_login.py` 13 項、`tests/test_literature_chrome_cdp.py`），不連真的 Google（F1）。
+- 網頁選擇器集中在一個檔（`selectors.py`），改版時只改一處；從 DOM 讀回的內容要有備援並記 log。
+
+- **建議母版**：把 `chrome_session.py`（`ensure_chrome`、`list_tab_urls`、`cdp_endpoint`、啟動鎖）、登入服務骨架（暫存檔＋驗證後取代、檢查失敗不刪檔、狀態 ready／expired／missing）、限流偵測與恢復時間解析、Playwright 看門狗做成 `api-adapter-scaffold` 的「需要登入的網站」選項，並附上面的規範文件與假 CDP 測試範本。
+- **出處**：ADR-011、017、SPEC-019、SPEC-022、ISSUE-005、008、041、043、053、097；note-studio ISSUE-025、030、039、043、050、065、066。
+
+### E14. 系統存取的三種模式：直接開啟／預設 token／登入
+
+- **使用者要求（2026-12-14）**：系統要分成三種進入方式：直接打開就可以使用；用預設 token 進入系統；用登入的方法（後期可以考慮整個 Google 帳號登入）。
+- **本專案目前的做法（其實已經是混合模式）**：本機（Host 是 127.0.0.1／localhost）不需要任何驗證＝模式一；設定 `HTTP_API_TOKEN` 後，從 Tailscale 等遠端主機名稱連進來要 token，換成每台裝置的 session＝模式二（ADR-021、023）；`.env` 同時設 `HTTP_LOGIN_USERNAME`、`HTTP_LOGIN_PASSWORD` 時登入頁改成帳號密碼欄位＝模式三的單人版（SPEC-039 R4）。缺點是這三種是靠「有沒有設定某些鍵」隱含決定，不是明確的模式，新專案也沒有範本。
+- **建議**：母版用一個設定 `ACCESS_MODE`（值：`open`、`token`、`login`；之後加 `google`）明確切換，三個入口（網頁、HTTP、MCP）都依它判斷。
+
+#### 模式一：直接開啟（`ACCESS_MODE=open`）
+- **適用**：只有自己、只在這台電腦用的工具（本機 App、開發中）。
+- **行為**：不需要任何登入，打開就能用。
+- **必備防線（不能因為沒有登入就省略）**：
+  1. 伺服器**只准綁 127.0.0.1**；設定成其他位址時拒絕啟動並說明「要給其他裝置用，請改用 token 或 login 模式」。
+  2. Host 白名單只有 127.0.0.1／localhost（防 DNS rebinding）。
+  3. CSRF 檢查照開（E1）：任何網頁都能對 127.0.0.1 送請求，「本機」不等於「安全」（ISSUE-083）。
+  4. MCP 的 `confirm` 照開（E6）。
+
+#### 模式二：預設 token（`ACCESS_MODE=token`）
+- **適用**：自己的手機、平板經 Tailscale 連回來；或分享給少數信任的人，不需要分帳號。
+- **行為**：第一次進入時輸入 token（登入頁 `POST` 表單，不放網址），之後每台裝置有自己的 session。
+- **關於「預設」**：token **不能是寫死在範本裡、每個安裝都一樣的預設值**（等於沒有密碼）。做法是 `install.sh` 第一次安裝時用 `secrets.token_urlsafe(32)` 自動產生並寫進 `.env`，在終端機顯示一次（可另外顯示 QR code 給手機掃），之後 `agentctl token show／rotate` 查看或更換。對使用者來說是「安裝好就有一組預設 token」，但每個安裝都不同。
+- **必備規則**：token 不放網址、不進 log（C16）；每台裝置自己的 session，資料庫只存 SHA-256，可個別撤銷、閒置 30 天失效；同一來源 10 分鐘錯 10 次回 429，被撤銷的舊 cookie 不算失敗（E2、SPEC-039）；換 token 時所有裝置 session 失效；本機（127.0.0.1）是否也要 token 可設定（預設不用）。
+- **API／MCP 用戶端**：Open WebUI 等伺服器端程式用 `Authorization: Bearer <token>`；本機 stdio 的 MCP 不經 HTTP，不需要 token。
+
+#### 模式三：登入（`ACCESS_MODE=login`）
+- **適用**：多人使用、每個人要有自己的資料或權限，或要記錄「誰做了什麼」。
+- **行為**：帳號＋密碼登入；資料表 `users`（帳號、密碼雜湊、角色、建立時間、停用旗標）；角色至少分 `admin`（管理帳號、裝置、設定）與 `user`。
+- **必備規則**：
+  1. 密碼用慢雜湊加鹽（`hashlib.scrypt` 或 argon2），比對用常數時間；**不再把密碼放 `.env` 明文**（目前 SPEC-039 R4 的單人版做法只適合模式二的延伸）。
+  2. 第一個管理員帳號由 CLI 建立（`agentctl user add --admin`），不提供預設帳密。
+  3. 登入頁欄位加 `autocomplete="username"`、`"current-password"`，讓 iPhone 鑰匙圈與密碼管理員能自動填寫。
+  4. session 規則同模式二（每台裝置、可撤銷、閒置失效、失敗次數限制）；登出要讓 session 失效。
+  5. 多人時每個查詢都要帶「目前使用者」條件（E8 A01）；需要的話把 `user_id` 加進資料表。
+  6. 忘記密碼：由管理員用 CLI 重設（本機工具不寄信）。
+  7. 安全事件記 log（E8 A09）。
+
+#### 之後擴充：Google 帳號登入（`ACCESS_MODE=google`）
+- **做法**：用 Google 的 OpenID Connect（「使用 Google 帳號登入」）：在 Google Cloud 建立 OAuth 用戶端（網頁應用程式類型），回呼網址設為 Tailscale 的 HTTPS 網址；登入後只取得使用者的 email 與名稱，比對 `.env` 的允許清單（`ALLOWED_EMAILS` 或網域）才建立 session；程式**不接觸 Google 密碼**；client secret 只放 `.env` 或 `~/.config/<專案>/`（權限 600）。可用 Authlib 等套件。
+- **要注意的區別**：這和 `chhskel_teacher` 專案用的 Google OAuth 不同。那個是「代表使用者存取 Google 服務的 API」（Classroom、Drive，`InstalledAppFlow` 取得並更新 token 存在 `~/.config/chhskel_teacher/token.json`）；這裡是「用 Google 帳號證明身分，登入我們自己的網站」。兩者可以並存，但 scope、token 存放與失效處理不同，不要混用。
+- **限制**：OIDC 需要 HTTPS 的固定回呼網址（Tailscale serve 可以提供）；只在 127.0.0.1 使用時用模式一就夠了。
+
+#### 共同規則與建議母版
+- 三種模式共用同一組中介層：Host 檢查 → 請求防護（E1）→ 驗證（依模式）→ 路由；未驗證的網頁請求回登入頁（HTML），API 請求回 JSON 401。
+- MCP 的 `confirm`、路徑檢查、CSP 在任何模式都不關。
+- 測試範本對每種模式各跑一組：未登入被擋、登入成功、撤銷、429、CSRF。
+- `new_project --with api` 時詢問存取模式（預設 `open`），之後可用 `agentctl access-mode token|login` 切換；切到 token 時自動產生 token，切到 login 時引導建立管理員帳號。
+- `LOCAL_AI_ENVIRONMENT.md` 的需求確認清單（§2）加一題：「誰會用？只有你在這台電腦（open）、你的其他裝置或少數信任的人（token）、多人各自帳號（login）？」
+- **還需要確認**：使用者提到的「BART 的專案」在這台電腦上沒有找到（`~/Desktop/projects` 與 `Old/` 底下都沒有），模式二的內容是依本專案的 token 做法整理；若 BART 有不同做法（例如固定的預設 token），請提供位置再比對。
+- **出處**：使用者要求（2026-12-14）、ADR-021、023、SPEC-031 R20、SPEC-033 R9、SPEC-034 R5、SPEC-039、`chhskel_teacher/src/chhskel_teacher/adapters/google/auth.py`。
 
 ## F. 測試與 CI
 
@@ -829,6 +1176,7 @@
   3. 改寫 `socket.socket.connect`：只允許 127.0.0.1／::1／localhost，其他一律拋錯並提示「用 fake」；設 `NBS_ALLOW_NETWORK=1` 才放行（只給刻意的手動檢查，不准進 CI）。
   4. 測試指令必須 `discover -s tests -t .`（B8），守衛才會先載入。
   5. 設定類別的預設路徑改成建立時讀環境變數（C1），守衛才換得掉。
+- **怎麼發現這類問題（檢查方法）**：ISSUE-094 是「關掉網路跑一次完整測試」才發現的。建議定期（例如每次大改或發版前）做一次：關閉 Wi-Fi 或在守衛中開「只記錄不擋」模式（例如 `NETWORK_AUDIT=1`：把每次對外連線的 host:port 與呼叫的測試名記到 log，而不是拋錯），跑完列出所有嘗試連外的測試，逐一改成 fake。守衛的錯誤訊息本身就寫出目標位址，方便定位。
 - **防回歸**：`tests/test_test_isolation.py`：對外連線一定被擋、預設路徑是暫存、沒有測試寫死真實資料夾、所有設定檔與框架腳本裡的測試指令都含 `-t .`。
 - **建議母版**：`init_project` 產生這個 `tests/__init__.py`（環境變數名稱依專案替換）與 `test_test_isolation.py`。
 - **出處**：ISSUE-015、094、ADR-024、SPEC-034 R1–R2、簡報附錄 B-3；延續私人 repo 2026-12-02。
