@@ -14,7 +14,8 @@
 - **只改要改的那一列**，不要整份重寫；要大改結構先問使用者。
 - **改用新方法時**：先寫新的 ADR（標「取代 ADR-xxx」），再把這裡引用舊決策的項目標成「↪ 被取代」。
 - **類別**：「核心」是任何完整專案都該有的能力；「附加」是只屬於這個專案的功能。兩種都要記。
-- 規則來源：`docs/TEMPLATE_FEEDBACK.md` B21、B23、B24。
+- **和其他文件聯動**：ADR 裡延後、可選、待決定的事，未解決（🔴）的 ISSUE，規格的未決問題，都要在這裡有項目，來源欄寫編號；已規避（🟡）的 ISSUE 放第 4 節；ISSUE 與 ADR 的狀態以它們自己的檔案為準，這裡只放編號與連結。
+- 規則來源：`docs/TEMPLATE_FEEDBACK.md` B21、B23、B24、B25。
 
 ## 1. 發版門檻
 
@@ -70,6 +71,8 @@
 | R-08 | 母版採用 TEMPLATE_FEEDBACK 後同步 | 核心 | 待辦（等母版） | 母版更新（graphify 查詢規則、ROADMAP 自動維護、新規範文件等）後執行 `agentctl update` | TEMPLATE_FEEDBACK B17、B18、B23 |
 | R-09 | 本機模型批改簡答題 | 附加 | 待辦 | 期中提出、尚未做；目前測驗仍是選擇題，本機模型只用在改寫筆記提示詞 | 期末簡報 p.14 |
 | R-10 | 全班錯題統計 | 附加 | 待辦 | 已能匯出／匯入整包資料，「全班錯題統計」尚未做 | 期末簡報 p.14 |
+| R-12 | 修復紀錄系統的聯動 | 核心 | 待辦 | 42 個 TASK 引用指向已封存私人 repo 的任務卡，且公開 repo 的 TASK-001 與私人 repo 的 TASK-001 是不同的事；ADR、ISSUE 連到規格的反向連結很少。依 TEMPLATE_FEEDBACK B25 的聯動表補連結、處理跨 repo 編號 | TEMPLATE_FEEDBACK B25（2026-12-14 量測） |
+| R-11 | 筆記生成「階段三」的品質檢查與排版 | 附加 | 待辦（延後） | 流程圖語法與 Mermaid 檢查、佔位字（待補充／TODO）檢查、模組密度與字數檢查、向量排版引擎；單章 PDF 匯出已由 SPEC-043 完成，這項只剩檢查與排版引擎 | [ADR-012](adr/012-note-studio-phase1-markdown-pipeline.md) §5、[SPEC-013](specs/013-note-studio-markdown-notes.md) 未決問題 |
 
 ## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
 
@@ -77,4 +80,9 @@
 
 ## 7. 已結束（完成、放棄、被取代；只搬不刪）
 
-> 目前沒有。上面表格中標 ✅ 的項目，在下一版（v0.2.0 之後的第一個版本）發布時搬到這裡，保留原文與結束日期。
+> 上面表格中標 ✅ 的項目，在下一版（v0.2.0 之後的第一個版本）發布時搬到這裡，保留原文與結束日期。
+
+| 項目 | 結果 | 結束日期 | 原因 | 來源 |
+|---|---|---|---|---|
+| 本機安全「方案 B」全面改寫（移除 inline handler、嚴格 CSP、HTTP token） | ✅ 完成 | 2026-12-02 | ADR-013 當時列為後續可選強化；之後由 ADR-019（`script-src 'self'`）、ADR-021（`style-src 'self'`、遠端 token）、ADR-023（裝置 session）完成 | [ADR-013](adr/013-local-security-model.md) §2 |
+| 停用或刪除 `scripts/publish_public.py` | ✅ 不需處理 | 2026-12-14 確認 | ADR-027 寫「待使用者決定」；這支腳本只在私人 repo（已封存），公開 repo 不存在，改在公開 repo 開發後已不使用 | [ADR-027](adr/027-develop-in-public-repo.md) §3 |

@@ -51,6 +51,7 @@
 | 2026-12-14 | **B22【框架】不同 Agent 工具的外掛、skills、MCP 要對齊**：Antigravity 裝了 chrome-devtools、modern-web-guidance、swarm 外掛與 note-studio、video-studio 的 MCP，Claude 不知道；反過來本專案的 MCP 只接在 Claude。加能力對照表、`agentctl doctor --agents` 比對與 `agentctl sync` 同步註冊（詳見 B22） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`~/.gemini/antigravity/`、`~/.claude/skills/` 盤點 | 待決定 |
 | 2026-12-14 | **B23【流程】每次開發自動維護 ROADMAP、任務卡、計畫，不靠使用者提問**：Agent 每步都更新，開工自動顯示，收工比對對話的「下一步」與 ROADMAP，漏掉的列出來（詳見 B23） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`docs/ROADMAP.md` 標頭過期的實例 | 待決定 |
 | 2026-12-14 | **B24【流程】持續更新的文件（ROADMAP 等）怎麼防誤刪、怎麼處理放棄與改用新方法**：項目有固定編號、不刪除只改狀態（含「放棄」「被取代」並寫原因與取代者）、結束的移到「已結束」區、只用小範圍修改、工具檢查項目數不減少、決策衝突以 ADR 的取代鏈為準（詳見 B24） | gemini-notebook-study-studio / 使用者詢問（2026-12-14） | 待決定 |
+| 2026-12-14 | **B25【流程】所有紀錄文件之間要聯動，否則紀錄系統沒有實際功能**：每種文件負責一件事、用編號雙向引用；定出「誰必須連到誰」的聯動表；ADR 延後事項、未解決 ISSUE、規格未決問題都進 ROADMAP；工具檢查斷鏈、缺少的反向連結、孤兒文件與跨 repo 編號衝突（詳見 B25） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、ADR-012、013、027 的實例 | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -633,6 +634,77 @@
 - **本專案已照做**：2026-12-14 更新 `docs/ROADMAP.md` 時加了固定編號、狀態定義、「已結束」區與上面的規則說明。
 - **建議母版**：ROADMAP 範本帶這些規則與「已結束」區；pre-commit 加「項目編號不減少」檢查；`agentctl roadmap` 子指令；`project-auditor` 加矛盾檢查；`MULTI_AGENT_COLLABORATION.md` 寫「使用者改變決定時的三步」。
 - **出處**：使用者詢問（2026-12-14）、ADR-025／027、`scripts/spec_trace.py` 的 Superseded 標記、本次對話覆蓋 TEMPLATE_FEEDBACK 的實例。
+
+
+### B25. 所有紀錄文件之間要聯動（從 ROADMAP 和 ADR、ISSUE、SPEC 開始）
+
+- **使用者詢問（2026-12-14）**：ROADMAP 這樣的設定，會影響 ADR、known issues 之類的 md 檔案嗎？或者如何聯動？
+- **使用者要求（2026-12-14）**：所有的 md 檔案之間要有聯動，不然整個記錄系統就沒有實際功能了。
+- **2026-12-14 量測本專案的連結狀況**（以編號出現次數計）：
+  - 沒有斷掉的 SPEC、ADR、ISSUE 編號（引用的都存在）。
+  - **反向連結很少**：28 份 ADR 中只有 12 份連到規格；102 份 ISSUE 中只有 13 份連到規格、10 份連到 ADR；SPEC 與 ADR 都沒有連到 ROADMAP 的項目。
+  - **任務卡全部斷鏈**：文件裡引用了 43 個 TASK 編號，公開 repo 只有 1 張任務卡，其餘 42 張都在已封存的私人 repo。而且公開 repo 的任務卡重新從 TASK-001 開始，同一個「TASK-001」在兩個 repo 指的是不同的事。
+  - 對話摘要（`.agents/conversations/`，本機不進 git）6 份中只有 3 份提到規格、沒有一份提到 ADR，對話裡做的決定不一定找得到正式紀錄。
+- **整套紀錄系統的聯動表**（「必須連到」＝這份文件裡一定要寫對方的編號或連結；工具會檢查）：
+  | 文件 | 負責什麼 | 必須連到 |
+  |---|---|---|
+  | `AGENTS.md`、`PROJECT_RULES.md` | 規則 | 每條專案規則寫依據（ADR、ISSUE 或使用者原話與日期） |
+  | `docs/ROADMAP.md`（R、#） | 待辦、暫停、待測、觀察、已結束 | 每列的來源（SPEC、ADR、ISSUE、對話日期）；被取代者 |
+  | `docs/specs/SPEC-NNN` | 要做什麼、怎麼驗收 | 對應的 R、PLAN、TASK；相關 ADR；做完後的 ISSUE |
+  | `docs/plans/PLAN-NNN`（B19） | 打算怎麼做（每版） | SPEC、TASK、使用到的 ADR；walkthrough |
+  | `.agents/tasks/TASK-NNN` | 做到哪 | SPEC 或 R、PLAN；完成時的 commit 與 walkthrough |
+  | walkthrough（B19） | 實際做了什麼、證據 | TASK、PLAN、commit、測試、截圖位置 |
+  | `docs/adr/ADR-NNN` | 為什麼這樣決定 | 起因（SPEC、ISSUE、R）；取代的 ADR；後續事項的 R |
+  | `docs/known-issues/ISSUE-NNN` | 出過什麼問題 | 發現時的 SPEC、TASK 或 #；防回歸測試；未解決時的 R |
+  | `CHANGELOG.md` | 每版改了什麼 | 每條寫 SPEC、ISSUE、ADR、R 編號（commit 訊息帶編號即可自動帶入） |
+  | `.agents/handoff/LATEST.md` | 交接 | 進行中的 TASK、R；這次新增的 ADR、ISSUE |
+  | 對話摘要 | 這次對話的目標、決策、錯誤、下一步 | 每個決策的 ADR、每個錯誤的 ISSUE、每個下一步的 R（沒有的就要補，B23） |
+  | `ARCHITECTURE.md`、`GLOSSARY.md`、`FEATURE_INVENTORY.md` | 現況說明 | 每段架構寫依據的 ADR；功能寫對應 SPEC |
+  | `README.md` | 對外說明 | ROADMAP、SECURITY、主要 SPEC；數字由測試比對（F8） |
+  | `TEMPLATE_FEEDBACK.md` | 給母版的建議 | 每條的出處（ISSUE、ADR、SPEC、對話） |
+- **編號規則**：
+  - 每種編號在一個 repo 內唯一、不重用。換 repo（例如私人 → 公開）時，**不重新從 001 開始**，接續舊編號，或加前綴區分（例：舊的寫 `nbs-private:TASK-036`）。
+  - 引用其他 repo 的紀錄時寫明 repo 名稱與路徑，不要只寫編號。
+  - 已封存 repo 中仍被引用的任務卡，複製一份唯讀副本到 `docs/archive/tasks/`，或在引用處改成「（私人 repo 已封存）」並摘要內容。
+- **工具：`agentctl docs check`**（併入 `agentctl check` 與 `project-auditor`）：
+  1. **斷鏈**：引用的編號、相對連結都要存在（含 R、#、TASK）。
+  2. **缺少的反向連結**：依上面的聯動表，A 連到 B，B 也要連回 A（例：ADR 寫了起因是 ISSUE-075，ISSUE-075 就要提到這份 ADR）。
+  3. **孤兒文件**：沒有任何文件連到它的 SPEC、ADR、ISSUE、PLAN。
+  4. **編號衝突**：同一編號指到不同檔案、或和其他 repo 的同編號混用。
+  5. **狀態矛盾**：例：ROADMAP 寫完成、SPEC 還是 Draft；ISSUE 已根治、ROADMAP 第 4 節還在；引用已被取代的 ADR 卻沒標示。
+  6. 結果分成「必須修」與「建議補」，`closeout` 前必須沒有「必須修」。
+- **讓聯動看得到**：graphify 也能把 `docs/` 一起建成圖譜（本專案圖譜已含 1,627 個來自 docs 的節點），用 `graphify path "ISSUE-075" "ADR-022"` 查兩份紀錄怎麼連；`agentctl docs graph` 可產生一張「規格—計畫—任務—決策—問題」的關係圖（Mermaid），放在 `docs/architecture/`。
+- **會不會影響 ADR 與 ISSUE**：**不會改動它們的寫法**。B24 的規則（固定編號、不刪除只改狀態、被取代要寫取代者）本來就是 ADR 與 ISSUE 的做法：ADR 不改舊紀錄、新 ADR 標「Superseded by」；ISSUE 用 🔴 未解決 → 🟡 已規避 → 🟢 已根治 改狀態。ROADMAP 只是改成跟它們一致。要補的是三者之間的**連結**。
+- **各自負責一件事**（同一件事只在一個地方寫完整，其他地方只放編號與連結）：
+  - **ROADMAP**：還沒做、暫停、要觀察、等使用者測試的事——「待辦」的唯一總表。
+  - **ADR**：為什麼這樣決定（不改舊文，用取代鏈）。
+  - **ISSUE**：出過什麼問題、根因、怎麼防止再發生。
+  - **SPEC**：要做什麼、怎麼驗收；PLAN、TASK、WALKTHROUGH 見 B19。
+- **2026-12-14 盤點本專案的聯動狀況**：
+  - ISSUE：102 份中 99 份已根治、3 份已規避（ISSUE-042、070、071），這 3 份都在 ROADMAP 第 4 節，**一致**。
+  - ADR：有 3 處「之後要做或要決定」的事**沒有進 ROADMAP**：
+    - ADR-012 §5 把筆記的流程圖語法檢查、Mermaid 檢查、佔位字檢查、密度與字數檢查、向量排版「延至階段三」。其中單章 PDF 匯出後來由 SPEC-043 做了。
+    - ADR-013 把「方案 B 全面改寫（移除 inline handler、嚴格 CSP、HTTP token）」列為後續可選強化。實際上後來已由 ADR-019、021、023 完成，但沒有任何地方記錄它結束了。
+    - ADR-027 寫 `scripts/publish_public.py`「待使用者決定刪除或標示停用」。這支腳本在公開 repo 本來就不存在，私人 repo 已封存，所以已不需處理；但 ADR 的文字讀起來像還沒決定。
+  - 這三項已補進 ROADMAP：第 5 節新增 R-11；第 7 節記錄後兩項的結束原因。**ADR 本文不修改**，依 ADR 慣例由 ROADMAP 記錄後續。
+- **聯動規則**：
+  1. **ADR → ROADMAP**：ADR 的「影響與代價」或內文出現延後、可選強化、待使用者決定的事，每一項在 ROADMAP 開一個 `R-NN`，來源欄寫 ADR 編號；ADR 末尾加一行「後續：R-NN」（這是附註，不是改寫決策）。
+  2. **新 ADR 取代舊 ADR**：ROADMAP 中引用舊 ADR、還沒完成的項目，改成「↪ 被取代」或改寫成新做法的項目（B24 第 6 點）。反過來，做 ROADMAP 項目時改變了做法，就寫新 ADR。
+  3. **ISSUE → ROADMAP**：
+     - 🔴 未解決：ROADMAP 開 `R-NN`（修復），ISSUE 寫 R 編號。
+     - 🟡 已規避（根因在外部）：放 ROADMAP 第 4 節「要持續觀察」，寫「何時要回頭看」。
+     - 🟢 已根治：不進 ROADMAP；原本在第 4 節的，搬到第 7 節「已結束」。
+  4. **使用者測試 → ISSUE**：「待你測試」的 `#NN` 沒過時，開 ISSUE，兩邊互相連結；ISSUE 修好後請使用者重測，通過才把 `#NN` 標完成。
+  5. **SPEC → ROADMAP**：規格的「未決問題」與狀態還是 Draft／Approved 的規格，在 ROADMAP 有對應項目；規格改成 Implemented 時，對應項目標完成。
+  6. **狀態只在一個地方寫**：ISSUE 的狀態以 ISSUE 檔與 `KNOWN_ISSUES.md` 總表為準，ADR 的狀態以 ADR 檔與 `DECISIONS.md` 為準；ROADMAP 只放編號與連結，不另外抄一份狀態文字（避免兩邊不一致）。
+- **工具交叉檢查**（`project-auditor` 或 `agentctl check` 新增）：
+  - 每個 🔴、🟡 的 ISSUE 都出現在 ROADMAP。
+  - ADR 內出現「延後／延至／可選／待決定／待使用者決定／後續」等字眼時，必須有對應的 R 編號或第 7 節紀錄。
+  - ROADMAP 中引用已被取代的 ADR、而本身還沒結束的項目，列出來請使用者決定。
+  - ROADMAP 裡的所有編號（R、#、ADR、ISSUE、SPEC）都要存在、連結有效。
+  - 第 4 節的 ISSUE 變成 🟢 時，提示搬到第 7 節。
+- **建議母版**：`adr-issue-tracker` 的 `--add-issue` 與 `--add-adr` 加 `--roadmap` 選項，自動建立對應的 R 項目；`--add-adr --supersedes ADR-NNN` 時列出 ROADMAP 中受影響的項目；ROADMAP 範本開頭寫上這些聯動規則。
+- **出處**：使用者詢問（2026-12-14）；`docs/known-issues/KNOWN_ISSUES.md`、`docs/adr/DECISIONS.md`、ADR-012 §5、ADR-013 §2、ADR-027 §3、SPEC-043。
 
 ## C. 架構與後端
 
