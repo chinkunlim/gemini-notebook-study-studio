@@ -43,6 +43,7 @@
 | 2026-12-14 | **B14【框架】把 `design-psychology-master` skill 收進母版**：本專案獨有，母版沒有（詳見 B14） | gemini-notebook-study-studio / `.agents/skills/design-psychology-master/` | 待決定 |
 | 2026-12-14 | **B15【框架】code-review-guard 的「刪除註解」誤判**：CSS 的 `#id`、Markdown 的 `#` 標題被當註解；拆檔搬移的註解也被算刪除（詳見 B15） | gemini-notebook-study-studio / 延續私人 repo 2026-11-25、2026-12-01 | 待決定 |
 | 2026-12-14 | **B16【框架】`collect_feedback.py` 認得「已整合」狀態**：建議移到另一個專案整合後，舊列標「已整合」就不再列為待決定，避免母版看到兩份（詳見 B16） | gemini-notebook-study-studio / 本次整合 notebooklm-batch-studio 的 33 列 | 待決定 |
+| 2026-12-14 | **B17【文件】規範文件盤點：補齊 OWASP、Twelve-Factor、CRUD、設計模式、可觀察性**：專案的 `docs/standards/` 與母版完全相同，SOLID／DRY／Atomic 有但精簡，其餘五份完全沒有；列出每份該放哪裡、內容在本檔哪一節（詳見 B17） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`docs/standards/` 盤點 | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -59,6 +60,9 @@
 | 2026-12-14 | **C14【架構】MCP 與 OpenAPI 細節**：`confirm` 的統一回傳、精簡工具組、給 Open WebUI 的精簡 OpenAPI、HEAD 另外註冊避免 operationId 重複（詳見 C14） | gemini-notebook-study-studio / ADR-013、SPEC-031 R12、SPEC-032 R20、ISSUE-048、087 | 待決定 |
 | 2026-12-14 | **C15【架構】時間規則：資料庫存 UTC、給人看的日期用本機時區**（詳見 C15） | gemini-notebook-study-studio / ADR-022、ISSUE-090 | 待決定 |
 | 2026-12-14 | **C16【架構】log 規則補強**：每個 except 都記 log、禁止 `except: pass`、uvicorn 存取 log 遮蔽 token（詳見 C16） | gemini-notebook-study-studio / ISSUE-085、093 | 待決定 |
+| 2026-12-14 | **C17【架構】執行狀態看得到：完整 log、心跳、進度、卡住偵測與無窮迴圈防護**：使用者分不出系統是在處理中、卡住了，還是掉進無窮迴圈；每個長工作要回報階段、進度與心跳，超時自動標「可能卡住」，網頁、MCP、CLI 都能看 log（詳見 C17） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ISSUE-035、054、079、097；note-studio ISSUE-050、065 | 待決定 |
+| 2026-12-14 | **C18【規範】CRUD 規範**：每種資料的新增、讀取、修改、刪除在 HTTP、MCP、網頁的對應方式、狀態碼、驗證、衝突、刪除與封存、更新不清空欄位、測試矩陣（詳見 C18） | gemini-notebook-study-studio / ISSUE-006、014、034、037、065、067、簡報 p.38 ④ | 待決定 |
+| 2026-12-14 | **C19【規範】設計模式規範檔**：轉接器、儲存庫、依賴注入與組合根、組合優於繼承、工作佇列、冪等鍵、原子寫入，各自何時用、範本規則與反模式（詳見 C19） | gemini-notebook-study-studio / 簡報附錄 C-9～C-16、C-27～C-29 | 待決定 |
 | 2026-12-14 | **D1【前端】嚴格 CSP `script-src 'self'`**：不寫 inline 事件與 script，改用 `data-on-*` 由受限文法分派（詳見 D1） | gemini-notebook-study-studio / ADR-019、SPEC-030、ISSUE-080；延續私人 repo 2026-12-01 | 待決定 |
 | 2026-12-14 | **D2【前端】嚴格 CSP `style-src 'self'`**：不寫 `style=` 與 `<style>`，改用 class、`data-style` 與 constructed stylesheet（詳見 D2） | gemini-notebook-study-studio / ADR-021、SPEC-031 R18；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **D3【前端】禁用 `prompt/confirm/alert`，改用頁內對話框**：在 App 內建瀏覽器會失效；對話框限制高度、內容可捲動（詳見 D3） | gemini-notebook-study-studio / ISSUE-074、076；延續私人 repo 2026-11-30 | 待決定 |
@@ -103,7 +107,7 @@
 | 2026-12-14 | **G4【安裝】自動產生 Agent 工具設定檔**：`.claude/launch.json`、`.vscode/mcp.json`（詳見 G4） | gemini-notebook-study-studio / `.claude/launch.json`、`.vscode/mcp.json` | 待決定 |
 | 2026-12-14 | **G5【維運】資料保留政策**：`deleted/` 列出超過 90 天、匯出超過 30 天移走、備份只留 8 份、磁碟用量卡片（詳見 G5） | gemini-notebook-study-studio / SPEC-031 R23、SPEC-032 R23、R25、ISSUE-101 | 待決定 |
 | 2026-12-14 | **G6【維運】加密的異地備份**：`backup-export` 產生需要密碼的備份檔，不能寫到 iCloud 路徑，只還原到空資料夾（詳見 G6） | gemini-notebook-study-studio / SPEC-032 R24、SPEC-033 R8 | 待決定 |
-| 2026-12-14 | **G7【範本】支援「靜態網頁＋Google Apps Script」類型的專案**：BART 研究施測系統不是用母版開的，因為母版只有 Python／Node 堆疊；把它的做法（clasp 管理、token 放指令碼屬性、離線佇列、批次去重）做成一種專案類型（詳見 G7） | gemini-notebook-study-studio / BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
+| 2026-12-14 | **G7【範本】補強 `--stack gas --with web` 範本，並把 BART 遷移進母版結構**：母版已有 GAS 專案類型（clasp、Node 測試、打包），但缺「靜態網頁收資料＋Apps Script 接收」需要的 fail-closed token、寫入鎖、批次去重、固定部署 ID、離線佇列與測試連線（詳見 G7） | gemini-notebook-study-studio / BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
 
 
 ## 與 notebooklm-batch-studio 舊建議的整合對照
@@ -437,6 +441,31 @@
   3. 各專案 `TEMPLATE_FEEDBACK.md` 開頭的狀態說明同步更新。
 - **出處**：本次整合（2026-12-14），`01 project_template/src/project_template/services/feedback.py` 第 33 行。
 
+
+### B17. 規範文件盤點：補齊 OWASP、Twelve-Factor、CRUD、設計模式、可觀察性
+
+- **回答「docs 裡需要的文件都補齊了嗎」**：**沒有**。2026-12-14 盤點：
+  - 本專案的 `docs/standards/` 除了 `PROJECT_RULES.md` 以外，和母版**一字不差**（由 `agentctl update` 同步）。所以通用規範要在**母版**補，再同步到各專案；不在專案裡直接改，否則下次更新會被蓋掉。
+  - **已有，但精簡**：SOLID、DRY／SSOT、FP／OOP、Atomic（函式、狀態、commit）在 `coding/principles.md`（全檔 57 行）；組合優於繼承、依賴反轉在 `CODING_PRINCIPLES.md`；logging 規範在 `CODING_PRINCIPLES.md` §0.4（寫得完整，但沒有心跳、進度與卡住偵測）。
+  - **完全沒有**：OWASP、Twelve-Factor、CRUD、設計模式（轉接器、儲存庫、組合根、工作佇列、冪等鍵）、執行狀態可觀察性。冪等只在 `architecture/layers.md` 提一句。
+- **建議母版新增或擴充的檔案**（內容已寫在本檔，可直接搬）：
+  | 檔案 | 內容在本檔 |
+  |---|---|
+  | `docs/standards/security/owasp_top10.md`（新） | E8 |
+  | `docs/standards/security/day_one.md`（新） | E11 |
+  | `docs/standards/security/prompt_injection.md`（新） | E6 |
+  | `docs/standards/coding/browser_automation.md`（新） | E13 |
+  | `docs/standards/architecture/twelve_factor.md`（新） | E9 |
+  | `docs/standards/architecture/access_modes.md`（新） | E14 |
+  | `docs/standards/coding/crud.md`（新） | C18 |
+  | `docs/standards/coding/patterns.md`（新） | C19 |
+  | `docs/standards/coding/observability.md`（新，或擴充 `CODING_PRINCIPLES.md` §0.4） | C17 |
+  | `docs/standards/coding/external_services.md`（新） | C7 |
+  | `coding/principles.md` 的 Atomic 一節（擴充） | C11：原子寫入、跨程序檔案鎖、工作程序鎖三者的差別 |
+  | `coding/data_guard.md`（擴充） | B4：Spike、Dry-run、只封存不刪除 |
+- **同時要做**：`docs/standards/STANDARDS.md` 總目錄與 `AGENTS.md` §4「依任務載入」表加上新檔（例：做登入功能時載入 `access_modes.md` 與 `owasp_top10.md`；寫 API 時載入 `crud.md`）；`compliance-scanner` 檢查專案的 `ARCHITECTURE.md` 有沒有填 OWASP 與 Twelve-Factor 對照。
+- **出處**：使用者詢問（2026-12-14）；`cmp` 比對本專案與母版的 `docs/standards/`。
+
 ## C. 架構與後端
 
 ### C1. 只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑
@@ -593,6 +622,104 @@
 - **規則**：每個 except 都要 `logger.warning(..., exc_info=True)` 或至少 debug；禁止 `except …: pass`（C4 的上限測試會擋）；遮蔽 `token=` 的 log 過濾器（`RedactTokenFilter`）要掛到 `uvicorn.access`、`uvicorn.error` 與 root handler，不只掛在專案自己的 logger。
 - **建議母版**：`code-review-guard` 擋 `except …: pass` 與「except 區塊裡沒有 logger 呼叫也沒有 raise」；`--with api` 範本的 log 設定內建 token 遮蔽並掛到 uvicorn。
 - **出處**：ISSUE-085、093、SPEC-032 R3。
+
+
+### C17. 執行狀態看得到：完整 log、心跳、進度、卡住偵測與無窮迴圈防護
+
+- **使用者要求（2026-12-14）**：要看到 log，要有完整的 logging 和訊息。每次系統在執行，不知道是掉入無窮迴圈、卡住了，還是正在處理中。
+- **真實案例**（都是「看起來在跑，其實沒在跑」）：
+  - Playwright 啟動時和驅動程式的握手永久卡住，沒有任何訊息（note-studio ISSUE-050）。
+  - 伺服器中斷後，文獻工作在資料庫永遠停在 running（ISSUE-054）。
+  - 記憶體裡的「被額度擋住」集合沒清，佇列永久不動，畫面仍顯示有工作（ISSUE-035）。
+  - 資料夾選擇器在 macOS 隱私詢問時卡住，網頁沒有任何提示（ISSUE-079）。
+  - 全新安裝時區塊停在「讀取中…」（ISSUE-097）。
+  - 額度用完只等 1 分鐘就重試，變成不斷失敗又重試的迴圈（note-studio ISSUE-065）。
+- **本專案現在有的**：`config/logging_setup.py`（每行有時間、等級、`[run id]`、`模組:函式:行號`；`DATA_DIR/logs/app.log` 與 `errors.log` 自動輪替）；工作狀態（pending／running／quota_wait／needs_review…）與額度等待倒數。**還缺的**：網頁、MCP 都看不到 log，要自己開檔案；長時間等外部服務（Gemini 產生語音、筆記一章 7 個模組）期間沒有任何進度訊息；沒有心跳，無法分辨「慢」和「卡住」；重試與輪詢迴圈的上限散落各處。
+- **建議做法**：
+  1. **四種狀態要分得出來**，並在網頁與 CLI 用白話顯示：
+     - **處理中**：有心跳、有進度。例：「第 3/12 講：等 Gemini 產生語音，已 2 分 10 秒，通常 3～5 分鐘」。
+     - **等待中**：明確寫在等什麼、等到何時。例：「額度用完，14:15 恢復後自動繼續」「等你在 Chrome 完成登入（剩 4 分鐘）」。
+     - **可能卡住**：超過預期時間沒有心跳。例：「已 6 分鐘沒有進度（平常 30 秒內會更新）」，並給「看 log／取消／重試」按鈕。
+     - **失敗**：寫原因與下一步，不是只有紅色圖示。
+  2. **心跳與進度**：每個長工作（佇列工作、筆記管線、文獻下載、背景排程、匯入匯出）在資料庫記 `phase`（目前步驟名稱）、`progress`（n／total）、`message`（給人看的一句話）、`heartbeat_at`、`expected_seconds`；每 5～15 秒更新一次，**等外部服務時也要更新**（等待本身也是進度）。提供 `with track(job_id, phase, total) as p: p.step(...)` 這類小工具，寫一行就完成記 log＋更新心跳。
+  3. **卡住偵測（看門狗）**：註冊到單一背景排程器（C5），每 30 秒檢查：`現在 − heartbeat_at > max(3 × 更新間隔, 2 × expected_seconds)` 就標成 `stalled`，記 WARNING，網頁顯示「可能卡住」。**每個外部呼叫都要有逾時**（HTTP、Playwright、子程序、檔案鎖），不允許無限等待；Playwright 啟動加看門狗（E13 第 8 點）。
+  4. **無窮迴圈防護**：所有重試與輪詢迴圈都要有**次數上限＋總時間上限＋退避**（本專案佇列是每輪 3 次、冷卻 60 秒、總上限 9 次，C6）；同一個輸入連續得到同一個錯誤 N 次就停止並標 failed，不再重試；等待恢復時間要用外部回報的時間，不要用固定短間隔猜（note-studio ISSUE-065）。log 寫出 `attempt=3/9`、`elapsed=95s/600s`，一眼看出是不是在繞圈。
+  5. **log 寫法補強**（擴充 `CODING_PRINCIPLES.md` §0.4）：每個階段開始與結束都記 INFO（含經過時間與筆數）；長等待**每 30 秒記一行** `still waiting for <對象> (elapsed 90s, timeout 600s)`；每行帶 `run_id`、`job_id` 與業務 id（課程、講次），能用一個 id 串起整個流程；狀態改變（pending → running → done／failed／stalled）一定記。
+  6. **在哪裡看**：
+     - 網頁「執行狀態」頁：目前在跑的工作（階段、進度條、經過時間、最後心跳幾秒前、預估剩餘）；最近的 log（可依 run id、工作、等級篩選，只看 WARNING 以上）；「複製這段 log」按鈕，方便貼給 Agent。
+     - HTTP：`GET /api/activity`（目前工作與心跳）、`GET /api/logs?run_id=&job_id=&level=&tail=200`。
+     - MCP：`get_activity`、`get_logs`（唯讀，不需 confirm），Agent 被問「現在在幹嘛」時可直接查。
+     - CLI：`<專案> logs -f [--run-id X] [--level WARNING]`、`<專案> status`；CLI 跑長工作時在終端機顯示目前階段與進度，不是一直沒輸出。
+  7. **前端也一樣**：每個請求有逾時與明確的「讀取中／逾時／錯誤／空白」狀態（D7）；超過預期時間顯示「比平常久」並說明可能原因（例：macOS 正在詢問權限，ISSUE-079）。
+  8. **安全**：log 頁與 API 只在本機或已登入時可看（E14）；token 與個資照樣遮蔽（C16）。
+  9. **Agent 也照做**：Agent 跑可能超過 2 分鐘的指令時先說預估時間，放背景執行並定期回報看到的 log，不要讓使用者面對一個沒有輸出的終端機。
+- **測試**：假時鐘測卡住偵測（沒心跳超過門檻 → stalled）；重試迴圈到上限一定停止；同錯誤重複 N 次停止；`/api/logs` 不含 token；每個外部呼叫都有逾時參數（可用靜態檢查找沒帶 timeout 的 `requests`／`httpx`／`subprocess.run`）。
+- **建議母版**：`config/logging_setup.py` 範本加 `track()`／心跳工具；`--with db` 附 `activity` 資料表與看門狗；`--with api` 附 `/api/activity`、`/api/logs`、MCP 工具與網頁「執行狀態」元件；`code-review-guard` 對沒有逾時的外部呼叫、沒有上限的 `while True` 重試提出警告。
+- **出處**：使用者要求（2026-12-14）、ISSUE-035、038、054、079、097、CODING_PRINCIPLES §0.4、`config/logging_setup.py`；note-studio ISSUE-050、065。
+
+### C18. CRUD 規範
+
+- **為什麼**：本專案很多 bug 都是某一種資料的新增、修改或刪除沒做完整：重新掃描把已存的欄位清空（ISSUE-006 的 source_id、ISSUE-014 的勾選）、兩門課代碼相同互相覆蓋（ISSUE-037）、刪除課程後資料庫與畫面殘留舊狀態（ISSUE-034）、刪除直接移除學習紀錄（ISSUE-065）、改代碼漏改其他資料夾與狀態（ISSUE-067）。使用者也要求模板加入 CRUD 測試（A4）。下面寫成可以直接放進母版 `docs/standards/coding/crud.md` 的樣子。
+- **CRUD 是什麼**：Create（新增）、Read（讀取）、Update（修改）、Delete（刪除），每一種資料（資源）的四種基本操作。規範的目的是讓每種資料的四種操作在三個入口（HTTP、MCP、網頁）都一致、完整、可測。
+- **1. HTTP 對應**：
+  - 新增：`POST /api/<資源>` → 201，回傳新資料（含 id）。會花錢或額度、或可能重送的，接受 `Idempotency-Key`（C8）。
+  - 列表：`GET /api/<資源>` → 200；沒有資料時回空陣列，不是 404；要有分頁（`limit`、`offset` 或 cursor）、篩選與排序的固定參數名。
+  - 單筆：`GET /api/<資源>/{id}` → 200，不存在回 404。
+  - 修改：`PATCH /api/<資源>/{id}` 只改有傳的欄位（預設用 PATCH）；`PUT` 只用在「整筆取代」的情境。
+  - 刪除：`DELETE /api/<資源>/{id}` → 200（回傳影響摘要）或 204；重複刪除行為要一致（建議回 404）。
+- **2. MCP 對應**：`list_<資源>`、`get_<資源>`、`create_<資源>`、`update_<資源>`、`delete_<資源>`（或 `archive_`）；會改資料的一律有 `confirm`，未確認時回傳「會做什麼」（C14）。
+- **3. 網頁對應**：新增與修改用表單（路徑用選的，A7）；刪除前用頁內確認對話框（D3）顯示會影響什麼；操作後畫面上所有相關區塊都要更新（ISSUE-036 只更新了一塊）。
+- **4. 狀態碼與錯誤**：驗證失敗 422（或 400）；不存在 404；衝突 409（唯一鍵重複、狀態不允許，例：未封存就刪除）；未登入 401、權限不足 403；過大 413。錯誤類型決定狀態碼、統一錯誤格式（C3），訊息寫給使用者看。
+- **5. 新增的規則**：驗證在 domain／service 層做（不是只在前端）；有唯一鍵的資料先檢查衝突，**不可以默默覆蓋既有資料**（ISSUE-037：學期前綴讓兩門課代碼相同，新課覆蓋舊課並繼承舊筆記本）；回傳建立的完整資料。
+- **6. 修改的規則**：
+  - **沒傳的欄位不清空**：重新掃描或部分更新時，保留原本的值（ISSUE-006、014）；要清空必須明確傳 null。
+  - 多個程序可能同時改同一筆時，用 `updated_at` 或版本號做樂觀鎖，衝突回 409；檔案類資料用 C11 的鎖。
+  - **改識別碼（rename）是最危險的修改**：列出所有引用它的地方（資料表、資料夾名稱、檔名前綴、狀態檔、偏好鍵、遠端資源），先預覽、執行中的工作要先擋、失敗要能回滾（ISSUE-067 的完整清單）。
+- **7. 刪除的規則**：
+  - 預設**封存**，不是刪除；只有已封存的才能刪除（否則 409）（ADR-014）。
+  - 刪除前預覽影響範圍（幾張表、幾筆、哪些檔案）並要求確認；完成後回報實際移除的數量（ISSUE-065 回報 8 張表的筆數）。
+  - 檔案移到 `DATA_DIR/deleted/` 而不是直接刪（G5）；使用者自己的原始檔案永遠不動。
+  - **清乾淨所有相關狀態**：關聯資料表、偏好設定鍵、前端快取與全域變數、背景工作（ISSUE-034）。
+- **8. 讀取的規則**：列表與單筆用同一套欄位名稱（ISSUE-020、055、056 都是前端讀錯欄位名）；回應形狀寫進 OpenAPI 並產生前端型別（D5）；只回傳該使用者可以看的資料（多人時，E8 A01）。
+- **9. 記錄**：每次新增、修改、刪除都記 INFO log（資源、id、操作者、影響筆數），刪除與改識別碼記在可查的歷史紀錄。
+- **10. 測試矩陣**：每種資源 × 每種操作至少測：成功、不存在（404）、格式錯誤（422）、衝突（409）、未授權（401／403）；刪除另測「未封存被拒」「關聯資料一起清掉」「檔案移到 deleted」；修改另測「沒傳的欄位不變」。三個入口各測一次結果一致。可由 OpenAPI 自動產生骨架（A4 的 `crud` 選項）。
+- **出處**：ISSUE-006、014、020、034、036、037、055、056、065、067、ADR-014、核心規則 13、簡報 p.38 ④。
+
+### C19. 設計模式規範檔
+
+- **為什麼**：本專案實際用到的設計模式都寫在簡報附錄 C（原本的概念 vs 我們的做法），但母版沒有一份規範告訴新專案「什麼時候用哪個、範本怎麼規定」。下面寫成可以直接放進母版 `docs/standards/coding/patterns.md` 的樣子。
+- **轉接器模式（Adapter，GoF 1994）**
+  - **是什麼**：外部工具介面不合時，加一層把它包成我們要的樣子。
+  - **何時用**：所有外部世界（外部 API、資料庫、瀏覽器、本機模型、檔案格式）。
+  - **範本規則**：一律放 `adapters/`；外部錯誤在這層轉成自己的錯誤類型；外部服務改版只改這一層（C7）。
+  - **反模式**：在 services 裡直接呼叫第三方套件。
+- **儲存庫模式（Repository，Fowler 2002）**
+  - **是什麼**：把讀寫資料庫的事集中在一處，業務邏輯把它當成「一堆物件的集合」。
+  - **範本規則**：介面用 `typing.Protocol` 定義在 `domain/`，SQLite 版實作在 `adapters/db/`；services 裡看不到任何 SQL；測試可以換成記憶體版。
+  - **反模式**：services 直接用 session 查詢。
+- **依賴反轉＋依賴注入＋組合根（SOLID 的 D；Fowler 2004）**
+  - **是什麼**：重要的流程只依賴「插座規格」（Protocol），真的插頭在啟動時才插上。
+  - **範本規則**：只有 `entrypoints/composition.py` 組裝服務（C2）；三個入口共用；測試用 overrides 換假的；不用 DI 框架。分層方向由 code-review-guard 檢查。
+  - **反模式**：模組內部自己 `load_config()` 或自己 new 外部 client（C1、ISSUE-001）。
+- **組合優於繼承（GoF）**
+  - **是什麼**：用「裝零件」取代「一層層繼承」。
+  - **範本規則**：新功能把服務物件放在屬性上；Mixin 上限 0（C4）。本專案的教訓：AI 為了把檔案拆小引進 29 個 Mixin，造成難追的耦合，之後分三次還清。
+  - **反模式**：用 Mixin 或多重繼承拆大檔。
+- **工作佇列／生產者–消費者**
+  - **是什麼**：工作先排隊，背景依序處理；前台不用等。
+  - **何時用**：任何超過幾秒、會被額度限制、或可能失敗要重試的工作。
+  - **範本規則**：見 C6（狀態只存資料庫、明確的狀態集合、重試上限與冷卻、啟動時救回、品質不合格隔離）與 C17（心跳與卡住偵測）。
+- **冪等鍵（IETF Idempotency-Key 草案）**
+  - **是什麼**：同一把鑰匙重送幾次，結果都和第一次一樣。
+  - **何時用**：會花錢或額度、會建立資料、使用者可能重按或網路可能重送的請求。
+  - **範本規則**：見 C8；靜態網頁＋Apps Script 用 `batch_id` 去重（G7）。
+- **原子寫入＋鎖**
+  - **是什麼**：先寫暫存檔再換名，正本不會壞一半；多個程序同時改還要加鎖。
+  - **範本規則**：見 C11（三者的差別）。
+- **分層／六角形／整潔架構（Ports and Adapters、Clean Architecture）**
+  - **是什麼**：核心不知道外面用了什麼工具；外部經「埠」（Protocol）與轉接器接進來。
+  - **範本規則**：五層 `entrypoints → adapters → services → domain → config`，config 是唯一讀環境變數的地方；呼叫核心的一側叫 entrypoints，被核心使用的一側叫 adapters（簡報附錄 C-27～C-29）。這是參考三種架構調整而成，不是正式標準，文件要寫明。
+- **出處**：簡報附錄 C-9～C-16、C-27～C-29；ADR-022；SPEC-033、037。
 
 ## D. 網頁前端
 
@@ -1312,14 +1439,16 @@
 - **建議母版**：`--with db` 範本附加密備份匯出與還原指令，以及演練測試範本。
 - **出處**：SPEC-032 R24、SPEC-033 R8、PROJECT_RULES「異地備份」。
 
-### G7. 支援「靜態網頁＋Google Apps Script」類型的專案
+### G7. 補強 `--stack gas --with web` 範本，並把 BART 遷移進母版結構
 
-- **為什麼**：BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`）不是用母版開的。它的需求是「受試者在任何電腦的瀏覽器作答、資料集中到 Google 試算表、不需要自己的伺服器」，母版目前只有 Python／Node 的專案類型，沒有對應的起點，所以它也沒有母版的 AGENTS.md、交接看板、ADR／ISSUE 與檢查流程。
-- **BART 的架構與做法**：
-  - 前端：GitHub Pages 發布的單一 `index.html`（從 main 分支根目錄）；合併到 main 就等於對受試者上線，所以合併前一定要先問（`bart-deploy-workflow` 記憶）。
-  - 後端：綁在 Google 試算表上的 Apps Script 網頁應用程式（`doPost` 接收、`doGet` 回版本），用 **clasp** 管理（裝成專案內的 pnpm 開發依賴，不全域安裝）；每次部署用 `clasp deploy -i <固定的部署 ID>`，網址（`/exec`）才不會變。
-  - 秘密：`TOKEN` 放在 Apps Script 的指令碼屬性，不進程式碼（E14 的 BART 參考）。
-  - 資料：離線佇列（IndexedDB）、批次 `batch_id` 去重、`LockService` 鎖、欄位字典（`data_dictionary.csv`、`資料字典_欄位說明.md`）與試算表內的說明分頁；改題目時遞增 `CODEBOOK_VERSION` 與 `APP_VERSION`，資料才能追溯版本。
-  - 研究流程：同意書、結束說明、受試者畫面不顯示量表名稱與計分。
-- **建議母版**：新增專案類型 `--stack static-gas`（或 `--with gas`）：產生 `index.html` 骨架（嚴格 CSP、`esc()` 跳脫、離線佇列、測試連線、畫面鎖）、`gas/Code.js` 骨架（fail-closed 的 token 檢查、`LockService`、批次去重、版本 `doGet`）、`package.json`（clasp 開發依賴）、`.clasp.json` 範本（部署 ID 放 `.env` 或本機設定，不進 git）、`pages.yml`；AGENTS.md 加這類專案的規則（合併 main 前先問、部署用固定 ID、改題目要升版本）。也可以提供 `migrate_project` 把 BART 這類既有專案收進母版結構。
-- **出處**：`~/Downloads/BART/ndhu-bart-30210`（`README.md`、`gas/Code.js`、`index.html`、git log v2.2～v2.7）。
+- **更正**：之前寫「母版只有 Python／Node 的專案類型」是錯的。母版已有 `--stack gas`（`src/project_template/packs/gas_pack.py`：`src/*.js` 用 Node 測試、打包成 `Code.gs`、專案內 clasp 部署、`.claspignore`、讀 `PropertiesService` 的設定、`doGet` 範例與測試用的假 `PropertiesService`），也可加 `--with web`，`migrate_project` 也支援 `gas` 附加。BART（`~/Downloads/BART/ndhu-bart-30210`）只是當初沒有用母版開。
+- **BART 需要、但母版 GAS 範本還沒有的**：
+  1. `doPost` 接收範本：token 從指令碼屬性讀，**沒設定就拒絕所有寫入**（fail closed）；比對失敗回白話錯誤；支援 `ping` 測試連線。
+  2. 寫入用 `LockService.getScriptLock().waitLock(30000)` 包住，`finally` 釋放（多台電腦同時上傳）。
+  3. 批次去重：每批 `batch_id`，後端記在 `_batches` 分頁，重送回 `duplicate`（同 C8）。
+  4. 固定部署 ID：用 `clasp deploy -i <部署 ID>` 更新同一個部署，`/exec` 網址才不變；部署 ID 放本機設定，不進 git。
+  5. 前端（`--with web` 的靜態頁）：IndexedDB 離線佇列與自動重傳、設定頁「測試連線」、施測人員畫面鎖（E14 的 BART 參考，只防誤觸）、Wake Lock。
+  6. 資料字典與版本：欄位說明（CSV＋Markdown＋試算表說明分頁）、改題目時遞增 `CODEBOOK_VERSION` 與 `APP_VERSION`。
+  7. GitHub Pages 從 main 發布時，「合併到 main 就是對使用者上線」，AGENTS.md 加「合併 main 前先問」。
+- **建議**：把上面 1～6 加進 `gas_pack.py` 與 `web_pack.py` 的「資料收集」選項；之後用 `migrate_project --stack gas --with web` 把 BART 收進母版結構（AGENTS.md、交接看板、ADR／ISSUE、CI 都會補上）。
+- **出處**：`~/Downloads/BART/ndhu-bart-30210`（`README.md`、`gas/Code.js`、`index.html`、git log v2.2～v2.7）；`01 project_template/src/project_template/packs/gas_pack.py`。
