@@ -137,6 +137,8 @@
         linear-gradient(var(--c), var(--c)) right bottom / 24px 4px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 4px 24px no-repeat; }
     .scanme .frame::after { content: ""; position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); border: 14px solid transparent; border-top: 14px solid #fff; border-bottom: 0; }
     .scanme .lbl { color: #fff; font-family: var(--sans); font-size: 32px; font-weight: 800; line-height: 1; padding: 22px 0 18px; }
+    .demo-link { display: inline-block; background: var(--gold); color: #fff; font-weight: 700; font-size: 20px; padding: 8px 22px; border-radius: 999px; text-decoration: none; }
+    .demo-link:hover { filter: brightness(1.1); }
 
     /* two-column comparison */
     .vs th:first-child, .vs td:first-child { width: 22%; font-weight: 700; }
@@ -276,6 +278,7 @@
       <h1 style="font-size:52px;">Gemini Notebook<br>學習工作室</h1>
       <p class="lead" style="font-size:26px;">把一個資料夾的講義 PDF，自動變成<br>可以聽、可以練、可以排複習的學習材料</p>
       <p class="small" style="color:#cde3d7; margin-top:14px;">期中版 wk09（2026-11-01）➔ 期末版（2026-12-14）</p>
+      <p style="margin-top:18px;"><a class="demo-link" href="https://chinkunlim.github.io/gemini-notebook-study-studio/demo/" target="_blank" rel="noopener">▶ 打開線上 Demo</a></p>
     </div>
     <div class="qr-row" style="gap:36px;">
       <div class="scanme gold"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="lbl">Demo</div></div>
