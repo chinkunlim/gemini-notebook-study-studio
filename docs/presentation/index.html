@@ -197,8 +197,9 @@
     .gloss div { font-size: 15px; line-height: 1.42; padding: 3px 0; border-bottom: 1px solid #ebe6da; }
     .gloss b { color: var(--accent); font-size: 16px; }
 
-    /* must-present badge */
-    .must-badge { position: absolute; top: 18px; right: 24px; background: var(--gold); color: #fff; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; letter-spacing: .05em; z-index: 2; }
+    /* must-present: hand-drawn marker highlight on the title */
+    .hl { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23f2c14e' d='M4 21 C 38 16, 82 20, 124 17 S 182 18, 197 20 C 199 26, 196 30, 198 35 C 160 38, 118 35, 74 37 S 22 38, 3 36 C 1 31, 5 27, 4 21 Z'/%3E%3C/svg%3E") no-repeat center / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .18em; margin: 0 -.12em; }
+    .dark .hl { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23b88a2e' d='M4 21 C 38 16, 82 20, 124 17 S 182 18, 197 20 C 199 26, 196 30, 198 35 C 160 38, 118 35, 74 37 S 22 38, 3 36 C 1 31, 5 27, 4 21 Z'/%3E%3C/svg%3E"); }
     body.must-only .slide-wrap:not([data-must]), body.must-only .slide-wrap:not([data-must]) + .notes { display: none !important; }
     .hud button.on { background: var(--gold); }
 
@@ -240,7 +241,7 @@
   <div class="row" style="align-items:center; gap:48px;">
     <div style="flex:1;">
       <div class="kicker">AI Vibe Coding · 期末專題報告</div>
-      <h1 style="font-size:52px;">Gemini Notebook<br>學習工作室</h1>
+      <h1 style="font-size:52px;"><span class="hl">Gemini Notebook<br>學習工作室</span></h1>
       <p class="lead" style="font-size:26px;">把一個資料夾的講義 PDF，自動變成<br>可以聽、可以練、可以排複習的學習材料</p>
       <p class="small" style="color:#cde3d7; margin-top:14px;">期中版 wk09（2026-11-01）➔ 期末版（2026-12-14）</p>
     </div>
@@ -256,7 +257,7 @@
 <!-- ============ 2. 問題 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">要解決的問題</div>
-  <h2>一門課的複習材料，手動要點將近 50 次</h2>
+  <h2><span class="hl">一門課的複習材料，手動要點將近 50 次</span></h2>
   <div class="row grow" style="align-items:center; gap:56px;">
     <div style="text-align:center; flex:none;">
       <div class="big">≈48<small> 次</small></div>
@@ -277,7 +278,7 @@
 <!-- ============ 3. 做法 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">核心做法</div>
-  <h2>一個資料夾 = 一門課，放進 PDF 後全部自動完成</h2>
+  <h2><span class="hl">一個資料夾 = 一門課，放進 PDF 後全部自動完成</span></h2>
   <div class="flow" style="margin-top:12px;">
     <div class="step"><b>1</b>把講義 PDF<br>放進課程資料夾</div><div class="arrow">➔</div>
     <div class="step"><b>2</b>自動建立<br>Gemini Notebook<br>並上傳</div><div class="arrow">➔</div>
@@ -298,7 +299,7 @@
   <div class="kicker">現場 Demo（約 2 分鐘）</div>
   <div class="row" style="align-items:flex-start; gap:32px;">
     <div style="flex:1;">
-      <h2>現在直接打開作品操作</h2>
+      <h2><span class="hl">現在直接打開作品操作</span></h2>
       <table>
         <thead><tr><th style="width:8%;">#</th><th style="width:30%;">點哪裡</th><th>會看到什麼</th></tr></thead>
         <tbody>
@@ -348,7 +349,7 @@
 <!-- ============ 7. 資料夾結構 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">設計細節（一）資料夾就是課程</div>
-  <h2>照我自己的歸檔習慣：學期 / 科目 / 五個分類</h2>
+  <h2><span class="hl">照我自己的歸檔習慣：學期 / 科目 / 五個分類</span></h2>
   <div class="row grow" style="gap:30px;">
 <div class="tree" style="flex:1.15;">study/
 └─ <b>115-1/</b>                   <span class="c">← 學期資料夾（學年-學期）</span>
@@ -413,7 +414,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 10. 本機 + Tailscale ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">設計細節（四）不上網，也能從手機用</div>
-  <h2>系統只在自己的 Mac 上跑，手機用 Tailscale 連回來</h2>
+  <h2><span class="hl">系統只在自己的 Mac 上跑，手機用 Tailscale 連回來</span></h2>
   <div class="flow" style="margin-bottom:20px;">
     <div class="step"><b>iPhone / iPad</b><span class="small">瀏覽器打開<br><code>https://我的Mac.ts.net</code></span></div><div class="arrow">➔</div>
     <div class="step"><b>Tailscale</b><span class="small">加密的私人網路<br>只有我的裝置連得進來</span></div><div class="arrow">➔</div>
@@ -433,7 +434,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 10. 演進時間軸 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">專案演進</div>
-  <h2>從期中到期末：一個專案，兩個 repo</h2>
+  <h2><span class="hl">從期中到期末：一個專案，兩個 repo</span></h2>
   <div class="timeline">
     <div class="tl"><div class="n">1</div><div class="d">10/21–11/01</div><div class="t">期中版</div><div class="x">批次生成 8 種產出、研讀專區<span class="sp">SPEC-001～008</span></div></div>
     <div class="tl"><div class="n">2</div><div class="d">11/02–11/30</div><div class="t">功能擴充</div><div class="x">新介面、文獻、筆記、課本切章、資料夾監看<span class="sp">SPEC-009～029</span></div></div>
@@ -474,7 +475,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 12. 期中承諾 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">期中說要做的，做了沒？</div>
-  <h2>期中的 5 項「下一步」：2 項完成、2 項部分、1 項沒做</h2>
+  <h2><span class="hl">期中的 5 項「下一步」：2 項完成、2 項部分、1 項沒做</span></h2>
   <table>
     <thead><tr><th style="width:24%;">期中說要做</th><th style="width:13%;">狀態</th><th>實際情況</th></tr></thead>
     <tbody>
@@ -521,7 +522,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 14. 架構 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">系統架構</div>
-  <h2>五層單向架構：換掉外部工具，只改一層</h2>
+  <h2><span class="hl">五層單向架構：換掉外部工具，只改一層</span></h2>
   <div class="arch">
     <div class="layers">
       <div class="entry3"><div>網頁<br><small>給人用</small></div><div>HTTP API<br><small>給程式用</small></div><div>MCP<br><small>給 AI 用</small></div></div>
@@ -549,7 +550,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 15. SDD → BDD → TDD ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">開發流程</div>
-  <h2>先寫規格，再寫驗收條件，最後寫測試和程式</h2>
+  <h2><span class="hl">先寫規格，再寫驗收條件，最後寫測試和程式</span></h2>
   <div class="flow">
     <div class="step"><b>SDD</b>Spec-Driven Development<br><span class="small">規格驅動：先寫目標、不做什麼</span></div><div class="arrow">➔</div>
     <div class="step"><b>BDD</b>Behavior-Driven Development<br><span class="small">行為驅動：用 Given / When / Then 寫驗收條件</span></div><div class="arrow">➔</div>
@@ -620,7 +621,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 18. 問題數圖表 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">前期 vs. 後期</div>
-  <h2>每份規格平均出的問題，從 3.6 個降到 0（但有前提）</h2>
+  <h2><span class="hl">每份規格平均出的問題，從 3.6 個降到 0（但有前提）</span></h2>
   <div class="row grow" style="gap:40px;">
     <div style="flex:1.25; display:flex; flex-direction:column;">
       <div class="bars">
@@ -649,7 +650,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 19. AI 協作 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">AI Vibe Coding</div>
-  <h2>兩個 AI 寫程式，我負責定規則、驗收和下判斷</h2>
+  <h2><span class="hl">兩個 AI 寫程式，我負責定規則、驗收和下判斷</span></h2>
   <div class="grid-3" style="margin-bottom:20px;">
     <div class="card"><h3>Claude Code</h3><p class="small">私人 repo 127 個 commit<br>較深的 bug、複雜功能、核對報告</p></div>
     <div class="card"><h3>Antigravity</h3><p class="small">私人 repo 181 個、公開 repo 64 個 commit<br>骨架、大量功能、審核、簡報與 Demo</p></div>
@@ -671,7 +672,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ VC-1 對話手法 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">AI Vibe Coding（一）我實際用的對話方法</div>
-  <h2>不是叫 AI「做出來」，而是讓它先問、先畫、再做</h2>
+  <h2><span class="hl">不是叫 AI「做出來」，而是讓它先問、先畫、再做</span></h2>
   <table>
     <thead><tr><th style="width:27%;">做法</th><th style="width:36%;">我當時怎麼說</th><th>效果</th></tr></thead>
     <tbody>
@@ -691,7 +692,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ VC-2 AI 常見錯誤 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">AI Vibe Coding（二）AI 真的犯過的錯</div>
-  <h2>AI 最常見的錯不是寫不出來，而是「看起來好了」</h2>
+  <h2><span class="hl">AI 最常見的錯不是寫不出來，而是「看起來好了」</span></h2>
   <table>
     <thead><tr><th style="width:38%;">真實案例</th><th>之後的對策</th></tr></thead>
     <tbody>
@@ -712,7 +713,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ VC-3 提示注入 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">資安（一）AI 帶來的新風險</div>
-  <h2>AI 的產出也可能是攻擊：提示注入</h2>
+  <h2><span class="hl">AI 的產出也可能是攻擊：提示注入</span></h2>
   <div class="flow" style="margin-bottom:20px;">
     <div class="step"><b>1</b>有人在 PDF 或網頁<br>藏一段指令</div><div class="arrow">➔</div>
     <div class="step"><b>2</b>Gemini 讀了之後，<br>在報告裡產生<br>一個「點我」連結</div><div class="arrow">➔</div>
@@ -731,7 +732,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ VC-4 資安清單 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">資安（二）開工第一天就該先做的事</div>
-  <h2>這些都是後來補的，下次一開始就先做</h2>
+  <h2><span class="hl">這些都是後來補的，下次一開始就先做</span></h2>
   <div class="grid-2" style="gap:14px 28px; align-items:start;">
     <ul class="clean small">
       <li><b>秘密只放 .env</b>，存檔前自動掃描；範例檔不放真資料（ISSUE-096 範例檔曾有真的信箱）</li>
@@ -813,7 +814,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ R2 Code review ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">我訂的規則（二）存檔前的關卡</div>
-  <h2>程式碼審查守衛：不合格就不准存檔</h2>
+  <h2><span class="hl">程式碼審查守衛：不合格就不准存檔</span></h2>
   <div class="grid-2" style="grid-template-columns: 1.55fr 1fr; align-items:start; gap:20px;">
     <table>
       <thead><tr><th style="width:22%;">檢查</th><th>門檻</th><th style="width:16%;">結果</th></tr></thead>
@@ -995,7 +996,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 個人習慣 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">誠實說明</div>
-  <h2>很多設計是照我的個人習慣，別人用可能不順手</h2>
+  <h2><span class="hl">很多設計是照我的個人習慣，別人用可能不順手</span></h2>
   <table>
     <thead><tr><th style="width:30%;">我的習慣</th><th style="width:35%;">別人用可能遇到</th><th>目前的彈性</th></tr></thead>
     <tbody>
@@ -1045,7 +1046,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ 對未來的幫助 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
   <div class="kicker">帶得走的東西</div>
-  <h2>這套流程，讓我以後做個人小工具更快、更穩</h2>
+  <h2><span class="hl">這套流程，讓我以後做個人小工具更快、更穩</span></h2>
   <div class="grid-2" style="align-items:start; gap:18px;">
     <ul class="clean small" style="padding-left:24px;">
       <li><b>開新專案不用從零開始</b>：規則檔、指令工具、Skills、規格範本、資料夾結構直接套用</li>
@@ -1077,7 +1078,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="row" style="align-items:center; gap:48px;">
     <div style="flex:1;">
       <div class="kicker">謝謝聆聽</div>
-      <h1 style="font-size:48px;">歡迎掃描<br>直接打開試用</h1>
+      <h1 style="font-size:48px;"><span class="hl">歡迎掃描<br>直接打開試用</span></h1>
       <p class="lead" style="font-size:22px; margin-top:18px;">43 份規格 · 28 份架構決策<br>101 份問題紀錄 · 861 個自動化測試</p>
     </div>
     <div class="qr-row" style="gap:36px;">
@@ -1492,11 +1493,6 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   wraps.forEach((w, i) => {
     const pn = w.querySelector('.pn');
     if (pn) pn.textContent = (i + 1) + ' / ' + wraps.length;
-    if (w.dataset.must) {
-      const b = document.createElement('span');
-      b.className = 'must-badge'; b.textContent = '★ 必講';
-      w.querySelector('.slide').appendChild(b);
-    }
   });
   const btnMust = document.getElementById('btnMust');
 
