@@ -44,6 +44,10 @@
 | 2026-12-14 | **B15【框架】code-review-guard 的「刪除註解」誤判**：CSS 的 `#id`、Markdown 的 `#` 標題被當註解；拆檔搬移的註解也被算刪除（詳見 B15） | gemini-notebook-study-studio / 延續私人 repo 2026-11-25、2026-12-01 | 待決定 |
 | 2026-12-14 | **B16【框架】`collect_feedback.py` 認得「已整合」狀態**：建議移到另一個專案整合後，舊列標「已整合」就不再列為待決定，避免母版看到兩份（詳見 B16） | gemini-notebook-study-studio / 本次整合 notebooklm-batch-studio 的 33 列 | 待決定 |
 | 2026-12-14 | **B17【文件】規範文件盤點：補齊 OWASP、Twelve-Factor、CRUD、設計模式、可觀察性**：專案的 `docs/standards/` 與母版完全相同，SOLID／DRY／Atomic 有但精簡，其餘五份完全沒有；列出每份該放哪裡、內容在本檔哪一節（詳見 B17） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`docs/standards/` 盤點 | 待決定 |
+| 2026-12-14 | **B18【框架】graphify 要「用」而不只是「更新」**：圖譜已由 git hooks 自動更新，但 AGENTS.md 沒規定 Agent 先查圖譜，所以每次都忘記；加核心規則、指令表、新鮮度檢查與 `agentctl graph` 包裝（詳見 B18） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`graphify-out/`、`.agents/hooks/graphify-refresh.sh` | 待決定 |
+| 2026-12-14 | **B19【流程】實作計畫進版本控制：每版都存、附心智圖；TODO 與 walkthrough 的定位**：計畫目前留在 Agent 工具的暫存資料夾、每次覆蓋，無法溯源；改成 `docs/plans/` 每版一檔、附 Mermaid 心智圖，walkthrough 當驗收紀錄保留，TODO 由任務卡取代（詳見 B19） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`~/.gemini/antigravity/brain/` 盤點 | 待決定 |
+| 2026-12-14 | **B20【流程】BDD 要不要改用 Gherkin 檔＋Cucumber**：結論是預設不用，維持「規格裡寫 Given/When/Then＋`@spec` 標註＋`spec_trace`」，只對少數關鍵使用者流程選用 pytest-bdd，並加 AI 的「情境與測試內容一致」審查（詳見 B20） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、簡報 p.18、附錄 C-3 | 待決定 |
+| 2026-12-14 | **B21【流程】「完整專案」的完成定義（Definition of Done）**：把本專案後期補上的能力（安裝更新、資料搬家、備份還原、存取模式、可觀察性、第一次使用、設定可自訂、文件、測試、CI、功能檢討）列成清單，`agentctl finish` 逐項檢查（詳見 B21） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.36–39 | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -101,6 +105,7 @@
 | 2026-12-14 | **F7【測試】快速測試組 `test_fast.py`**：開發中常跑（本專案 46 秒），完整測試留給提交前與 CI（詳見 F7） | gemini-notebook-study-studio / 2026-12-08 對話摘要、簡報 p.26 | 待決定 |
 | 2026-12-14 | **F8【測試】README 的數字與程式一致**：頁數、工具數等由測試比對（詳見 F8） | gemini-notebook-study-studio / SPEC-035 R6 | 待決定 |
 | 2026-12-14 | **F9【測試】外部服務的假物件與契約測試**：一個離線 `DummyClient`＋fixtures；換實作時用契約測試確認介面一致（詳見 F9） | gemini-notebook-study-studio / `tests/dummy_client.py`、`test_gemini_web_driver_contract.py` | 待決定 |
+| 2026-12-14 | **F10【測試】測試工具總覽**：依用途列出可用的工具（單元、屬性、變異、契約與 API 模糊測試、瀏覽器、無障礙、視覺回歸、效能與負載、資安、時間與網路假物件），標出本專案已用與建議加入的（詳見 F10） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、A4 | 待決定 |
 | 2026-12-14 | **G1【安裝】`install.sh` 與 `update.sh`**：可重跑、不覆蓋設定；更新先停伺服器、備份、依版本標籤更新、遷移（詳見 G1） | gemini-notebook-study-studio / 核心規則 14、SPEC-034 R4、ADR-024 | 待決定 |
 | 2026-12-14 | **G2【安裝】macOS 一鍵開啟的 App 與開機自動啟動**（詳見 G2） | gemini-notebook-study-studio / `scripts/build_mac_app.sh`、`launch_app.sh`、`autostart.py`；延續私人 repo 2026-11-01 | 待決定 |
 | 2026-12-14 | **G3【維運】埠號管理**：全機 `PORTS.md` 總表、正式／開發／隔離測試各用一個埠、被占用時列出是哪個程式（詳見 G3） | gemini-notebook-study-studio / PROJECT_RULES §2 | 待決定 |
@@ -465,6 +470,83 @@
   | `coding/data_guard.md`（擴充） | B4：Spike、Dry-run、只封存不刪除 |
 - **同時要做**：`docs/standards/STANDARDS.md` 總目錄與 `AGENTS.md` §4「依任務載入」表加上新檔（例：做登入功能時載入 `access_modes.md` 與 `owasp_top10.md`；寫 API 時載入 `crud.md`）；`compliance-scanner` 檢查專案的 `ARCHITECTURE.md` 有沒有填 OWASP 與 Twelve-Factor 對照。
 - **出處**：使用者詢問（2026-12-14）；`cmp` 比對本專案與母版的 `docs/standards/`。
+
+
+### B18. graphify 要「用」而不只是「更新」
+
+- **使用者要求（2026-12-14）**：我們似乎忘了 graphify 這個功能，這個也要寫入，不然每次忘記。
+- **現況**：
+  - **更新是自動的**：`.agents/hooks/` 的 `post-commit`、`post-merge`、`post-checkout` 會在背景執行 `graphify-refresh.sh`（只重新解析程式結構，不花 token），`closeout` 也會更新。本專案目前的圖譜：14,045 個節點、31,863 條關係、692 個群組，最後建於 commit `9b5d497`。
+  - **但沒有規則要求「用」它**：`AGENTS.md` 的核心規則與 §4「依任務載入」表都沒提 graphify；只有 `architecture/workflow_parity.md` 提到「開大檔前先查 `GRAPH_REPORT.md`」，而那份只在討論架構時才載入。結果是 Agent 找功能、評估影響範圍時仍用 grep 一個個讀檔（這次整理 feedback 的對話也一樣沒用到）。
+  - `GRAPH_REPORT.md` 有 143 KB，整份讀太大，應該用查詢指令。
+  - 文件、圖片等非程式檔的改動，git hook 不會更新到圖譜，要在 AI 工具裡跑 `/graphify --update`。
+- **建議母版**：
+  1. **核心規則加一條**：「找功能在哪、回答架構問題、修改前評估影響範圍時，先查圖譜，再讀檔」。指令：`graphify query "<問題>" --budget 1500`（廣泛找相關節點）、`graphify path "<A>" "<B>"`（兩個東西怎麼連在一起）、`graphify explain "<名稱>"`（某個函式或模組的白話說明與誰用到它）。查到後只讀需要的檔案與行號。
+  2. **AGENTS.md §1 指令表加列**：「這個功能在哪」「改這個會影響什麼」「整體架構長怎樣」→ `python3 scripts/agentctl.py graph query/path/explain ...`（包裝 graphify，Agent 不用記指令）。
+  3. **新鮮度檢查**：`agentctl status` 開工時比對圖譜的建立 commit 與目前 HEAD，落後就提示；`graphify-out/.hook.log` 有失敗就顯示。文件有改動時，`closeout` 提示跑一次 `/graphify --update`。
+  4. **MCP**：graphify 可以啟動成查詢服務（`graphify serve`），在 `.vscode/mcp.json`、Claude Code、Antigravity 的 MCP 設定中加入，Agent 就能直接呼叫查詢工具（G4、A1）。
+  5. **規劃時也用**：多角色計畫（A2）與實作計畫（B19）的「影響範圍」一節，由 `graphify path／explain` 的結果填寫，而不是憑記憶。
+- **驗收**：新對話中問「X 功能在哪」，Agent 第一步是查圖譜；`agentctl status` 能顯示圖譜是否過期。
+- **出處**：使用者要求（2026-12-14）；`.agents/hooks/graphify-refresh.sh`、`graphify-out/GRAPH_REPORT.md`、`docs/standards/architecture/workflow_parity.md`、`~/.claude/skills/graphify/SKILL.md`。
+
+### B19. 實作計畫進版本控制：每版都存、附心智圖；TODO 與 walkthrough 的定位
+
+- **使用者要求（2026-12-14）**：implementation plan 要有心智圖，方便從心智圖糾錯；每一個版本都要記錄，不然要溯源很難；之前的 TODO、walkthrough 文件現在還需要嗎？
+- **現況與問題**：
+  - 實作計畫、TODO（`task.md`）、walkthrough 是 Antigravity 與 Claude Code 自己產生的，存在工具的暫存資料夾（`~/.gemini/antigravity/brain/<對話 id>/`、`~/.claude/plans/`），**不在專案裡、沒有進 git**。Antigravity 的資料夾目前有 172 個對話，跟其他專案（ESP32、點名系統…）混在一起；屬於本專案的只找得到 8 份，而且同一個對話裡修改計畫會直接覆蓋舊版。
+  - 專案裡留下的是規格（SPEC，「要做什麼」）、ADR（「為什麼這樣選」）、任務卡與交接看板（「做到哪」），但**「打算怎麼做」的計畫與「實際做了什麼、怎麼驗證」的紀錄都沒有留在 repo**，要溯源某個做法時只能翻對話逐字稿。
+- **建議：`docs/plans/` 每個計畫一個資料夾，每版一個檔案**：
+  - 位置：`docs/plans/PLAN-NNN-<slug>/`，裡面放 `v1.md`、`v2.md`……（**已核准的版本不再修改**，改計畫就新增下一版）、`walkthrough.md`（或每版 `walkthrough-vN.md`），以及 `README.md`（目前版本、狀態 draft／approved／done／superseded、對應的 SPEC、TASK、ADR，每版改了什麼與原因）。
+  - 每版開頭寫：版本、日期、作者（使用者／哪個 Agent）、**和上一版差在哪、為什麼改**（例：「使用者在心智圖指出 C 分支漏了手機版」）。
+  - 規則：Agent 在工具裡寫好計畫、使用者核准後，**立刻存成 `docs/plans/` 的新版本再動工**；之後計畫有變也一樣。`agentctl plan new "<標題>"`、`agentctl plan revise PLAN-NNN --reason "…"` 自動編號、複製上一版、更新 README。
+- **計畫範本（每版都有）**：
+  1. 目標與不做什麼（連到 SPEC）。
+  2. **心智圖**：用 Mermaid 的 `mindmap` 畫出整個計畫：中心是目標，第一層是模組或步驟，第二層是要改的檔案、要新增的測試、風險。放在 Markdown 的 ```` ```mermaid ```` 區塊，GitHub、VS Code、Obsidian 都能直接顯示；本專案已有 Markmap 心智圖檢視器，也能用來看。使用者看圖比看長篇文字容易發現漏掉的分支或放錯位置的步驟，**在圖上糾錯後再改文字**。
+  3. 多角色要求摘要（A2）。
+  4. 影響範圍（由 graphify 查出，B18）。
+  5. 步驟（每步要改的檔案、對應的驗收情境 S 編號）。
+  6. 風險與回退方式。
+  7. 驗收方式（哪些測試、哪些要使用者本人測，B10）。
+- **TODO 還需要嗎**：**不需要另外的 `task.md`**。「待辦」已有正式的位置：任務卡（`.agents/tasks/TASK-NNN.json`＋`TASK-NNN-checklist.md`）負責單一工作的步驟，`docs/ROADMAP.md` 負責全專案的待辦、暫停與待你測試（B10），交接看板負責「做到哪」。Agent 工具自己的 TODO 清單只當當下的工作提示，不另外存檔，避免兩份待辦不一致。
+- **walkthrough 還需要嗎**：**需要，但要進 repo**。它是「實作完成後的驗收紀錄」：改了哪些檔案、跑了哪些測試與輸出、截圖放在哪（`DATA_DIR/screenshots/…`）、使用者確認了什麼。這正是核心規則 2「出示執行證據」的落地，也是之後溯源最有用的文件。存在對應計畫資料夾的 `walkthrough.md`，任務卡與 CHANGELOG 連過去。
+- **四種文件的分工**：SPEC 寫「要做什麼、怎麼驗收」；PLAN 寫「打算怎麼做」（每版保留）；TASK 寫「做到哪」；WALKTHROUGH 寫「實際做了什麼、證據是什麼」；ADR 寫「為什麼選這個做法」。
+- **建議母版**：新增 `docs/plans/` 與 `_TEMPLATE/`（`v1.md` 含 mermaid 心智圖骨架、`walkthrough.md`、`README.md`）；`agentctl plan` 子指令；`MULTI_AGENT_COLLABORATION.md` 寫明「工具裡的計畫核准後要存進 `docs/plans/`」；`project-auditor` 檢查每個 done 的任務卡都連到一份計畫與 walkthrough；`AGENTS.md` §3 文件地圖加列。
+- **出處**：使用者要求（2026-12-14）；`~/.gemini/antigravity/brain/` 與 `~/.claude/plans/` 盤點。
+
+### B20. BDD 要不要改用 Gherkin 檔＋Cucumber
+
+- **使用者詢問（2026-12-14）**：BDD 還需要 Gherkin 和 Cucumber 嗎？會不會比較好？
+- **兩種做法的比較**：
+  - **本專案現在的做法**：Given/When/Then 直接寫在規格第 5 節（S1、S2…），測試用一般 unittest／pytest 寫並標 `@spec SPEC-NNN Sx`，`spec_trace.py` 確認每條情境都有測試（B1）。好處：規格與驗收在同一份文件，人和 AI 都好讀；不用維護「每句話對一段程式」的步驟定義。代價：情境文字本身不會被執行，`spec_trace` 只確認「有對應測試」，不檢查測試內容和文字是否一致。
+  - **Gherkin `.feature` 檔＋執行工具**（Cucumber；Python 是 behave 或 pytest-bdd）：好處：情境文字就是測試，文字改了測試就會跟著失敗，不會脫節；非工程師也能讀、能改情境。代價：每一句都要寫步驟定義（用正規表示式或樣板對應到程式），句子一多、措辭一變就要改對應；多一套工具與檔案；本專案的測試是 unittest，pytest-bdd 需要改用 pytest。
+- **結論（建議）**：
+  1. **預設不改用 Cucumber**。本專案的使用情境是一個人＋AI，讀規格的只有使用者與 Agent，不需要讓非工程師執行情境；步驟定義的維護成本高於好處。
+  2. **補上目前做法的缺口**：在 code-review 或 `spec_trace --review` 加一步「AI 對照情境文字與測試內容」，檢查 Given／When／Then 的每個條件在測試裡都有被設定或斷言，不一致就提出；情境文字改了，相關測試要一起更新（`spec_trace` 可比對規格檔與測試檔的修改時間或 commit 提醒）。
+  3. **選用**：真正跨多個頁面、對使用者最重要的流程（例：SPEC-010 的端到端八個階段、加入課程到產出完成），可以用 pytest-bdd 寫成 `.feature`，搭配 Playwright 執行，當成「可執行的驗收文件」。數量控制在 10 個以內。
+  4. 規格裡的情境句型照用 Gherkin 關鍵字（Given／When／Then／And／But），將來要轉成 `.feature` 也很容易。
+- **建議母版**：`testing/sdd_bdd_tdd.md` 寫明上面的取捨與選用條件；`spec_trace.py` 加 `--review` 模式產生「情境 vs 測試」對照清單給 AI 審查；`--with web` 時可選加 pytest-bdd 範例。
+- **出處**：使用者詢問（2026-12-14）、簡報 p.18、附錄 C-2、C-3。
+
+### B21. 「完整專案」的完成定義（Definition of Done）
+
+- **使用者詢問（2026-12-14）**：接下來這個專題要繼續完成的工作，是不是表示一個完整的專案也要有這些功能？
+- **回答**：要分兩類看。本專案接下來的工作（`docs/ROADMAP.md` 與簡報 p.36–38）中：
+  - **只屬於本專案的**（不是每個專案都要）：#5 Obsidian 標籤實測、SPEC-024 只記錄的課程連結既有筆記本（使用者暫停）、SPEC-025 R4 講義與課本並用、本機模型批改簡答題、全班錯題統計、ESP32 桌面裝置。
+  - **其實是「完整專案都該有」的**：#24 發版前的功能檢討（B11）；把個人習慣改成可設定（分類名稱、學期與課號格式，簡報 p.36「要給別人用，下一步要把分類、學期與課號格式改成可設定」）；CI 紅燈要有人看（F3）；以及這次整理的可觀察性（C17）、三種存取模式（E14）、計畫與 walkthrough 進 repo（B19）。這些本專案是做到後期才補，下一個專案應該一開始就有。
+- **完成定義清單**（依 A12 的規模分級；「要給別人用」的專案全部都要，「會用幾個月」的至少前 8 項）：
+  1. **三個入口**：主要功能都有網頁、HTTP、MCP（核心規則 13），改資料的 MCP 工具有 confirm。
+  2. **一鍵安裝與更新**：`install.sh`、`update.sh`、回到前一版的步驟與演練（G1、C10）。
+  3. **資料**：資料在 DATA_DIR、備份與還原指令、資料保留政策（G5）；要給別人用時加完整匯出／匯入（C12）。
+  4. **第一次使用**：空白安裝、未登入時每頁都有說明與下一步（D7）。
+  5. **可觀察性**：log、心跳、進度、卡住偵測、看得到 log 的地方（C17）。
+  6. **測試與 CI**：隔離守衛、單元與整合、端到端、覆蓋率門檻、規格追蹤、CI 綠燈且推送後有人看（F1～F5、B1、F3）。
+  7. **資安**：開工第一天清單、OWASP 對照（E11、E8）、依使用情境選存取模式（E14）。
+  8. **文件**：README 數字與程式一致（F8）、ROADMAP 與待你測試（B10）、ADR、ISSUE、SPEC、PLAN 與 walkthrough（B19）、GLOSSARY（B12）。
+  9. **給別人用**：個人習慣改成設定值（資料夾分類、命名格式、語言），不寫死；跨平台說明（哪些只支援 macOS）；SECURITY.md、LICENSE、去識別化（E10、E12）。
+  10. **介面**：三種尺寸與深淺模式、無障礙基本要求（A6、D8）；行動裝置需要時加 PWA 與離線（D10）。
+  11. **發版**：版本標籤、CHANGELOG、GitHub Release、發版前功能檢討（B13、B11）。
+- **建議母版**：`agentctl finish` 已有驗收清單，改成依專案的規模分級逐項檢查上面 11 類（能自動檢查的自動檢查，例如 CI 狀態、README 數字、install／update 存在；不能的列成要使用者勾選的項目）；`new_project` 結束時印出這份清單，讓一開始就知道終點長什麼樣。
+- **出處**：使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.14、p.36–39。
 
 ## C. 架構與後端
 
@@ -1393,6 +1475,54 @@
   - 外部格式由 fixture 鎖住，升級外部套件前比對真實回應與 fixture（C7）。
 - **建議母版**：`api-adapter-scaffold` 產生 adapter 時一併產生對應的 Dummy、fixture 目錄與契約測試骨架。
 - **出處**：`tests/dummy_client.py`、`tests/fixtures/`、`tests/test_gemini_web_driver_contract.py`、ADR-020；延續私人 repo 2026-11-22。
+
+
+### F10. 測試工具總覽
+
+- **使用者詢問（2026-12-14）**：測試的時候，有哪些工具可以使用？例如 Locust 之類的。
+- **說明**：依用途分類；「本專案」表示已在用，「建議」表示值得加進母版（多半作為 A4 的可選項目）。Python 工具一律 `uv add --dev`，JS 工具 `pnpm add -D`，不全域安裝（核心規則 8）。
+
+**1. 單元與整合測試**
+- `unittest`（Python 內建，本專案用）／`pytest`（生態系最大，外掛多，母版可選）：一般功能測試。
+- `coverage.py`（本專案用）：覆蓋率與 branch 覆蓋；`fail_under` 與個別模組下限（F4）。
+- `node --test`（本專案用）：JS 純函式測試，不需要額外套件。
+- FastAPI `TestClient`（本專案用）：不開伺服器就能測 HTTP。
+
+**2. 讓測試更可靠的輔助工具**
+- `time-machine` 或 `freezegun`（建議）：固定「現在時間」，測倒數、到期、時區（ISSUE-090 這類 bug）。
+- `respx`（httpx）／`responses`（requests）（建議）：假的 HTTP 回應，不連網（F1 守衛已擋網路，這些讓假回應更好寫）。
+- `vcrpy`（選用）：把一次真實 API 回應錄下來重播；錄好的檔要去識別化。
+- 本專案的 `DummyClient`＋fixtures（F9）：外部服務的假物件。
+
+**3. 找出測試沒想到的情況**
+- `hypothesis`（建議）：屬性測試（property-based testing），自動產生大量輸入找邊界錯誤；適合解析器（課程代碼、檔名、路徑檢查、APA 解析）。
+- `mutmut`（選用）：變異測試，故意改壞程式看測試有沒有抓到，用來檢查「測試是不是只跑過、沒真的斷言」——正好對應「AI 寫的測試看起來有、其實沒檢查」的風險。
+- `schemathesis`（建議，有 HTTP API 的專案）：讀 OpenAPI 自動對每個端點送各種輸入，找 500 錯誤與不符合宣告的回應（ISSUE-084 這類問題會被它抓到）；也可當 CRUD 測試矩陣（C18）的補充。
+
+**4. 瀏覽器與介面**
+- `Playwright`（本專案用）：端到端測試，Chromium 與 WebKit（F5）；也能截圖。
+- `axe-core`（建議）：注入頁面做無障礙檢查（A4、D8）。
+- Playwright 截圖比對（`toHaveScreenshot`，或 Python 用 `pixelmatch` 類套件）（建議）：視覺回歸，三種尺寸 × 兩種模式（A6）。
+- `Lighthouse`（選用）：載入效能、無障礙、PWA 的分數報告（D6、D10）。
+
+**5. 效能與負載**
+- `Locust`（建議，Python）：用 Python 寫使用者行為，模擬很多人同時使用，看回應時間與錯誤率；有網頁介面。
+- `k6`（選用，JS 腳本）：同樣是負載測試，適合寫成 CI 中的門檻（例：p95 < 500 ms）。
+- `pytest-benchmark`（選用）：單一函式的效能基準，防止某次修改讓它變慢。
+- 對本機個人工具，負載測試的重點不是很多人，而是「網頁＋MCP＋背景工作同時跑」不會卡住或連線耗盡（ISSUE-023 的連線池耗盡就是這類）。
+
+**6. 資安與依賴**
+- `pip-audit`、`pnpm audit`（本專案用）：已知漏洞（E7）。
+- `bandit`（建議，本專案手動跑過）：Python 程式的常見資安問題（`shell=True`、字串 SQL、不安全的反序列化）。
+- `semgrep`（建議）：規則式靜態掃描，可寫專案自己的規則（例：禁止 `except: pass`、禁止 `datetime.now(UTC).date()`）。
+- `OWASP ZAP`（選用）：對執行中的網頁模擬攻擊（baseline 掃描），只對隔離伺服器（F6）跑。
+- `pip-licenses`（建議）：授權檢查，擋 AGPL（E7）。
+
+**7. 程式品質（本專案已在 `agentctl check`）**
+- `ruff`（lint 與格式）、`mypy --strict`（Python 型別）、`tsc`（JS 型別，D5）、`code-review-guard`（註解、分層、函式大小、技術債上限）、`spec_trace.py`（B1）、`db_migration_check.py`（C10）。
+
+- **建議母版**：`testing/` 新增 `tools.md`（就是本節），並在 `[testing.optional]`（A4）對應開關；預設啟用 `time-machine`、`respx`、`hypothesis`、`schemathesis`（有 API 時）、`axe-core`（有網頁時）、`bandit`、`pip-licenses`，其他依需要開啟。
+- **出處**：使用者詢問（2026-12-14）、A4、ISSUE-023、084、090。
 
 ## G. 安裝、更新與維運
 
