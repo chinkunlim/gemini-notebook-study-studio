@@ -193,6 +193,30 @@
     .std td:first-child small { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
     .std a.ref { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--accent); word-break: break-all; }
 
+    /* appendix C deep-dive pages */
+    .dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; flex: 1; min-height: 0; }
+    .dd > .card { padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+    .dd > .card h3 { font-size: 20px; margin: 0; }
+    .dd ul { margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.5; }
+    .dd li { margin: 2px 0; }
+    .dg { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; padding: 10px; background: #faf8f2; border: 1px dashed var(--border); border-radius: 10px; min-height: 92px; }
+    .dg.v { flex-direction: column; gap: 3px; }
+    .dg .row2 { display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .nd { flex: 0 0 auto; white-space: nowrap; background: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 4px 8px; font-size: 13.5px; line-height: 1.3; text-align: center; }
+    .nd small { display: block; font-size: 12px; color: var(--muted); }
+    .nd.o { border-color: var(--gold); } .nd.r { border-color: var(--danger); color: var(--danger); } .nd.f { background: var(--accent); color: #fff; } .nd.f small { color: #d6ebe0; } .nd.m { border-style: dashed; }
+    .ar { color: var(--gold); font-weight: 700; font-size: 15px; line-height: 1; }
+    .cd { font-family: var(--mono); font-size: 13px; background: #1f2622; color: #e8efe9; border-radius: 8px; padding: 8px 12px; white-space: pre; line-height: 1.45; margin: 0; }
+    .cd b { color: #f2c14e; font-weight: 600; }
+    .why { margin-top: 12px; padding: 10px 20px; }
+    .why p { font-size: 15.5px; line-height: 1.5; }
+    .why a { color: var(--accent); word-break: break-all; }
+    .tw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+    .tw div { font-size: 14px; line-height: 1.36; padding: 3px 0; border-bottom: 1px solid #ebe6da; }
+    .tw b { color: var(--accent); }
+    .ow td { font-size: 13.5px; line-height: 1.32; padding: 3px 10px; }
+    .ow th { font-size: 15px; padding: 6px 10px; }
+
     /* glossary pages */
     .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
     .gloss div { font-size: 15px; line-height: 1.42; padding: 3px 0; border-bottom: 1px solid #ebe6da; }
@@ -1385,123 +1409,420 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 
 <!-- ============ C-1 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-1 · 標準做法：開發流程（一）</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">先定義「做對」是什麼，再動手寫程式</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>TDD 測試驅動開發<small>Test-Driven Development · Kent Beck，2002</small><a class="ref" href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">martinfowler.com/bliki/TestDrivenDevelopment.html</a></td><td>先寫一個會失敗的測試（紅燈），再寫剛好讓它通過的程式（綠燈），最後整理程式（重構）。像先出好考卷，再讀書。</td><td>修 bug 一定先寫能重現 bug 的測試；<code>tdd-bugfix</code> skill 規定這個順序。目前 861 個測試。</td></tr>
-      <tr><td>BDD 行為驅動開發<small>Behavior-Driven Development · Dan North，2006</small><a class="ref" href="https://dannorth.net/introducing-bdd/">dannorth.net/introducing-bdd/</a></td><td>用一般人看得懂的句子描述「系統該怎麼表現」，讓使用者和寫程式的人對「做好了」有同一個標準。</td><td>每份規格都列出驗收場景，例如 SPEC-039 S1「被撤銷的裝置回到登入頁」。</td></tr>
-      <tr><td>Gherkin 寫法<small>BDD 的固定句型 · Cucumber 專案提出</small><a class="ref" href="https://cucumber.io/docs/gherkin/reference/">cucumber.io/docs/gherkin/reference/</a></td><td>Given（在什麼情況下）／When（做了什麼）／Then（應該得到什麼）。Cucumber 是能直接執行這種句子的工具。</td><td>只用寫法、沒用 Cucumber；改由 <code>spec_trace.py</code> 檢查每條場景都有標註 <code>@spec</code> 的測試（第 17 頁）。</td></tr>
-      <tr><td>SDD 規格驅動開發<small>Spec-Driven Development · 新興，2025 年起隨 AI 寫程式流行</small><a class="ref" href="https://github.com/github/spec-kit">github.com/github/spec-kit</a></td><td>動工前先寫規格：目標、不做什麼、驗收條件。AI 照文件做，不靠聊天記憶。目前還沒有統一定義。</td><td><code>docs/specs/</code> 共 43 份；新功能、API 變更、跨模組改動一定先寫規格。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-1 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">TDD 測試驅動開發（Test-Driven Development）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd r">① 寫測試<small>紅燈：失敗</small></span><span class="ar">→</span><span class="nd ">② 寫程式<small>綠燈：通過</small></span><span class="ar">→</span><span class="nd o">③ 重構<small>整理，仍是綠燈</small></span></div><ul><li>Kent Beck 在 2002 年的書中整理：每次只寫一個小測試，再寫「剛好讓它通過」的程式。</li><li>三步一直循環：紅 → 綠 → 重構。測試先寫，所以一開始一定是紅燈。</li><li>目的：程式的每個行為都有測試保護，之後敢改。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd o">ISSUE<small>bug 紀錄</small></span><span class="ar">→</span><span class="nd r">重現測試<small>先紅燈</small></span><span class="ar">→</span><span class="nd ">修程式<small>變綠燈</small></span><span class="ar">→</span><span class="nd f">留下來<small>回歸測試</small></span></div><ul><li>修 bug 一定先寫「能重現這個 bug 的測試」，看到它失敗，才准修。</li><li><code>tdd-bugfix</code> skill 把這個順序寫成 AI 的固定流程；測試不准連網、不准碰真帳號。</li><li>修好後測試永遠留著，目前共 861 個；pre-commit 與 CI 每次都跑。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 TDD 是「寫每個功能」都這樣做；我們把重點放在修 bug 和新功能的驗收條件，內部整理（重構）只要求測試維持綠燈。因為 AI 很會「說修好了」，先看到紅燈是最直接的證據。　參考：<a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">martinfowler.com/bliki/TestDrivenDevelopment.html</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">這四個是開發流程的核心。TDD 是先寫測試，BDD 是用大家看得懂的句子寫驗收條件，Gherkin 是那種句子的固定格式，SDD 則是把規格放在最前面，讓 AI 照文件做事。</aside></div>
+<aside class="notes">TDD 的原意是紅、綠、重構三步循環。我們把它用在修 bug：先寫能重現 bug 的測試，看到紅燈才修，修完測試留下來當回歸測試。</aside></div>
 
 <!-- ============ C-2 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-2 · 標準做法：開發流程（二）</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">出錯時留下紀錄，同樣的錯不犯第二次</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>ADR 架構決策紀錄<small>Architecture Decision Record · Michael Nygard，2011</small><a class="ref" href="https://adr.github.io/">adr.github.io/</a></td><td>一個重要決定寫一份短文件：當時的情況、選了什麼、放棄了什麼、會有什麼後果。</td><td><code>docs/adr/</code> 共 28 份，例如 ADR-022 請求防護與共用組裝。AI 動工前先看，和決定衝突就停下來問。</td></tr>
-      <tr><td>根本原因分析<small>Root Cause Analysis · 常用「問五次為什麼」</small><a class="ref" href="https://en.wikipedia.org/wiki/Five_whys">en.wikipedia.org/wiki/Five_whys</a></td><td>一直追問「為什麼」，直到找到真正的原因，而不是只把表面症狀蓋掉。</td><td>每個 bug 寫一份 ISSUE，必填「根本原因」，共 101 份。反例見附錄 B-5（Safari 空隙被塗色蓋掉）。</td></tr>
-      <tr><td>回歸測試<small>Regression Test</small><a class="ref" href="https://en.wikipedia.org/wiki/Regression_testing">en.wikipedia.org/wiki/Regression_testing</a></td><td>把修好的 bug 寫成測試永久保留；以後改程式若讓它復發，立刻亮紅燈。</td><td>每份 ISSUE 都對應一個測試；修 bug 的第一步就是寫它。</td></tr>
-      <tr><td>CI 持續整合<small>Continuous Integration</small><a class="ref" href="https://martinfowler.com/articles/continuousIntegration.html">martinfowler.com/articles/continuousIntegration.html</a></td><td>每次把程式推上 GitHub，雲端的機器自動跑全部測試，不靠人記得。</td><td>GitHub Actions 跑單元測試、瀏覽器測試，並部署示範網站。沒人看結果的教訓見附錄 B-7。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-2 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">BDD 行為驅動開發（Behavior-Driven Development）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><div class="row2"><span class="nd ">使用者</span><span class="nd ">企劃</span><span class="nd ">工程師</span></div><span class="ar">↓</span><span class="nd o">一起討論「例子」</span><span class="ar">↓</span><span class="nd ">寫成情境<small>Given／When／Then</small></span><span class="ar">↓</span><span class="nd f">自動化驗收</span></div><ul><li>Dan North 在 2006 年提出，用來改善 TDD：與其說「測試」，不如說「系統該有什麼行為」。</li><li>重點是不同角色用同一種語言講清楚「做好了是什麼樣子」。</li><li>每個情境就是一個具體例子，可以直接變成驗收測試。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd ">我</span><span class="nd ">AI</span></div><span class="ar">↓</span><span class="nd o">在規格裡寫驗收標準<small>S1、S2、S3…</small></span><span class="ar">↓</span><span class="nd ">每條變成測試<small>標註 @spec SPEC-039 S1</small></span><span class="ar">↓</span><span class="nd f">spec_trace.py 檢查<small>沒有測試的情境會被抓出來</small></span></div><ul><li>「使用者」是我、「工程師」是 AI，討論就是對話；結論寫進規格的「驗收標準」。</li><li>驗收標準用 Given／When／Then 寫，每條有編號（S1、S2…）。</li><li>從 SPEC-030 起，每一條都必須有對應的測試，否則檢查不通過。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 BDD 是多人開會產生共識；我們是一人加 AI，所以把「共識」寫成文件，讓下一個 AI 也看得到，不靠聊天記憶。　參考：<a href="https://dannorth.net/introducing-bdd/">dannorth.net/introducing-bdd/</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">ADR 記錄為什麼這樣做，ISSUE 記錄出錯的真正原因，回歸測試讓錯誤不再發生，CI 讓這些檢查自動跑。這四個加起來，就是「同樣的錯不犯第二次」。</aside></div>
+<aside class="notes">BDD 原本是讓不同角色用同一種語言講清楚做好了是什麼樣子。我們這裡只有我和 AI，所以把共識寫進規格的驗收標準，每條都要有測試。</aside></div>
 
 <!-- ============ C-3 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-3 · 標準做法：程式設計（一）</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">讓外部工具可以替換：插座與插頭</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>依賴反轉原則<small>Dependency Inversion Principle · SOLID 的 D · Robert C. Martin</small><a class="ref" href="https://en.wikipedia.org/wiki/Dependency_inversion_principle">en.wikipedia.org/wiki/Dependency_inversion_principle</a></td><td>重要的流程不直接依賴外部工具，而是雙方都依照同一份「插座規格」。換工具時，流程不用改。</td><td><code>domain/</code> 定義插座規格（如 <code>notebooklm_protocol.py</code>、<code>repositories.py</code>）；services 用到 adapters 的檔案：0 個。</td></tr>
-      <tr><td>依賴注入<small>Dependency Injection</small><a class="ref" href="https://martinfowler.com/articles/injection.html">martinfowler.com/articles/injection.html</a></td><td>程式自己不去建立外部工具，而是在啟動時由外面「插」進來。測試時就能插假的。</td><td><code>composition.py</code> 一個地方組裝，網頁、HTTP、MCP 共用；測試插假的 Gemini，不連網、不用登入。</td></tr>
-      <tr><td>轉接器模式<small>Adapter Pattern · GoF《設計模式》，1994</small><a class="ref" href="https://refactoring.guru/design-patterns/adapter">refactoring.guru/design-patterns/adapter</a></td><td>把外部工具的介面轉成我們要的樣子，像出國用的轉接插頭。</td><td><code>adapters/</code> 包住 Gemini Notebook、Chrome、資料庫、Ollama；Google 改版只改這一層。</td></tr>
-      <tr><td>組合優於繼承<small>Composition over Inheritance · GoF，1994</small><a class="ref" href="https://en.wikipedia.org/wiki/Composition_over_inheritance">en.wikipedia.org/wiki/Composition_over_inheritance</a></td><td>用一個個獨立零件組出功能，而不是一層層繼承，最後變成一個什麼都管的大物件。</td><td>8 輪審核中把 20 個 Mixin 改成組合；審查守衛規定 Mixin 上限 0，不准再加。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-3 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">Gherkin 寫法與 Cucumber 工具</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><pre class="cd"><b>Feature</b>: 遠端登入
+  <b>Scenario</b>: 被撤銷的裝置
+    <b>Given</b> 裝置已被撤銷
+    <b>When</b>  它再連進來
+    <b>Then</b>  回到登入頁</pre><span class="ar">↓</span><span class="nd ">步驟定義（每句對一段程式）</span><span class="ar">↓</span><span class="nd f">Cucumber 執行 .feature 檔</span></div><ul><li>Gherkin 是 Cucumber 專案訂的句型，寫在 <code>.feature</code> 檔裡。</li><li>每一句 Given／When／Then 都要另外寫一段「步驟定義」程式，Cucumber 才能執行。</li><li>好處是非工程師也能讀、也能改情境。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><pre class="cd"><b>**S1**</b> Given 裝置已被撤銷，When 它再連進來，
+       Then 回到登入頁，且不算登入失敗次數</pre><span class="ar">↓</span><span class="nd ">pytest 測試的說明文字<small>"@spec SPEC-039 S1: …"</small></span><span class="ar">↓</span><span class="nd f">spec_trace.py 對照</span></div><ul><li>句型照用，但直接寫在規格 Markdown 裡，不另開 <code>.feature</code> 檔。</li><li>測試用一般的 pytest 寫，在說明文字標註 <code>@spec SPEC-039 S1</code>。</li><li><code>spec_trace.py</code> 只檢查「每條情境都有測試」，不負責執行句子。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：Cucumber 要為每句話寫步驟定義，多一層維護；讀規格的只有我和 AI，不需要讓非工程師執行情境。所以只留寫法、拿掉執行工具（第 17 頁）。　參考：<a href="https://cucumber.io/docs/gherkin/reference/">cucumber.io/docs/gherkin/reference/</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">這一頁是第 15 頁五層架構背後的四個原則。核心想法都是：讓外部工具像插頭一樣可以換，測試時插假的，就不用真的連到 Google。</aside></div>
+<aside class="notes">Gherkin 是寫法，Cucumber 是執行它的工具。我們只用寫法，測試用一般的 pytest，再用自己的小工具檢查每條情境都有測試。</aside></div>
 
 <!-- ============ C-4 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-4 · 標準做法：程式設計（二）</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">資料怎麼存、工作怎麼排、怎麼寫才不會壞</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>儲存庫模式<small>Repository Pattern · Martin Fowler《企業應用架構模式》，2002</small><a class="ref" href="https://martinfowler.com/eaaCatalog/repository.html">martinfowler.com/eaaCatalog/repository.html</a></td><td>把「怎麼存、怎麼查資料」包在一個物件裡；流程只說「給我第 3 講的測驗」，不用自己寫資料庫語法。</td><td><code>adapters/db/</code> 下的 <code>study_repository.py</code>、<code>queue_repository.py</code> 等；services 裡看不到資料庫語法。</td></tr>
-      <tr><td>工作佇列<small>Job Queue</small><a class="ref" href="https://en.wikipedia.org/wiki/Job_queue">en.wikipedia.org/wiki/Job_queue</a></td><td>要做的事先排隊記下，背景一件件做；等待、失敗、重試都有清楚的狀態。</td><td>生成工作存在資料庫的佇列，額度不夠就等到重置時間；重開機也不會遺失。狀態判斷出錯的案例見附錄 B-4。</td></tr>
-      <tr><td>資料庫遷移<small>Database Migration · Alembic 工具</small><a class="ref" href="https://alembic.sqlalchemy.org/">alembic.sqlalchemy.org/</a></td><td>資料庫結構改變時，用編號的小腳本一步步升級，舊資料保留。</td><td><code>alembic/versions/</code> 有 21 份遷移；資料庫還原只能用專用指令（第 28 頁）。</td></tr>
-      <tr><td>原子寫入<small>Atomic Write · 作業系統的「換名」一次完成</small><a class="ref" href="https://docs.python.org/3/library/os.html#os.replace">docs.python.org/3/library/os.html#os.replace</a></td><td>先寫到暫存檔，寫完再一次換名蓋過正本。中途當機時，正本仍是舊的完整檔案。</td><td>筆記排程、學習網站下載等 6 個檔案用 <code>os.replace</code>；多個程式同時寫時再加檔案鎖（第 29 頁、ISSUE-075）。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-4 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">SDD 規格驅動開發（Spec-Driven Development）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd o">專案原則<small>constitution</small></span><span class="ar">→</span><span class="nd ">規格<small>specify</small></span><span class="ar">→</span><span class="nd ">計畫<small>plan</small></span><span class="ar">→</span><span class="nd ">任務<small>tasks</small></span><span class="ar">→</span><span class="nd f">實作<small>implement</small></span></div><ul><li>2025 年起隨 AI 寫程式流行，GitHub 的 Spec Kit 是代表之一，目前沒有統一定義。</li><li>核心想法：規格才是主角，程式是依規格產生的結果；AI 照文件做事。</li><li>Spec Kit 把流程拆成五個指令，從專案原則一路到實作。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd o">AGENTS.md<small>16 條核心規則</small></span><span class="ar">→</span><span class="nd ">SPEC<small>6 個段落</small></span><span class="ar">→</span><span class="nd ">驗收標準<small>BDD</small></span><span class="ar">→</span><span class="nd f">測試＋程式<small>TDD</small></span></div><ul><li>AGENTS.md 相當於「專案原則」，每個 AI 開工都先讀。</li><li>規格固定 6 段：目標、使用情境、需求、介面／API、驗收標準、未決問題；共 43 份。</li><li>新功能、API 變更、跨模組改動一定先寫規格；修 bug 直接走 TDD。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：沒有用 Spec Kit 工具，而是用自己的範本加分級規則：小事不寫規格，大事一定寫。規格裡的「不做什麼」最常用來擋 AI 自己加功能。　參考：<a href="https://github.com/github/spec-kit">github.com/github/spec-kit</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">儲存庫模式讓流程不用管資料庫細節，工作佇列讓額度用完時可以等待再續跑，資料庫遷移讓更新程式時舊資料不會不見。</aside></div>
+<aside class="notes">SDD 是新的說法，GitHub Spec Kit 是代表。我們沒有用它的工具，而是 AGENTS.md 當專案原則，加上 6 段式的規格範本，再接 BDD 和 TDD。</aside></div>
 
 <!-- ============ C-5 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-5 · 標準做法：網頁與設定</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">用開放標準，讓人、程式和 AI 都能用</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>OpenAPI<small>API 說明書的開放標準</small><a class="ref" href="https://www.openapis.org/">www.openapis.org/</a></td><td>一份機器看得懂的「API 說明書」，別的程式讀了就知道怎麼呼叫。</td><td>FastAPI 自動產生，共 186 個 HTTP 操作；Open WebUI 這類工具可以直接讀取使用。</td></tr>
-      <tr><td>MCP 模型上下文協定<small>Model Context Protocol · Anthropic，2024</small><a class="ref" href="https://modelcontextprotocol.io/">modelcontextprotocol.io/</a></td><td>讓 AI 助理呼叫外部工具的共通插頭規格，像 AI 世界的 USB。</td><td>147 個 MCP 工具，Claude Code 等 AI 可以直接操作系統；會改資料的都要 <code>confirm</code> 確認。</td></tr>
-      <tr><td>PWA 漸進式網頁應用<small>Progressive Web App · W3C 標準</small><a class="ref" href="https://web.dev/explore/progressive-web-apps">web.dev/explore/progressive-web-apps</a></td><td>網頁可以「加到主畫面」，像 App 一樣開啟，離線也能用。</td><td>iPhone 加到主畫面使用；iPhone 只在 HTTPS 下允許離線，所以靠 Tailscale 提供 HTTPS（第 10 頁）。</td></tr>
-      <tr><td>Twelve-Factor App<small>網路服務十二原則 · Heroku，2011</small><a class="ref" href="https://12factor.net/">12factor.net/</a></td><td>其中一條：設定放在環境變數，密碼、路徑不寫死在程式裡。</td><td><code>.env</code> 放 <code>DATA_DIR</code> 和金鑰，只有 config 層能讀；程式和資料分開放。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-5 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">ADR 架構決策紀錄（Architecture Decision Record）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><pre class="cd"><b>Title</b>   標題
+<b>Status</b>  提議／接受／取代
+<b>Context</b> 當時的情況與限制
+<b>Decision</b> 我們決定…
+<b>Consequences</b> 會帶來的後果</pre><ul><li>Michael Nygard 在 2011 年提出：每個重要決定寫一份一兩頁的短文件。</li><li>不改舊紀錄；決定被推翻時，寫一份新的並標記「取代」。</li><li>讓後來的人知道「為什麼當初這樣做」，而不是只看到結果。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><pre class="cd"><b>狀態</b> Accepted
+<b>1. 背景與問題</b>
+<b>2. 評估過的方案</b>  ← 原版沒有
+<b>3. 決策與理由</b>
+<b>4. 影響與代價</b>
+總表 DECISIONS.md：決策 ↔ 程式檔 ↔ 測試</pre><ul><li>範本多了一段「評估過的方案」，記下放棄了哪些做法。</li><li>總表 DECISIONS.md 把每個決策連到相關的程式檔和測試，共 28 份。</li><li>AGENTS.md 第 3 條：AI 的做法和已接受的 ADR 衝突時，必須停下來問我。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 ADR 是寫給人看的；我們多加一個用途：當 AI 的「護欄」。AI 很容易為了解決眼前問題改掉舊決定，有紀錄才擋得住。　參考：<a href="https://adr.github.io/">adr.github.io/</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">同一套功能用三種開放標準提供：OpenAPI 給程式、MCP 給 AI、PWA 給手機。設定則照 Twelve-Factor 放在環境變數，不寫死在程式裡。</aside></div>
+<aside class="notes">ADR 原本是一份決定一份短文件。我們多加了評估過的方案，並規定 AI 和已接受的決定衝突時要停下來問。</aside></div>
 
 <!-- ============ C-6 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-6 · 標準做法：資安</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">照 OWASP 的建議，先把常見攻擊擋掉</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>CSP 內容安全政策<small>Content Security Policy</small><a class="ref" href="https://developer.mozilla.org/docs/Web/HTTP/CSP">developer.mozilla.org/docs/Web/HTTP/CSP</a></td><td>網頁告訴瀏覽器「只能執行我自己的程式」，被偷塞進來的程式不會執行。</td><td><code>http_middleware.py</code> 每個回應都加上 CSP；擋下 AI 產出夾帶程式碼的提示注入（ISSUE-046，第 23 頁）。</td></tr>
-      <tr><td>CSRF 跨站請求偽造<small>Cross-Site Request Forgery</small><a class="ref" href="https://owasp.org/www-community/attacks/csrf">owasp.org/www-community/attacks/csrf</a></td><td>別的網站偷偷利用你已登入的身分，替你送出「刪除」之類的請求。</td><td><code>http_guard.py</code> 檢查會改資料的請求是不是從自己的網頁來（ISSUE-083、ADR-022）。</td></tr>
-      <tr><td>路徑穿越防護<small>Path Traversal</small><a class="ref" href="https://owasp.org/www-community/attacks/Path_Traversal">owasp.org/www-community/attacks/Path_Traversal</a></td><td>攻擊者在路徑裡塞 <code>../../</code> 讀到不該讀的檔案；防法是確認最後的路徑仍在允許的資料夾內。</td><td><code>domain/path_safety.py</code> 統一檢查；網頁上的路徑一律用選的，不讓人手打（ISSUE-045、047）。</td></tr>
-      <tr><td>冪等鍵<small>Idempotency Key · IETF 草案</small><a class="ref" href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/</a></td><td>同一個請求帶同一把鑰匙，重送幾次結果都一樣，不會重複扣額度或重複建立。</td><td>POST 請求帶 <code>Idempotency-Key</code>，第一次的回應保存 10 分鐘；同一把鑰匙配不同內容會被拒絕。</td></tr>
-      <tr><td>最小權限<small>Principle of Least Privilege</small><a class="ref" href="https://en.wikipedia.org/wiki/Principle_of_least_privilege">en.wikipedia.org/wiki/Principle_of_least_privilege</a></td><td>每個人、每個檔案只給剛好夠用的權限。</td><td>憑證與私人檔案權限設為 600，只有自己能讀寫（ISSUE-101）；伺服器只接受本機連線（127.0.0.1）。</td></tr>
-    </tbody>
-  </table>
+  <div class="kicker">附錄 C-6 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">根本原因分析（Root Cause Analysis）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd r">現象：機器停了</span><span class="ar">↓</span><span class="nd ">為什麼？保險絲燒了</span><span class="ar">↓</span><span class="nd ">為什麼？軸承卡住</span><span class="ar">↓</span><span class="nd ">為什麼？潤滑不夠</span><span class="ar">↓</span><span class="nd f">…問到第五次 → 真正原因</span></div><ul><li>常見做法是「問五次為什麼」，源自豐田生產方式。</li><li>一直追問到能真正防止再發生的那一層，而不是只換保險絲。</li><li>結論要能回答：怎麼讓這件事不再發生？</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><pre class="cd"><b>ISSUE-075</b>
+<b>1. 現象</b>   120 筆排程只剩 61 筆
+<b>2. 根本原因</b> 鎖只在同一個程式內有效；
+            兩個程式共用暫存檔名
+<b>3. 修正</b>   加檔案鎖，10 秒拿不到回 503
+<b>4. 防回歸</b> test_note_schedule_file_lock.py</pre><ul><li>每個 bug 一份 ISSUE，固定 4 段：現象、根本原因、修正、防回歸；共 101 份。</li><li>「根本原因」必填，而且要寫到程式層級，不能寫「AI 寫錯」。</li><li>AGENTS.md 第 4 條：找到根因當下就寫，不等到最後。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：AI 最常見的修法是把症狀蓋掉（附錄 B-5）。強迫寫「根本原因」和「防回歸」兩段，等於強迫 AI 回答「為什麼」和「怎麼確保不再發生」。　參考：<a href="https://en.wikipedia.org/wiki/Five_whys">en.wikipedia.org/wiki/Five_whys</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">這五項都是 OWASP 網頁資安指南裡的常見防護。每一項都對應到這個專案真的遇過或審核時找到的問題，問題編號寫在右欄。</aside></div>
+<aside class="notes">根本原因分析就是一直問為什麼。我們把它變成 ISSUE 範本的必填欄位，並且一定要附一個防回歸的測試。</aside></div>
 
 <!-- ============ C-7 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
-  <div class="kicker">附錄 C-7 · 標準做法：架構出處</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">五層架構從哪裡來：三種常見架構的組合</h2>
-  <table class="std">
-    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
-    <tbody>
-      <tr><td>分層架構<small>Layered Architecture</small><a class="ref" href="https://en.wikipedia.org/wiki/Multitier_architecture">en.wikipedia.org/wiki/Multitier_architecture</a></td><td>程式分成上下幾層，上層可以用下層，下層不能用上層。</td><td>五層由上到下：entrypoints → adapters → services → domain → config，方向由審查守衛自動檢查。</td></tr>
-      <tr><td>六角形架構<small>Hexagonal Architecture／Ports and Adapters · Alistair Cockburn，2005</small><a class="ref" href="https://alistair.cockburn.us/hexagonal-architecture/">alistair.cockburn.us/hexagonal-architecture/</a></td><td>核心放中間，外部工具透過「埠」（規格）和「轉接器」接進來，核心不知道外面是誰。</td><td><code>adapters/</code> 的名稱就來自這裡；Protocol 就是「埠」。</td></tr>
-      <tr><td>整潔架構<small>Clean Architecture · Robert C. Martin，2012</small><a class="ref" href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html</a></td><td>依賴只能往內指：最核心的規則不知道資料庫、網頁的存在。</td><td><code>domain/</code> 只放命名、記憶強度、路徑檢查等規則，不依賴任何外部工具。</td></tr>
-    </tbody>
-  </table>
-  <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>本專案自己調整的部分</b>：config 獨立成最底層、唯一能讀設定檔；三種入口（網頁、HTTP、MCP）共用同一套 services；層的方向用程式自動檢查，不靠人記。</p></div>
+  <div class="kicker">附錄 C-7 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">回歸測試（Regression Test）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">修好 bug</span><span class="ar">→</span><span class="nd o">寫成測試</span><span class="ar">→</span><span class="nd f">每次改程式都跑</span><span class="ar">→</span><span class="nd r">復發 → 紅燈</span></div><ul><li>「回歸」指已經修好的問題又跑回來。</li><li>把每個修好的 bug 寫成測試永久保留，之後任何修改讓它復發，都會立刻失敗。</li><li>測試越多，越敢改程式。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd o">ISSUE §4 防回歸</span><span class="ar">→</span><span class="nd ">指定測試檔</span><span class="ar">→</span><span class="nd ">pre-commit<small>存檔前</small></span><span class="ar">→</span><span class="nd f">CI<small>推送後</small></span></div><ul><li>ISSUE 的第 4 段「防回歸」必須寫出測試檔名，例如 <code>test_note_schedule_file_lock.py</code>。</li><li>存檔前（pre-commit）跑快速測試，推上 GitHub 後 CI 再跑完整的一次。</li><li>測試必須在隔離環境跑：不連網、不用真的 Google 帳號（ISSUE-094）。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本概念只說「要有」回歸測試；我們把它綁進 ISSUE 範本，沒有測試的 ISSUE 不算修完。　參考：<a href="https://en.wikipedia.org/wiki/Regression_testing">en.wikipedia.org/wiki/Regression_testing</a></p></div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">五層架構不是正式標準，而是把這三種常見架構的想法組合起來，再依這個專案的需要調整。</aside></div>
+<aside class="notes">回歸測試就是讓修好的 bug 不再回來。我們規定每份 ISSUE 都要寫出對應的測試檔。</aside></div>
+
+<!-- ============ C-8 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-8 · 開發流程</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">CI 持續整合（Continuous Integration）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">每天多次推送</span><span class="ar">→</span><span class="nd ">自動建置</span><span class="ar">→</span><span class="nd ">自動測試</span><span class="ar">→</span><span class="nd r">壞了立刻修</span></div><ul><li>Martin Fowler 整理的做法：每個人每天至少把程式合併回主線一次。</li><li>每次合併都由機器自動建置、自動測試。</li><li>主線壞掉是最優先要修的事。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd ">安裝依賴</span><span class="nd ">前端型別檢查</span><span class="nd ">前端套件漏洞</span></div><span class="ar">↓</span><div class="row2"><span class="nd ">目錄樹</span><span class="nd o">agentctl check<small>註解、分層、秘密</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd ">測試＋覆蓋率</span><span class="nd ">各模組覆蓋率下限</span><span class="nd ">Python 套件漏洞</span></div><span class="ar">↓</span><span class="nd f">另一條：建置並部署示範網站</span></div><ul><li><code>ci.yml</code> 依序跑左邊這些步驟，任何一步失敗就是紅燈。</li><li><code>pages.yml</code> 把目前的網頁做成示範版，部署到 GitHub Pages。</li><li>後來加了 <code>ci_status.py</code> 查看結果，並寫進規則「推送後一定看 CI」。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的 CI 假設有團隊盯著紅燈；我們只有一個人，紅燈曾經兩次沒人發現（附錄 B-7）。工具做好了，最難的是養成「推完就看」的習慣。　參考：<a href="https://martinfowler.com/articles/continuousIntegration.html">martinfowler.com/articles/continuousIntegration.html</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">CI 是每次推送都自動建置和測試。我們的 CI 有很多步驟，但教訓是：只有一個人時，紅燈很容易沒人看。</aside></div>
+
+<!-- ============ C-9 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-9 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">依賴反轉原則（Dependency Inversion Principle）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd f">高層：業務流程</span><span class="ar">↓</span><span class="nd o">抽象介面<small>雙方都依賴它</small></span><span class="ar">↓</span><span class="ar">↑</span><span class="nd ">低層：資料庫、外部服務</span></div><ul><li>SOLID 五原則的 D，Robert C. Martin 提出。</li><li>高層模組不應該依賴低層模組；兩者都應該依賴「抽象」。</li><li>白話：重要的流程不直接綁死某個工具，而是綁一份「插座規格」。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd f">services<small>排程、額度、轉檔、複習</small></span><span class="ar">↓</span><span class="nd o">domain 的 Protocol<small>notebooklm_protocol.py、repositories.py</small></span><span class="ar">↓</span><span class="ar">↑ 照規格製作</span><span class="nd ">adapters<small>Gemini Notebook、SQLite、Ollama</small></span></div><ul><li>插座規格用 Python 的 Protocol 寫，放在最核心的 domain 層。</li><li>services 只認識 Protocol；實際檢查 services 用到 adapters 的檔案：0 個。</li><li>adapters 照規格做插頭，例如 <code>QueueRepositoryProtocol</code> 有 SQLite 版。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原則本身不規定抽象放哪裡；我們規定一律放 domain，讓「方向」可以用工具自動檢查（code-review-guard 的分層規則），不靠人記。　參考：<a href="https://en.wikipedia.org/wiki/Dependency_inversion_principle">en.wikipedia.org/wiki/Dependency_inversion_principle</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">依賴反轉的意思是雙方都依賴插座規格。我們把規格放在 domain 層，services 完全不知道 adapters 的存在。</aside></div>
+
+<!-- ============ C-10 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-10 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">依賴注入（Dependency Injection）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><div class="row2"><span class="nd r">自己 new<small>Service 裡寫死 Gemini()</small></span></div><span class="ar">改成</span><div class="row2"><span class="nd ">外面組裝</span><span class="ar">→</span><span class="nd f">把 Gemini 傳進 Service</span></div></div><ul><li>Martin Fowler 在 2004 年整理這個名稱。</li><li>物件不自己建立它需要的工具，而是由外面「注入」（傳進來）。</li><li>最常見的是在建構時傳入；換工具或測試時，傳不同的東西就好。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><pre class="cd"><b>build_core_services</b>(cfg, engine, **overrides)
+  ├─ 真的：Gemini、SQLite、Ollama
+  └─ 測試：overrides 換成假的
+網頁、HTTP、MCP 都呼叫同一個函式</pre><ul><li><code>entrypoints/composition.py</code> 是唯一組裝的地方（SPEC-032 R21、ADR-022）。</li><li>網頁、HTTP API、MCP 三個入口都用它，拿到的是同一套服務。</li><li>測試透過 <code>overrides</code> 插入假的 Gemini，不連網、不用登入。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：沒有用依賴注入框架，只用一個普通函式。專案規模不大，一個函式最好懂，AI 也不容易接錯。　參考：<a href="https://martinfowler.com/articles/injection.html">martinfowler.com/articles/injection.html</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">依賴注入就是工具由外面傳進來。我們用一個普通的組裝函式，三個入口共用，測試時換成假的。</aside></div>
+
+<!-- ============ C-11 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-11 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">轉接器模式（Adapter Pattern）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">使用者</span><span class="ar">→</span><span class="nd o">想要的介面<small>Target</small></span><span class="ar">→</span><span class="nd f">轉接器<small>Adapter</small></span><span class="ar">→</span><span class="nd ">現有的東西<small>介面不合</small></span></div><ul><li>GoF《設計模式》（1994）的 23 個模式之一。</li><li>現有的東西介面不合，就加一個轉接器，把它包成我們想要的樣子。</li><li>像出國用的轉接插頭：電器不用改，插座也不用改。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd ">services</span><span class="ar">→</span><span class="nd o">Protocol</span><span class="ar">→</span><span class="nd f">adapters/<small>notebooklm、db…</small></span><span class="ar">→</span><span class="nd ">Gemini Notebook<small>網頁會改版</small></span></div><ul><li><code>adapters/</code> 包住所有外部世界：Gemini Notebook、資料庫、Chrome、Ollama、文獻搜尋。</li><li>Google 改版時，只改 adapters 裡的那一個檔案。</li><li>外部回傳的錯誤都轉成我們自己的錯誤類型，上層不用懂外部的錯誤格式。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本的模式是「一個類別」；我們把它放大成「一整層」，連資料夾名稱都叫 adapters，跟六角形架構的說法一致（附錄 C 後面的架構頁）。　參考：<a href="https://refactoring.guru/design-patterns/adapter">refactoring.guru/design-patterns/adapter</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">轉接器模式就是轉接插頭。我們把整個 adapters 層都當成轉接器，外部改版只改這一層。</aside></div>
+
+<!-- ============ C-12 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-12 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">組合優於繼承（Composition over Inheritance）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><div class="dg v"><span class="nd r">大類別</span><span class="ar">↓</span><span class="nd ">繼承 A＋B＋C<small>共用同一組資料</small></span></div><span class="ar">改成</span><div class="dg v"><span class="nd f">小服務</span><span class="ar">↓</span><div class="row2"><span class="nd ">A</span><span class="nd ">B</span><span class="nd ">C</span></div></div></div><ul><li>GoF《設計模式》（1994）的建議：優先用「把零件裝進來」，少用「一層層繼承」。</li><li>繼承會讓子類別和父類別綁很緊，改父類別容易牽動所有子類別。</li><li>Mixin 是一種多重繼承：把功能拆成小類別，再混進同一個大類別。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd o">SPEC-030：AI 用 Mixin 拆大檔<small>為了每檔 ≤ 450 行</small></span><span class="ar">↓</span><span class="nd ">SPEC-033：設上限 29 個，只減不增</span><span class="ar">↓</span><span class="nd f">SPEC-037：剩下 20 個全改組合<small>MAX_MIXINS = 0</small></span></div><ul><li>Mixin 是 AI 為了把大檔案拆小而引進的，當時看起來很方便。</li><li>後來發現共用隱藏的資料，很難追是誰改的，於是先設上限、再全部改掉。</li><li>現在審查守衛規定 Mixin 上限 0，新功能一律用組合。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：這是一個「AI 解決 A 問題、製造 B 問題」的例子：拆檔案的目標達成了，但換來難追的耦合。用「上限只減不增」的方式分三次還清技術債。　參考：<a href="https://en.wikipedia.org/wiki/Composition_over_inheritance">en.wikipedia.org/wiki/Composition_over_inheritance</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">組合優於繼承是設計模式的經典建議。我們的 Mixin 是 AI 為了拆大檔引進的，後來分三次改成組合，現在上限是 0。</aside></div>
+
+<!-- ============ C-13 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-13 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">儲存庫模式（Repository Pattern）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">業務邏輯</span><span class="ar">→</span><span class="nd f">Repository<small>像一個集合</small></span><span class="ar">→</span><span class="nd ">資料對應</span><span class="ar">→</span><span class="nd ">資料庫</span></div><ul><li>Martin Fowler《企業應用架構模式》（2002）整理，Eric Evans 的領域驅動設計也大量使用。</li><li>業務邏輯把 Repository 當成「一堆物件的集合」：加入、查詢、移除。</li><li>怎麼轉成資料庫語法，全部藏在 Repository 裡面。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd ">services</span><span class="ar">→</span><span class="nd o">QueueRepositoryProtocol<small>domain 的插座規格</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd f">queue_repository.py<small>adapters/db 的插頭</small></span><span class="ar">→</span><span class="nd ">SQLite／PostgreSQL</span></div></div><ul><li><code>adapters/db/</code> 有 study、queue、learning、notes、literature 等十多個 repository。</li><li>services 裡看不到任何資料庫語法，只呼叫 repository 的方法。</li><li>資料庫網址在 <code>.env</code> 設定，空白就用 SQLite，也能換 PostgreSQL。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：跟原本一樣，再加上 Protocol 這層規格：services 依賴的是規格，不是 SQLite 版本，所以測試能換成記憶體版。　參考：<a href="https://martinfowler.com/eaaCatalog/repository.html">martinfowler.com/eaaCatalog/repository.html</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">儲存庫模式把資料庫細節藏起來。我們再加上 Protocol，所以 services 只認規格，測試能換成假的。</aside></div>
+
+<!-- ============ C-14 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-14 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">工作佇列（Job Queue）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">產生工作</span><span class="ar">→</span><span class="nd f">佇列<small>排隊等待</small></span><span class="ar">→</span><span class="nd ">背景工人</span><span class="ar">→</span><span class="nd ">完成／失敗</span></div><ul><li>要做的事先記下來排隊，由背景程式一件件處理。</li><li>前台不用等，關掉網頁工作也會繼續。</li><li>失敗可以重試，每件工作都有清楚的狀態。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd ">pending<small>等待</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd ">running<small>執行中</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd f">done</span><span class="nd r">failed</span><span class="nd o">quota_wait<small>等額度</small></span><span class="nd ">skipped</span><span class="nd o">needs_review<small>待檢查</small></span></div></div><ul><li>每個生成工作存在資料庫，有 7 種狀態（<code>JobStatus</code>）。</li><li>額度不夠進 <code>quota_wait</code>，記下重置時間，時間到自動繼續。</li><li>測驗題數不足等「品質不合格」進 <code>needs_review</code>，不給學生用。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：一般佇列只有成功和失敗；我們多了「等額度」和「待檢查」，因為 Google 的額度和 AI 產出品質是這個專案最常見的狀況。狀態判斷錯誤的教訓見附錄 B-4。　參考：<a href="https://en.wikipedia.org/wiki/Job_queue">en.wikipedia.org/wiki/Job_queue</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">工作佇列就是排隊處理。我們多了等額度和待檢查兩種狀態，這是配合 Google 額度和 AI 品質才加的。</aside></div>
+
+<!-- ============ C-15 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-15 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">資料庫遷移（Database Migration）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">v1</span><span class="ar">→</span><span class="nd ">遷移腳本 001</span><span class="ar">→</span><span class="nd ">v2</span><span class="ar">→</span><span class="nd ">遷移腳本 002</span><span class="ar">→</span><span class="nd f">v3</span></div><ul><li>資料庫的欄位、表格改變時，寫一份有編號的小腳本記錄「怎麼從舊版變新版」。</li><li>依序執行就能把任何舊資料庫升到最新，資料保留。</li><li>Alembic 是 Python（SQLAlchemy）最常用的遷移工具。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd r">停止伺服器</span><span class="ar">→</span><span class="nd o">備份資料庫<small>DATA_DIR/backups</small></span><span class="ar">→</span><span class="nd f">alembic upgrade</span><span class="ar">→</span><span class="nd ">補建資料夾</span></div><ul><li><code>alembic/versions/</code> 共 21 份遷移，只做「向下相容」的變更。</li><li><code>scripts/update.sh</code> 一鍵更新：先停伺服器、用 SQLite 備份 API 備份，再遷移。</li><li><code>agentctl check</code> 會檢查「程式改了資料表卻沒寫遷移」。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本只負責升級；我們在前面加「先停、先備份」，並規定還原只能用專用指令：曾經把備份直接複製回去，結果被資料庫的日誌檔（WAL）蓋回，以為還原了其實沒有（ISSUE-095）。　參考：<a href="https://alembic.sqlalchemy.org/">alembic.sqlalchemy.org/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">資料庫遷移是用編號腳本一步步升級。我們的一鍵更新會先停伺服器、先備份，再遷移。</aside></div>
+
+<!-- ============ C-16 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-16 · 程式設計</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">原子寫入（Atomic Write）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd o">寫到暫存檔<small>file.tmp</small></span><span class="ar">→</span><span class="nd ">確認寫完</span><span class="ar">→</span><span class="nd f">換名蓋過正本<small>一步完成</small></span></div><ul><li>作業系統的「換名」（rename）是一步完成的：只有成功或沒發生，沒有一半。</li><li>所以先寫暫存檔，寫完才換名，中途當機正本也還是舊的完整版本。</li><li>Python 用 <code>os.replace()</code> 做這一步。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd o">取得檔案鎖<small>flock</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd ">讀</span><span class="ar">→</span><span class="nd ">改</span><span class="ar">→</span><span class="nd ">寫暫存檔</span></div><span class="ar">↓</span><div class="row2"><span class="nd f">os.replace</span><span class="ar">→</span><span class="nd ">放開鎖</span></div></div><ul><li>筆記排程、學習網站下載、課本切章等 6 個檔案用這個方式寫。</li><li>網頁和 MCP 是兩個程式，同時寫同一個檔案時，原子寫入不夠：120 筆只剩 61 筆（ISSUE-075）。</li><li>所以再加檔案鎖，10 秒拿不到鎖就回「忙碌中」。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原子寫入只保證「檔案不會壞一半」，不保證「兩個人同時改不會互相蓋掉」。後者要靠鎖，這是我們實際踩坑才學到的（第 29 頁）。　參考：<a href="https://docs.python.org/3/library/os.html#os.replace">docs.python.org/3/library/os.html#os.replace</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">原子寫入是先寫暫存檔再換名。但它不能解決兩個程式同時寫的問題，所以我們又加了檔案鎖。</aside></div>
+
+<!-- ============ C-17 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-17 · 網頁與設定</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">OpenAPI：API 說明書的開放標準</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd o">openapi.json<small>路徑、參數、回應</small></span><span class="ar">→</span><span class="nd ">說明網頁</span><span class="ar">→</span><span class="nd f">自動產生用戶端</span></div><ul><li>一份機器和人都看得懂的 API 說明書格式，由 OpenAPI Initiative 維護。</li><li>寫清楚每個網址、要傳什麼、會回什麼。</li><li>工具讀了它，就能自動產生說明網頁、測試和呼叫程式。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd ">FastAPI<small>依程式自動產生</small></span><span class="ar">→</span><span class="nd o">openapi.json<small>186 個操作</small></span><span class="ar">→</span><span class="nd f">前端型別<small>gen_api_types.py</small></span><span class="ar">→</span><span class="nd ">Open WebUI</span></div><ul><li>不用手寫：FastAPI 依程式的型別自動產生說明書。</li><li><code>gen_api_types.py</code> 再從說明書產生前端的 TypeScript 型別，後端改了前端立刻報錯。</li><li>Open WebUI 這類 AI 工具可以直接讀它，把 API 當工具用。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：多了一個用途：用說明書「綁住」前後端。測試會檢查型別檔是否過期，避免按鈕呼叫不存在的後端（附錄 B-2）。　參考：<a href="https://www.openapis.org/">www.openapis.org/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">OpenAPI 是 API 的說明書格式。我們除了給別的工具讀，也用它產生前端型別，前後端不一致就會報錯。</aside></div>
+
+<!-- ============ C-18 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-18 · 網頁與設定</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">MCP 模型上下文協定（Model Context Protocol）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd ">AI 應用<small>Claude Code 等</small></span><span class="ar">→</span><span class="nd ">MCP 用戶端</span><span class="ar">→</span><span class="nd f">MCP 伺服器</span><span class="ar">→</span><span class="nd o">工具／資料</span></div><ul><li>Anthropic 在 2024 年提出的開放協定，讓 AI 助理用同一種方式接外部工具。</li><li>伺服器提供三種東西：工具（做事）、資源（資料）、提示詞範本。</li><li>像 AI 世界的 USB：一個插頭，很多工具都能接。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd ">Claude Code／Antigravity／Cursor</span><span class="ar">→</span><span class="nd f">mcp_server.py<small>147 個工具</small></span><span class="ar">→</span><span class="nd o">同一組 services</span></div><ul><li>MCP 工具和網頁、HTTP API 呼叫的是同一套 services，功能一致。</li><li>會修改或刪除資料的 57 個工具都要 <code>confirm=true</code>，否則只回報「會做什麼」。</li><li>AGENTS.md 第 13 條：新功能要三個入口一起接。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：協定本身沒有要求確認機制；我們加了 <code>confirm</code>，因為 AI 可能被網頁或文件裡的文字誘導去刪資料（提示注入，第 23 頁）。　參考：<a href="https://modelcontextprotocol.io/">modelcontextprotocol.io/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">MCP 是 AI 接工具的共通插頭。我們的 MCP 和網頁用同一套流程，而且會改資料的工具都要確認。</aside></div>
+
+<!-- ============ C-19 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-19 · 網頁與設定</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">PWA 漸進式網頁應用（Progressive Web App）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd o">HTTPS<small>必要條件</small></span><span class="ar">→</span><span class="nd ">Manifest<small>名稱、圖示</small></span><span class="ar">→</span><span class="nd f">Service Worker<small>離線快取</small></span></div><ul><li>W3C 的幾個網頁標準組合起來，讓網頁可以「加到主畫面」像 App 一樣使用。</li><li>Manifest 描述名稱與圖示；Service Worker 在背景攔截請求、管理快取。</li><li>瀏覽器只在 HTTPS 下允許 Service Worker。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><span class="nd o">Tailscale HTTPS</span><span class="ar">→</span><span class="nd ">manifest.webmanifest</span><span class="ar">→</span><span class="nd f">sw.js<small>網路優先</small></span></div><ul><li><code>sw.js</code> 網路優先：有網路拿最新的，沒網路用快取；頁面 300 筆、檔案 40 筆上限。</li><li>寫入、登入、額度相關的請求永遠不快取。</li><li>伺服器回 401（裝置被撤銷）時清空快取，私人資料不留在失去權限的手機上。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：一般 PWA 部署在公開網站；我們在本機，靠 Tailscale 取得 HTTPS（第 10 頁）。另外多了「撤銷就清快取」，因為快取裡是私人學習資料。　參考：<a href="https://web.dev/explore/progressive-web-apps">web.dev/explore/progressive-web-apps</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">PWA 讓網頁像 App 一樣離線使用，需要 HTTPS。我們靠 Tailscale 提供 HTTPS，並且裝置被撤銷時清空快取。</aside></div>
+
+<!-- ============ C-20 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-20 · 網頁與設定</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">Twelve-Factor App：十二條逐條對照</h2>
+  <div class="tw"><div><b>I. Codebase 程式碼庫</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：一份程式碼、用版本控制，部署很多次<br>本專案：一個 git repo；私人 repo 只是舊歷史</div><div><b>II. Dependencies 依賴</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：明確宣告並隔離套件<br>本專案：uv.lock／pnpm-lock，禁止全域安裝</div><div><b>III. Config 設定</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：設定放在環境變數<br>本專案：.env，只有 config 層能讀</div><div><b>IV. Backing services 外部服務</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：資料庫等服務視為可替換的附加資源<br>本專案：資料庫、Ollama 都用網址設定，可換</div><div><b>V. Build, release, run 建置、發布、執行</b>　<span class="chip part" style="font-size:13px;">調整</span><br>原意：三個階段嚴格分開<br>本專案：沒有建置步驟；發布用版本標籤，update.sh 更新到標籤</div><div><b>VI. Processes 程序</b>　<span class="chip part" style="font-size:13px;">調整</span><br>原意：程式本身不存狀態<br>本專案：狀態在資料庫與 DATA_DIR；部分 JSON 檔要加鎖</div><div><b>VII. Port binding 綁定埠</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：程式自己開埠提供服務<br>本專案：自己開 127.0.0.1:8768</div><div><b>VIII. Concurrency 並行</b>　<span class="chip no" style="font-size:13px;">不適用</span><br>原意：靠增加程序數量擴充<br>本專案：一個人用；只有網頁和 MCP 兩個程序</div><div><b>IX. Disposability 可隨時丟棄</b>　<span class="chip part" style="font-size:13px;">調整</span><br>原意：快速啟動、優雅關閉<br>本專案：啟動時救回卡住的工作（附錄 B-4）</div><div><b>X. Dev/prod parity 開發與正式一致</b>　<span class="chip part" style="font-size:13px;">調整</span><br>原意：開發和正式環境盡量相同<br>本專案：同一台 Mac；示範版是靜態網頁</div><div><b>XI. Logs 日誌</b>　<span class="chip part" style="font-size:13px;">調整</span><br>原意：日誌當成事件流，輸出到標準輸出<br>本專案：寫到 DATA_DIR/logs，用 run id 串起一次執行</div><div><b>XII. Admin processes 管理工作</b>　<span class="chip done" style="font-size:13px;">照做</span><br>原意：管理工作用一次性指令執行<br>本專案：agentctl、資料庫還原、init-data</div></div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：Twelve-Factor 是 Heroku 在 2011 年為「放在雲端、很多人用」的服務寫的；這個專案只在一台 Mac、給一個人用，所以 6 條照做、5 條調整、1 條不適用。最重要的是第 III 條：設定不寫死在程式裡。　參考：<a href="https://12factor.net/">12factor.net/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">Twelve-Factor 一共十二條。這個專案照做 6 條，調整 5 條，並行擴充這條不適用，因為只有我一個人用。最常被提到的是第三條，設定放在環境變數。</aside></div>
+
+<!-- ============ C-21 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-21 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">OWASP Top 10:2025：十大網頁風險逐條對照</h2>
+  <table class="ow"><thead><tr><th style="width:23%;">類別</th><th style="width:27%;">意思</th><th>本專案的對應</th></tr></thead><tbody><tr><td><b>A01 存取控制失效</b><br><span class="muted" style="font-size:12.5px;">Broken Access Control</span></td><td>使用者能做超出權限的事</td><td>只聽 127.0.0.1；遠端要登入、可逐台撤銷；路徑檢查；MCP 要確認</td></tr><tr><td><b>A02 安全設定錯誤</b><br><span class="muted" style="font-size:12.5px;">Security Misconfiguration</span></td><td>預設值、標頭、錯誤設定造成漏洞</td><td>CSP 等安全標頭；檢查 Host 標頭（ISSUE-049）</td></tr><tr><td><b>A03 軟體供應鏈失效</b><br><span class="muted" style="font-size:12.5px;">Software Supply Chain Failures</span></td><td>用到有漏洞或被竄改的套件</td><td>鎖定版本檔；CI 跑套件漏洞掃描（ISSUE-082）</td></tr><tr><td><b>A04 加密失效</b><br><span class="muted" style="font-size:12.5px;">Cryptographic Failures</span></td><td>敏感資料沒加密或加密錯誤</td><td>手機經 Tailscale HTTPS；不存 Google 密碼；憑證權限 600</td></tr><tr><td><b>A05 注入攻擊</b><br><span class="muted" style="font-size:12.5px;">Injection</span></td><td>惡意輸入被當成程式執行</td><td>AI 產出的提示注入 XSS（ISSUE-046）；CSP；資料庫用參數化查詢</td></tr><tr><td><b>A06 不安全的設計</b><br><span class="muted" style="font-size:12.5px;">Insecure Design</span></td><td>設計時就沒考慮威脅</td><td>規格寫「不做什麼」；8 輪多角色審核</td></tr><tr><td><b>A07 身分驗證失效</b><br><span class="muted" style="font-size:12.5px;">Authentication Failures</span></td><td>登入機制可被破解或繞過</td><td>錯 10 次鎖 10 分鐘（429）；權杖不進日誌（ISSUE-085）</td></tr><tr><td><b>A08 軟體或資料完整性失效</b><br><span class="muted" style="font-size:12.5px;">Software or Data Integrity Failures</span></td><td>資料或更新被竄改、寫壞</td><td>原子寫入；冪等鍵；匯入壓縮檔防炸彈（ISSUE-100）</td></tr><tr><td><b>A09 日誌與警示失效</b><br><span class="muted" style="font-size:12.5px;">Security Logging and Alerting Failures</span></td><td>出事了卻沒有紀錄、沒人知道</td><td>每個模組都有 logger、run id；但 CI 紅燈沒人看（附錄 B-7）</td></tr><tr><td><b>A10 例外狀況處理不當</b><br><span class="muted" style="font-size:12.5px;">Mishandling of Exceptional Conditions</span></td><td>錯誤沒處理好導致漏洞或當機</td><td>錯誤類型對應狀態碼（ADR-022）；籠統錯誤處理 ≤ 34 只減不增</td></tr></tbody></table>
+  <div class="card gold why"><p><b>怎麼讀</b>：OWASP 是非營利的網頁資安組織；Top 10 是十大風險「類別」，不是十條規則。後面四頁是其中幾類的具體防法。　參考：<a href="https://top10.owasp.org/2025">top10.owasp.org/2025</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">OWASP Top 10 是十大網頁風險，2025 版有十類。我把每一類對到這個專案做了什麼；最弱的是第九類，有紀錄但沒人看。</aside></div>
+
+<!-- ============ C-22 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-22 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">CSP 內容安全政策（Content Security Policy）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd o">伺服器回應標頭<small>Content-Security-Policy</small></span><span class="ar">↓</span><div class="row2"><span class="nd f">自己的程式 ✓</span><span class="nd r">被塞進來的程式 ✗</span></div></div><ul><li>伺服器告訴瀏覽器：哪些來源的程式、樣式、圖片可以載入。</li><li>就算攻擊者把程式碼塞進網頁，瀏覽器也拒絕執行。</li><li>對應 OWASP A05 注入攻擊的第二道防線。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><pre class="cd">default-src 'self'
+script-src  'self'     ← 不准夾帶程式
+style-src   'self'     ← 不准夾帶樣式
+connect-src 'self' ws://127.0.0.1:8765
+            ↑ 唯一例外：ESP32 橋接
+object-src 'none'   base-uri 'none'</pre><ul><li><code>http_middleware.py</code> 每個回應都加上這組政策。</li><li>最嚴格的版本不允許網頁裡夾帶的程式和樣式，所以專案規則規定一律寫成獨立檔案（第 28 頁）。</li><li>AI 產出的筆記曾夾帶程式碼（ISSUE-046），CSP 讓它無法執行。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：很多網站為了方便會開 <code>'unsafe-inline'</code>；我們不開，代價是把網頁裡所有夾帶的程式搬出來（SPEC-030），換來最嚴格的保護。　參考：<a href="https://developer.mozilla.org/docs/Web/HTTP/CSP">developer.mozilla.org/docs/Web/HTTP/CSP</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">CSP 讓瀏覽器只執行我們自己的程式。我們用最嚴格的版本，所以網頁裡不能夾帶程式碼。</aside></div>
+
+<!-- ============ C-23 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-23 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">CSRF 跨站請求偽造（Cross-Site Request Forgery）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd f">你已登入</span><span class="ar">→</span><span class="nd r">打開惡意網站</span><span class="ar">→</span><span class="nd ">它偷偷送出表單</span><span class="ar">→</span><span class="nd r">伺服器以為是你</span></div><ul><li>瀏覽器會自動帶上登入狀態，所以別的網站可以「借用」你的身分送出請求。</li><li>典型攻擊：偷偷送出「刪除」「轉帳」這類會改資料的請求。</li><li>OWASP 建議檢查請求的來源，或使用一次性的驗證碼。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd o">POST／PUT／PATCH／DELETE<small>會改資料的請求</small></span><span class="ar">↓</span><span class="nd ">看 Origin 或 Sec-Fetch-Site 標頭</span><span class="ar">↓</span><div class="row2"><span class="nd f">自己的網頁 → 放行</span><span class="nd r">別的網站或 null → 403</span></div></div><ul><li><code>http_guard.py</code> 在每個路由之前檢查，別的網站送來的直接拒絕。</li><li>沒有這些標頭的用戶端（命令列、MCP、測試）不受影響。</li><li>之前只靠 CORS，別的網站的表單仍能觸發 23 個會改資料或耗額度的端點（ISSUE-083、ADR-022）。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：我們只在本機，原本以為不需要；但任何網頁都能對 127.0.0.1 送請求，所以照樣要擋。用來源檢查而不是驗證碼，因為 MCP 等程式也要能呼叫。　參考：<a href="https://owasp.org/www-community/attacks/csrf">owasp.org/www-community/attacks/csrf</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">CSRF 是別的網站借用你的身分送請求。就算只在本機也要擋，我們檢查請求是不是從自己的網頁來的。</aside></div>
+
+<!-- ============ C-24 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-24 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">路徑穿越防護（Path Traversal）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd ">允許的資料夾：/data/courses</span><span class="ar">↓</span><span class="nd r">輸入：../../etc/passwd</span><span class="ar">↓</span><span class="nd r">讀到系統檔案</span></div><ul><li>攻擊者在檔名裡塞 <code>../</code>，一層層往上跳，讀到不該讀的檔案。</li><li>OWASP 建議：把路徑轉成完整路徑後，確認它仍在允許的資料夾內。</li><li>對應 OWASP A01 存取控制失效。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><span class="nd o">validate_path_segment<small>檔名不准有 ../、/</small></span><span class="ar">↓</span><span class="nd f">ensure_within_roots<small>最後路徑必須在允許的資料夾內</small></span><span class="ar">↓</span><span class="nd ">網頁：路徑一律用選的</span></div><ul><li><code>domain/path_safety.py</code> 統一兩個檢查，所有讀寫檔案的地方都要用。</li><li>網頁上沒有可以手打路徑的欄位，一律用資料夾選擇器（第 28 頁）。</li><li>曾經漏掉筆記管線和文獻 PDF 檔名兩處（ISSUE-045、047）。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本只是「檢查」；我們多了一層「不讓人輸入」：介面上直接拿掉手打路徑，從源頭減少風險。　參考：<a href="https://owasp.org/www-community/attacks/Path_Traversal">owasp.org/www-community/attacks/Path_Traversal</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">路徑穿越是用 ../ 讀到不該讀的檔案。我們除了檢查，也直接拿掉網頁上手打路徑的欄位。</aside></div>
+
+<!-- ============ C-25 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-25 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">冪等鍵（Idempotency Key）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><div class="row2"><span class="nd ">請求＋鑰匙 abc</span><span class="ar">→</span><span class="nd f">伺服器處理並記住答案</span></div><span class="ar">↓</span><div class="row2"><span class="nd o">網路斷了重送，鑰匙 abc</span><span class="ar">→</span><span class="nd ">直接回傳記住的答案</span></div></div><ul><li>IETF 草案定義的 <code>Idempotency-Key</code> 標頭，Stripe 等金流 API 很早就在用。</li><li>同一把鑰匙重送幾次，結果都和第一次一樣，不會重複扣款。</li><li>「冪等」是數學名詞：做一次和做很多次結果相同。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><pre class="cd">POST /api/…   Idempotency-Key: abc
+→ 答案存進資料表 idempotency_keys
+  保存 10 分鐘，重開機也還在
+同一把鑰匙、內容不同 → 422 拒絕
+超過 1 MB 的回應不存</pre><ul><li><code>http_idempotency.py</code>（SPEC-031 R11、SPEC-032 R6）。</li><li>鑰匙綁定請求內容的雜湊值，防止拿同一把鑰匙做別的事。</li><li>用在會花額度的動作：重按「生成」不會多扣一次 Google 額度。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：金流 API 防的是重複扣款；我們防的是重複扣 Google 額度。存在資料庫而不是記憶體，因為網頁和 MCP 是不同程式。　參考：<a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">冪等鍵讓重送的請求不會重複執行。我們用它避免重複扣 Google 的額度。</aside></div>
+
+<!-- ============ C-26 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-26 · 資安</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">最小權限原則（Principle of Least Privilege）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg v"><span class="nd ">每個人、程式、檔案</span><span class="ar">↓</span><span class="nd f">只給「剛好夠用」的權限</span><span class="ar">↓</span><span class="nd o">出事時，損害範圍最小</span></div><ul><li>1970 年代電腦安全研究提出的基本原則。</li><li>權限越大，被盜用或出錯時傷害越大，所以預設什麼都不給。</li><li>對應 OWASP A01 存取控制失效。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd o">網路<small>只聽 127.0.0.1</small></span><span class="nd ">裝置<small>逐台登入、可撤銷</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd o">檔案<small>權限 600</small></span><span class="nd ">AI<small>改資料要 confirm</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd o">測試<small>不碰真帳號</small></span><span class="nd ">Google<small>不存密碼、不自動刪</small></span></div></div><ul><li>伺服器只接受本機連線；手機經 Tailscale 進來也要先登入（第 10 頁）。</li><li>憑證與私人檔案權限 600，只有自己能讀寫（ISSUE-101）。</li><li>AI 透過 MCP 改資料要 confirm；測試一律在隔離環境，不碰真的 Google 帳號（ISSUE-094）。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原則本身針對「人」；我們把 AI 也當成一個需要限制權限的使用者，這是 Vibe Coding 才有的新考量。　參考：<a href="https://en.wikipedia.org/wiki/Principle_of_least_privilege">en.wikipedia.org/wiki/Principle_of_least_privilege</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">最小權限就是只給剛好夠用的權限。我們把 AI 也當成要限制權限的使用者。</aside></div>
+
+<!-- ============ C-27 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-27 · 架構出處</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">分層架構（Layered Architecture）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><span class="nd f">展示層<small>畫面</small></span><span class="ar">→</span><span class="nd ">業務層<small>規則與流程</small></span><span class="ar">→</span><span class="nd o">資料層<small>資料庫</small></span></div><ul><li>最傳統的架構：程式分成上下幾層，最常見是三層。</li><li>上層可以用下層，下層不能用上層。</li><li>缺點：業務層通常直接依賴資料層，換資料庫會牽動業務邏輯。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg v"><div class="row2"><span class="nd f">entrypoints<small>網頁、HTTP、MCP</small></span><span class="ar">→</span><span class="nd ">adapters<small>外部世界</small></span><span class="ar">→</span><span class="nd o">services<small>流程</small></span></div><span class="ar">↓</span><div class="row2"><span class="nd o">domain<small>規則與 Protocol</small></span><span class="ar">→</span><span class="nd ">config<small>唯一讀設定</small></span></div></div><ul><li>分成五層，方向一樣是「上層用下層」。</li><li>不同的是 adapters 放在 services 上面：外部工具依賴核心，而不是核心依賴外部工具。</li><li>方向由 code-review-guard 自動檢查，違反就擋下存檔。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：把傳統三層的「資料層」往上搬到 adapters，正好解決換資料庫會牽動流程的缺點；這一步就是接下來兩頁六角形架構和整潔架構的想法。　參考：<a href="https://en.wikipedia.org/wiki/Multitier_architecture">en.wikipedia.org/wiki/Multitier_architecture</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">傳統分層是展示、業務、資料三層。我們分五層，而且把外部工具放在流程上面，所以換工具不會牽動流程。</aside></div>
+
+<!-- ============ C-28 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-28 · 架構出處</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">六角形架構（Hexagonal Architecture／Ports and Adapters）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><svg viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="六角形架構示意圖">
+ <polygon points="100,20 200,20 245,75 200,130 100,130 55,75" fill="#e4efe9" stroke="#21573f" stroke-width="3"/>
+ <text x="150" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#21573f">核心</text>
+ <text x="150" y="90" text-anchor="middle" font-size="12" fill="#5a6a62">業務邏輯</text>
+ <rect x="2" y="55" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="26" y="80" text-anchor="middle" font-size="12">畫面</text>
+ <rect x="250" y="20" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="274" y="45" text-anchor="middle" font-size="12">資料庫</text>
+ <rect x="250" y="92" width="48" height="40" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="274" y="117" text-anchor="middle" font-size="12">外部 API</text>
+ <circle cx="55" cy="75" r="6" fill="#8f6320"/><circle cx="222" cy="47" r="6" fill="#8f6320"/><circle cx="222" cy="103" r="6" fill="#8f6320"/>
+</svg></div><ul><li>Alistair Cockburn 在 2005 年提出，正式名稱是「埠與轉接器」。</li><li>核心放中間，不知道外面是誰；外面透過「埠」（規格）和「轉接器」接進來。</li><li>六角形只是畫法，代表「可以有很多個埠」，不是剛好六個。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><svg viewBox="0 0 340 150" width="340" height="150" role="img" aria-label="本專案對應六角形架構">
+ <polygon points="115,20 225,20 268,75 225,130 115,130 74,75" fill="#e4efe9" stroke="#21573f" stroke-width="3"/>
+ <text x="171" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#21573f">services＋domain</text>
+ <text x="171" y="88" text-anchor="middle" font-size="12" fill="#5a6a62">Protocol ＝ 埠</text>
+ <rect x="0" y="40" width="70" height="70" rx="6" fill="#fff" stroke="#21573f" stroke-width="2"/><text x="35" y="65" text-anchor="middle" font-size="11">entrypoints</text><text x="35" y="82" text-anchor="middle" font-size="10" fill="#5a6a62">網頁 HTTP</text><text x="35" y="96" text-anchor="middle" font-size="10" fill="#5a6a62">MCP</text>
+ <rect x="272" y="20" width="66" height="110" rx="6" fill="#fff" stroke="#8f6320" stroke-width="2"/><text x="305" y="50" text-anchor="middle" font-size="11">adapters</text><text x="305" y="70" text-anchor="middle" font-size="10" fill="#5a6a62">Gemini</text><text x="305" y="86" text-anchor="middle" font-size="10" fill="#5a6a62">SQLite</text><text x="305" y="102" text-anchor="middle" font-size="10" fill="#5a6a62">Ollama</text>
+ <circle cx="74" cy="75" r="6" fill="#21573f"/><circle cx="268" cy="75" r="6" fill="#8f6320"/>
+</svg></div><ul><li>核心 = services＋domain；埠 = domain 裡的 Protocol。</li><li>左邊「驅動方」是 entrypoints（網頁、HTTP、MCP），呼叫核心。</li><li>右邊「被驅動方」是 adapters（Gemini、SQLite、Ollama），被核心使用。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：原本把兩邊都叫轉接器；我們把呼叫核心的那一側另外叫 entrypoints，資料夾名稱一看就知道方向。　參考：<a href="https://alistair.cockburn.us/hexagonal-architecture/">alistair.cockburn.us/hexagonal-architecture/</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">六角形架構的核心在中間，外面透過埠和轉接器接進來。我們的 Protocol 就是埠，adapters 就是轉接器。</aside></div>
+
+<!-- ============ C-29 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-29 · 架構出處</div>
+  <h2 style="font-size:30px; margin-bottom:12px;">整潔架構（Clean Architecture）</h2>
+  <div class="dd">
+    <div class="card"><h3>原本的概念</h3><div class="dg"><svg viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="整潔架構同心圓"><circle cx="90" cy="85" r="80" fill="#f7efe0" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="60" fill="#fbf6ea" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="40" fill="#e4efe9" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="20" fill="#cfe3d7" stroke="#21573f" stroke-width="1.5"/><line x1="162" y1="51" x2="190" y2="26" stroke="#8f6320" stroke-width="1"/><text x="196" y="30" font-size="13" font-weight="600" fill="#1d2320">外圈：框架與工具</text><line x1="142" y1="56" x2="190" y2="62" stroke="#8f6320" stroke-width="1"/><text x="196" y="66" font-size="13" font-weight="600" fill="#1d2320">介面轉接層</text><line x1="122" y1="61" x2="190" y2="98" stroke="#8f6320" stroke-width="1"/><text x="196" y="102" font-size="13" font-weight="600" fill="#1d2320">使用案例</text><line x1="96" y1="85" x2="190" y2="134" stroke="#8f6320" stroke-width="1"/><text x="196" y="138" font-size="13" font-weight="600" fill="#1d2320">核心：實體</text></svg></div><ul><li>Robert C. Martin 在 2012 年整理，把分層、六角形等架構的共同點畫成同心圓。</li><li>依賴規則：程式只能依賴「更內圈」的東西。</li><li>最內圈的實體與使用案例，完全不知道資料庫、網頁的存在。</li></ul></div>
+    <div class="card green"><h3>我們怎麼做</h3><div class="dg"><svg viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="本專案對應同心圓"><circle cx="90" cy="85" r="80" fill="#f7efe0" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="60" fill="#fbf6ea" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="40" fill="#e4efe9" stroke="#21573f" stroke-width="1.5"/><circle cx="90" cy="85" r="20" fill="#cfe3d7" stroke="#21573f" stroke-width="1.5"/><line x1="162" y1="51" x2="190" y2="26" stroke="#8f6320" stroke-width="1"/><text x="196" y="30" font-size="13" font-weight="600" fill="#1d2320">FastAPI、SQLAlchemy、Chrome</text><line x1="142" y1="56" x2="190" y2="62" stroke="#8f6320" stroke-width="1"/><text x="196" y="66" font-size="13" font-weight="600" fill="#1d2320">entrypoints＋adapters</text><line x1="122" y1="61" x2="190" y2="98" stroke="#8f6320" stroke-width="1"/><text x="196" y="102" font-size="13" font-weight="600" fill="#1d2320">services</text><line x1="96" y1="85" x2="190" y2="134" stroke="#8f6320" stroke-width="1"/><text x="196" y="138" font-size="13" font-weight="600" fill="#1d2320">domain</text></svg></div><ul><li>domain ＝ 實體：命名、記憶強度、路徑檢查等純規則。</li><li>services ＝ 使用案例：排程、額度、轉檔、複習。</li><li>entrypoints 與 adapters ＝ 介面轉接層；最外圈是 FastAPI、資料庫、瀏覽器這些框架。</li></ul></div>
+  </div>
+  <div class="card gold why"><p><b>差在哪、為什麼</b>：整潔架構沒有說設定放哪裡；我們把 config 獨立成最底層、唯一能讀環境變數的地方，讓秘密只有一個出入口（AGENTS.md 第 5 條）。　參考：<a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html</a></p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">整潔架構是同心圓，依賴只能往內指。我們的 domain 是最內圈，services 是使用案例，外圈是轉接層和框架。</aside></div>
 
 </main>
 
