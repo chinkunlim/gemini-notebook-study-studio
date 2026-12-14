@@ -4,26 +4,37 @@
 > 不寫真實課程、姓名或帳號。實際的課程細節只記在私人 repo 的任務卡。
 > Agent 開工時先讀這份；使用者問「還有什麼要做」時，連同「待你測試」一起提醒。
 
-最後更新：2026-12-08（v0.1.5）
+最後更新：2026-12-14（v0.2.0）
+
+## 怎麼改這份文件（每個 Agent 都要遵守）
+
+- **固定編號**：待辦用 `R-NN`，待你測試用 `#NN`；編號永不重用，其他文件用編號引用。
+- **不刪除，只改狀態**。狀態只有：待辦、進行中、✅ 完成、⏸ 暫停、✖ 放棄、↪ 被取代。放棄要寫日期、誰決定、原因；被取代要寫取代它的編號或 ADR，原文保留。
+- **結束的項目搬到第 7 節「已結束」**（過一個版本後搬），不從文件消失。
+- **只改要改的那一列**，不要整份重寫；要大改結構先問使用者。
+- **改用新方法時**：先寫新的 ADR（標「取代 ADR-xxx」），再把這裡引用舊決策的項目標成「↪ 被取代」。
+- **類別**：「核心」是任何完整專案都該有的能力；「附加」是只屬於這個專案的功能。兩種都要記。
+- 規則來源：`docs/TEMPLATE_FEEDBACK.md` B21、B23、B24。
 
 ## 1. 發版門檻
 
-- **v0.2** 要等第 3 節的 #12、#13、#15 通過（和真實產出有關的使用者測試）。在那之前只發 v0.1.x 修補版。
+- ✅ v0.2 門檻（第 3 節 #12、#13、#15 通過）已達成，**v0.2.0 已於 2026-12-14 發布**（GitHub Release 與標籤已推送）。
+- 下一版的門檻：尚未決定，依第 5 節排入的項目決定。
 - 發版：執行 `python3 scripts/agentctl.py finish --tag --bump patch`，經使用者同意後推送 `main` 與標籤（`git push origin main --follow-tags`），再用 `python3 scripts/release_tag.py notes vX.Y.Z > notes.md && gh release create vX.Y.Z --notes-file notes.md` 建立 GitHub Release（詳見 ADR-027）。
 
 ## 2. 暫停中的功能（使用者決定，等使用者說要做再開始）
 
-| 項目 | 狀態 | 說明 | 規格 |
-|---|---|---|---|
-| 只記錄的課程連結既有 Gemini Notebook | ⏸ 暫停（2026-11-25，耗額度與 token） | 已有筆記本但只登記紀錄的課程，依檔名對上既有來源（不重新上傳），之後就能產生學習網頁等新產出 | [SPEC-024](specs/024-link-record-only-course-to-existing-notebook.md) |
-| 整本書的學習網頁（B 版） | ✅ 2026-12-14 | 每講（A 版）與整本書版本（`course_learning_site`）皆已於真實帳號生成並於研讀工作室實機驗收通過 | [SPEC-026](specs/026-pending-acceptance-and-manual-tests.md) A1、[SPEC-021](specs/021-learning-site-artifacts.md) |
-| 講次同時用講義與課本章節（「both」） | 可選，未排入 | 只在需要時另開規格 | [SPEC-025](specs/025-robustness-backlog.md) R4 |
+| 項目 | 類別 | 狀態 | 說明 | 規格 |
+|---|---|---|---|---|
+| 只記錄的課程連結既有 Gemini Notebook | 附加 | ⏸ 暫停（2026-11-25，耗額度與 token） | 已有筆記本但只登記紀錄的課程，依檔名對上既有來源（不重新上傳），之後就能產生學習網頁等新產出 | [SPEC-024](specs/024-link-record-only-course-to-existing-notebook.md) |
+| 整本書的學習網頁（B 版） | 附加 | ✅ 2026-12-14 | 每講（A 版）與整本書版本（`course_learning_site`）皆已於真實帳號生成並於研讀工作室實機驗收通過 | [SPEC-026](specs/026-pending-acceptance-and-manual-tests.md) A1、[SPEC-021](specs/021-learning-site-artifacts.md) |
+| 講次同時用講義與課本章節（「both」） | 附加 | 可選，未排入 | 只在需要時另開規格 | [SPEC-025](specs/025-robustness-backlog.md) R4 |
 
 ## 3. 待你測試（需要使用者本人：真實帳號、手機、額度或外部 App）
 
 | # | 項目 | 狀態 | 你要做的 | 達標條件 |
 |---|---|---|---|---|
-| 5 | Obsidian 標籤 | ⏳ 等 #6 有問答筆記 | 用 Obsidian 開 `study/<學期>/<課程>/03 Notes/QA_Notes/` | 側欄標籤樹出現 `#課程/…`、`#掌握度/…` |
+| 5 | Obsidian 標籤 | ⏳ 可以測了（#6 已有問答筆記） | 用 Obsidian 開 `study/<學期>/<課程>/03 Notes/QA_Notes/` | 側欄標籤樹出現 `#課程/…`、`#掌握度/…` |
 | 6 | 問答抽屜實際提問 | ✅ 2026-12-13 | 研讀工作室按 ⌘J 問一個簡單問題 → 存成問答筆記 → 展開大頁（含停止中斷功能與 SPEC-041 iCloud Obsidian 同步） | 已實測取得回答、存檔至 `03 Notes/QA_Notes/` 並成功同步 Obsidian（大頁篩選與 `#` 標籤樹可再隨時檢視） |
 | 7 | Open WebUI | ✅ 2026-12-13 | Open WebUI →「設定 → 工具」新增 OpenAPI 伺服器 `http://127.0.0.1:8778/openapi-study.json`，對話中問「某門課做到哪了」 | 已以 `gemma4:latest` 實測呼叫 `list_courses` 通過 |
 | 12 | 多資料夾上傳 | ✅ 2026-12-14 | 加 2 門課並開始生成 | 已建立 2 本筆記本、13 + 18 講 PDF 全數上傳就緒，重新掃描回傳 0 筆新工作不重複上傳 |
@@ -33,6 +44,7 @@
 | 22 | 手機登入與撤銷 | ✅ 2026-12-13 | 手機經 Tailscale 登入（含帳密表單／`?token=`）；在 Mac「設計與自訂 → 遠端裝置」撤銷 | 清單出現手機；撤銷後無法進入，其他裝置照常（SPEC-039） |
 | 23 | iPhone 離線 | ✅ 2026-12-13 | 經 `tailscale serve`（https）開過講義與測驗後開飛航模式再開 | 頁面與看過的講義、測驗可快速離線打開 |
 | 24 | 功能使用檢討 | ⏳ 2026-12-30 | 到期時由 Agent 執行 `uv run python scripts/usage_review.py --days 28` | 使用者決定哪些功能留、合併或移除 |
+| 25 | 別人分享的筆記本匯入 | ⏳ 待測（2026-12-14 新增，來源：期末簡報 p.14「實際匯入還要測試」） | 請別人分享一本 Gemini Notebook 給你，在網頁的反向匯入清單找到它並匯入 | 分享的筆記本出現在清單，匯入後成為課程、產出可開啟 |
 
 規則：Agent 能自己驗證的（隔離環境、腳本、瀏覽器）直接驗證；只有上表這類需要使用者本人的才列在這裡。使用者回報後由 Agent 判定是否達標並更新狀態。
 
@@ -44,6 +56,25 @@
 | [ISSUE-070](known-issues/070-notebooklm-py-rejects-html-download.md) notebooklm-py 拒絕下載 HTML | 上游套件行為 | 升級 notebooklm-py 時（PROJECT_RULES「升級 notebooklm-py」清單） |
 | [ISSUE-071](known-issues/071-site-rename-becomes-filename.md) 學習網頁改名變成檔名 | Gemini Notebook 端行為 | 同上 |
 
-## 5. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
+## 5. 接下來的工作（2026-12-14 盤點，全部尚未排入，由使用者決定順序）
+
+| 編號 | 項目 | 類別 | 狀態 | 說明 | 來源 |
+|---|---|---|---|---|---|
+| R-01 | 執行狀態看得到 | 核心 | 待辦 | 長工作回報階段、進度與心跳；超時標「可能卡住」；網頁、MCP、CLI 都能看 log；所有重試與輪詢有上限 | TEMPLATE_FEEDBACK C17 |
+| R-02 | 存取模式明確化，登入密碼改雜湊 | 核心 | 待辦 | 用 `ACCESS_MODE`（open／token／login）取代「有沒有設定某些鍵」；`HTTP_LOGIN_PASSWORD` 目前在 `.env` 明文比對，改成雜湊 | TEMPLATE_FEEDBACK E14、E8 A04 |
+| R-03 | 學期、課號格式與分類名稱可設定 | 核心 | 待辦 | 學期格式目前寫死為「數字-數字」（`TERM_PATTERN`），課號格式依本校；分類名稱只能用 `.env` 的 `STUDY_CATEGORIES` 改，網頁不能改。要給別人用時必須能設定 | 期末簡報 p.36 |
+| R-04 | 跨平台說明與支援範圍 | 核心 | 待辦 | Windows 沒有 App、通知、開機啟動；README 寫清楚哪些只支援 macOS，網頁本身跨平台 | 期末簡報 p.36 |
+| R-05 | 實作計畫與 walkthrough 進 repo | 核心 | 待辦 | 新增 `docs/plans/PLAN-NNN/`，每版一檔、附心智圖；walkthrough 當驗收紀錄 | TEMPLATE_FEEDBACK B19 |
+| R-06 | 推送後自動等 CI 結果 | 核心 | 待辦 | 推送後自動執行 `scripts/ci_status.py --wait`，紅燈就提示；CI 紅燈曾兩次沒人看 | TEMPLATE_FEEDBACK F3、期末簡報 p.37 |
+| R-07 | OWASP 與 Twelve-Factor 對照填進 ARCHITECTURE.md | 核心 | 待辦 | 依 TEMPLATE_FEEDBACK 的完整規則逐條填做法與缺口 | TEMPLATE_FEEDBACK E8、E9 |
+| R-08 | 母版採用 TEMPLATE_FEEDBACK 後同步 | 核心 | 待辦（等母版） | 母版更新（graphify 查詢規則、ROADMAP 自動維護、新規範文件等）後執行 `agentctl update` | TEMPLATE_FEEDBACK B17、B18、B23 |
+| R-09 | 本機模型批改簡答題 | 附加 | 待辦 | 期中提出、尚未做；目前測驗仍是選擇題，本機模型只用在改寫筆記提示詞 | 期末簡報 p.14 |
+| R-10 | 全班錯題統計 | 附加 | 待辦 | 已能匯出／匯入整包資料，「全班錯題統計」尚未做 | 期末簡報 p.14 |
+
+## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
 
 - mixin 0 個（已於 SPEC-037 歸零）、services 層 `except Exception` 34 處、未型別腳本的型別提示 0 個（已於 SPEC-037 歸零）：重構相關檔案時順手降低 `except Exception` 上限。
+
+## 7. 已結束（完成、放棄、被取代；只搬不刪）
+
+> 目前沒有。上面表格中標 ✅ 的項目，在下一版（v0.2.0 之後的第一個版本）發布時搬到這裡，保留原文與結束日期。
