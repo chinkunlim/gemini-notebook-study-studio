@@ -102,7 +102,9 @@
 | 2026-12-14 | **E11【資安】「開工第一天」資安清單**：建立專案時就做好，不要事後補；含「帳密不要貼進 AI 對話」（詳見 E11） | gemini-notebook-study-studio / 簡報 p.25 | 待決定 |
 | 2026-12-14 | **E12【資安】公開 repo 衛生**：範例與測試去識別化、發布前掃描個資、公開版預設資料夾名稱不同、Agent 入口檔不進 git（詳見 E12） | gemini-notebook-study-studio / ISSUE-096、098、ADR-025、027、SPEC-035；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **E13【資安】瀏覽器自動化的登入與被擋：完整解法手冊**：Google 拒絕登入、重複要求登入、登入誤判、Cloudflare 循環、出版社 403、額度限流、模型靜默降級、Playwright 卡死，各自的原因與做法（詳見 E13） | gemini-notebook-study-studio / ADR-017、SPEC-019、SPEC-022、ISSUE-041、043、053；note-studio ISSUE-025、030、039、043、050、065、066 | 待決定 |
-| 2026-12-14 | **E14【架構】系統存取的三種模式：直接開啟／預設 token／登入**：用一個設定 `ACCESS_MODE`（open／token／login）切換，之後可擴充 Google 帳號登入；每種模式的適用情境、必備防線與實作方式（詳見 E14） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ADR-021、023、SPEC-039；BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
+| 2026-12-14 | **E14【架構】系統存取的三種模式：直接開啟／預設 token／登入**：用一個設定 `ACCESS_MODE`（open／token／login）切換，之後可擴充 Google 帳號登入；每種模式的適用情境、必備防線與實作方式（詳見 E14） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ADR-021、023、SPEC-039；BART 研究施測系統（`~/Downloads/BART/<BART 專案資料夾>`） | 待決定 |
+| 2026-12-14 | **E15【資安】推送到 GitHub 前掃描秘密與個資（含整段要推出去的 commit 與歷史）**：現在 pre-push 只檢查使用者同意、不掃內容；pre-commit 只擋常見 key 格式、不擋 email 與個資；本次盤點發現真實課號與課名、學校代碼已在公開 repo（詳見 E15） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、2026-12-14 掃描結果 | 待決定 |
+| 2026-12-14 | **E16【資安】所有帳號、密碼、token 只放 `.env`（或權限 600 的憑證檔），程式、測試、前端、預設值裡都不能出現**：範圍包括機構帳號代碼、PIN 與它的雜湊、含金鑰的網址；缺少時拒絕執行；用工具檢查（詳見 E16） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、核心規則 5、2026-12-14 掃描結果 | 待決定 |
 | 2026-12-14 | **F1【測試】測試隔離守衛 `tests/__init__.py`**：資料與登入資料夾指向暫存、不讀 `.env`、擋掉非本機連線（詳見 F1） | gemini-notebook-study-studio / ISSUE-015、094、ADR-024、SPEC-034 R1–R2；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F2【CI】完整 CI 範本**：檢查 job 與 e2e job 平行，含型別檢查、漏洞掃描、覆蓋率、規格追蹤、產生檔過期檢查、遷移檢查（詳見 F2） | gemini-notebook-study-studio / `.github/workflows/ci.yml`、SPEC-031、032、037 R3；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F3【CI】`scripts/ci_status.py --wait`：推送後一定看 CI**（只看目前分支、等 HEAD 的結果）（詳見 F3） | gemini-notebook-study-studio / ISSUE-081、088、簡報附錄 B-7；延續私人 repo 2026-12-02 | 待決定 |
@@ -119,7 +121,7 @@
 | 2026-12-14 | **G4【安裝】自動產生 Agent 工具設定檔**：`.claude/launch.json`、`.vscode/mcp.json`（詳見 G4） | gemini-notebook-study-studio / `.claude/launch.json`、`.vscode/mcp.json` | 待決定 |
 | 2026-12-14 | **G5【維運】資料保留政策**：`deleted/` 列出超過 90 天、匯出超過 30 天移走、備份只留 8 份、磁碟用量卡片（詳見 G5） | gemini-notebook-study-studio / SPEC-031 R23、SPEC-032 R23、R25、ISSUE-101 | 待決定 |
 | 2026-12-14 | **G6【維運】加密的異地備份**：`backup-export` 產生需要密碼的備份檔，不能寫到 iCloud 路徑，只還原到空資料夾（詳見 G6） | gemini-notebook-study-studio / SPEC-032 R24、SPEC-033 R8 | 待決定 |
-| 2026-12-14 | **G7【範本】補強 `--stack gas --with web` 範本，並把 BART 遷移進母版結構**：母版已有 GAS 專案類型（clasp、Node 測試、打包），但缺「靜態網頁收資料＋Apps Script 接收」需要的 fail-closed token、寫入鎖、批次去重、固定部署 ID、離線佇列與測試連線（詳見 G7） | gemini-notebook-study-studio / BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
+| 2026-12-14 | **G7【範本】補強 `--stack gas --with web` 範本，並把 BART 遷移進母版結構**：母版已有 GAS 專案類型（clasp、Node 測試、打包），但缺「靜態網頁收資料＋Apps Script 接收」需要的 fail-closed token、寫入鎖、批次去重、固定部署 ID、離線佇列與測試連線（詳見 G7） | gemini-notebook-study-studio / BART 研究施測系統（`~/Downloads/BART/<BART 專案資料夾>`） | 待決定 |
 
 
 ## 與 notebooklm-batch-studio 舊建議的整合對照
@@ -1617,7 +1619,7 @@
 
 #### 參考：BART 研究施測系統的做法（模式二的另一種實作）
 
-- **專案**：`~/Downloads/BART/ndhu-bart-30210`（不是用母版開的）。架構是 GitHub Pages 上的單一 `index.html`（施測網頁）＋綁在 Google 試算表上的 Apps Script 網頁應用程式（`gas/Code.js`，接收資料寫進試算表），另有 E-Prime 版用 curl 上傳到同一個後端。
+- **專案**：`~/Downloads/BART/<BART 專案資料夾>`（不是用母版開的）。架構是 GitHub Pages 上的單一 `index.html`（施測網頁）＋綁在 Google 試算表上的 Apps Script 網頁應用程式（`gas/Code.js`，接收資料寫進試算表），另有 E-Prime 版用 curl 上傳到同一個後端。
 - **它有兩層「通行碼」，用途不同**：
   1. **施測人員 PIN（畫面鎖）**：網頁開啟先到「施測人員登入」畫面，輸入 PIN 才進管理畫面（設定、預覽題目、下載資料）。網頁內建一組**預設 PIN 的 SHA-256**（`DEFAULT_PIN_HASH`），每台電腦可在設定裡改成自己的 PIN（雜湊存在那台瀏覽器的 localStorage；清除瀏覽資料後回到預設 PIN）。這就是「用預設 token 進入系統」。
   2. **上傳通行碼 TOKEN（真正的權限）**：存在 Apps Script 的「指令碼屬性」`TOKEN`，**不寫在程式碼裡**（v2.2 以前寫死成 `'CHANGE-ME-…'`，之後改掉並附遷移步驟）；**沒設定 TOKEN 時拒絕所有上傳**（fail closed）；每台施測電腦第一次由人手輸入，存在那台瀏覽器；網頁版與 E-Prime 版用同一組。Apps Script 網址不是機密，內建在網頁裡，免得每台電腦手動貼。
@@ -1641,6 +1643,64 @@
 - `new_project --with api` 時詢問存取模式（預設 `open`），之後可用 `agentctl access-mode token|login` 切換；切到 token 時自動產生 token，切到 login 時引導建立管理員帳號。
 - `LOCAL_AI_ENVIRONMENT.md` 的需求確認清單（§2）加一題：「誰會用？只有你在這台電腦（open）、你的其他裝置或少數信任的人（token）、多人各自帳號（login）？」
 - **出處**：使用者要求（2026-12-14）、ADR-021、023、SPEC-031 R20、SPEC-033 R9、SPEC-034 R5、SPEC-039、`chhskel_teacher/src/chhskel_teacher/adapters/google/auth.py`、BART 研究施測系統 `index.html`（`DEFAULT_PIN_HASH`、`checkPin`、`uploadPending`）與 `gas/Code.js`（`token_()`、`doPost`）。
+
+
+### E15. 推送到 GitHub 前掃描秘密與個資（含整段要推出去的 commit 與歷史）
+
+- **使用者要求（2026-12-14）**：GitHub 推送的時候，要小心是否洩漏 secret 或正式的 Gmail 之類的。
+- **為什麼要在「推送」這一步把關**：commit 一旦推到公開 repo，就算之後刪掉檔案，**歷史裡還在**，任何人都能看到；也可能已被備份或索引。刪除只能靠改寫歷史＋強制推送，而且已經被複製的拿不回來。所以要在推出去之前擋。
+- **現況（2026-12-14 檢查本專案）**：
+  - `pre-commit`：用正規表示式擋常見的 key 格式（Google `AIza…`、GitHub `ghp_…`、OpenAI／Anthropic `sk-…`、AWS `AKIA…`、Slack `xox…`、私鑰），以及 `.env`、`.pem`、`.key`、`.clasprc.json` 等檔名。**不檢查 email、姓名、學號、真實課程等個資**；而且只檢查「這次加入的行」，用 `--no-verify` 或其他工具建立的 commit 不會被檢查。
+  - `pre-push`：**只檢查使用者有沒有同意推送**（`ALLOW_PUSH=1`），完全不掃描要推出去的內容。
+  - `tests/test_public_repo_hygiene.py`：只檢查 `.env.example` 與網頁靜態檔裡的 email，`docs/`、`tests/`、程式註解與歷史都沒檢查。
+  - **掃描結果**（工作區、完整 git 歷史含所有 commit 內容與訊息；只在本機比對、只看數量）：
+    - 使用者的真實 email、姓名（中文與拼音）、學號：0 次；gmail：0 次；key 與 token 格式：0 次；`.env` 與金鑰檔：從未提交。
+    - commit 的作者與提交者 email 全部是 GitHub 的 noreply 位址（`users.noreply.github.com`），沒有用真實信箱。這點很重要：**每個推上去的 commit 都會公開作者 email**，用真實 Gmail 設定 `git config user.email` 就等於公開它。
+    - **有問題的**：疑似真實的課號與課名（本檔刻意不寫出值）出現在 3 個測試檔與 2 個程式檔的註解與測試資料中（`tests/test_obsidian_sync.py`、`tests/test_remote_notebook_match.py`、`tests/test_note_studio_spec043.py`、`entrypoints/mcp_queue_tools.py`、`services/remote_notebook_match.py`），違反本專案「範例、測試、文件一律去識別化，禁止寫入真實課程」（ADR-027、PROJECT_RULES）；程式註解也寫了學校縮寫與圖書館 EBSCO 帳號代碼（`adapters/literature/airiti.py`、`ebsco.py`、`browser.py`，以及 `tests/literature/test_literature.py`），而 ADR-013 規定學校網域不寫死在程式碼。這些都已在公開 repo 的歷史裡。
+    - 本檔先前也把另一個專案的資料夾名稱（含學校縮寫與課號）寫進 E14、G7 並已推送；2026-12-14 已在本檔改成 `<BART 專案資料夾>`，但舊版仍在歷史裡。
+- **建議做法**：
+  1. **pre-push 掃描「要推出去的全部 commit」**：hook 收到要推送的範圍（`<遠端舊 sha>..<本機新 sha>`），對這段範圍內每個 commit 的**完整內容、commit 訊息、作者與提交者 email**掃描；有任何命中就擋下並列出位置（檔名、行號、commit），不顯示秘密本身。
+  2. **掃描規則分三類**：
+     - **秘密**：用成熟的掃描工具（gitleaks 或 trufflehog，屬於 Go 程式，比照 F10 用 `scripts/test_tools.py` 下載到 `.tools/` 並核對檢查碼），加上專案自己的規則。
+     - **email**：所有 email 都要在允許清單內（`example.com`、`users.noreply.github.com`、`noreply.github.com`、工具的 noreply 位址），其他一律擋。
+     - **個人識別資料**：真實姓名、學號、真實課號與課名、學校、帳號 id 等寫在**不進 git 的本機清單**（例：`~/.config/<專案>/denylist.txt`，權限 600；清單本身就是個資，不能放進 repo），hook 讀它比對。
+  3. **作者 email 檢查**：`git config user.email` 不是 noreply 或允許清單時，pre-commit 就擋下並提示改用 GitHub 的 noreply 位址；GitHub 設定開啟「Block command line pushes that expose my email」。
+  4. **CI 也掃一次**：GitHub 的 secret scanning 與 push protection 開啟（公開 repo 免費）；CI 加 gitleaks 步驟掃整段歷史，作為第二道防線。
+  5. **測試與範例資料一律用虛構值**：課號用 `CP__90000` 這類明顯虛構的、名稱用中性詞；`test_public_repo_hygiene.py` 擴大到整個 repo（docs、tests、程式註解），並讀本機清單比對。
+  6. **已經推上去的怎麼辦**：先**換掉**可能外洩的秘密（換 token、改密碼），這比刪除重要；個資類由使用者決定是否改寫歷史（`git filter-repo` 移除後強制推送，所有 clone 要重拉；已被複製或快取的無法收回），改寫前先備份並列出影響。
+  7. **Agent 的推送流程**：使用者說「推上去」時，Agent 先列出要推的 commit、跑上面的掃描、貼出結果（命中數 0 才推）；有命中先停下來問。
+- **建議母版**：`pre-push` 範本加範圍掃描與 email 允許清單；`scripts/test_tools.py` 範本加 gitleaks；`doctor` 檢查 `user.email` 與本機 denylist 是否存在；`new_project` 時設定 noreply email 並提示建立 denylist；`test_public_repo_hygiene.py` 範本掃整個 repo；AGENTS.md「推上去」流程加「先掃描並貼結果」。
+- **出處**：使用者要求（2026-12-14）；`.agents/hooks/pre-commit`、`.agents/hooks/pre-push`、`tests/test_public_repo_hygiene.py`；2026-12-14 本機掃描結果；ADR-013、ADR-027、PROJECT_RULES。
+
+
+### E16. 所有帳號、密碼、token 只放 `.env`，程式裡不能出現
+
+- **使用者要求（2026-12-14）**：所有要用到的帳號、密碼、token 之類的，不要出現在程式，全部都寫在 env 之類的檔案。
+- **和現有規則的關係**：核心規則 5 已規定「API key／token 只放 `.env`，只在 config 層讀取；憑證檔放 `~/.config/<專案>/`（權限 600）」。這條把範圍講得更清楚、並加上檢查工具，避免只靠記得。
+- **範圍（這些都算，都不能寫在程式、測試、前端或預設值裡）**：
+  - 密碼、token、API key、client secret、私鑰、webhook 網址中的金鑰。
+  - **帳號與機構識別碼**：登入帳號、email、機構的帳號代碼（例：圖書館 EBSCO profile、OpenAthens 網域）、Google Cloud 專案或 OAuth client id、Apps Script 部署 ID、Notebook id 之類能對到某個真實帳號的值。
+  - **PIN 與它的雜湊**：雜湊也不行，短 PIN 的雜湊能被暴力猜出（E14 的 BART 例子：網頁程式內建 `DEFAULT_PIN_HASH`）。
+  - 例外：明顯虛構的測試值（`s3cret-token`、`a@b.c`、`example.com`）可以寫在測試裡。
+- **放哪裡**：
+  - 一般秘密與帳號：專案的 `.env`（權限 600、不進 git，E3）；只有 config 層讀取（C1），其他層從參數拿。
+  - 登入後產生的憑證檔（cookie、`storage_state.json`、OAuth token）：`~/.config/<專案>/`，資料夾 700、檔案 600（ADR-002、E5）。
+  - 沒有 `.env` 的環境：Apps Script 用「指令碼屬性」（BART 的上傳 TOKEN 就是這樣做的，G7）；CI 用 GitHub Secrets；靜態網頁**不能放任何秘密**，需要秘密的動作一律在伺服器端做。
+  - `.env.example`：列出所有鍵、說明用途，值留空或用明顯的範例（`example.com`），不放真值（`test_public_repo_hygiene.py` 檢查）。
+- **程式怎麼寫**：
+  - 設定類別的帳密欄位預設值一律空字串、`repr=False`（印出設定時不會露出來）。
+  - **缺少就拒絕，不用預設值頂替**：需要帳密的功能在設定缺少時明確報錯或停用，並告訴使用者「請在 `.env` 設定 XXX」，不能退回寫死的預設帳號或預設密碼（BART 的「沒設定 TOKEN 就拒絕所有上傳」是好例子）。
+  - 不把帳密寫進 log、錯誤訊息、回應內容（C16、C17 的遮蔽）。
+  - 使用者在對話中提供帳密時，Agent 只寫進 `.env`，不寫進程式、文件或 commit，也不在回覆裡重複顯示（E11 第 11 點）。
+- **2026-12-14 檢查本專案**：
+  - **合規**：`src/` 沒有寫死的密碼或 token（唯一命中的 `credentials: 'include'` 是瀏覽器的 fetch 參數）；`config/settings.py` 的 `http_api_token`、`http_login_password`、`library_password` 等欄位預設都是空字串且 `repr=False`；`.env.example` 的帳密欄位都留空；測試只用虛構值。
+  - **要改**：文獻轉接器的程式註解寫了圖書館的 EBSCO 帳號代碼與學校網域（E15，ROADMAP R-15）；登入模式的密碼在 `.env` 是明文、比對時沒有雜湊（E14、E8 A04，ROADMAP R-02）。
+- **檢查工具**：
+  1. `code-review-guard` 加規則：名稱含 `password／passwd／secret／token／api_key／client_secret／pin` 的變數被指定為非空字串常值、或出現非允許網域的 email 時，CRITICAL 擋下（測試目錄只允許明顯虛構值）。
+  2. `agentctl doctor` 檢查：程式用到的每個環境變數都列在 `.env.example`；`.env` 權限是 600；`.env.example` 沒有真值。
+  3. pre-commit 與 pre-push 的秘密與個資掃描（E15）。
+- **建議母版**：把上面「範圍」「放哪裡」「缺少就拒絕」寫進 `AGENTS.md` 核心規則 5 的說明與 `ENVIRONMENT_AND_DEPENDENCIES.md`；`code-review-guard` 與 `doctor` 加上述檢查；GAS 範本（G7）用指令碼屬性、不內建預設 PIN 或 token。
+- **出處**：使用者要求（2026-12-14）；核心規則 5；ADR-002、ADR-013；`config/settings.py`、`.env.example`；E14 的 BART 例子。
 
 ## F. 測試與 CI
 
@@ -1841,7 +1901,7 @@
 
 ### G7. 補強 `--stack gas --with web` 範本，並把 BART 遷移進母版結構
 
-- **更正**：之前寫「母版只有 Python／Node 的專案類型」是錯的。母版已有 `--stack gas`（`src/project_template/packs/gas_pack.py`：`src/*.js` 用 Node 測試、打包成 `Code.gs`、專案內 clasp 部署、`.claspignore`、讀 `PropertiesService` 的設定、`doGet` 範例與測試用的假 `PropertiesService`），也可加 `--with web`，`migrate_project` 也支援 `gas` 附加。BART（`~/Downloads/BART/ndhu-bart-30210`）只是當初沒有用母版開。
+- **更正**：之前寫「母版只有 Python／Node 的專案類型」是錯的。母版已有 `--stack gas`（`src/project_template/packs/gas_pack.py`：`src/*.js` 用 Node 測試、打包成 `Code.gs`、專案內 clasp 部署、`.claspignore`、讀 `PropertiesService` 的設定、`doGet` 範例與測試用的假 `PropertiesService`），也可加 `--with web`，`migrate_project` 也支援 `gas` 附加。BART（`~/Downloads/BART/<BART 專案資料夾>`）只是當初沒有用母版開。
 - **BART 需要、但母版 GAS 範本還沒有的**：
   1. `doPost` 接收範本：token 從指令碼屬性讀，**沒設定就拒絕所有寫入**（fail closed）；比對失敗回白話錯誤；支援 `ping` 測試連線。
   2. 寫入用 `LockService.getScriptLock().waitLock(30000)` 包住，`finally` 釋放（多台電腦同時上傳）。
@@ -1851,4 +1911,4 @@
   6. 資料字典與版本：欄位說明（CSV＋Markdown＋試算表說明分頁）、改題目時遞增 `CODEBOOK_VERSION` 與 `APP_VERSION`。
   7. GitHub Pages 從 main 發布時，「合併到 main 就是對使用者上線」，AGENTS.md 加「合併 main 前先問」。
 - **建議**：把上面 1～6 加進 `gas_pack.py` 與 `web_pack.py` 的「資料收集」選項；之後用 `migrate_project --stack gas --with web` 把 BART 收進母版結構（AGENTS.md、交接看板、ADR／ISSUE、CI 都會補上）。
-- **出處**：`~/Downloads/BART/ndhu-bart-30210`（`README.md`、`gas/Code.js`、`index.html`、git log v2.2～v2.7）；`01 project_template/src/project_template/packs/gas_pack.py`。
+- **出處**：`~/Downloads/BART/<BART 專案資料夾>`（`README.md`、`gas/Code.js`、`index.html`、git log v2.2～v2.7）；`01 project_template/src/project_template/packs/gas_pack.py`。

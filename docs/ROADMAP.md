@@ -74,6 +74,7 @@
 | R-12 | 修復紀錄系統的聯動 | 核心 | 待辦 | 42 個 TASK 引用指向已封存私人 repo 的任務卡，且公開 repo 的 TASK-001 與私人 repo 的 TASK-001 是不同的事；ADR、ISSUE 連到規格的反向連結很少。依 TEMPLATE_FEEDBACK B25 的聯動表補連結、處理跨 repo 編號 | TEMPLATE_FEEDBACK B25（2026-12-14 量測） |
 | R-13 | 把新裝的測試工具接進測試與 CI | 核心 | 待辦 | 2026-12-14 已安裝 time-machine、respx、hypothesis、schemathesis、locust、bandit、pip-licenses、axe-playwright-python（semgrep 用 `uvx`）；還要寫進測試（hypothesis 測課程代碼與路徑解析、schemathesis 跑 OpenAPI、e2e 加 axe）與 CI（bandit、pip-licenses）；2026-12-14 使用者選擇選用工具全部安裝：pytest、mutmut、pytest-benchmark、pytest-bdd、vcrpy（uv）、Lighthouse（pnpm）、k6 與 OWASP ZAP（含 Java，`scripts/test_tools.py` 下載到 `.tools/`）；待做的是把它們寫進測試與 CI | TEMPLATE_FEEDBACK F10、A4 |
 | R-14 | log 符合 OWASP 規格並內建查詢工具 | 核心 | 待辦 | 現況：純文字格式、只保留約 11 天、部分錯誤訊息是空的、141 個 traceback 沒有分組、安全事件沒有統一名稱、使用者字串可造成 log injection。要做：結構化 `app.jsonl`、`audit.jsonl`、OWASP 事件名稱、中央遮蔽與轉義、依時間保存、`logs query／timeline／errors／stats／security` 與網頁「紀錄」頁 | TEMPLATE_FEEDBACK C17「log 規格」、E8 A09 |
+| R-15 | 推送前掃描秘密與個資，清除已公開的真實課程資料 | 核心 | 待辦（清除方式待使用者決定） | 2026-12-14 掃描：秘密、真實 email、姓名、學號都是 0；commit email 都是 GitHub noreply。但疑似真實的課號與課名出現在 3 個測試檔與 2 個程式註解，學校縮寫與圖書館代碼出現在文獻轉接器註解與測試，都已在公開 repo 歷史裡。要做：換成虛構值、pre-push 範圍掃描與 email 允許清單、本機 denylist、CI 加 gitleaks；是否改寫歷史由使用者決定 | TEMPLATE_FEEDBACK E15、ADR-027、ADR-013 |
 | R-11 | 筆記生成「階段三」的品質檢查與排版 | 附加 | 待辦（延後） | 流程圖語法與 Mermaid 檢查、佔位字（待補充／TODO）檢查、模組密度與字數檢查、向量排版引擎；單章 PDF 匯出已由 SPEC-043 完成，這項只剩檢查與排版引擎 | [ADR-012](adr/012-note-studio-phase1-markdown-pipeline.md) §5、[SPEC-013](specs/013-note-studio-markdown-notes.md) 未決問題 |
 
 ## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
