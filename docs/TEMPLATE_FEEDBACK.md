@@ -1685,6 +1685,17 @@
   - **偶爾才跑的可以用 `uvx <工具>`**（暫時環境，不寫進專案依賴，例：`uvx bandit -r src`）；但要進 CI 的一律 `uv add --dev`，版本才固定。
   - **JS 工具用 `pnpm add -D`**（`pnpm exec` 執行）：TypeScript 與 openapi-typescript（本專案已裝）、axe-core、Lighthouse、pixelmatch。
   - **不是套件、要另外處理的**：Playwright 的瀏覽器本體用 `uv run playwright install chromium webkit` 下載（存到 `~/.cache/ms-playwright`，不在 uv 管理範圍）；k6（Go 程式）與 OWASP ZAP（Java 程式）不能用 uv 或 pnpm 安裝，核心規則 8 禁止全域安裝，所以建議用 Docker 映像執行（本機目前沒有 Docker），或由腳本下載到專案內被 git 忽略的 `.tools/` 資料夾。負載測試優先用 Locust（Python、可用 uv），就不需要 k6。
+- **本專案 2026-12-14 實際安裝結果**（使用者要求「列出所有需要的工具，要用到的全部都安裝」）：
+  - **已用 `uv add --dev` 裝進專案**（版本鎖在 `uv.lock`）：time-machine 3.6.0、respx 0.23.1、hypothesis 6.173.3、schemathesis 4.36.0、locust 2.48.0、bandit 1.9.4、pip-licenses 6.0.2、axe-playwright-python 0.1.10（內含 axe-core，所以不需要另外用 pnpm 裝 axe-core）。安裝前後比對 `uv export`：既有 83 個套件的版本一個都沒變，新增 42 個（都是這些工具的依賴）。
+  - **semgrep 不能裝進專案**：它目前的版本和專案既有依賴衝突，uv 只能退回 2022 年的 0.86.3，而那一版建置失敗。改用 `uvx semgrep@1.189.0 …` 在獨立環境執行（版本固定、不影響專案）。**教訓**：大型掃描工具先用 `uvx` 試，確定不衝突才 `uv add --dev`。
+  - **驗證**（實際輸出）：8 個工具都能匯入、`--version` 正常；`bandit -r src` 結果 High 0、Medium 6、Low 20，6 個 Medium 都是 B310（`urlopen` 的網址協定），網址都是程式寫死的（Google Fonts、Ollama、本機 Chrome 除錯埠、網頁搜尋、Gemini 登入檢查），和 ISSUE-100 記錄的「已確認安全的 urlopen」同類；`pip-licenses` 找不到 GPL／AGPL 套件；axe 在故意寫錯的測試頁抓到 6 個無障礙問題，確認可用；裝完後快速測試 848 個通過（47.8 秒）、`agentctl check` 通過。
+  - **已具備、不用再裝**：Playwright 的 Chromium 與 WebKit 瀏覽器本機已下載（`~/Library/Caches/ms-playwright/`），CI 由 `playwright install` 安裝並快取。
+  - **沒有裝、由使用者決定**（需要另外的程式或用途較少）：
+    - k6（Go 程式）與 OWASP ZAP（Java 程式）：uv、pnpm 都裝不了，又不能全域安裝，要先安裝 Docker（Docker Desktop）再用官方映像執行，或下載到專案內被 git 忽略的 `.tools/`。負載測試已有 Locust，k6 不是必要；ZAP 是對執行中網頁的攻擊模擬，給要公開或多人使用的專案。
+    - mutmut（變異測試）、pytest-benchmark、pytest-bdd：都需要改用 pytest 執行測試（本專案用 unittest），而且 mutmut 對 800 多個測試跑一輪要很久。
+    - vcrpy：測試已擋掉網路並有假物件（F1、F9），目前用不到。
+    - Lighthouse（pnpm，需要 Chrome）：效能與 PWA 分數報告，需要時再裝。
+  - **還沒做的**：這些工具已安裝，但還沒寫進測試與 CI（例：用 hypothesis 測課程代碼與路徑解析、用 schemathesis 跑 `/openapi.json`、e2e 加 axe 檢查、CI 加 bandit 與 pip-licenses）。這屬於本專案 ROADMAP 的後續工作。
 - **建議母版**：`testing/` 新增 `tools.md`（就是本節），並在 `[testing.optional]`（A4）對應開關；預設啟用 `time-machine`、`respx`、`hypothesis`、`schemathesis`（有 API 時）、`axe-core`（有網頁時）、`bandit`、`pip-licenses`，其他依需要開啟。
 - **出處**：使用者詢問（2026-12-14）、A4、ISSUE-023、084、090。
 
