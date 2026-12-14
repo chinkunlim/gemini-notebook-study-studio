@@ -50,6 +50,7 @@
 | 2026-12-14 | **B21【流程】「完整專案」的完成定義（Definition of Done）**：把本專案後期補上的能力（安裝更新、資料搬家、備份還原、存取模式、可觀察性、第一次使用、設定可自訂、文件、測試、CI、功能檢討）列成清單，`agentctl finish` 逐項檢查（詳見 B21） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.36–39 | 待決定 |
 | 2026-12-14 | **B22【框架】不同 Agent 工具的外掛、skills、MCP 要對齊**：Antigravity 裝了 chrome-devtools、modern-web-guidance、swarm 外掛與 note-studio、video-studio 的 MCP，Claude 不知道；反過來本專案的 MCP 只接在 Claude。加能力對照表、`agentctl doctor --agents` 比對與 `agentctl sync` 同步註冊（詳見 B22） | gemini-notebook-study-studio / 使用者詢問（2026-12-14）、`~/.gemini/antigravity/`、`~/.claude/skills/` 盤點 | 待決定 |
 | 2026-12-14 | **B23【流程】每次開發自動維護 ROADMAP、任務卡、計畫，不靠使用者提問**：Agent 每步都更新，開工自動顯示，收工比對對話的「下一步」與 ROADMAP，漏掉的列出來（詳見 B23） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、`docs/ROADMAP.md` 標頭過期的實例 | 待決定 |
+| 2026-12-14 | **B24【流程】持續更新的文件（ROADMAP 等）怎麼防誤刪、怎麼處理放棄與改用新方法**：項目有固定編號、不刪除只改狀態（含「放棄」「被取代」並寫原因與取代者）、結束的移到「已結束」區、只用小範圍修改、工具檢查項目數不減少、決策衝突以 ADR 的取代鏈為準（詳見 B24） | gemini-notebook-study-studio / 使用者詢問（2026-12-14） | 待決定 |
 | 2026-12-14 | **C1【架構】只有 config 讀設定、`AppConfig` 集中所有 DATA_DIR 子路徑**：其他層禁止呼叫 `load_config()`，有測試擋（詳見 C1） | gemini-notebook-study-studio / ISSUE-063、ADR-014 | 待決定 |
 | 2026-12-14 | **C2【架構】單一組裝點 `entrypoints/composition.py`**：`build_core_services(cfg, engine, **overrides)` 給 HTTP、MCP、網頁共用，測試用 overrides 換假服務（詳見 C2） | gemini-notebook-study-studio / ADR-022、SPEC-032 R21 | 待決定 |
 | 2026-12-14 | **C3【架構】錯誤類型決定狀態碼、統一錯誤格式**：`InvalidInputError`／`NotFoundError`／`ConflictError`，回應 `{"detail","code","hint"}`，422 用 `jsonable_encoder`，500 不洩漏內部訊息（詳見 C3） | gemini-notebook-study-studio / ADR-022、SPEC-031 R10、SPEC-032 R2、R7、ISSUE-084 | 待決定 |
@@ -394,7 +395,7 @@
 ### B10. `docs/ROADMAP.md` 的「待你測試」清單
 
 - **做法**：Agent 能自己驗證的（隔離環境、腳本、瀏覽器）就直接驗證並貼證據；需要使用者本人的（真實帳號、手機、額度、外部 App、真實事件）寫進 `docs/ROADMAP.md` §3「待你測試」：每項有步驟、預期結果、達標條件、對應的任務卡或規格。使用者問「還有什麼要做」時一併提醒。公開 repo 版本去識別化，真實細節只寫在私人的任務 checklist。
-- **本專案 ROADMAP 的結構**（可當範本）：1. 發版門檻、2. 暫停中的功能（使用者決定）、3. 待你測試、4. 要持續觀察的已知問題（根因在外部）、5. 技術債（只減不增）。
+- **本專案 ROADMAP 的結構**（可當範本）：1. 發版門檻、2. 暫停中的功能（使用者決定）、3. 待你測試、4. 要持續觀察的已知問題（根因在外部）、5. 接下來的工作（每列有「類別」欄：核心／附加，B21）、6. 技術債（只減不增）、7. 已結束（完成、放棄、被取代的項目移到這裡，不刪除，B24）。
 - **使用者原話（2026-11-30）**：「要我做的，先寫在一份記錄……只要我過後達標，你就要告訴我是否完成。每次我詢問還有什麼要做的時候，如果我還沒測試，你也要提醒我。」所以除了列清單，使用者回報測試結果後，**由 Agent 依達標條件判定是否完成並更新紀錄**，不是只把回報貼上去。
 - **建議母版**：新專案附 `docs/ROADMAP.md` 範本（上面 5 節）；`session-closeout` 收工時更新第 3 節；`agentctl status` 開工時列出未測項目；配合 B6 的 `waiting_user` 狀態。
 - **出處**：PROJECT_RULES「實機驗收用隔離環境」、`docs/ROADMAP.md`；延續私人 repo 2026-11-30「使用者測試追蹤習慣」。
@@ -486,7 +487,12 @@
   1. **核心規則加一條**：「找功能在哪、回答架構問題、修改前評估影響範圍時，先查圖譜，再讀檔」。指令：`graphify query "<問題>" --budget 1500`（廣泛找相關節點）、`graphify path "<A>" "<B>"`（兩個東西怎麼連在一起）、`graphify explain "<名稱>"`（某個函式或模組的白話說明與誰用到它）。查到後只讀需要的檔案與行號。
   2. **AGENTS.md §1 指令表加列**：「這個功能在哪」「改這個會影響什麼」「整體架構長怎樣」→ `python3 scripts/agentctl.py graph query/path/explain ...`（包裝 graphify，Agent 不用記指令）。
   3. **新鮮度檢查**：`agentctl status` 開工時比對圖譜的建立 commit 與目前 HEAD，落後就提示；`graphify-out/.hook.log` 有失敗就顯示。文件有改動時，`closeout` 提示跑一次 `/graphify --update`。
-  4. **MCP**：graphify 可以啟動成查詢服務（`graphify serve`），在 `.vscode/mcp.json`、Claude Code、Antigravity 的 MCP 設定中加入，Agent 就能直接呼叫查詢工具（G4、A1）。
+  4. **用 CLI 還是 MCP**（使用者詢問，2026-12-14）：**以 CLI 為主，MCP 選用**。理由：
+     - Claude Code、Antigravity 都能直接執行終端機指令，CLI 不用另外啟動常駐服務、不用在每個工具註冊，換工具也一樣能用；git hook 本來就是用 CLI 更新圖譜。
+     - CLI 可以用 `--budget` 控制回傳長度，輸出也能直接寫進計畫或交接紀錄；MCP 的工具說明會一直佔用 Agent 的對話空間，工具一多就變慢、容易選錯（本專案因此做了 MCP 精簡工具組，C14）。
+     - 「每次忘記」的問題靠 MCP 解決不了，要靠規則（第 1、2 點）與開工時自動提示（第 3 點、B23）。
+     - **MCP 適合的情況**：Agent 不能執行終端機指令時（例如 Open WebUI 的本機模型、只有聊天介面的工具），或要讓本機模型查專案結構時，再用 `graphify serve` 啟動並註冊（G4、A1）。
+     - 所以母版做法是：`agentctl graph query/path/explain` 包裝 CLI 作為標準入口；MCP 設定放在 `agentctl sync` 的可選項目，預設不註冊。
   5. **規劃時也用**：多角色計畫（A2）與實作計畫（B19）的「影響範圍」一節，由 `graphify path／explain` 的結果填寫，而不是憑記憶。
 - **驗收**：新對話中問「X 功能在哪」，Agent 第一步是查圖譜；`agentctl status` 能顯示圖譜是否過期。
 - **出處**：使用者要求（2026-12-14）；`.agents/hooks/graphify-refresh.sh`、`graphify-out/GRAPH_REPORT.md`、`docs/standards/architecture/workflow_parity.md`、`~/.claude/skills/graphify/SKILL.md`。
@@ -532,9 +538,9 @@
 ### B21. 「完整專案」的完成定義（Definition of Done）
 
 - **使用者詢問（2026-12-14）**：接下來這個專題要繼續完成的工作，是不是表示一個完整的專案也要有這些功能？
-- **回答**：要分兩類看。本專案接下來的工作（`docs/ROADMAP.md` 與簡報 p.36–38）中：
-  - **只屬於本專案的**（不是每個專案都要）：#5 Obsidian 標籤實測、SPEC-024 只記錄的課程連結既有筆記本（使用者暫停）、SPEC-025 R4 講義與課本並用、本機模型批改簡答題、全班錯題統計、ESP32 桌面裝置。
-  - **其實是「完整專案都該有」的**：#24 發版前的功能檢討（B11）；把個人習慣改成可設定（分類名稱、學期與課號格式，簡報 p.36「要給別人用，下一步要把分類、學期與課號格式改成可設定」）；CI 紅燈要有人看（F3）；以及這次整理的可觀察性（C17）、三種存取模式（E14）、計畫與 walkthrough 進 repo（B19）。這些本專案是做到後期才補，下一個專案應該一開始就有。
+- **回答**：**全部都記錄在 ROADMAP，只是用「類別」欄區分**（使用者確認，2026-12-14）：「核心」是任何完整專案都該有的能力，「附加」是只屬於這個專案的功能。不因為是附加就不記，否則之後想做時沒有紀錄可查。本專案接下來的工作（`docs/ROADMAP.md` 與簡報 p.36–38）中：
+  - **附加（只屬於本專案）**：#5 Obsidian 標籤實測、SPEC-024 只記錄的課程連結既有筆記本（使用者暫停）、SPEC-025 R4 講義與課本並用、本機模型批改簡答題、全班錯題統計、ESP32 桌面裝置。
+  - **核心（完整專案都該有）**：#24 發版前的功能檢討（B11）；把個人習慣改成可設定（分類名稱、學期與課號格式，簡報 p.36「要給別人用，下一步要把分類、學期與課號格式改成可設定」）；CI 紅燈要有人看（F3）；以及這次整理的可觀察性（C17）、三種存取模式（E14）、計畫與 walkthrough 進 repo（B19）。這些本專案是做到後期才補，下一個專案應該一開始就有。
 - **完成定義清單**（依 A12 的規模分級；「要給別人用」的專案全部都要，「會用幾個月」的至少前 8 項）：
   1. **三個入口**：主要功能都有網頁、HTTP、MCP（核心規則 13），改資料的 MCP 工具有 confirm。
   2. **一鍵安裝與更新**：`install.sh`、`update.sh`、回到前一版的步驟與演練（G1、C10）。
@@ -547,6 +553,7 @@
   9. **給別人用**：個人習慣改成設定值（資料夾分類、命名格式、語言），不寫死；跨平台說明（哪些只支援 macOS）；SECURITY.md、LICENSE、去識別化（E10、E12）。
   10. **介面**：三種尺寸與深淺模式、無障礙基本要求（A6、D8）；行動裝置需要時加 PWA 與離線（D10）。
   11. **發版**：版本標籤、CHANGELOG、GitHub Release、發版前功能檢討（B13、B11）。
+- **ROADMAP 的記法**：待辦表格加「類別」欄（核心／附加）；核心項目對應上面 11 類之一，附加項目寫屬於哪個功能或規格。本專案的 ROADMAP 已照這個方式更新（2026-12-14，第 5 節）。
 - **建議母版**：`agentctl finish` 已有驗收清單，改成依專案的規模分級逐項檢查上面 11 類（能自動檢查的自動檢查，例如 CI 狀態、README 數字、install／update 存在；不能的列成要使用者勾選的項目）；`new_project` 結束時印出這份清單，讓一開始就知道終點長什麼樣。
 - **出處**：使用者詢問（2026-12-14）、`docs/ROADMAP.md`、簡報 p.14、p.36–39。
 
@@ -558,14 +565,21 @@
   - **Antigravity 外掛**（`~/.gemini/antigravity/plugin_data/`）：`chrome-devtools-plugin`、`modern-web-guidance-plugin`、`superpowers`、`swarm`；內建 skills（`builtin/skills/`）多半是 Antigravity 自己的功能（swarm、workflow、UI 外掛）。
   - **Antigravity 的 MCP**（`~/.gemini/antigravity-cli/mcp/`）：`note-studio`（約 60 個工具）、`video-studio`（14 個）、`agent-made`；**沒有本專案（notebooklm-batch-studio）的 MCP**。
   - **Claude**（`~/.claude/skills/`）：superpowers 的各個 skill（brainstorming、test-driven-development、writing-plans、systematic-debugging…）、母版框架 skills（adr-issue-tracker、code-review-guard、session-closeout…）、`graphify`、`frontend-design`、`legacy-migration`；本專案的 MCP 已接上；**沒有 note-studio、video-studio 的 MCP**。
-- **逐項對照**：
-  - `superpowers`：**兩邊都有**（Claude 是以 skills 安裝）。但版本可能不同，需要比對。
-  - `chrome-devtools`（Antigravity 操作與檢查瀏覽器）：Claude **沒有同名外掛**，但有對等能力：Claude 桌面 App 的內建瀏覽器（讀頁面、看 console 與網路請求、截圖）與 Claude in Chrome。所以「能力有、名稱不同」，要在文件寫清楚各自用什麼。
-  - `modern-web-guidance`（網頁開發指引）：Claude **沒有這個外掛**。母版已把它的內容整理成 `docs/standards/web/modern_web_guidance.md`，所以只要 Claude 依 §4 載入這份文件就知道；但外掛如果更新，文件不會跟著更新。
-  - `swarm`（Antigravity 多個 Agent 平行工作）：Claude 沒有同名功能，對等的是子代理（subagent）與另開工作階段。
-  - **MCP 不對稱**：Antigravity 能用 note-studio、video-studio 的工具，Claude 不行；本專案的工具則只有 Claude 能用。換工具接手時，「上一個 Agent 用某工具做了什麼」，下一個 Agent 可能根本沒有那個工具。
+- **逐項對比**（使用者要求直接註明對比，2026-12-14；「Claude」指 Claude Code 與 Claude 桌面 App）：
+  | 能力 | Antigravity | Claude 的對等做法與差異 |
+  |---|---|---|
+  | 操作與檢查瀏覽器 | `chrome-devtools` 外掛 | **能力對等、名稱不同**：桌面 App 內建瀏覽器（讀頁面文字、console、網路請求、截圖、點擊）與 Claude in Chrome（使用者自己的 Chrome） |
+  | 網頁開發指引 | `modern-web-guidance` 外掛 | **沒有外掛**：讀母版整理的 `docs/standards/web/modern_web_guidance.md`（依 §4 載入）；外掛更新時文件不會跟著更新，要重新比對 |
+  | 多個 Agent 平行工作 | `swarm`（內建外掛與 skills） | **做法不同**：子代理（subagent）或另開工作階段，結果回報給主對話 |
+  | 開發流程 skills（TDD、寫計畫、除錯、code review） | `superpowers` 外掛 | **兩邊都有**：`~/.claude/skills/` 裡的 superpowers skills；版本可能不同，要比對 |
+  | 母版框架 skills（adr-issue-tracker、code-review-guard、session-closeout…） | 經 `GEMINI.md` 入口與專案 `.agents/skills/` | **兩邊都有**：`~/.claude/skills/` 與專案 `.agents/skills/` |
+  | 知識圖譜（graphify） | 經 CLI 與 git hook | **兩邊都有**：CLI、git hook、`/graphify` skill（B18） |
+  | note-studio、video-studio 的 MCP | 有（`antigravity-cli/mcp/`） | **沒有**：要在 Claude 註冊（`agentctl sync`） |
+  | 本專案（notebooklm-batch-studio）的 MCP | **沒有** | 有：要在 Antigravity 註冊 |
+  | Antigravity 專屬功能（工作流程、產生式 UI、外掛管理等內建 skills） | 有 | 無對應，也不需要；交接時不要假設對方能用 |
+- **怎麼讀這張表**：「能力對等、名稱不同」的寫清楚各自用什麼即可；「沒有外掛」的把知識落成文件；MCP 不對稱的用 `agentctl sync` 兩邊都註冊。
 - **建議母版**：
-  1. **能力對照表**：`AGENTS.md` §2.5（Agent 分工）擴充成「能力 × 工具」對照：瀏覽器檢查、平行工作、網頁指引、TDD 流程、圖譜查詢、各專案 MCP，每格寫該工具用哪個外掛或內建功能；交接時看這張表就知道對方有沒有同樣的能力。
+  1. **能力對照表**：把上面這張逐項對比表放進 `AGENTS.md` §2.5（Agent 分工），由 `agentctl doctor --agents` 依實際安裝狀況自動更新：瀏覽器檢查、平行工作、網頁指引、TDD 流程、圖譜查詢、各專案 MCP，每格寫該工具用哪個外掛或內建功能；交接時看這張表就知道對方有沒有同樣的能力。
   2. **`agentctl doctor --agents`**：讀各工具的安裝位置（Antigravity 的 `plugin_data/`、`antigravity-cli/mcp/`；Claude 的 `~/.claude/skills/`、`~/.claude/plugins/`、專案的 `.mcp.json`；VS Code 的 `.vscode/mcp.json`），**只讀名稱與版本**，列出「A 有、B 沒有」的差異，並提示怎麼補。
   3. **MCP 一次註冊到所有工具**：`agentctl sync` 除了產生 `CLAUDE.md`、`GEMINI.md` 等入口檔，也把本專案的 MCP 寫進 Claude Code（`.mcp.json`）、Antigravity（`antigravity-cli/mcp/` 或其設定）、VS Code（`.vscode/mcp.json`）（G4）。
   4. **外掛提供的「知識」要落成文件**：像 modern-web-guidance 這種主要提供規則與知識的外掛，把核心規則整理進 `docs/standards/`（母版已對它這樣做），並記下來源版本；外掛更新時 `agentctl doctor --agents` 提示重新比對。只提供「操作能力」的外掛（chrome-devtools、swarm），在對照表寫明另一個工具的對等做法即可。
@@ -585,9 +599,40 @@
   3. **開工自動顯示**：`agentctl status` 列出 ROADMAP 的未完成項目、待你測試、進行中的任務卡、圖譜與 CI 狀態（B18、F3）。用 Claude Code 的 SessionStart hook（以及其他工具的對應機制）**自動執行**，Agent 不用記得跑。
   4. **收工自動比對，抓丟三落四**：`closeout` 把這次對話摘要的「下一步」「使用者提到但沒做」與 ROADMAP、任務卡比對，**沒有對應項目的逐條列出**請 Agent 補上；檢查 ROADMAP 的「最後更新」日期與版本是否和實際一致；有改程式卻沒有任何任務卡或 CHANGELOG 項目時警告。
   5. **`project-auditor` 定期總檢**：掃描所有對話摘要的「下一步」與「使用者要求」，找出沒有落到 ROADMAP、任務卡、SPEC 或 TEMPLATE_FEEDBACK 的項目。
-  6. **使用者只要看一個地方**：`docs/ROADMAP.md`（或 `agentctl status` 的輸出）就知道全部待辦、待測、暫停與已完成，不需要翻對話。
+  6. **全部都記，分類別**：不論大小、是不是只屬於這個專案，都進 ROADMAP，用「類別」欄區分核心與附加（B21）；暫停的寫誰決定、何時決定。
+  7. **使用者只要看一個地方**：`docs/ROADMAP.md`（或 `agentctl status` 的輸出）就知道全部待辦、待測、暫停與已完成，不需要翻對話。
 - **驗收**：新對話開始時不用提問就看到待辦；收工時若對話裡提到的事沒進 ROADMAP，closeout 會列出來；ROADMAP 標頭日期與版本永遠是最新。
 - **出處**：使用者要求（2026-12-14）；`docs/ROADMAP.md`（標頭過期）；本次對話未建立任務卡的實例；B10、B19。
+
+
+### B24. 持續更新的文件（ROADMAP 等）怎麼防誤刪、怎麼處理放棄與改用新方法
+
+- **使用者詢問（2026-12-14）**：ROADMAP 之類的 md 文件在整個對話可能會不斷更新，要怎麼做比較好？怕更新的時候誤刪，或者我們放棄了、改用新的方法。這些矛盾要怎麼處理？
+- **會出問題的地方**：
+  1. **誤刪**：Agent 更新時常把整份文件重寫，順手刪掉或改寫沒打算動的項目（本次對話中，我覆蓋 TEMPLATE_FEEDBACK 時就曾把另一個 session 寫的 5 條蓋掉，靠 git 才救回）。
+  2. **放棄或改用新方法時直接刪掉**：之後再看，不知道曾經考慮過、為什麼不做，可能又重做一次。
+  3. **矛盾**：舊的待辦還寫著用 A 方法，新的決定已改用 B，兩份文件說法不同，下一個 Agent 不知道該信哪個。
+- **建議規則**（套用到 ROADMAP、任務卡、TEMPLATE_FEEDBACK、規格的驗收情境、PLAN；和 ADR 的「不改舊紀錄、新紀錄標取代」同一個精神）：
+  1. **每個項目有固定編號**（ROADMAP 用 `R-NN`，待你測試用 `#NN`），編號永不重用；文件之間用編號互相引用，不用「第幾列」。
+  2. **不刪除，只改狀態**。狀態只有：待辦、進行中、完成、暫停、**放棄**、**被取代**。
+     - 放棄：寫日期、誰決定、原因（例：「2026-11-25 使用者決定，耗額度與 token」）。
+     - 被取代：寫取代它的編號或 ADR（例：「被 R-12 取代，見 ADR-030」），被取代的那列保留原文。
+  3. **結束的項目移到「已結束」區**，不從文件消失：完成、放棄、被取代的項目，過了一個版本就從上面的待辦表搬到文件最後的「已結束」區（或 `ROADMAP-archive.md`），保留原文與結束原因。這樣上面的表永遠只有還要處理的事，下面查得到歷史。
+  4. **只做小範圍修改，不整份重寫**：改一列就只改那一列（用編輯工具的局部取代）；要大改結構時，先列出會動到哪些項目，經使用者同意。
+  5. **工具防誤刪**：
+     - pre-commit 檢查：這次提交後，文件中的項目編號集合不能變少（項目只能從待辦區搬到已結束區，編號仍在）；變少就擋下並列出不見的編號。
+     - 和 code-review-guard 的「刪除了既有註解」警告同樣做法：一次刪掉超過 N 行就警告。
+     - 每次更新後立刻小步 commit，`git log -p docs/ROADMAP.md` 隨時能找回任何一版。
+     - 長期建議：像功能盤點（B11）一樣，項目存成結構化資料（例：`.agents/roadmap/R-NN.json`，和任務卡同一套），`ROADMAP.md` 由 `agentctl roadmap render` 產生；新增、改狀態只能用 `agentctl roadmap add／set-status／supersede`，Agent 就不會手動重寫整份檔案。
+  6. **矛盾的處理順序**：
+     - **決策以 ADR 為準**：改用新方法時，先寫新的 ADR，標「取代 ADR-xxx」，舊 ADR 狀態改成「Superseded by ADR-yyy」（本專案 ADR-025 → ADR-027 就是這樣做的）。
+     - **再更新所有引用舊決策的地方**：ROADMAP 項目標「被取代」、規格的驗收情境標 `[Superseded by ADR-yyy]`（B1 的 `spec_trace` 已支援）、PLAN 新增一版（B19）、PROJECT_RULES 改寫並註明依據。
+     - **工具找矛盾**：`project-auditor` 列出「還在待辦或進行中、卻引用了已被取代的 ADR 或規格」的項目，請使用者決定。
+     - 使用者在對話中說「不做了」「改用 X」時，Agent 當下就做上面三步，不等收工。
+  7. **文件開頭寫規則**：ROADMAP 開頭放一段「怎麼改這份文件」（編號、狀態、搬到已結束、不刪除），讓每個 Agent 一打開就看到。
+- **本專案已照做**：2026-12-14 更新 `docs/ROADMAP.md` 時加了固定編號、狀態定義、「已結束」區與上面的規則說明。
+- **建議母版**：ROADMAP 範本帶這些規則與「已結束」區；pre-commit 加「項目編號不減少」檢查；`agentctl roadmap` 子指令；`project-auditor` 加矛盾檢查；`MULTI_AGENT_COLLABORATION.md` 寫「使用者改變決定時的三步」。
+- **出處**：使用者詢問（2026-12-14）、ADR-025／027、`scripts/spec_trace.py` 的 Superseded 標記、本次對話覆蓋 TEMPLATE_FEEDBACK 的實例。
 
 ## C. 架構與後端
 
