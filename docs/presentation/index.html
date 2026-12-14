@@ -191,6 +191,7 @@
     .std th { font-size: 16px; padding: 7px 12px; }
     .std td:first-child { width: 21%; font-weight: 700; color: var(--accent); }
     .std td:first-child small { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+    .std a.ref { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--accent); word-break: break-all; }
 
     /* glossary pages */
     .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
@@ -241,7 +242,7 @@
   <div class="row" style="align-items:center; gap:48px;">
     <div style="flex:1;">
       <div class="kicker">AI Vibe Coding · 期末專題報告</div>
-      <h1 style="font-size:52px;"><span class="hl">Gemini Notebook<br>學習工作室</span></h1>
+      <h1 style="font-size:52px;">Gemini Notebook<br>學習工作室</h1>
       <p class="lead" style="font-size:26px;">把一個資料夾的講義 PDF，自動變成<br>可以聽、可以練、可以排複習的學習材料</p>
       <p class="small" style="color:#cde3d7; margin-top:14px;">期中版 wk09（2026-11-01）➔ 期末版（2026-12-14）</p>
     </div>
@@ -862,6 +863,22 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 </section>
 <aside class="notes">除了通用規則，這個專案還有自己的規則，每一條都是踩過坑之後才加的，例如網頁上的路徑一律用選的、推上去之後一定要看 CI、測試一律在隔離環境跑。</aside></div>
 
+<!-- ============ R4 原子化 ============ -->
+<div class="slide-wrap"><section class="slide">
+  <div class="kicker">我訂的規則（四）原子化（Atomic）</div>
+  <h2>一件事要嘛完整做完，要嘛完全沒做</h2>
+  <div class="grid-2" style="gap:14px 20px;">
+    <div class="card green"><h3>原子寫入（Atomic Write）</h3><p class="small">先寫到暫存檔，寫完再一次「換名」蓋過正本。寫到一半當機或斷電，正本還是舊的完整檔案，不會變成壞掉的半個檔案。用在筆記排程、學習網站下載等 6 個檔案。</p></div>
+    <div class="card green"><h3>原子狀態（Atomic State）</h3><p class="small">先扣了資源，後面失敗就要補回去，不留「做一半」的狀態。鎖只包住「讀 → 改 → 寫」，鎖住時不准連網。</p></div>
+    <div class="card"><h3>原子函式</h3><p class="small">一個函式只做一件事：40 行內、參數 ≤ 4、巢狀 ≤ 3（第 27 頁的審查門檻）。</p></div>
+    <div class="card"><h3>原子 commit</h3><p class="small">每次存檔只放一件事，而且能單獨通過測試；出問題可以整筆退回。</p></div>
+  </div>
+  <div class="card red" style="margin-top:14px; padding:12px 22px;"><p class="small"><b>踩過的坑（ISSUE-075）</b>：原子寫入不等於「多個程式同時寫也安全」。網頁和 MCP 是兩個程式，同時加入 120 筆筆記排程，只剩 61 筆，另有 24 次因為共用同一個暫存檔名而失敗。修法：再加檔案鎖，10 秒拿不到鎖就回「忙碌中，請稍後再試」。</p></div>
+  <div class="terms"><b>原子</b>（Atomic）：不可分割，像電燈開關只有開和關，沒有「開一半」。　<b>暫存檔</b>（Temporary File）：先寫在旁邊的草稿檔。　<b>鎖</b>（Lock）：同一時間只讓一個程式修改。</div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">規範裡有一條原子化原則，最重要的是原子寫入：先寫暫存檔，寫完再換名，所以就算寫到一半當機，原本的檔案也不會壞。但我們也踩過坑：網頁和 MCP 是兩個不同的程式，同時寫同一個排程檔，120 筆只剩 61 筆。原子寫入只保證檔案不會壞一半，不保證兩個人同時改不會互相蓋掉，所以後來又加了檔案鎖。</aside></div>
+
 <!-- ============ 20. 技術堆疊 ============ -->
 <div class="slide-wrap"><section class="slide">
   <div class="kicker">用到的技術</div>
@@ -953,8 +970,8 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 
 <!-- ============ 標準模式 ============ -->
 <div class="slide-wrap"><section class="slide">
-  <div class="kicker">用到的標準做法</div>
-  <h2>零件大多是業界標準，自己設計的是「怎麼組合」</h2>
+  <div class="kicker">參考的做法與出處</div>
+  <h2>參考常見的做法，再依專案需要自己組合</h2>
   <div class="grid-3" style="align-items:start; gap:16px;">
     <div class="card green">
       <h3>開發流程</h3>
@@ -974,6 +991,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
         <li>組合優於繼承（GoF）</li>
         <li>儲存庫模式、工作佇列</li>
         <li>資料庫遷移（Alembic）</li>
+        <li>原子寫入（先寫暫存檔再換名）</li>
       </ul>
     </div>
     <div class="card green">
@@ -988,10 +1006,10 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     </div>
   </div>
   <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>五層架構不是正式標準</b>：參考分層架構、六角形架構（Ports and Adapters）與整潔架構（Clean Architecture），依專案需要調整。<b>自訂的部分</b>：五層的名稱順序、config 獨立成一層、多 AI 交接看板與 Skills。</p></div>
-  <div class="terms"><b>每一項的白話說明與在本專案的用法見附錄 C-1～C-7。</b>　<b>SOLID</b>：物件導向設計五原則。　<b>GoF</b>（Gang of Four）：《設計模式》四位作者。　<b>OWASP</b>（Open Worldwide Application Security Project）：網頁資安指南。　<b>W3C</b>（World Wide Web Consortium）：網頁標準組織。　<b>Twelve-Factor App</b>：網路服務十二原則。</div>
+  <div class="terms"><b>原本概念、參考網址與組合方式見附錄 C。</b>　<b>SOLID</b>：物件導向設計五原則。　<b>GoF</b>（Gang of Four）：《設計模式》四位作者。　<b>OWASP</b>（Open Worldwide Application Security Project）：網頁資安指南。　<b>W3C</b>（World Wide Web Consortium）：網頁標準組織。　<b>Twelve-Factor App</b>：網路服務十二原則。</div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">專案用到的大部分做法都是業界標準：TDD、BDD、架構決策紀錄、依賴反轉、組合優於繼承、OpenAPI、網頁資安的防護等等。SDD 是隨 AI 寫程式出現的新說法，還沒有統一定義。五層架構不是正式標準，是參考分層架構、六角形架構和整潔架構調整出來的。真正我自己設計的，是怎麼把這些組合起來，讓兩個 AI 能穩定接力。</aside></div>
+<aside class="notes">專案用到的大部分做法都是業界標準：TDD、BDD、架構決策紀錄、依賴反轉、組合優於繼承、OpenAPI、網頁資安的防護等等。SDD 是隨 AI 寫程式出現的新說法，還沒有統一定義。這些都是參考來的做法，不是照抄某一套標準；五層架構不是正式標準，是參考分層架構、六角形架構和整潔架構調整出來的。真正我自己設計的，是怎麼把這些組合起來，讓兩個 AI 能穩定接力。</aside></div>
 
 <!-- ============ 個人習慣 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
@@ -1346,17 +1364,36 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 </section>
 <aside class="notes">這個問題發生了兩次，第二次就是現在。規則和工具都有了，但沒有人照做。這也是我要改的：讓檢查變成強制的步驟。</aside></div>
 
+<!-- ============ C-0 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-0 · 參考的做法：總覽</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">原本的概念 ＋ 我們的調整 ＝ 這個專案的做法</h2>
+  <table class="std">
+    <thead><tr><th>要解決的事</th><th>參考的原本概念</th><th>我們怎麼組合</th></tr></thead>
+    <tbody>
+      <tr><td>做對的東西</td><td>SDD 規格驅動、BDD 驗收條件（Gherkin 句型）、TDD 先寫測試</td><td>規格裡直接寫 Given／When／Then；測試標註 <code>@spec</code>；用自己的 <code>spec_trace.py</code> 檢查對應，取代 Cucumber。</td></tr>
+      <tr><td>錯誤不重犯</td><td>ADR 決策紀錄、根本原因分析、回歸測試、CI</td><td>每個 bug 一份 ISSUE：必填根本原因、必附回歸測試；ADR 已接受的決定，AI 不能自己改掉。</td></tr>
+      <tr><td>好換、好測</td><td>分層、六角形、整潔架構；依賴反轉、依賴注入、轉接器</td><td>五層單向、config 獨立成最底層；Protocol 當插座，<code>composition.py</code> 一處組裝。</td></tr>
+      <tr><td>人、程式、AI 都能用</td><td>OpenAPI、MCP、PWA 三種開放標準</td><td>同一組 services 接三個入口；會改資料的 MCP 工具都要 <code>confirm</code>。</td></tr>
+      <tr><td>安全</td><td>OWASP 的 CSP、CSRF、路徑穿越；冪等鍵；最小權限</td><td>預設只在本機（127.0.0.1），手機用 Tailscale 連回；檔案權限 600。</td></tr>
+      <tr><td>資料不壞、不亂</td><td>Twelve-Factor、資料庫遷移、原子寫入、工作佇列</td><td>資料放程式外的 <code>DATA_DIR</code>；寫檔先寫暫存再換名，多程式同時寫再加鎖。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">附錄 C 先用一頁總覽：每一列是一件要解決的事，中間是參考的原本概念，右邊是我們怎麼把它們組合起來。後面 C-1 到 C-7 逐項說明，並附上參考網址。</aside></div>
+
 <!-- ============ C-1 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
   <div class="kicker">附錄 C-1 · 標準做法：開發流程（一）</div>
   <h2 style="font-size:32px; margin-bottom:14px;">先定義「做對」是什麼，再動手寫程式</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>TDD 測試驅動開發<small>Test-Driven Development · Kent Beck，2002</small></td><td>先寫一個會失敗的測試（紅燈），再寫剛好讓它通過的程式（綠燈），最後整理程式（重構）。像先出好考卷，再讀書。</td><td>修 bug 一定先寫能重現 bug 的測試；<code>tdd-bugfix</code> skill 規定這個順序。目前 861 個測試。</td></tr>
-      <tr><td>BDD 行為驅動開發<small>Behavior-Driven Development · Dan North，2006</small></td><td>用一般人看得懂的句子描述「系統該怎麼表現」，讓使用者和寫程式的人對「做好了」有同一個標準。</td><td>每份規格都列出驗收場景，例如 SPEC-039 S1「被撤銷的裝置回到登入頁」。</td></tr>
-      <tr><td>Gherkin 寫法<small>BDD 的固定句型 · Cucumber 專案提出</small></td><td>Given（在什麼情況下）／When（做了什麼）／Then（應該得到什麼）。Cucumber 是能直接執行這種句子的工具。</td><td>只用寫法、沒用 Cucumber；改由 <code>spec_trace.py</code> 檢查每條場景都有標註 <code>@spec</code> 的測試（第 17 頁）。</td></tr>
-      <tr><td>SDD 規格驅動開發<small>Spec-Driven Development · 新興，2025 年起隨 AI 寫程式流行</small></td><td>動工前先寫規格：目標、不做什麼、驗收條件。AI 照文件做，不靠聊天記憶。目前還沒有統一定義。</td><td><code>docs/specs/</code> 共 43 份；新功能、API 變更、跨模組改動一定先寫規格。</td></tr>
+      <tr><td>TDD 測試驅動開發<small>Test-Driven Development · Kent Beck，2002</small><a class="ref" href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">martinfowler.com/bliki/TestDrivenDevelopment.html</a></td><td>先寫一個會失敗的測試（紅燈），再寫剛好讓它通過的程式（綠燈），最後整理程式（重構）。像先出好考卷，再讀書。</td><td>修 bug 一定先寫能重現 bug 的測試；<code>tdd-bugfix</code> skill 規定這個順序。目前 861 個測試。</td></tr>
+      <tr><td>BDD 行為驅動開發<small>Behavior-Driven Development · Dan North，2006</small><a class="ref" href="https://dannorth.net/introducing-bdd/">dannorth.net/introducing-bdd/</a></td><td>用一般人看得懂的句子描述「系統該怎麼表現」，讓使用者和寫程式的人對「做好了」有同一個標準。</td><td>每份規格都列出驗收場景，例如 SPEC-039 S1「被撤銷的裝置回到登入頁」。</td></tr>
+      <tr><td>Gherkin 寫法<small>BDD 的固定句型 · Cucumber 專案提出</small><a class="ref" href="https://cucumber.io/docs/gherkin/reference/">cucumber.io/docs/gherkin/reference/</a></td><td>Given（在什麼情況下）／When（做了什麼）／Then（應該得到什麼）。Cucumber 是能直接執行這種句子的工具。</td><td>只用寫法、沒用 Cucumber；改由 <code>spec_trace.py</code> 檢查每條場景都有標註 <code>@spec</code> 的測試（第 17 頁）。</td></tr>
+      <tr><td>SDD 規格驅動開發<small>Spec-Driven Development · 新興，2025 年起隨 AI 寫程式流行</small><a class="ref" href="https://github.com/github/spec-kit">github.com/github/spec-kit</a></td><td>動工前先寫規格：目標、不做什麼、驗收條件。AI 照文件做，不靠聊天記憶。目前還沒有統一定義。</td><td><code>docs/specs/</code> 共 43 份；新功能、API 變更、跨模組改動一定先寫規格。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1368,12 +1405,12 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-2 · 標準做法：開發流程（二）</div>
   <h2 style="font-size:32px; margin-bottom:14px;">出錯時留下紀錄，同樣的錯不犯第二次</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>ADR 架構決策紀錄<small>Architecture Decision Record · Michael Nygard，2011</small></td><td>一個重要決定寫一份短文件：當時的情況、選了什麼、放棄了什麼、會有什麼後果。</td><td><code>docs/adr/</code> 共 28 份，例如 ADR-022 請求防護與共用組裝。AI 動工前先看，和決定衝突就停下來問。</td></tr>
-      <tr><td>根本原因分析<small>Root Cause Analysis · 常用「問五次為什麼」</small></td><td>一直追問「為什麼」，直到找到真正的原因，而不是只把表面症狀蓋掉。</td><td>每個 bug 寫一份 ISSUE，必填「根本原因」，共 101 份。反例見附錄 B-5（Safari 空隙被塗色蓋掉）。</td></tr>
-      <tr><td>回歸測試<small>Regression Test</small></td><td>把修好的 bug 寫成測試永久保留；以後改程式若讓它復發，立刻亮紅燈。</td><td>每份 ISSUE 都對應一個測試；修 bug 的第一步就是寫它。</td></tr>
-      <tr><td>CI 持續整合<small>Continuous Integration</small></td><td>每次把程式推上 GitHub，雲端的機器自動跑全部測試，不靠人記得。</td><td>GitHub Actions 跑單元測試、瀏覽器測試，並部署示範網站。沒人看結果的教訓見附錄 B-7。</td></tr>
+      <tr><td>ADR 架構決策紀錄<small>Architecture Decision Record · Michael Nygard，2011</small><a class="ref" href="https://adr.github.io/">adr.github.io/</a></td><td>一個重要決定寫一份短文件：當時的情況、選了什麼、放棄了什麼、會有什麼後果。</td><td><code>docs/adr/</code> 共 28 份，例如 ADR-022 請求防護與共用組裝。AI 動工前先看，和決定衝突就停下來問。</td></tr>
+      <tr><td>根本原因分析<small>Root Cause Analysis · 常用「問五次為什麼」</small><a class="ref" href="https://en.wikipedia.org/wiki/Five_whys">en.wikipedia.org/wiki/Five_whys</a></td><td>一直追問「為什麼」，直到找到真正的原因，而不是只把表面症狀蓋掉。</td><td>每個 bug 寫一份 ISSUE，必填「根本原因」，共 101 份。反例見附錄 B-5（Safari 空隙被塗色蓋掉）。</td></tr>
+      <tr><td>回歸測試<small>Regression Test</small><a class="ref" href="https://en.wikipedia.org/wiki/Regression_testing">en.wikipedia.org/wiki/Regression_testing</a></td><td>把修好的 bug 寫成測試永久保留；以後改程式若讓它復發，立刻亮紅燈。</td><td>每份 ISSUE 都對應一個測試；修 bug 的第一步就是寫它。</td></tr>
+      <tr><td>CI 持續整合<small>Continuous Integration</small><a class="ref" href="https://martinfowler.com/articles/continuousIntegration.html">martinfowler.com/articles/continuousIntegration.html</a></td><td>每次把程式推上 GitHub，雲端的機器自動跑全部測試，不靠人記得。</td><td>GitHub Actions 跑單元測試、瀏覽器測試，並部署示範網站。沒人看結果的教訓見附錄 B-7。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1385,12 +1422,12 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-3 · 標準做法：程式設計（一）</div>
   <h2 style="font-size:32px; margin-bottom:14px;">讓外部工具可以替換：插座與插頭</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>依賴反轉原則<small>Dependency Inversion Principle · SOLID 的 D · Robert C. Martin</small></td><td>重要的流程不直接依賴外部工具，而是雙方都依照同一份「插座規格」。換工具時，流程不用改。</td><td><code>domain/</code> 定義插座規格（如 <code>notebooklm_protocol.py</code>、<code>repositories.py</code>）；services 用到 adapters 的檔案：0 個。</td></tr>
-      <tr><td>依賴注入<small>Dependency Injection</small></td><td>程式自己不去建立外部工具，而是在啟動時由外面「插」進來。測試時就能插假的。</td><td><code>composition.py</code> 一個地方組裝，網頁、HTTP、MCP 共用；測試插假的 Gemini，不連網、不用登入。</td></tr>
-      <tr><td>轉接器模式<small>Adapter Pattern · GoF《設計模式》，1994</small></td><td>把外部工具的介面轉成我們要的樣子，像出國用的轉接插頭。</td><td><code>adapters/</code> 包住 Gemini Notebook、Chrome、資料庫、Ollama；Google 改版只改這一層。</td></tr>
-      <tr><td>組合優於繼承<small>Composition over Inheritance · GoF，1994</small></td><td>用一個個獨立零件組出功能，而不是一層層繼承，最後變成一個什麼都管的大物件。</td><td>8 輪審核中把 20 個 Mixin 改成組合；審查守衛規定 Mixin 上限 0，不准再加。</td></tr>
+      <tr><td>依賴反轉原則<small>Dependency Inversion Principle · SOLID 的 D · Robert C. Martin</small><a class="ref" href="https://en.wikipedia.org/wiki/Dependency_inversion_principle">en.wikipedia.org/wiki/Dependency_inversion_principle</a></td><td>重要的流程不直接依賴外部工具，而是雙方都依照同一份「插座規格」。換工具時，流程不用改。</td><td><code>domain/</code> 定義插座規格（如 <code>notebooklm_protocol.py</code>、<code>repositories.py</code>）；services 用到 adapters 的檔案：0 個。</td></tr>
+      <tr><td>依賴注入<small>Dependency Injection</small><a class="ref" href="https://martinfowler.com/articles/injection.html">martinfowler.com/articles/injection.html</a></td><td>程式自己不去建立外部工具，而是在啟動時由外面「插」進來。測試時就能插假的。</td><td><code>composition.py</code> 一個地方組裝，網頁、HTTP、MCP 共用；測試插假的 Gemini，不連網、不用登入。</td></tr>
+      <tr><td>轉接器模式<small>Adapter Pattern · GoF《設計模式》，1994</small><a class="ref" href="https://refactoring.guru/design-patterns/adapter">refactoring.guru/design-patterns/adapter</a></td><td>把外部工具的介面轉成我們要的樣子，像出國用的轉接插頭。</td><td><code>adapters/</code> 包住 Gemini Notebook、Chrome、資料庫、Ollama；Google 改版只改這一層。</td></tr>
+      <tr><td>組合優於繼承<small>Composition over Inheritance · GoF，1994</small><a class="ref" href="https://en.wikipedia.org/wiki/Composition_over_inheritance">en.wikipedia.org/wiki/Composition_over_inheritance</a></td><td>用一個個獨立零件組出功能，而不是一層層繼承，最後變成一個什麼都管的大物件。</td><td>8 輪審核中把 20 個 Mixin 改成組合；審查守衛規定 Mixin 上限 0，不准再加。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1400,13 +1437,14 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
 <!-- ============ C-4 ============ -->
 <div class="slide-wrap"><section class="slide appendix">
   <div class="kicker">附錄 C-4 · 標準做法：程式設計（二）</div>
-  <h2 style="font-size:32px; margin-bottom:14px;">資料怎麼存、工作怎麼排、資料庫怎麼升級</h2>
+  <h2 style="font-size:32px; margin-bottom:14px;">資料怎麼存、工作怎麼排、怎麼寫才不會壞</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>儲存庫模式<small>Repository Pattern · Martin Fowler《企業應用架構模式》，2002</small></td><td>把「怎麼存、怎麼查資料」包在一個物件裡；流程只說「給我第 3 講的測驗」，不用自己寫資料庫語法。</td><td><code>adapters/db/</code> 下的 <code>study_repository.py</code>、<code>queue_repository.py</code> 等；services 裡看不到資料庫語法。</td></tr>
-      <tr><td>工作佇列<small>Job Queue</small></td><td>要做的事先排隊記下，背景一件件做；等待、失敗、重試都有清楚的狀態。</td><td>生成工作存在資料庫的佇列，額度不夠就等到重置時間；重開機也不會遺失。狀態判斷出錯的案例見附錄 B-4。</td></tr>
-      <tr><td>資料庫遷移<small>Database Migration · Alembic 工具</small></td><td>資料庫結構改變時，用編號的小腳本一步步升級，舊資料保留。</td><td><code>alembic/versions/</code> 有 21 份遷移；資料庫還原只能用專用指令（第 28 頁）。</td></tr>
+      <tr><td>儲存庫模式<small>Repository Pattern · Martin Fowler《企業應用架構模式》，2002</small><a class="ref" href="https://martinfowler.com/eaaCatalog/repository.html">martinfowler.com/eaaCatalog/repository.html</a></td><td>把「怎麼存、怎麼查資料」包在一個物件裡；流程只說「給我第 3 講的測驗」，不用自己寫資料庫語法。</td><td><code>adapters/db/</code> 下的 <code>study_repository.py</code>、<code>queue_repository.py</code> 等；services 裡看不到資料庫語法。</td></tr>
+      <tr><td>工作佇列<small>Job Queue</small><a class="ref" href="https://en.wikipedia.org/wiki/Job_queue">en.wikipedia.org/wiki/Job_queue</a></td><td>要做的事先排隊記下，背景一件件做；等待、失敗、重試都有清楚的狀態。</td><td>生成工作存在資料庫的佇列，額度不夠就等到重置時間；重開機也不會遺失。狀態判斷出錯的案例見附錄 B-4。</td></tr>
+      <tr><td>資料庫遷移<small>Database Migration · Alembic 工具</small><a class="ref" href="https://alembic.sqlalchemy.org/">alembic.sqlalchemy.org/</a></td><td>資料庫結構改變時，用編號的小腳本一步步升級，舊資料保留。</td><td><code>alembic/versions/</code> 有 21 份遷移；資料庫還原只能用專用指令（第 28 頁）。</td></tr>
+      <tr><td>原子寫入<small>Atomic Write · 作業系統的「換名」一次完成</small><a class="ref" href="https://docs.python.org/3/library/os.html#os.replace">docs.python.org/3/library/os.html#os.replace</a></td><td>先寫到暫存檔，寫完再一次換名蓋過正本。中途當機時，正本仍是舊的完整檔案。</td><td>筆記排程、學習網站下載等 6 個檔案用 <code>os.replace</code>；多個程式同時寫時再加檔案鎖（第 29 頁、ISSUE-075）。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1418,12 +1456,12 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-5 · 標準做法：網頁與設定</div>
   <h2 style="font-size:32px; margin-bottom:14px;">用開放標準，讓人、程式和 AI 都能用</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>OpenAPI<small>API 說明書的開放標準</small></td><td>一份機器看得懂的「API 說明書」，別的程式讀了就知道怎麼呼叫。</td><td>FastAPI 自動產生，共 186 個 HTTP 操作；Open WebUI 這類工具可以直接讀取使用。</td></tr>
-      <tr><td>MCP 模型上下文協定<small>Model Context Protocol · Anthropic，2024</small></td><td>讓 AI 助理呼叫外部工具的共通插頭規格，像 AI 世界的 USB。</td><td>147 個 MCP 工具，Claude Code 等 AI 可以直接操作系統；會改資料的都要 <code>confirm</code> 確認。</td></tr>
-      <tr><td>PWA 漸進式網頁應用<small>Progressive Web App · W3C 標準</small></td><td>網頁可以「加到主畫面」，像 App 一樣開啟，離線也能用。</td><td>iPhone 加到主畫面使用；iPhone 只在 HTTPS 下允許離線，所以靠 Tailscale 提供 HTTPS（第 10 頁）。</td></tr>
-      <tr><td>Twelve-Factor App<small>網路服務十二原則 · Heroku，2011</small></td><td>其中一條：設定放在環境變數，密碼、路徑不寫死在程式裡。</td><td><code>.env</code> 放 <code>DATA_DIR</code> 和金鑰，只有 config 層能讀；程式和資料分開放。</td></tr>
+      <tr><td>OpenAPI<small>API 說明書的開放標準</small><a class="ref" href="https://www.openapis.org/">www.openapis.org/</a></td><td>一份機器看得懂的「API 說明書」，別的程式讀了就知道怎麼呼叫。</td><td>FastAPI 自動產生，共 186 個 HTTP 操作；Open WebUI 這類工具可以直接讀取使用。</td></tr>
+      <tr><td>MCP 模型上下文協定<small>Model Context Protocol · Anthropic，2024</small><a class="ref" href="https://modelcontextprotocol.io/">modelcontextprotocol.io/</a></td><td>讓 AI 助理呼叫外部工具的共通插頭規格，像 AI 世界的 USB。</td><td>147 個 MCP 工具，Claude Code 等 AI 可以直接操作系統；會改資料的都要 <code>confirm</code> 確認。</td></tr>
+      <tr><td>PWA 漸進式網頁應用<small>Progressive Web App · W3C 標準</small><a class="ref" href="https://web.dev/explore/progressive-web-apps">web.dev/explore/progressive-web-apps</a></td><td>網頁可以「加到主畫面」，像 App 一樣開啟，離線也能用。</td><td>iPhone 加到主畫面使用；iPhone 只在 HTTPS 下允許離線，所以靠 Tailscale 提供 HTTPS（第 10 頁）。</td></tr>
+      <tr><td>Twelve-Factor App<small>網路服務十二原則 · Heroku，2011</small><a class="ref" href="https://12factor.net/">12factor.net/</a></td><td>其中一條：設定放在環境變數，密碼、路徑不寫死在程式裡。</td><td><code>.env</code> 放 <code>DATA_DIR</code> 和金鑰，只有 config 層能讀；程式和資料分開放。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1435,13 +1473,13 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-6 · 標準做法：資安</div>
   <h2 style="font-size:32px; margin-bottom:14px;">照 OWASP 的建議，先把常見攻擊擋掉</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>CSP 內容安全政策<small>Content Security Policy</small></td><td>網頁告訴瀏覽器「只能執行我自己的程式」，被偷塞進來的程式不會執行。</td><td><code>http_middleware.py</code> 每個回應都加上 CSP；擋下 AI 產出夾帶程式碼的提示注入（ISSUE-046，第 23 頁）。</td></tr>
-      <tr><td>CSRF 跨站請求偽造<small>Cross-Site Request Forgery</small></td><td>別的網站偷偷利用你已登入的身分，替你送出「刪除」之類的請求。</td><td><code>http_guard.py</code> 檢查會改資料的請求是不是從自己的網頁來（ISSUE-083、ADR-022）。</td></tr>
-      <tr><td>路徑穿越防護<small>Path Traversal</small></td><td>攻擊者在路徑裡塞 <code>../../</code> 讀到不該讀的檔案；防法是確認最後的路徑仍在允許的資料夾內。</td><td><code>domain/path_safety.py</code> 統一檢查；網頁上的路徑一律用選的，不讓人手打（ISSUE-045、047）。</td></tr>
-      <tr><td>冪等鍵<small>Idempotency Key · IETF 草案</small></td><td>同一個請求帶同一把鑰匙，重送幾次結果都一樣，不會重複扣額度或重複建立。</td><td>POST 請求帶 <code>Idempotency-Key</code>，第一次的回應保存 10 分鐘；同一把鑰匙配不同內容會被拒絕。</td></tr>
-      <tr><td>最小權限<small>Principle of Least Privilege</small></td><td>每個人、每個檔案只給剛好夠用的權限。</td><td>憑證與私人檔案權限設為 600，只有自己能讀寫（ISSUE-101）；伺服器只接受本機連線（127.0.0.1）。</td></tr>
+      <tr><td>CSP 內容安全政策<small>Content Security Policy</small><a class="ref" href="https://developer.mozilla.org/docs/Web/HTTP/CSP">developer.mozilla.org/docs/Web/HTTP/CSP</a></td><td>網頁告訴瀏覽器「只能執行我自己的程式」，被偷塞進來的程式不會執行。</td><td><code>http_middleware.py</code> 每個回應都加上 CSP；擋下 AI 產出夾帶程式碼的提示注入（ISSUE-046，第 23 頁）。</td></tr>
+      <tr><td>CSRF 跨站請求偽造<small>Cross-Site Request Forgery</small><a class="ref" href="https://owasp.org/www-community/attacks/csrf">owasp.org/www-community/attacks/csrf</a></td><td>別的網站偷偷利用你已登入的身分，替你送出「刪除」之類的請求。</td><td><code>http_guard.py</code> 檢查會改資料的請求是不是從自己的網頁來（ISSUE-083、ADR-022）。</td></tr>
+      <tr><td>路徑穿越防護<small>Path Traversal</small><a class="ref" href="https://owasp.org/www-community/attacks/Path_Traversal">owasp.org/www-community/attacks/Path_Traversal</a></td><td>攻擊者在路徑裡塞 <code>../../</code> 讀到不該讀的檔案；防法是確認最後的路徑仍在允許的資料夾內。</td><td><code>domain/path_safety.py</code> 統一檢查；網頁上的路徑一律用選的，不讓人手打（ISSUE-045、047）。</td></tr>
+      <tr><td>冪等鍵<small>Idempotency Key · IETF 草案</small><a class="ref" href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/</a></td><td>同一個請求帶同一把鑰匙，重送幾次結果都一樣，不會重複扣額度或重複建立。</td><td>POST 請求帶 <code>Idempotency-Key</code>，第一次的回應保存 10 分鐘；同一把鑰匙配不同內容會被拒絕。</td></tr>
+      <tr><td>最小權限<small>Principle of Least Privilege</small><a class="ref" href="https://en.wikipedia.org/wiki/Principle_of_least_privilege">en.wikipedia.org/wiki/Principle_of_least_privilege</a></td><td>每個人、每個檔案只給剛好夠用的權限。</td><td>憑證與私人檔案權限設為 600，只有自己能讀寫（ISSUE-101）；伺服器只接受本機連線（127.0.0.1）。</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
@@ -1453,11 +1491,11 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">附錄 C-7 · 標準做法：架構出處</div>
   <h2 style="font-size:32px; margin-bottom:14px;">五層架構從哪裡來：三種常見架構的組合</h2>
   <table class="std">
-    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <thead><tr><th>名稱與參考來源</th><th>原本的概念</th><th>我們怎麼用、怎麼調整</th></tr></thead>
     <tbody>
-      <tr><td>分層架構<small>Layered Architecture</small></td><td>程式分成上下幾層，上層可以用下層，下層不能用上層。</td><td>五層由上到下：entrypoints → adapters → services → domain → config，方向由審查守衛自動檢查。</td></tr>
-      <tr><td>六角形架構<small>Hexagonal Architecture／Ports and Adapters · Alistair Cockburn，2005</small></td><td>核心放中間，外部工具透過「埠」（規格）和「轉接器」接進來，核心不知道外面是誰。</td><td><code>adapters/</code> 的名稱就來自這裡；Protocol 就是「埠」。</td></tr>
-      <tr><td>整潔架構<small>Clean Architecture · Robert C. Martin，2012</small></td><td>依賴只能往內指：最核心的規則不知道資料庫、網頁的存在。</td><td><code>domain/</code> 只放命名、記憶強度、路徑檢查等規則，不依賴任何外部工具。</td></tr>
+      <tr><td>分層架構<small>Layered Architecture</small><a class="ref" href="https://en.wikipedia.org/wiki/Multitier_architecture">en.wikipedia.org/wiki/Multitier_architecture</a></td><td>程式分成上下幾層，上層可以用下層，下層不能用上層。</td><td>五層由上到下：entrypoints → adapters → services → domain → config，方向由審查守衛自動檢查。</td></tr>
+      <tr><td>六角形架構<small>Hexagonal Architecture／Ports and Adapters · Alistair Cockburn，2005</small><a class="ref" href="https://alistair.cockburn.us/hexagonal-architecture/">alistair.cockburn.us/hexagonal-architecture/</a></td><td>核心放中間，外部工具透過「埠」（規格）和「轉接器」接進來，核心不知道外面是誰。</td><td><code>adapters/</code> 的名稱就來自這裡；Protocol 就是「埠」。</td></tr>
+      <tr><td>整潔架構<small>Clean Architecture · Robert C. Martin，2012</small><a class="ref" href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html</a></td><td>依賴只能往內指：最核心的規則不知道資料庫、網頁的存在。</td><td><code>domain/</code> 只放命名、記憶強度、路徑檢查等規則，不依賴任何外部工具。</td></tr>
     </tbody>
   </table>
   <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>本專案自己調整的部分</b>：config 獨立成最底層、唯一能讀設定檔；三種入口（網頁、HTTP、MCP）共用同一套 services；層的方向用程式自動檢查，不靠人記。</p></div>

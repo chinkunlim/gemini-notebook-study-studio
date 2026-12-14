@@ -77,6 +77,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 - docs(presentation): scan-me QR frames, numbered timeline, aligned layer arrows, SPEC-039 example as steps, and appendix C on standard practices (by `@claude-code`)
 - docs(presentation): restyle QR codes as scan-me cards labelled Demo and GitHub (by `@claude-code`)
 - docs(presentation): mark must-present slides with a hand-drawn title highlight instead of a badge (by `@claude-code`)
+- docs(presentation): add atomic-rule slide, appendix C overview with reference links, retitle practices slide, drop cover highlight (by `@claude-code`)
 
 ### Chore
 - chore: configure public repo dev workflow and fix autostart port (by `@antigravity`)
