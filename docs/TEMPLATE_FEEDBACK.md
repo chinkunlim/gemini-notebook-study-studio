@@ -238,7 +238,9 @@
   5. **一個 AI 寫計畫或 prompt，另一個執行**：再把執行紀錄貼回來，由寫計畫的那個逐條核對。
   6. **AI 的審核報告要交叉核對**：2026-12-08 有份 AI 審核報告把「早已解決」的 URL token 問題列為最高優先；交給另一個 AI 逐條對照程式碼後，只做真正需要的部分。使用者轉貼其他 Agent 的報告時，Agent 要逐條驗證，不要照單全收。
   7. **對話太長就換新對話**：先產生一段交接 prompt（目前狀態、下一步、注意事項），在新對話開工。
-  8. **看到奇怪的修法要追問根因**：例如 AI 用填色蓋住 Safari 側欄空隙（ISSUE-031），使用者要求「不要用填充來蒙混過關」。
+  8. **逐段回應引用的回覆**：使用者常引用 Agent 回答中的某幾段再追問或下指示（一則訊息裡有好幾個引用），Agent 要**逐段**回應，每段說明做了什麼、寫進哪裡；最後列出每段對應的 TEMPLATE_FEEDBACK 或 ROADMAP 編號，避免只回答最後一段。
+  9. **中途加的要求不能漏**：使用者常在 Agent 工作途中補新要求（例：「logging 要符合 OWASP」「帳密全部放 .env」「確保沒有遺漏」），Agent 要當場加進工作清單、做完後在回覆中逐條交代，並照 B27 寫進 TEMPLATE_FEEDBACK。
+  10. **看到奇怪的修法要追問根因**：例如 AI 用填色蓋住 Safari 側欄空隙（ISSUE-031），使用者要求「不要用填充來蒙混過關」。
 - **驗收**：Agent 的交接看板與對話摘要裡能看到這些步驟被使用；母版的 `session-closeout` 可在「使用者習慣」段落提示這些方法。
 - **出處**：簡報 p.21–23、附錄 B-5、2026-12-08 對話摘要。
 
@@ -281,6 +283,8 @@
   - 使用者有時想自己在終端機推送與發布：Agent 準備好指令與 dry-run 即可。
   - 多個 Agent 共用同一個資料夾時：收工只提交這次對話自己改的檔案（`closeout --paths`），對方還在改的時候先等它做完、測試通過再收工（2026-12-08 第一次收工因另一個 Agent 重構到一半而中止）。
   - 跨 Agent 協作（一方幫另一方推送或發版）後，收工前先確認遠端推送狀態。
+  - **「推上去」只對目前的專案有效**：其他 repo（例：已封存的私人 repo 在同一次對話中也有本機 commit）不跟著推送，要另外問；回覆時寫明「另一個 repo 還有 N 個 commit 沒推」。
+  - 推送後自動等 CI 結果並回報（F3），推送前先做秘密與個資掃描並貼結果（E15）。
 - **建議母版**：`AGENTS.md` §1 表格把「手工」加為「收工」的別名；`MULTI_AGENT_COLLABORATION.md` 加上「共用資料夾時的收工順序」。
 - **出處**：2026-12-08、2026-12-14 對話摘要，私人 repo 對話摘要。
 
@@ -1669,7 +1673,8 @@
   4. **CI 也掃一次**：GitHub 的 secret scanning 與 push protection 開啟（公開 repo 免費）；CI 加 gitleaks 步驟掃整段歷史，作為第二道防線。
   5. **測試與範例資料一律用虛構值**：課號用 `CP__90000` 這類明顯虛構的、名稱用中性詞；`test_public_repo_hygiene.py` 擴大到整個 repo（docs、tests、程式註解），並讀本機清單比對。
   6. **已經推上去的怎麼辦**：先**換掉**可能外洩的秘密（換 token、改密碼），這比刪除重要；個資類由使用者決定是否改寫歷史（`git filter-repo` 移除後強制推送，所有 clone 要重拉；已被複製或快取的無法收回），改寫前先備份並列出影響。
-  7. **Agent 的推送流程**：使用者說「推上去」時，Agent 先列出要推的 commit、跑上面的掃描、貼出結果（命中數 0 才推）；有命中先停下來問。
+  7. **記錄外洩時不能把值寫出來**：寫 ISSUE、TEMPLATE_FEEDBACK、ROADMAP 或回覆使用者時，只寫「出現在哪些檔案、幾次、哪一類」，不寫出秘密或個資本身，否則又把它寫進一份新的文件（本檔撰寫 E15 時曾犯這個錯，已移除）。掃描腳本的輸出也只顯示數量與位置。
+  8. **Agent 的推送流程**：使用者說「推上去」時，Agent 先列出要推的 commit、跑上面的掃描、貼出結果（命中數 0 才推）；有命中先停下來問。
 - **建議母版**：`pre-push` 範本加範圍掃描與 email 允許清單；`scripts/test_tools.py` 範本加 gitleaks；`doctor` 檢查 `user.email` 與本機 denylist 是否存在；`new_project` 時設定 noreply email 並提示建立 denylist；`test_public_repo_hygiene.py` 範本掃整個 repo；AGENTS.md「推上去」流程加「先掃描並貼結果」。
 - **出處**：使用者要求（2026-12-14）；`.agents/hooks/pre-commit`、`.agents/hooks/pre-push`、`tests/test_public_repo_hygiene.py`；2026-12-14 本機掃描結果；ADR-013、ADR-027、PROJECT_RULES。
 
@@ -1841,6 +1846,7 @@
   - **semgrep 不能裝進專案**：它目前的版本和專案既有依賴衝突，uv 只能退回 2022 年的 0.86.3，而那一版建置失敗。改用 `uvx semgrep@1.189.0 …` 在獨立環境執行（版本固定、不影響專案）。**教訓**：大型掃描工具先用 `uvx` 試，確定不衝突才 `uv add --dev`。
   - **驗證**（實際輸出）：8 個工具都能匯入、`--version` 正常；`bandit -r src` 結果 High 0、Medium 6、Low 20，6 個 Medium 都是 B310（`urlopen` 的網址協定），網址都是程式寫死的（Google Fonts、Ollama、本機 Chrome 除錯埠、網頁搜尋、Gemini 登入檢查），和 ISSUE-100 記錄的「已確認安全的 urlopen」同類；`pip-licenses` 找不到 GPL／AGPL 套件；axe 在故意寫錯的測試頁抓到 6 個無障礙問題，確認可用；裝完後快速測試 848 個通過（47.8 秒）、`agentctl check` 通過。
   - **已具備、不用再裝**：Playwright 的 Chromium 與 WebKit 瀏覽器本機已下載（`~/Library/Caches/ms-playwright/`），CI 由 `playwright install` 安裝並快取。
+  - **原則：需要裝到專案外面的東西，列出來讓使用者選**（使用者要求：「這些可以告訴我，我選擇要不要安裝」）。能裝在專案內（`uv`、`pnpm`、`.tools/`）的照規則裝；需要系統管理員密碼、同意授權條款、或裝到整台電腦的（例：Docker Desktop、Homebrew 套件），Agent 只列出用途、大小、替代做法，由使用者決定，Agent 不自己裝。
   - **選用工具：使用者選擇全部安裝（2026-12-14）**：
     - **用 `uv add --dev`**：pytest 9.2.0（schemathesis 已帶入）、mutmut 3.10.0、pytest-benchmark 5.3.1、pytest-bdd 9.0.1、vcrpy 9.4.2。安裝前後比對，既有套件版本都沒變。pytest 可以直接執行本專案的 unittest 測試，`tests/__init__.py` 的隔離守衛照常生效（`test_test_isolation` 在 pytest 下通過）。
     - **用 `pnpm add -D`**：Lighthouse 13.8.0；`pnpm audit --audit-level=high` 沒有已知漏洞。
