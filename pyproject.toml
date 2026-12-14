@@ -38,6 +38,14 @@ dev = [
     "types-markdown>=3.11.2.20261029",
     "coverage>=7.18.0",
     "pip-audit>=2.10.1",
+    "time-machine>=3.6.0",
+    "respx>=0.23.1",
+    "hypothesis>=6.173.3",
+    "schemathesis>=4.36.0",
+    "locust>=2.48.0",
+    "bandit>=1.9.4",
+    "pip-licenses>=6.0.2",
+    "axe-playwright-python>=0.1.10",
 ]  # add with `uv add --dev <package>`
 
 [build-system]

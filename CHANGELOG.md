@@ -8,6 +8,9 @@ All notable changes to **notebooklm-batch-studio** are documented here
 ### Documentation
 - docs(docs): update docs documentation (ADR-017, ADR-026, ISSUE-102) (by `@claude-code`)
 
+### Chore
+- chore(deps): add dev testing tools (time-machine, respx, hypothesis, schemathesis, locust, bandit, pip-licenses, axe-playwright-python) (by `@claude-code`)
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
