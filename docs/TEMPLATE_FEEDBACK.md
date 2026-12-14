@@ -87,7 +87,7 @@
 | 2026-12-14 | **E11【資安】「開工第一天」資安清單**：建立專案時就做好，不要事後補；含「帳密不要貼進 AI 對話」（詳見 E11） | gemini-notebook-study-studio / 簡報 p.25 | 待決定 |
 | 2026-12-14 | **E12【資安】公開 repo 衛生**：範例與測試去識別化、發布前掃描個資、公開版預設資料夾名稱不同、Agent 入口檔不進 git（詳見 E12） | gemini-notebook-study-studio / ISSUE-096、098、ADR-025、027、SPEC-035；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **E13【資安】瀏覽器自動化的登入與被擋：完整解法手冊**：Google 拒絕登入、重複要求登入、登入誤判、Cloudflare 循環、出版社 403、額度限流、模型靜默降級、Playwright 卡死，各自的原因與做法（詳見 E13） | gemini-notebook-study-studio / ADR-017、SPEC-019、SPEC-022、ISSUE-041、043、053；note-studio ISSUE-025、030、039、043、050、065、066 | 待決定 |
-| 2026-12-14 | **E14【架構】系統存取的三種模式：直接開啟／預設 token／登入**：用一個設定 `ACCESS_MODE`（open／token／login）切換，之後可擴充 Google 帳號登入；每種模式的適用情境、必備防線與實作方式（詳見 E14） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ADR-021、023、SPEC-039 | 待決定 |
+| 2026-12-14 | **E14【架構】系統存取的三種模式：直接開啟／預設 token／登入**：用一個設定 `ACCESS_MODE`（open／token／login）切換，之後可擴充 Google 帳號登入；每種模式的適用情境、必備防線與實作方式（詳見 E14） | gemini-notebook-study-studio / 使用者要求（2026-12-14）、ADR-021、023、SPEC-039；BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
 | 2026-12-14 | **F1【測試】測試隔離守衛 `tests/__init__.py`**：資料與登入資料夾指向暫存、不讀 `.env`、擋掉非本機連線（詳見 F1） | gemini-notebook-study-studio / ISSUE-015、094、ADR-024、SPEC-034 R1–R2；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F2【CI】完整 CI 範本**：檢查 job 與 e2e job 平行，含型別檢查、漏洞掃描、覆蓋率、規格追蹤、產生檔過期檢查、遷移檢查（詳見 F2） | gemini-notebook-study-studio / `.github/workflows/ci.yml`、SPEC-031、032、037 R3；延續私人 repo 2026-12-02 | 待決定 |
 | 2026-12-14 | **F3【CI】`scripts/ci_status.py --wait`：推送後一定看 CI**（只看目前分支、等 HEAD 的結果）（詳見 F3） | gemini-notebook-study-studio / ISSUE-081、088、簡報附錄 B-7；延續私人 repo 2026-12-02 | 待決定 |
@@ -103,6 +103,7 @@
 | 2026-12-14 | **G4【安裝】自動產生 Agent 工具設定檔**：`.claude/launch.json`、`.vscode/mcp.json`（詳見 G4） | gemini-notebook-study-studio / `.claude/launch.json`、`.vscode/mcp.json` | 待決定 |
 | 2026-12-14 | **G5【維運】資料保留政策**：`deleted/` 列出超過 90 天、匯出超過 30 天移走、備份只留 8 份、磁碟用量卡片（詳見 G5） | gemini-notebook-study-studio / SPEC-031 R23、SPEC-032 R23、R25、ISSUE-101 | 待決定 |
 | 2026-12-14 | **G6【維運】加密的異地備份**：`backup-export` 產生需要密碼的備份檔，不能寫到 iCloud 路徑，只還原到空資料夾（詳見 G6） | gemini-notebook-study-studio / SPEC-032 R24、SPEC-033 R8 | 待決定 |
+| 2026-12-14 | **G7【範本】支援「靜態網頁＋Google Apps Script」類型的專案**：BART 研究施測系統不是用母版開的，因為母版只有 Python／Node 堆疊；把它的做法（clasp 管理、token 放指令碼屬性、離線佇列、批次去重）做成一種專案類型（詳見 G7） | gemini-notebook-study-studio / BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`） | 待決定 |
 
 
 ## 與 notebooklm-batch-studio 舊建議的整合對照
@@ -1156,14 +1157,32 @@
 - **要注意的區別**：這和 `chhskel_teacher` 專案用的 Google OAuth 不同。那個是「代表使用者存取 Google 服務的 API」（Classroom、Drive，`InstalledAppFlow` 取得並更新 token 存在 `~/.config/chhskel_teacher/token.json`）；這裡是「用 Google 帳號證明身分，登入我們自己的網站」。兩者可以並存，但 scope、token 存放與失效處理不同，不要混用。
 - **限制**：OIDC 需要 HTTPS 的固定回呼網址（Tailscale serve 可以提供）；只在 127.0.0.1 使用時用模式一就夠了。
 
+#### 參考：BART 研究施測系統的做法（模式二的另一種實作）
+
+- **專案**：`~/Downloads/BART/ndhu-bart-30210`（不是用母版開的）。架構是 GitHub Pages 上的單一 `index.html`（施測網頁）＋綁在 Google 試算表上的 Apps Script 網頁應用程式（`gas/Code.js`，接收資料寫進試算表），另有 E-Prime 版用 curl 上傳到同一個後端。
+- **它有兩層「通行碼」，用途不同**：
+  1. **施測人員 PIN（畫面鎖）**：網頁開啟先到「施測人員登入」畫面，輸入 PIN 才進管理畫面（設定、預覽題目、下載資料）。網頁內建一組**預設 PIN 的 SHA-256**（`DEFAULT_PIN_HASH`），每台電腦可在設定裡改成自己的 PIN（雜湊存在那台瀏覽器的 localStorage；清除瀏覽資料後回到預設 PIN）。這就是「用預設 token 進入系統」。
+  2. **上傳通行碼 TOKEN（真正的權限）**：存在 Apps Script 的「指令碼屬性」`TOKEN`，**不寫在程式碼裡**（v2.2 以前寫死成 `'CHANGE-ME-…'`，之後改掉並附遷移步驟）；**沒設定 TOKEN 時拒絕所有上傳**（fail closed）；每台施測電腦第一次由人手輸入，存在那台瀏覽器；網頁版與 E-Prime 版用同一組。Apps Script 網址不是機密，內建在網頁裡，免得每台電腦手動貼。
+- **要分清楚的安全性**：
+  - PIN 只在瀏覽器端比對，網頁原始碼公開在 GitHub Pages 上，懂技術的人可以繞過，短 PIN 的 SHA-256 也能被暴力猜出。所以它是**防止受試者誤入管理畫面的畫面鎖**，不是安全機制；它能成立，是因為網頁本身不存任何受試者資料（資料都上傳到試算表），真正擋住寫入的是伺服器端的 TOKEN。
+  - 規則：**前端的預設 PIN 只能擋誤觸；凡是能讀寫資料的動作，一定要在伺服器端驗證。** 預設值在第一次使用時提示更換。
+- **其他值得母版採用的做法**：
+  1. 設定頁有「測試連線」：用輸入的網址與 token 送一次 `ping`，成功才儲存（v2.6.1）。
+  2. 離線佇列：作答資料先存 IndexedDB，網頁開啟時與每次作答後上傳未上傳的批次；斷網不會遺失資料。
+  3. 批次去重：每批資料有 `batch_id`，後端記在 `_batches` 分頁，重送的批次回 `duplicate` 不重寫（等同 C8 的冪等鍵）。
+  4. 後端寫入用 `LockService.getScriptLock()` 鎖住，多台電腦同時上傳不互相蓋掉（等同 C11 的跨程序鎖）。
+  5. 錯誤訊息翻成白話（「通行碼錯誤（與 Apps Script 指令碼屬性 TOKEN 不同）」）。
+  6. 施測時用 Wake Lock 防止螢幕休眠。
+- **和本專案 token 模式的差別**：本專案的 token 換成**每台裝置的 session**（可個別撤銷、資料庫只存雜湊、錯 10 次 429）；BART 是**所有施測電腦共用一組 token**，要撤銷只能整組更換。BART 的情境（少數施測電腦、研究期間短、後端只接收寫入）用共用 token 就夠；要長期使用或裝置多時，用本專案的做法。
+- **建議母版**：模式二分成兩個層級寫清楚：「畫面鎖（預設 PIN，只防誤觸，資料不能放在前端）」與「伺服器端 token（真正的權限，預設值由安裝時隨機產生或必須手動設定，沒設定就拒絕）」；BART 的測試連線、離線佇列、批次去重寫進 G7 的範本。
+
 #### 共同規則與建議母版
 - 三種模式共用同一組中介層：Host 檢查 → 請求防護（E1）→ 驗證（依模式）→ 路由；未驗證的網頁請求回登入頁（HTML），API 請求回 JSON 401。
 - MCP 的 `confirm`、路徑檢查、CSP 在任何模式都不關。
 - 測試範本對每種模式各跑一組：未登入被擋、登入成功、撤銷、429、CSRF。
 - `new_project --with api` 時詢問存取模式（預設 `open`），之後可用 `agentctl access-mode token|login` 切換；切到 token 時自動產生 token，切到 login 時引導建立管理員帳號。
 - `LOCAL_AI_ENVIRONMENT.md` 的需求確認清單（§2）加一題：「誰會用？只有你在這台電腦（open）、你的其他裝置或少數信任的人（token）、多人各自帳號（login）？」
-- **還需要確認**：使用者提到的「BART 的專案」在這台電腦上沒有找到（`~/Desktop/projects` 與 `Old/` 底下都沒有），模式二的內容是依本專案的 token 做法整理；若 BART 有不同做法（例如固定的預設 token），請提供位置再比對。
-- **出處**：使用者要求（2026-12-14）、ADR-021、023、SPEC-031 R20、SPEC-033 R9、SPEC-034 R5、SPEC-039、`chhskel_teacher/src/chhskel_teacher/adapters/google/auth.py`。
+- **出處**：使用者要求（2026-12-14）、ADR-021、023、SPEC-031 R20、SPEC-033 R9、SPEC-034 R5、SPEC-039、`chhskel_teacher/src/chhskel_teacher/adapters/google/auth.py`、BART 研究施測系統 `index.html`（`DEFAULT_PIN_HASH`、`checkPin`、`uploadPending`）與 `gas/Code.js`（`token_()`、`doPost`）。
 
 ## F. 測試與 CI
 
@@ -1292,3 +1311,15 @@
 - **做法**：`backup-export --to <資料夾>` 產生需要密碼才能解開的備份檔（`.nbsbak`，含資料庫與設定）；不能寫到 iCloud（`Mobile Documents`）路徑（呼應母版的 iCloud 規則：使用者沒明確要求就不用）；`backup-restore` 只還原到空資料夾，還原後印出接回步驟並驗證資料庫可開啟；`tests/test_restore_drill.py` 完整演練：含筆記匯出 → 還原到空資料夾 → 驗證資料庫 → 用還原的資料庫開程式 → 比對筆記。
 - **建議母版**：`--with db` 範本附加密備份匯出與還原指令，以及演練測試範本。
 - **出處**：SPEC-032 R24、SPEC-033 R8、PROJECT_RULES「異地備份」。
+
+### G7. 支援「靜態網頁＋Google Apps Script」類型的專案
+
+- **為什麼**：BART 研究施測系統（`~/Downloads/BART/ndhu-bart-30210`）不是用母版開的。它的需求是「受試者在任何電腦的瀏覽器作答、資料集中到 Google 試算表、不需要自己的伺服器」，母版目前只有 Python／Node 的專案類型，沒有對應的起點，所以它也沒有母版的 AGENTS.md、交接看板、ADR／ISSUE 與檢查流程。
+- **BART 的架構與做法**：
+  - 前端：GitHub Pages 發布的單一 `index.html`（從 main 分支根目錄）；合併到 main 就等於對受試者上線，所以合併前一定要先問（`bart-deploy-workflow` 記憶）。
+  - 後端：綁在 Google 試算表上的 Apps Script 網頁應用程式（`doPost` 接收、`doGet` 回版本），用 **clasp** 管理（裝成專案內的 pnpm 開發依賴，不全域安裝）；每次部署用 `clasp deploy -i <固定的部署 ID>`，網址（`/exec`）才不會變。
+  - 秘密：`TOKEN` 放在 Apps Script 的指令碼屬性，不進程式碼（E14 的 BART 參考）。
+  - 資料：離線佇列（IndexedDB）、批次 `batch_id` 去重、`LockService` 鎖、欄位字典（`data_dictionary.csv`、`資料字典_欄位說明.md`）與試算表內的說明分頁；改題目時遞增 `CODEBOOK_VERSION` 與 `APP_VERSION`，資料才能追溯版本。
+  - 研究流程：同意書、結束說明、受試者畫面不顯示量表名稱與計分。
+- **建議母版**：新增專案類型 `--stack static-gas`（或 `--with gas`）：產生 `index.html` 骨架（嚴格 CSP、`esc()` 跳脫、離線佇列、測試連線、畫面鎖）、`gas/Code.js` 骨架（fail-closed 的 token 檢查、`LockService`、批次去重、版本 `doGet`）、`package.json`（clasp 開發依賴）、`.clasp.json` 範本（部署 ID 放 `.env` 或本機設定，不進 git）、`pages.yml`；AGENTS.md 加這類專案的規則（合併 main 前先問、部署用固定 ID、改題目要升版本）。也可以提供 `migrate_project` 把 BART 這類既有專案收進母版結構。
+- **出處**：`~/Downloads/BART/ndhu-bart-30210`（`README.md`、`gas/Code.js`、`index.html`、git log v2.2～v2.7）。
