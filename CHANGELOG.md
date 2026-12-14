@@ -10,6 +10,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ### Chore
 - chore(deps): add dev testing tools (time-machine, respx, hypothesis, schemathesis, locust, bandit, pip-licenses, axe-playwright-python) (by `@claude-code`)
+- chore(testing): add optional test tools (pytest, mutmut, pytest-benchmark, pytest-bdd, vcrpy, lighthouse) and a checksum-verified installer for k6, OWASP ZAP and Java (by `@claude-code`)
 
 ## [0.2.0] - 2026-12-14
 

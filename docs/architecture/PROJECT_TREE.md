@@ -391,6 +391,7 @@ notebooklm-batch-studio/
 │   ├── rollback_drill.py
 │   ├── spec_trace.py
 │   ├── test_fast.py
+│   ├── test_tools.py
 │   ├── update.sh
 │   └── usage_review.py
 ├── src/                                    # 【核心原始碼層】分層與依賴方向定義於 .agents/project.toml
@@ -1220,6 +1221,7 @@ notebooklm-batch-studio/
 │   ├── test_study_plan.py
 │   ├── test_study_service.py
 │   ├── test_test_isolation.py
+│   ├── test_test_tools.py
 │   ├── test_textbook_folder_choice.py
 │   ├── test_textbook_split.py
 │   ├── test_unfiled_subfolder.py

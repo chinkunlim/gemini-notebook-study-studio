@@ -77,3 +77,9 @@ docs/demo/index.html
 .agents/tasks/
 .agents/handoff/
 .agents/conversations/
+
+# Project-local test tools (k6, OWASP ZAP, Java) downloaded by scripts/test_tools.py
+.tools/
+mutants/
+.benchmarks/
+.hypothesis/
