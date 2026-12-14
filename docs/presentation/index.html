@@ -85,6 +85,11 @@
     .flow .step { flex: 1; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 16px 14px; text-align: center; font-size: 21px; line-height: 1.45; }
     .flow .step b { display: block; font-size: 30px; color: var(--accent); font-family: var(--serif); margin-bottom: 4px; }
     .flow .arrow { align-self: center; color: var(--gold); font-size: 30px; font-weight: 700; }
+    .ex-head { margin: 18px 0 8px; font-size: 20px; font-weight: 700; color: var(--gold); }
+    .flow.ex .step { border: 2px dashed var(--gold); background: #fffdf8; text-align: left; font-size: 17px; line-height: 1.5; padding: 12px 16px; }
+    .flow.ex .step i { display: block; font-style: normal; font-weight: 700; color: var(--gold); font-size: 18px; margin-bottom: 4px; }
+    .flow.ex .step b { display: inline; font-size: inherit; font-family: inherit; color: var(--accent); margin: 0; }
+    .flow.ex .arrow { color: transparent; }
 
     /* stats */
     .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: center; }
@@ -119,20 +124,31 @@
     .qr span { display: block; font-size: 16px; font-weight: 700; margin-top: 6px; }
     .qr small { display: block; font-size: 12.5px; color: var(--muted); word-break: break-all; line-height: 1.35; }
 
+    /* scan-me QR frame */
+    .scanme { display: flex; flex-direction: column; align-items: center; }
+    .scanme .frame { background: #fff; border: 6px solid var(--gold); border-radius: 20px; padding: 12px; }
+    .scanme .frame img { width: 172px; height: 172px; display: block; }
+    .scanme .tab { background: var(--gold); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .2em; padding: 5px 20px 7px 24px; border-radius: 0 0 12px 12px; }
+    .scanme .lbl { margin-top: 10px; font-size: 26px; font-weight: 700; }
+    .dark .scanme .lbl { color: #fff; }
+
     /* two-column comparison */
     .vs th:first-child, .vs td:first-child { width: 22%; font-weight: 700; }
     .callout { display: flex; gap: 12px; align-items: flex-start; }
     .callout .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 19px; margin-top: 2px; }
 
-    /* timeline */
-    .timeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding-top: 26px; }
-    .timeline::before { content: ""; position: absolute; top: 10px; left: 4%; right: 4%; height: 4px; background: var(--accent); border-radius: 2px; }
-    .tl { position: relative; }
-    .tl::before { content: ""; position: absolute; top: -24px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 4px solid var(--accent); }
-    .tl.hl::before { background: var(--gold); border-color: var(--gold); }
-    .tl .d { font-family: var(--mono); font-size: 18px; color: var(--gold); font-weight: 600; }
-    .tl .t { font-size: 22px; font-weight: 700; margin: 2px 0 4px; }
-    .tl .x { font-size: 18px; line-height: 1.45; color: var(--muted); }
+    /* timeline: numbered stepper */
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 10px; }
+    .timeline::before { content: ""; position: absolute; top: 24px; left: 10%; right: 10%; height: 4px; background: #c9dccf; border-radius: 2px; }
+    .tl { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .tl .n { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--serif); font-weight: 700; font-size: 22px; display: grid; place-items: center; border: 5px solid var(--bg); }
+    .tl.hl .n { background: var(--gold); }
+    .tl .d { margin-top: 10px; font-size: 16px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 12px; border-radius: 999px; white-space: nowrap; }
+    .tl.hl .d { color: var(--gold); background: var(--gold-soft); }
+    .tl .t { font-size: 22px; font-weight: 700; margin: 10px 0 4px; }
+    .tl.hl .t { color: var(--gold); }
+    .tl .x { font-size: 17px; line-height: 1.45; color: var(--muted); }
+    .tl .sp { display: block; margin-top: 6px; font-family: var(--mono); font-size: 14px; color: var(--accent); }
 
     /* architecture */
     .arch { display: grid; grid-template-columns: 560px 1fr; gap: 32px; flex: 1; min-height: 0; }
@@ -140,7 +156,8 @@
     .layer { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 9px 16px; font-size: 19px; line-height: 1.35; }
     .layer b { font-family: var(--mono); color: var(--accent); font-size: 20px; }
     .layer.core { border-color: var(--gold); } .layer.core b { color: var(--gold); }
-    .down { text-align: center; color: var(--accent); font-size: 20px; line-height: 1; height: 22px; }
+    .down { position: relative; text-align: center; color: var(--accent); font-size: 20px; line-height: 1; height: 22px; }
+    .down span { position: absolute; left: calc(50% + 18px); top: 2px; font-size: 16px; color: var(--gold); font-weight: 700; white-space: nowrap; }
     .entry3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
     .entry3 div { background: var(--accent); color: #fff; border-radius: 10px; padding: 7px 8px; text-align: center; font-size: 18px; line-height: 1.3; }
 
@@ -162,6 +179,12 @@
     .dark .terms { color: #cde3d7; border-top-color: rgba(255,255,255,.25); } .dark .terms b { color: #fff; }
     .foot { position: absolute; left: 64px; right: 64px; bottom: 12px; display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
     .dark .foot { color: #cde3d7; }
+
+    /* appendix C table */
+    .std td { font-size: 15.5px; line-height: 1.45; padding: 7px 12px; }
+    .std th { font-size: 16px; padding: 7px 12px; }
+    .std td:first-child { width: 21%; font-weight: 700; color: var(--accent); }
+    .std td:first-child small { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
 
     /* glossary pages */
     .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
@@ -215,14 +238,14 @@
       <p class="lead" style="font-size:26px;">把一個資料夾的講義 PDF，自動變成<br>可以聽、可以練、可以排複習的學習材料</p>
       <p class="small" style="color:#cde3d7; margin-top:14px;">期中版 wk09（2026-11-01）➔ 期末版（2026-12-14）</p>
     </div>
-    <div class="qr-row">
-      <div class="qr"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"><span>掃我：線上 Demo</span><small>chinkunlim.github.io/<br>gemini-notebook-study-studio/demo/</small></div>
-      <div class="qr"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"><span>掃我：程式碼</span><small>github.com/chinkunlim/<br>gemini-notebook-study-studio</small></div>
+    <div class="qr-row" style="gap:36px;">
+      <div class="scanme"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">Demo</div></div>
+      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">GitHub</div></div>
     </div>
   </div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">大家好，我的期末專題是延續期中的「Gemini Notebook 學習工作室」。畫面右邊有兩個 QR code，左邊是線上示範版，用手機掃就能打開；右邊是程式碼。期中時它是一個批次處理講義的工具，期末我把它做成一套完整的本機學習系統。</aside></div>
+<aside class="notes">大家好，我的期末專題是延續期中的「Gemini Notebook 學習工作室」。畫面右邊有兩個 QR code，左邊 Demo 是線上示範版，用手機掃就能打開；右邊是 GitHub 上的程式碼。期中時它是一個批次處理講義的工具，期末我把它做成一套完整的本機學習系統。</aside></div>
 
 <!-- ============ 2. 問題 ============ -->
 <div class="slide-wrap" data-must="1"><section class="slide">
@@ -280,12 +303,11 @@
         </tbody>
       </table>
     </div>
-    <div class="qr" style="border:1px solid var(--border); margin-top:6px;"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"><span>手機掃描一起操作</span><small>免安裝、免登入</small></div>
   </div>
   <div class="terms"><b>示範版</b>（Demo）：把真正的網頁介面，配上虛構的課程資料，做成一個不需要伺服器的網頁。所有操作只存在你的瀏覽器裡，不會真的連到 Google。　<b>GitHub Pages</b>：GitHub 免費提供的網站空間，任何人都能打開。</div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
-<aside class="notes">（切到瀏覽器）這是放在 GitHub Pages 的示範版，介面和真實版一樣，只是資料是虛構的；大家也可以用手機掃右邊的 QR code 一起操作。依序點：研讀總覽、研讀工作室的測驗（示範信心評分）、語音和講義、批次排程。示範完回到簡報。如果現場網路不好，用 PDF 版加截圖說明。</aside></div>
+<aside class="notes">（切到瀏覽器）這是放在 GitHub Pages 的示範版，介面和真實版一樣，只是資料是虛構的；大家也可以用手機掃封面的 Demo QR code 一起操作，免安裝、免登入。依序點：研讀總覽、研讀工作室的測驗（示範信心評分）、語音和講義、批次排程。示範完回到簡報。如果現場網路不好，用 PDF 版加截圖說明。</aside></div>
 
 <!-- ============ 5. 截圖：研讀工作室 ============ -->
 <div class="slide-wrap"><section class="slide">
@@ -407,11 +429,11 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="kicker">專案演進</div>
   <h2>從期中到期末：一個專案，兩個 repo</h2>
   <div class="timeline">
-    <div class="tl"><div class="d">10/21–11/01</div><div class="t">期中版</div><div class="x">批次生成 8 種產出、研讀專區<br>SPEC-001～008</div></div>
-    <div class="tl"><div class="d">11/02–11/30</div><div class="t">功能擴充</div><div class="x">新介面、文獻收集、筆記生成、課本切章、資料夾監看<br>SPEC-009～029</div></div>
-    <div class="tl"><div class="d">12/01–12/08</div><div class="t">8 輪審核</div><div class="x">11 種專業角度找問題、修補<br>SPEC-030～037</div></div>
-    <div class="tl hl"><div class="d">12/02（審核期間）</div><div class="t">公開版</div><div class="x">去除個人資料後<br>開新的公開 repo</div></div>
-    <div class="tl"><div class="d">12/09–12/14</div><div class="t">實機上線</div><div class="x">真實課程、手機、離線測試<br>SPEC-038～043</div></div>
+    <div class="tl"><div class="n">1</div><div class="d">10/21–11/01</div><div class="t">期中版</div><div class="x">批次生成 8 種產出、研讀專區<span class="sp">SPEC-001～008</span></div></div>
+    <div class="tl"><div class="n">2</div><div class="d">11/02–11/30</div><div class="t">功能擴充</div><div class="x">新介面、文獻、筆記、課本切章、資料夾監看<span class="sp">SPEC-009～029</span></div></div>
+    <div class="tl"><div class="n">3</div><div class="d">12/01–12/08</div><div class="t">8 輪審核</div><div class="x">11 種專業角度找問題、修補<span class="sp">SPEC-030～037</span></div></div>
+    <div class="tl hl"><div class="n">★</div><div class="d">12/02</div><div class="t">開公開版</div><div class="x">審核期間去除個人資料，開新的公開 repo</div></div>
+    <div class="tl"><div class="n">4</div><div class="d">12/09–12/14</div><div class="t">實機上線</div><div class="x">真實課程、手機、離線測試<span class="sp">SPEC-038～043</span></div></div>
   </div>
   <div class="grid-2" style="margin-top:30px;">
     <div class="card gold"><h3>notebooklm-batch-studio（私人）</h3><p class="small">10/21–12/03 · 315 個 commit · 完整開發歷史。<br>因含個人信箱與真實修課資料，12/02 改為私人。</p></div>
@@ -500,7 +522,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
       <div class="layer"><b>entrypoints</b>　入口：只負責接收與回應</div>
       <div class="down">▼</div>
       <div class="layer"><b>adapters</b>　轉接頭：連 Gemini、資料庫、Chrome</div>
-      <div class="down">▼ 照規格製作</div>
+      <div class="down">▼<span>照規格製作</span></div>
       <div class="layer core"><b>services</b>　流程：排程、額度、轉檔、複習</div>
       <div class="down">▼</div>
       <div class="layer core"><b>domain</b>　規則：命名、記憶強度、路徑檢查</div>
@@ -527,13 +549,11 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     <div class="step"><b>BDD</b>Behavior-Driven Development<br><span class="small">行為驅動：用 Given / When / Then 寫驗收條件</span></div><div class="arrow">➔</div>
     <div class="step"><b>TDD</b>Test-Driven Development<br><span class="small">測試驅動：先寫會失敗的測試，再寫程式</span></div>
   </div>
-  <div class="card" style="margin-top:20px;">
-    <h3>實例：SPEC-039 手機遠端登入</h3>
-    <div class="grid-3" style="gap:14px;">
-      <p class="small"><b>規格</b>：撤銷某台裝置後，那台裝置不能因此被鎖住、無法重新登入。</p>
-      <p class="small"><b>驗收條件 S1</b>：<b>Given</b> 裝置已被撤銷，<b>When</b> 它再連進來，<b>Then</b> 回到登入頁，且不算登入失敗次數。</p>
-      <p class="small"><b>測試</b>：測試程式標註 <code>@spec SPEC-039 S1</code>，先看到失敗，再改程式讓它通過。</p>
-    </div>
+  <div class="ex-head">▼ 實例：SPEC-039 手機遠端登入，照同樣三步走</div>
+  <div class="flow ex">
+    <div class="step"><i>① 寫規格</i>撤銷某台裝置後，那台裝置不能因此被鎖住、無法重新登入。</div><div class="arrow">➔</div>
+    <div class="step"><i>② 寫驗收條件 S1</i><b>Given</b> 裝置已被撤銷<br><b>When</b> 它再連進來<br><b>Then</b> 回到登入頁，不算登入失敗次數</div><div class="arrow">➔</div>
+    <div class="step"><i>③ 先寫測試，再寫程式</i>測試標註 <code>@spec SPEC-039 S1</code>；先看到紅燈（失敗），再改程式變綠燈（通過）。</div>
   </div>
   <p class="small muted" style="margin-top:14px;">工具 <code>spec_trace.py</code> 會檢查每一條驗收條件是否都有對應的測試。修 bug 和內部整理則直接走 TDD。</p>
   <div class="terms"><b>Given / When / Then</b>：「在什麼情況下／做了什麼／應該得到什麼結果」，一條就是一個可以驗收的情境。　<b>測試</b>（Test）：一段自動檢查程式有沒有做對的程式，像自動批改的考卷。</div>
@@ -961,7 +981,7 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
     </div>
   </div>
   <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>五層架構不是正式標準</b>：參考分層架構、六角形架構（Ports and Adapters）與整潔架構（Clean Architecture），依專案需要調整。<b>自訂的部分</b>：五層的名稱順序、config 獨立成一層、多 AI 交接看板與 Skills。</p></div>
-  <div class="terms"><b>SOLID</b>：物件導向設計五原則。　<b>GoF</b>（Gang of Four）：《設計模式》四位作者。　<b>OWASP</b>（Open Worldwide Application Security Project）：網頁資安指南。　<b>W3C</b>（World Wide Web Consortium）：網頁標準組織。　<b>Twelve-Factor App</b>：網路服務十二原則。</div>
+  <div class="terms"><b>每一項的白話說明與在本專案的用法見附錄 C-1～C-7。</b>　<b>SOLID</b>：物件導向設計五原則。　<b>GoF</b>（Gang of Four）：《設計模式》四位作者。　<b>OWASP</b>（Open Worldwide Application Security Project）：網頁資安指南。　<b>W3C</b>（World Wide Web Consortium）：網頁標準組織。　<b>Twelve-Factor App</b>：網路服務十二原則。</div>
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
 <aside class="notes">專案用到的大部分做法都是業界標準：TDD、BDD、架構決策紀錄、依賴反轉、組合優於繼承、OpenAPI、網頁資安的防護等等。SDD 是隨 AI 寫程式出現的新說法，還沒有統一定義。五層架構不是正式標準，是參考分層架構、六角形架構和整潔架構調整出來的。真正我自己設計的，是怎麼把這些組合起來，讓兩個 AI 能穩定接力。</aside></div>
@@ -1054,12 +1074,12 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
       <h1 style="font-size:48px;">歡迎掃描<br>直接打開試用</h1>
       <p class="lead" style="font-size:22px; margin-top:18px;">43 份規格 · 28 份架構決策<br>101 份問題紀錄 · 861 個自動化測試</p>
     </div>
-    <div class="qr-row">
-      <div class="qr"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"><span>線上 Demo</span><small>chinkunlim.github.io/<br>gemini-notebook-study-studio/demo/</small></div>
-      <div class="qr"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"><span>程式碼</span><small>github.com/chinkunlim/<br>gemini-notebook-study-studio</small></div>
+    <div class="qr-row" style="gap:36px;">
+      <div class="scanme"><div class="frame"><img src="img/qr-demo.svg" alt="線上 Demo 的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">Demo</div></div>
+      <div class="scanme"><div class="frame"><img src="img/qr-repo.svg" alt="GitHub 程式碼的 QR code"></div><div class="tab">SCAN ME</div><div class="lbl">GitHub</div></div>
     </div>
   </div>
-  <div class="foot"><span>附錄：技術名詞表</span><span class="pn"></span></div>
+  <div class="foot"><span>附錄 A 技術名詞 · B 失敗案例 · C 標準做法</span><span class="pn"></span></div>
 </section>
 <aside class="notes">謝謝大家。兩個 QR code 分別是示範版和程式碼，歡迎直接掃描試用。後面附錄是名詞解釋，有問題可以問我。</aside></div>
 
@@ -1318,6 +1338,125 @@ scratch/literature/           <span class="c">← 還沒歸檔的論文</span></
   <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
 </section>
 <aside class="notes">這個問題發生了兩次，第二次就是現在。規則和工具都有了，但沒有人照做。這也是我要改的：讓檢查變成強制的步驟。</aside></div>
+
+<!-- ============ C-1 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-1 · 標準做法：開發流程（一）</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">先定義「做對」是什麼，再動手寫程式</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>TDD 測試驅動開發<small>Test-Driven Development · Kent Beck，2002</small></td><td>先寫一個會失敗的測試（紅燈），再寫剛好讓它通過的程式（綠燈），最後整理程式（重構）。像先出好考卷，再讀書。</td><td>修 bug 一定先寫能重現 bug 的測試；<code>tdd-bugfix</code> skill 規定這個順序。目前 861 個測試。</td></tr>
+      <tr><td>BDD 行為驅動開發<small>Behavior-Driven Development · Dan North，2006</small></td><td>用一般人看得懂的句子描述「系統該怎麼表現」，讓使用者和寫程式的人對「做好了」有同一個標準。</td><td>每份規格都列出驗收場景，例如 SPEC-039 S1「被撤銷的裝置回到登入頁」。</td></tr>
+      <tr><td>Gherkin 寫法<small>BDD 的固定句型 · Cucumber 專案提出</small></td><td>Given（在什麼情況下）／When（做了什麼）／Then（應該得到什麼）。Cucumber 是能直接執行這種句子的工具。</td><td>只用寫法、沒用 Cucumber；改由 <code>spec_trace.py</code> 檢查每條場景都有標註 <code>@spec</code> 的測試（第 17 頁）。</td></tr>
+      <tr><td>SDD 規格驅動開發<small>Spec-Driven Development · 新興，2025 年起隨 AI 寫程式流行</small></td><td>動工前先寫規格：目標、不做什麼、驗收條件。AI 照文件做，不靠聊天記憶。目前還沒有統一定義。</td><td><code>docs/specs/</code> 共 43 份；新功能、API 變更、跨模組改動一定先寫規格。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這四個是開發流程的核心。TDD 是先寫測試，BDD 是用大家看得懂的句子寫驗收條件，Gherkin 是那種句子的固定格式，SDD 則是把規格放在最前面，讓 AI 照文件做事。</aside></div>
+
+<!-- ============ C-2 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-2 · 標準做法：開發流程（二）</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">出錯時留下紀錄，同樣的錯不犯第二次</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>ADR 架構決策紀錄<small>Architecture Decision Record · Michael Nygard，2011</small></td><td>一個重要決定寫一份短文件：當時的情況、選了什麼、放棄了什麼、會有什麼後果。</td><td><code>docs/adr/</code> 共 28 份，例如 ADR-022 請求防護與共用組裝。AI 動工前先看，和決定衝突就停下來問。</td></tr>
+      <tr><td>根本原因分析<small>Root Cause Analysis · 常用「問五次為什麼」</small></td><td>一直追問「為什麼」，直到找到真正的原因，而不是只把表面症狀蓋掉。</td><td>每個 bug 寫一份 ISSUE，必填「根本原因」，共 101 份。反例見附錄 B-5（Safari 空隙被塗色蓋掉）。</td></tr>
+      <tr><td>回歸測試<small>Regression Test</small></td><td>把修好的 bug 寫成測試永久保留；以後改程式若讓它復發，立刻亮紅燈。</td><td>每份 ISSUE 都對應一個測試；修 bug 的第一步就是寫它。</td></tr>
+      <tr><td>CI 持續整合<small>Continuous Integration</small></td><td>每次把程式推上 GitHub，雲端的機器自動跑全部測試，不靠人記得。</td><td>GitHub Actions 跑單元測試、瀏覽器測試，並部署示範網站。沒人看結果的教訓見附錄 B-7。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">ADR 記錄為什麼這樣做，ISSUE 記錄出錯的真正原因，回歸測試讓錯誤不再發生，CI 讓這些檢查自動跑。這四個加起來，就是「同樣的錯不犯第二次」。</aside></div>
+
+<!-- ============ C-3 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-3 · 標準做法：程式設計（一）</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">讓外部工具可以替換：插座與插頭</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>依賴反轉原則<small>Dependency Inversion Principle · SOLID 的 D · Robert C. Martin</small></td><td>重要的流程不直接依賴外部工具，而是雙方都依照同一份「插座規格」。換工具時，流程不用改。</td><td><code>domain/</code> 定義插座規格（如 <code>notebooklm_protocol.py</code>、<code>repositories.py</code>）；services 用到 adapters 的檔案：0 個。</td></tr>
+      <tr><td>依賴注入<small>Dependency Injection</small></td><td>程式自己不去建立外部工具，而是在啟動時由外面「插」進來。測試時就能插假的。</td><td><code>composition.py</code> 一個地方組裝，網頁、HTTP、MCP 共用；測試插假的 Gemini，不連網、不用登入。</td></tr>
+      <tr><td>轉接器模式<small>Adapter Pattern · GoF《設計模式》，1994</small></td><td>把外部工具的介面轉成我們要的樣子，像出國用的轉接插頭。</td><td><code>adapters/</code> 包住 Gemini Notebook、Chrome、資料庫、Ollama；Google 改版只改這一層。</td></tr>
+      <tr><td>組合優於繼承<small>Composition over Inheritance · GoF，1994</small></td><td>用一個個獨立零件組出功能，而不是一層層繼承，最後變成一個什麼都管的大物件。</td><td>8 輪審核中把 20 個 Mixin 改成組合；審查守衛規定 Mixin 上限 0，不准再加。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這一頁是第 15 頁五層架構背後的四個原則。核心想法都是：讓外部工具像插頭一樣可以換，測試時插假的，就不用真的連到 Google。</aside></div>
+
+<!-- ============ C-4 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-4 · 標準做法：程式設計（二）</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">資料怎麼存、工作怎麼排、資料庫怎麼升級</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>儲存庫模式<small>Repository Pattern · Martin Fowler《企業應用架構模式》，2002</small></td><td>把「怎麼存、怎麼查資料」包在一個物件裡；流程只說「給我第 3 講的測驗」，不用自己寫資料庫語法。</td><td><code>adapters/db/</code> 下的 <code>study_repository.py</code>、<code>queue_repository.py</code> 等；services 裡看不到資料庫語法。</td></tr>
+      <tr><td>工作佇列<small>Job Queue</small></td><td>要做的事先排隊記下，背景一件件做；等待、失敗、重試都有清楚的狀態。</td><td>生成工作存在資料庫的佇列，額度不夠就等到重置時間；重開機也不會遺失。狀態判斷出錯的案例見附錄 B-4。</td></tr>
+      <tr><td>資料庫遷移<small>Database Migration · Alembic 工具</small></td><td>資料庫結構改變時，用編號的小腳本一步步升級，舊資料保留。</td><td><code>alembic/versions/</code> 有 21 份遷移；資料庫還原只能用專用指令（第 28 頁）。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">儲存庫模式讓流程不用管資料庫細節，工作佇列讓額度用完時可以等待再續跑，資料庫遷移讓更新程式時舊資料不會不見。</aside></div>
+
+<!-- ============ C-5 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-5 · 標準做法：網頁與設定</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">用開放標準，讓人、程式和 AI 都能用</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>OpenAPI<small>API 說明書的開放標準</small></td><td>一份機器看得懂的「API 說明書」，別的程式讀了就知道怎麼呼叫。</td><td>FastAPI 自動產生，共 186 個 HTTP 操作；Open WebUI 這類工具可以直接讀取使用。</td></tr>
+      <tr><td>MCP 模型上下文協定<small>Model Context Protocol · Anthropic，2024</small></td><td>讓 AI 助理呼叫外部工具的共通插頭規格，像 AI 世界的 USB。</td><td>147 個 MCP 工具，Claude Code 等 AI 可以直接操作系統；會改資料的都要 <code>confirm</code> 確認。</td></tr>
+      <tr><td>PWA 漸進式網頁應用<small>Progressive Web App · W3C 標準</small></td><td>網頁可以「加到主畫面」，像 App 一樣開啟，離線也能用。</td><td>iPhone 加到主畫面使用；iPhone 只在 HTTPS 下允許離線，所以靠 Tailscale 提供 HTTPS（第 10 頁）。</td></tr>
+      <tr><td>Twelve-Factor App<small>網路服務十二原則 · Heroku，2011</small></td><td>其中一條：設定放在環境變數，密碼、路徑不寫死在程式裡。</td><td><code>.env</code> 放 <code>DATA_DIR</code> 和金鑰，只有 config 層能讀；程式和資料分開放。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">同一套功能用三種開放標準提供：OpenAPI 給程式、MCP 給 AI、PWA 給手機。設定則照 Twelve-Factor 放在環境變數，不寫死在程式裡。</aside></div>
+
+<!-- ============ C-6 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-6 · 標準做法：資安</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">照 OWASP 的建議，先把常見攻擊擋掉</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>CSP 內容安全政策<small>Content Security Policy</small></td><td>網頁告訴瀏覽器「只能執行我自己的程式」，被偷塞進來的程式不會執行。</td><td><code>http_middleware.py</code> 每個回應都加上 CSP；擋下 AI 產出夾帶程式碼的提示注入（ISSUE-046，第 23 頁）。</td></tr>
+      <tr><td>CSRF 跨站請求偽造<small>Cross-Site Request Forgery</small></td><td>別的網站偷偷利用你已登入的身分，替你送出「刪除」之類的請求。</td><td><code>http_guard.py</code> 檢查會改資料的請求是不是從自己的網頁來（ISSUE-083、ADR-022）。</td></tr>
+      <tr><td>路徑穿越防護<small>Path Traversal</small></td><td>攻擊者在路徑裡塞 <code>../../</code> 讀到不該讀的檔案；防法是確認最後的路徑仍在允許的資料夾內。</td><td><code>domain/path_safety.py</code> 統一檢查；網頁上的路徑一律用選的，不讓人手打（ISSUE-045、047）。</td></tr>
+      <tr><td>冪等鍵<small>Idempotency Key · IETF 草案</small></td><td>同一個請求帶同一把鑰匙，重送幾次結果都一樣，不會重複扣額度或重複建立。</td><td>POST 請求帶 <code>Idempotency-Key</code>，第一次的回應保存 10 分鐘；同一把鑰匙配不同內容會被拒絕。</td></tr>
+      <tr><td>最小權限<small>Principle of Least Privilege</small></td><td>每個人、每個檔案只給剛好夠用的權限。</td><td>憑證與私人檔案權限設為 600，只有自己能讀寫（ISSUE-101）；伺服器只接受本機連線（127.0.0.1）。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">這五項都是 OWASP 網頁資安指南裡的常見防護。每一項都對應到這個專案真的遇過或審核時找到的問題，問題編號寫在右欄。</aside></div>
+
+<!-- ============ C-7 ============ -->
+<div class="slide-wrap"><section class="slide appendix">
+  <div class="kicker">附錄 C-7 · 標準做法：架構出處</div>
+  <h2 style="font-size:32px; margin-bottom:14px;">五層架構從哪裡來：三種常見架構的組合</h2>
+  <table class="std">
+    <thead><tr><th>名稱與出處</th><th>白話說明</th><th>在本專案怎麼用</th></tr></thead>
+    <tbody>
+      <tr><td>分層架構<small>Layered Architecture</small></td><td>程式分成上下幾層，上層可以用下層，下層不能用上層。</td><td>五層由上到下：entrypoints → adapters → services → domain → config，方向由審查守衛自動檢查。</td></tr>
+      <tr><td>六角形架構<small>Hexagonal Architecture／Ports and Adapters · Alistair Cockburn，2005</small></td><td>核心放中間，外部工具透過「埠」（規格）和「轉接器」接進來，核心不知道外面是誰。</td><td><code>adapters/</code> 的名稱就來自這裡；Protocol 就是「埠」。</td></tr>
+      <tr><td>整潔架構<small>Clean Architecture · Robert C. Martin，2012</small></td><td>依賴只能往內指：最核心的規則不知道資料庫、網頁的存在。</td><td><code>domain/</code> 只放命名、記憶強度、路徑檢查等規則，不依賴任何外部工具。</td></tr>
+    </tbody>
+  </table>
+  <div class="card gold" style="margin-top:16px; padding:14px 24px;"><p class="small"><b>本專案自己調整的部分</b>：config 獨立成最底層、唯一能讀設定檔；三種入口（網頁、HTTP、MCP）共用同一套 services；層的方向用程式自動檢查，不靠人記。</p></div>
+  <div class="foot"><span>Gemini Notebook 學習工作室</span><span class="pn"></span></div>
+</section>
+<aside class="notes">五層架構不是正式標準，而是把這三種常見架構的想法組合起來，再依這個專案的需要調整。</aside></div>
 
 </main>
 
