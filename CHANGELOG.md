@@ -14,6 +14,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ### Documentation
 - docs(docs): update docs documentation (ADR-017, ADR-026, ISSUE-102) (by `@claude-code`)
+- docs(issues): update issues documentation (ADR-001, ADR-004, ADR-005, ADR-007, ADR-009, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-017, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ISSUE-002, ISSUE-003, ISSUE-006, ISSUE-010, ISSUE-015, ISSUE-024, ISSUE-025, ISSUE-026, ISSUE-033, ISSUE-035, ISSUE-041, ISSUE-043, ISSUE-046, ISSUE-048, ISSUE-049, ISSUE-050, ISSUE-052, ISSUE-054, ISSUE-063, ISSUE-074, ISSUE-077, ISSUE-080, ISSUE-081, ISSUE-082, ISSUE-083, ISSUE-084, ISSUE-085, ISSUE-086, ISSUE-090, ISSUE-095, ISSUE-096, ISSUE-097, ISSUE-098, ISSUE-099, ISSUE-100, ISSUE-101, ISSUE-102, ISSUE-103) (by `@claude-code`)
 
 ### Chore
 - chore(deps): add dev testing tools (time-machine, respx, hypothesis, schemathesis, locust, bandit, pip-licenses, axe-playwright-python) (by `@claude-code`)

@@ -265,6 +265,7 @@ notebooklm-batch-studio/
 │   │   ├── 100-import-archive-hardening.md
 │   │   ├── 101-private-file-permissions-and-public-dependabot.md
 │   │   ├── 102-companion-socket-console-error.md
+│   │   ├── 103-server-starts-with-pending-migration.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
