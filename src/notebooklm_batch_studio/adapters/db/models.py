@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from notebooklm_batch_studio.adapters.db.base import _DT, Base, UTCDateTime
 from notebooklm_batch_studio.adapters.db.base import utc_now as utc_now
+from notebooklm_batch_studio.adapters.db.focus_models import FocusSessionRecord as FocusSessionRecord
 from notebooklm_batch_studio.adapters.db.idempotency_models import IdempotencyRecord as IdempotencyRecord
 from notebooklm_batch_studio.adapters.db.literature_models import LiteratureItemRecord as LiteratureItemRecord
 from notebooklm_batch_studio.adapters.db.literature_models import LiteratureJobRecord as LiteratureJobRecord

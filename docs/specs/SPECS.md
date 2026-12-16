@@ -53,3 +53,4 @@
 | [041-manual-obsidian-icloud-sync](041-manual-obsidian-icloud-sync.md) | Implemented | 手動勾選同步最終筆記至 Obsidian（iCloud Drive）：只同步 03 Notes 最終 .md 筆記、支援清單勾選、不自動排程且權限不足時誠實回報指令 | 2026-12-13 |
 | [042-auto-split-textbook-on-course-add](042-auto-split-textbook-on-course-add.md) | Implemented | 加入新課程時若尚無講次且 01 Materials 有整本課本，自動依目錄切章再掃描排程；後期新增課本仍保留手動切割 | 2026-12-14 |
 | [043-note-studio-unified-tags-custom-prompts-and-pdf](043-note-studio-unified-tags-custom-prompts-and-pdf.md) | Implemented | 筆記生成統一標記（===END===、5層縮排、\dfrac）、模型與Notebook直選、自訂提示詞版本與確定性PDF匯出 | 2026-12-14 |
+| [044-companion-focus-log](044-companion-focus-log.md) | Implemented | ESP32 Companion 專注紀錄寫回：focus_sessions 資料表（key 去重）、POST /api/focus-sessions 與今日／近 7 天摘要、MCP 查詢與需確認的寫入、專注習慣卡片顯示，Bridge 收到 pomo_done 時寫入 | 2026-12-16 |

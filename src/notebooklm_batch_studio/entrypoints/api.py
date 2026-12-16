@@ -39,6 +39,7 @@ from notebooklm_batch_studio.entrypoints.http.artifacts import artifacts_router
 from notebooklm_batch_studio.entrypoints.http.course_identity import course_identity_router
 from notebooklm_batch_studio.entrypoints.http.courses import courses_router
 from notebooklm_batch_studio.entrypoints.http.data_transfer import data_transfer_router
+from notebooklm_batch_studio.entrypoints.http.focus_log import focus_log_router
 from notebooklm_batch_studio.entrypoints.http.fonts import fonts_router
 from notebooklm_batch_studio.entrypoints.http.gemini_auth import gemini_auth_router
 from notebooklm_batch_studio.entrypoints.http.insights import insights_router
@@ -210,6 +211,7 @@ _API_ROUTERS = (
     study_library_router,
     course_identity_router,
     insights_router,
+    focus_log_router,
     textbooks_router,
     note_schedule_router,
     learning_site_router,

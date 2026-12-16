@@ -6,9 +6,9 @@
 
 | 入口 | 數量 |
 |---|---|
-| MCP 工具（完整） | 147 |
-| MCP 工具（`--toolset study`） | 23 |
-| HTTP 操作 | 186 |
+| MCP 工具（完整） | 149 |
+| MCP 工具（`--toolset study`） | 24 |
+| HTTP 操作 | 188 |
 | 網頁頁面 | 7 |
 | 研讀工作台項目 | 13 |
 | 網頁動作（data-on-*） | 220 |
@@ -103,6 +103,7 @@
 | `get_cram_pack` | ✓ | Build a prioritized cramming pack for selected lectures and time budget (read-only). |
 | `get_due_reviews` | ✓ | Flashcards and mistakes due for review now (read-only). |
 | `get_feature_usage` |  | Local page usage counts and the features unused for 30 days. |
+| `get_focus_summary` | ✓ | Focus minutes and rounds finished on the ESP32 Companion today and over the last 7 days. |
 | `get_insights` | ✓ | Lectures studied per week (last 4 weeks), second-attempt quiz gain and study streak. |
 | `get_job_options` |  | Read one output's own settings and the settings it will actually use (read-only). |
 | `get_job_prompt` |  | Show the prompt a job sends to Gemini Notebook (read-only). |
@@ -178,6 +179,7 @@
 | `purge_expired_deleted` |  | Permanently delete chosen expired entries of deleted/ (cannot be undone). |
 | `push_note_to_source` |  | Upload a saved Q&A note as a source PDF to Gemini Notebook (requires confirm=True). |
 | `query_literature_notebook` |  | Query the Gemini Literature Notebook to find relevant papers and insights. |
+| `record_focus_session` |  | Store one finished focus round (source esp32). Needs confirm=True. |
 | `refine_prompts_with_ollama` |  | Refine pending job prompts for a course using Ollama (requires confirm=True). |
 | `refresh_literature` |  | Try to upgrade an author-copy PDF to the publisher's version of record (requires `confirm=True`). |
 | `regenerate_artifact` |  | Enqueue a new version (v2, v3, ...) of one artifact; older versions are kept (requires confirm). |
@@ -279,7 +281,7 @@
 | POST | `/api/fonts` | `install_google_font` |
 | DELETE | `/api/fonts/{slug}` | `delete_font` |
 
-### Learning（13）
+### Learning（15）
 
 | 方法 | 路徑 | operationId |
 |---|---|---|
@@ -291,6 +293,8 @@
 | DELETE | `/api/courses/{code}/study/tutor` | `clear_tutor` |
 | GET | `/api/courses/{code}/study/tutor` | `get_tutor_history` |
 | POST | `/api/courses/{code}/study/tutor` | `ask_tutor` |
+| POST | `/api/focus-sessions` | `record_focus_session` |
+| GET | `/api/focus-sessions/summary` | `get_focus_summary` |
 | GET | `/api/insights` | `get_insights` |
 | PUT | `/api/insights/goals` | `set_learning_goals` |
 | GET | `/api/study/export.zip` | `export_learning_data` |

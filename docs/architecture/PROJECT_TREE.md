@@ -98,7 +98,8 @@ notebooklm-batch-studio/
 │   │   ├── 20261125_c4d5e6f7a8b9_course_status_and_course_no.py
 │   │   ├── 20261202_d7e8f9a0b1c2_feature_usage.py
 │   │   ├── 20261202_e1f2a3b4c5d6_idempotency_keys.py
-│   │   └── 20261202_f2a3b4c5d6e7_remote_devices.py
+│   │   ├── 20261202_f2a3b4c5d6e7_remote_devices.py
+│   │   └── 20261216_a1b2c3d4e5f6_focus_sessions.py
 │   ├── DB.md
 │   ├── env.py
 │   └── script.py.mako
@@ -333,6 +334,7 @@ notebooklm-batch-studio/
 │   │   ├── 041-manual-obsidian-icloud-sync.md
 │   │   ├── 042-auto-split-textbook-on-course-add.md
 │   │   ├── 043-note-studio-unified-tags-custom-prompts-and-pdf.md
+│   │   ├── 044-companion-focus-log.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -403,6 +405,8 @@ notebooklm-batch-studio/
 │       │   │   ├── consolidation_repo.py
 │       │   │   ├── course_identity_repo.py
 │       │   │   ├── course_updates.py
+│       │   │   ├── focus_models.py
+│       │   │   ├── focus_repository.py
 │       │   │   ├── idempotency_models.py
 │       │   │   ├── learning_data_repository.py
 │       │   │   ├── learning_repository.py
@@ -524,6 +528,7 @@ notebooklm-batch-studio/
 │       │   │   ├── course_identity.py
 │       │   │   ├── courses.py
 │       │   │   ├── data_transfer.py
+│       │   │   ├── focus_log.py
 │       │   │   ├── fonts.py
 │       │   │   ├── gemini_auth.py
 │       │   │   ├── insights.py
@@ -811,6 +816,7 @@ notebooklm-batch-studio/
 │       │   │   ├── studio-cram.js
 │       │   │   ├── studio-data-transfer.js
 │       │   │   ├── studio-escape.js
+│       │   │   ├── studio-focus-log.js
 │       │   │   ├── studio-focus.js
 │       │   │   ├── studio-fonts.js
 │       │   │   ├── studio-habit-presets.js
@@ -900,6 +906,7 @@ notebooklm-batch-studio/
 │       │   ├── mcp_course_settings.py
 │       │   ├── mcp_data_transfer.py
 │       │   ├── mcp_extensions.py
+│       │   ├── mcp_focus_log.py
 │       │   ├── mcp_fonts.py
 │       │   ├── mcp_gemini_auth.py
 │       │   ├── mcp_insights.py
@@ -1002,6 +1009,7 @@ notebooklm-batch-studio/
 │       │   ├── db_restore.py
 │       │   ├── feature_usage.py
 │       │   ├── filing.py
+│       │   ├── focus_log.py
 │       │   ├── folder_browser.py
 │       │   ├── font_service.py
 │       │   ├── job_executor.py
@@ -1091,6 +1099,7 @@ notebooklm-batch-studio/
 │   │   ├── actions.test.mjs
 │   │   ├── companion.test.mjs
 │   │   ├── data-transfer.test.mjs
+│   │   ├── focus-log.test.mjs
 │   │   ├── load.mjs
 │   │   ├── mindmap-layout.test.mjs
 │   │   ├── onboarding_and_countdown.test.mjs
@@ -1147,6 +1156,7 @@ notebooklm-batch-studio/
 │   ├── test_feature_inventory.py
 │   ├── test_file_sizes_and_trace.py
 │   ├── test_filing.py
+│   ├── test_focus_log.py
 │   ├── test_folder_browser_data_roots.py
 │   ├── test_folder_browser_start_screen.py
 │   ├── test_fonts.py

@@ -4463,6 +4463,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/focus-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Focus Session
+         * @description Store one focus round finished on the ESP32 Companion; a repeated key is not counted again.
+         *
+         *     Args:
+         *         body: The round.
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         `{"recorded": bool}`.
+         */
+        post: operations["record_focus_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus-sessions/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Focus Summary
+         * @description Focus minutes and rounds today and over the last 7 days, plus minutes per day.
+         *
+         *     Args:
+         *         request: Incoming request.
+         *
+         *     Returns:
+         *         Summary dictionary.
+         */
+        get: operations["get_focus_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses/{code}/textbooks": {
         parameters: {
             query?: never;
@@ -5536,6 +5589,44 @@ export interface components {
              * @default
              */
             subfolder: string;
+        };
+        /**
+         * FocusRecorded
+         * @description Result of storing a round.
+         */
+        FocusRecorded: {
+            /**
+             * Recorded
+             * @description False when the key was already stored
+             */
+            recorded: boolean;
+        };
+        /**
+         * FocusSessionRequest
+         * @description One finished focus round, as the Companion bridge sends it.
+         */
+        FocusSessionRequest: {
+            /**
+             * Key
+             * @description De-duplication key, 1–64 of A-Z a-z 0-9 - _; a retry reuses it
+             */
+            key: string;
+            /**
+             * Source
+             * @description Where the round ran (only esp32 for now)
+             * @default esp32
+             */
+            source: string;
+            /**
+             * Minutes
+             * @description Length of the round, 1–180 minutes
+             */
+            minutes: number;
+            /**
+             * Course Code
+             * @description Active course code, if known
+             */
+            course_code?: string | null;
         };
         /**
          * FontIn
@@ -12105,6 +12196,61 @@ export interface operations {
         };
     };
     check_database: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    record_focus_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusRecorded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_focus_summary: {
         parameters: {
             query?: never;
             header?: never;

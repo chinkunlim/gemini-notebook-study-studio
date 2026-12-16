@@ -130,6 +130,7 @@ declare function sizeCanvases(): void;
 declare function refreshThumbs(): void;
 declare function ensurePendingReader(): void;
 declare function renderPins(): void;
+declare function refreshFocusLog(): Promise<void>;
 // Exported to window by the studio-reader.js module (Object.assign(window, …)).
 declare function loadReader(...args: any[]): any;
 declare function highlightPage(...args: any[]): any;

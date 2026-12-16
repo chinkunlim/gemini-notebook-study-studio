@@ -101,7 +101,7 @@ function companionBookmark() {
 
 /**
  * Apply one message from the device.
- * @param {{cmd?: string, act?: string, action?: string}} msg Parsed message
+ * @param {{cmd?: string, act?: string, action?: string, mode?: string}} msg Parsed message
  * @param {(o: object) => void} send Sends a reply to the device
  * @returns {void}
  */
@@ -121,6 +121,8 @@ function companionOnMessage(msg, send) {
     send(companionAudioMessage(player));
   } else if (msg.cmd === 'studio_action' && typeof pomo !== 'undefined') {
     companionHandleAction(msg.action || '', pomo, setPomoRunning);
+  } else if (msg.cmd === 'pomo_done' && msg.mode === 'focus' && typeof refreshFocusLog === 'function') {
+    setTimeout(refreshFocusLog, 1500); // the bridge stores the round right after forwarding this (SPEC-044 R5)
   }
 }
 

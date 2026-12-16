@@ -19,6 +19,7 @@ STUDY_TOOLS = frozenset(
         "get_study_plan",
         "get_due_reviews",
         "get_insights",
+        "get_focus_summary",
         "get_learning_record",
         "get_memory_strength",
         "get_weaknesses",
