@@ -54,3 +54,4 @@
 | [042-auto-split-textbook-on-course-add](042-auto-split-textbook-on-course-add.md) | Implemented | 加入新課程時若尚無講次且 01 Materials 有整本課本，自動依目錄切章再掃描排程；後期新增課本仍保留手動切割 | 2026-12-14 |
 | [043-note-studio-unified-tags-custom-prompts-and-pdf](043-note-studio-unified-tags-custom-prompts-and-pdf.md) | Implemented | 筆記生成統一標記（===END===、5層縮排、\dfrac）、模型與Notebook直選、自訂提示詞版本與確定性PDF匯出 | 2026-12-14 |
 | [044-companion-focus-log](044-companion-focus-log.md) | Implemented | ESP32 Companion 專注紀錄寫回：focus_sessions 資料表（key 去重）、POST /api/focus-sessions 與今日／近 7 天摘要、MCP 查詢與需確認的寫入、專注習慣卡片顯示，Bridge 收到 pomo_done 時寫入 | 2026-12-16 |
+| [045-companion-follows-page-course](045-companion-follows-page-course.md) | Implemented | ESP32 Companion 跟著網頁目前的課程與講次：連線時與切換時送出 study_ctx，Bridge 據此選課、選講次閃卡並立即更新裝置的今日卡片與摘要列 | 2026-12-16 |

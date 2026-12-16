@@ -7,6 +7,7 @@ All notable changes to **notebooklm-batch-studio** are documented here
 
 ### Added
 - feat(companion): store ESP32 focus rounds and show today and 7-day totals in the focus habit card (SPEC-044) (by `@claude-code`)
+- feat(companion): send the page's course and lecture to the ESP32 bridge so the device follows them (SPEC-045) (by `@claude-code`)
 
 ### Fixed
 - fix(privacy): replace real course, school and library identifiers in comments and tests with fictional values (by `@claude-code`)

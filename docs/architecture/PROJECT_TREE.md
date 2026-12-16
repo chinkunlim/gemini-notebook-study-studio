@@ -335,6 +335,7 @@ notebooklm-batch-studio/
 │   │   ├── 042-auto-split-textbook-on-course-add.md
 │   │   ├── 043-note-studio-unified-tags-custom-prompts-and-pdf.md
 │   │   ├── 044-companion-focus-log.md
+│   │   ├── 045-companion-follows-page-course.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -1097,6 +1098,7 @@ notebooklm-batch-studio/
 │   │   └── test_quota_resume_parser.py
 │   ├── js/
 │   │   ├── actions.test.mjs
+│   │   ├── companion-study-ctx.test.mjs
 │   │   ├── companion.test.mjs
 │   │   ├── data-transfer.test.mjs
 │   │   ├── focus-log.test.mjs

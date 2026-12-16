@@ -127,12 +127,37 @@ function companionOnMessage(msg, send) {
 }
 
 /**
+ * The course and lecture chosen on the page right now (SPEC-045).
+ * @returns {{course: string|null, lecture: number|null}} Course code (null when none) and lecture (null = whole course)
+ */
+function companionStudyCtx() {
+  const course = typeof currentStudyCourse !== 'undefined' && currentStudyCourse ? currentStudyCourse.code || null : null;
+  const lecture = typeof activeStudyLectureNo !== 'undefined' && course ? activeStudyLectureNo : null;
+  return { course, lecture: typeof lecture === 'number' ? lecture : null };
+}
+
+/**
+ * Message telling the bridge which course and lecture to show on the device, or null when unchanged.
+ * @param {{course: string|null, lecture: number|null}|null} prev What was sent last (null = nothing yet)
+ * @param {{course: string|null, lecture: number|null}} cur Current course and lecture
+ * @returns {{cmd: string, course: string|null, lecture: number|null}|null} Message or null
+ */
+function companionStudyMessage(prev, cur) {
+  if (prev && prev.course === cur.course && prev.lecture === cur.lecture) return null;
+  return { cmd: 'study_ctx', course: cur.course, lecture: cur.lecture };
+}
+
+/**
  * Send the timer and audio state to the device when they changed (called every second).
- * @param {{pomo: {running: boolean, phase: string, left: number}|null, audio: string, audioAt: number}} last What was sent last (updated in place)
+ * @param {{pomo: {running: boolean, phase: string, left: number}|null, audio: string, audioAt: number, study: {course: string|null, lecture: number|null}|null}} last What was sent last (updated in place)
  * @param {(o: object) => void} send Sends one message to the device
  * @returns {void}
  */
 function companionMirror(last, send) {
+  const study = companionStudyCtx();
+  const sm = companionStudyMessage(last.study, study);
+  if (sm) send(sm);
+  last.study = study;
   if (typeof pomo !== 'undefined') {
     const cur = { running: pomo.running, phase: pomo.phase, left: pomo.left };
     const m = companionPomoMessage(last.pomo, cur);
@@ -158,7 +183,10 @@ function companionStart() {
   /** @type {WebSocket|null} */
   let ws = null;
   let delay = 1500, enabled = false, retry = 0;
-  const last = { pomo: /** @type {{running: boolean, phase: string, left: number}|null} */ (null), audio: '', audioAt: 0 };
+  const last = {
+    pomo: /** @type {{running: boolean, phase: string, left: number}|null} */ (null), audio: '', audioAt: 0,
+    study: /** @type {{course: string|null, lecture: number|null}|null} */ (null),
+  };
   /**
    * Send one message to the device when the socket is open (dropped otherwise).
    * @param {object} o Message
@@ -173,7 +201,7 @@ function companionStart() {
     if (!enabled) return;
     try { ws = new WebSocket(COMPANION_URL); } catch (e) { retry = Number(setTimeout(connect, delay)); return; }
     const sock = ws;
-    sock.onopen = () => { delay = 1500; last.pomo = null; last.audio = ''; };
+    sock.onopen = () => { delay = 1500; last.pomo = null; last.audio = ''; last.study = null; };
     sock.onclose = () => {
       if (ws !== sock || !enabled) return;
       ws = null; delay = Math.min(10000, Math.round(delay * 1.5)); retry = Number(setTimeout(connect, delay));
