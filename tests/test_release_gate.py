@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import logging
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,9 +16,26 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".agents" / "bin"))
-sys.path.insert(0, str(ROOT / ".agents" / "lib"))
-_spec = importlib.util.spec_from_file_location("finish_gate", ROOT / ".agents" / "bin" / "finish.py")
+
+
+def framework_dir() -> Path:
+    """The framework's `.agents` folder: the project's own copy, or the shared one in external mode (SPEC-009).
+
+    Returns:
+        The folder holding `bin/` and `lib/`.
+    """
+    own = ROOT / ".agents"
+    if (own / "bin").is_dir():
+        return own
+    found = subprocess.run([sys.executable, str(ROOT / "scripts" / "agentctl.py"), "framework", "path"],
+                           cwd=ROOT, capture_output=True, text=True, check=True, timeout=60)
+    return Path(found.stdout.strip())
+
+
+FW = framework_dir()
+sys.path.insert(0, str(FW / "bin"))
+sys.path.insert(0, str(FW / "lib"))
+_spec = importlib.util.spec_from_file_location("finish_gate", FW / "bin" / "finish.py")
 assert _spec and _spec.loader
 finish = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(finish)
@@ -69,7 +87,7 @@ class LockVersionTest(unittest.TestCase):
 
     def test_release_step_updates_the_lock(self) -> None:
         """finish.release() runs `uv lock` and commits uv.lock with the version files."""
-        source = (ROOT / ".agents" / "bin" / "finish.py").read_text(encoding="utf-8")
+        source = (FW / "bin" / "finish.py").read_text(encoding="utf-8")
         release = source[source.index("def release(") : source.index("def main(")]
         self.assertIn('sh(["uv", "lock", "--quiet"])', release)
         self.assertIn('written.append("uv.lock")', release)
