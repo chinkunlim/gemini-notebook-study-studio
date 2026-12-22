@@ -80,5 +80,5 @@ forbidden_imports = ["flask:新專案一律使用 FastAPI（見 docs/standards/A
 [framework]
 # vendored: framework copied into .agents/bin and .agents/lib; external: shared per-version
 # cache ~/.cache/agentctl/<version>, fetched from source (SPEC-009, ADR-011)
-mode = "vendored"
+mode = "external"
 source = "https://github.com/chinkunlim/project-template.git"

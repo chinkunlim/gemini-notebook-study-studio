@@ -5,47 +5,6 @@
 ```text
 notebooklm-batch-studio/
 ├── .agents/                                # 【AI Agent 框架層】專案設定、共用函式庫、Skills、任務卡與交接紀錄
-│   ├── bin/                                # [框架腳本] commit、任務、收尾、doctor、update…（由 agentctl 呼叫）
-│   │   ├── agent_task.py
-│   │   ├── agentctl.py
-│   │   ├── audit_project_integrity.py
-│   │   ├── audit_trail.py
-│   │   ├── auto_commit.py
-│   │   ├── build_graph.py
-│   │   ├── check_commit_msg.py
-│   │   ├── check_runner.py
-│   │   ├── check_staged.py
-│   │   ├── ci_status.py
-│   │   ├── conversations.py
-│   │   ├── coverage_gate.py
-│   │   ├── docs_check.py
-│   │   ├── docs_lint.py
-│   │   ├── docs_tool.py
-│   │   ├── doctor.py
-│   │   ├── feature_inventory.py
-│   │   ├── finish.py
-│   │   ├── framework_cmd.py
-│   │   ├── handover.py
-│   │   ├── parallel_tests.py
-│   │   ├── probe_cmd.py
-│   │   ├── push_scan.py
-│   │   ├── readme_facts.py
-│   │   ├── records_cmd.py
-│   │   ├── release_tag.py
-│   │   ├── resource_new.py
-│   │   ├── runs_cmd.py
-│   │   ├── scale_cmd.py
-│   │   ├── scan_compliance.py
-│   │   ├── security_check.py
-│   │   ├── setup_env.py
-│   │   ├── skill_cmd.py
-│   │   ├── spec_trace.py
-│   │   ├── state_cmd.py
-│   │   ├── state_flow.py
-│   │   ├── sync_agent_adapters.py
-│   │   ├── test_cmd.py
-│   │   ├── update_framework.py
-│   │   └── update_tree.py
 │   ├── hooks/                              # [版本控管的 git hooks] 由 core.hooksPath 啟用（pre-commit、pre-push）
 │   │   ├── _framework.sh
 │   │   ├── commit-msg
@@ -55,39 +14,6 @@ notebooklm-batch-studio/
 │   │   ├── post-merge
 │   │   ├── pre-commit
 │   │   └── pre-push
-│   ├── lib/                                # 框架共用 Python 函式庫 (設定載入、目錄樹註解)
-│   │   ├── scale_templates/
-│   │   │   ├── GLOSSARY.md
-│   │   │   ├── ROADMAP.md
-│   │   │   ├── SECURITY.md
-│   │   │   └── update.sh
-│   │   ├── adr_links.py
-│   │   ├── agent_env.py
-│   │   ├── agents_md.py
-│   │   ├── changelog_fragments.py
-│   │   ├── collab.py
-│   │   ├── debt.py
-│   │   ├── dod.py
-│   │   ├── framework_install.py
-│   │   ├── gitleaks-base.toml
-│   │   ├── habits.py
-│   │   ├── messages.py
-│   │   ├── netcheck.py
-│   │   ├── optional_tests.py
-│   │   ├── path_rules.py
-│   │   ├── peers.py
-│   │   ├── project_config.py
-│   │   ├── record_gate.py
-│   │   ├── records_audit.py
-│   │   ├── records_io.py
-│   │   ├── release_tools.py
-│   │   ├── roadmap.py
-│   │   ├── rule_registry.py
-│   │   ├── scale.py
-│   │   ├── secret_rules.py
-│   │   ├── test_select.py
-│   │   ├── tree_annotations.py
-│   │   └── work_scope.py
 │   ├── retired/
 │   │   ├── compliance-scanner/
 │   │   │   └── scripts/
