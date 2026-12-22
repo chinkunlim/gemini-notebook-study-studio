@@ -30,6 +30,7 @@
 | 只記錄的課程連結既有 Gemini Notebook | 附加 | ⏸ 暫停（2026-11-25，耗額度與 token） | 已有筆記本但只登記紀錄的課程，依檔名對上既有來源（不重新上傳），之後就能產生學習網頁等新產出 | [SPEC-024](specs/024-link-record-only-course-to-existing-notebook.md) |
 | 整本書的學習網頁（B 版） | 附加 | ✅ 2026-12-14 | 每講（A 版）與整本書版本（`course_learning_site`）皆已於真實帳號生成並於研讀工作室實機驗收通過 | [SPEC-026](specs/026-pending-acceptance-and-manual-tests.md) A1、[SPEC-021](specs/021-learning-site-artifacts.md) |
 | 講次同時用講義與課本章節（「both」） | 附加 | 可選，未排入 | 只在需要時另開規格 | [SPEC-025](specs/025-robustness-backlog.md) R4 |
+| R-16 | 維運 | 更新到 v3.17.4 後 agentctl check 未通過：docs links（約 19 份已根治的 ISSUE 沒寫或寫錯回歸測試）、docs lint（design-psychology-master 的 SKILL.md 108 行，上限 60）、spec trace（SPEC-030、SPEC-031 場景沒有測試）、code-review-guard 321 項（Raises 110、Except 66、Transaction 59、AtomicWrite 45、Size 18、Params 15、PathTraversal 6、McpConfirm 1、Config 1）、lint、typecheck | 待辦 | update_all v3.17.4 | |
 
 ## 3. 待你測試（需要使用者本人：真實帳號、手機、額度或外部 App）
 

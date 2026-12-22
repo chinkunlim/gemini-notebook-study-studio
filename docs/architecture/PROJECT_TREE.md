@@ -189,6 +189,8 @@ notebooklm-batch-studio/
 │       │   └── MODULAR_SPECS.md
 │       └── notebook_site/
 │           └── learning_site.md
+├── changelog.d/                            # [變更片段] 每個 commit 一個檔案，發版時合併進 CHANGELOG（SPEC-008）
+│   └── _TEMPLATE.md
 ├── docs/                                   # 【工程知識庫】架構、規格、決策、已知問題、維運、規範
 │   ├── adr/                                # [架構決策庫] 一決定一檔案
 │   │   ├── 001-notebooklm-access.md
