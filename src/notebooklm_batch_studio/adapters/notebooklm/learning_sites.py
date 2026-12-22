@@ -11,43 +11,38 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlsplit
 
 import httpx
 
 from notebooklm_batch_studio.adapters.notebooklm.errors import _translate_errors
+from notebooklm_batch_studio.adapters.notebooklm.generation import to_nlm_language
+from notebooklm_batch_studio.adapters.notebooklm.google_download import (
+    MAX_REDIRECTS as MAX_REDIRECTS,
+)
+from notebooklm_batch_studio.adapters.notebooklm.google_download import (
+    check_google_response,
+    create_studio_artifact,
+)
+from notebooklm_batch_studio.adapters.notebooklm.google_download import (
+    follow_google_redirects as _follow_google_redirects,
+)
+from notebooklm_batch_studio.adapters.notebooklm.google_download import (
+    write_text_atomically as _write_atomically,
+)
 from notebooklm_batch_studio.adapters.notebooklm.session_cookies import load_session_cookies
 from notebooklm_batch_studio.adapters.notebooklm.studio_listing import list_studio_rows
-from notebooklm_batch_studio.domain.exceptions import AuthExpiredError
-from notebooklm_batch_studio.domain.learning_site import SiteRow, parse_site_row
+from notebooklm_batch_studio.domain.learning_site import SITE_TYPE_CODE, SiteRow, parse_site_row
 
 logger = logging.getLogger(__name__)
 
-MAX_REDIRECTS = 6
-_ALLOWED_SUFFIXES = (".google.com", ".googleusercontent.com")
-_SIGN_IN_MARKERS = ("accounts.google.com/ServiceLogin", "<title>Sign in")
-
-
-def _is_google_host(url: str) -> bool:
-    """Tell whether a URL is https and on a Google or googleusercontent host.
-
-    Args:
-        url: Absolute URL.
-
-    Returns:
-        True for `https://*.google.com/...` and `https://*.googleusercontent.com/...`.
-    """
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    return parts.scheme == "https" and (host == "google.com" or host.endswith(_ALLOWED_SUFFIXES))
+_SITE_CONFIG_INDEX = 24
 
 
 def _check_site_body(url: str, response: httpx.Response) -> str:
-    """Validate a final download response and return its HTML text.
+    """Validate a final site download response and return its HTML text.
 
     Args:
         url: Final URL that produced the response.
@@ -55,61 +50,10 @@ def _check_site_body(url: str, response: httpx.Response) -> str:
 
     Returns:
         The HTML text of the site.
-
-    Raises:
-        AuthExpiredError: When the response is Google's sign-in page.
-        ValueError: When the response is not a successful HTML document.
     """
-    if (urlsplit(url).hostname or "") == "accounts.google.com":
-        raise AuthExpiredError("Gemini Notebook 登入已過期：下載學習網頁時被導向登入頁")
-    if response.status_code != 200:
-        raise ValueError(f"learning-site download failed: HTTP {response.status_code}")
-    text = response.text
-    if any(marker in text for marker in _SIGN_IN_MARKERS):
-        raise AuthExpiredError("Gemini Notebook 登入已過期：下載到的是 Google 登入頁")
-    head = text.lstrip()[:200].lower()
-    is_html = "text/html" in response.headers.get("content-type", "") or head.startswith(
-        ("<!doctype html", "<html")
-    )
-    if not is_html:
-        raise ValueError("learning-site download is not an HTML document")
+    text = check_google_response(url, response, expected_kind="html")
+    assert isinstance(text, str)
     return text
-
-
-async def _follow_google_redirects(http: httpx.AsyncClient, url: str) -> tuple[str, httpx.Response]:
-    """GET a URL, following at most MAX_REDIRECTS redirects that all stay on Google hosts.
-
-    Args:
-        http: Client that does not follow redirects by itself.
-        url: Start URL.
-
-    Returns:
-        The final URL and its non-redirect response.
-
-    Raises:
-        ValueError: When any hop leaves Google or there are too many redirects.
-    """
-    for _hop in range(MAX_REDIRECTS + 1):
-        if not _is_google_host(url):
-            raise ValueError(f"learning-site download refused non-Google URL host={urlsplit(url).hostname}")
-        response = await http.get(url)
-        if not response.is_redirect:
-            return url, response
-        url = urljoin(url, response.headers.get("location", ""))
-    raise ValueError(f"learning-site download exceeded {MAX_REDIRECTS} redirects")
-
-
-def _write_atomically(path: Path, text: str) -> None:
-    """Write text to `<path>.part`, then move it into place.
-
-    Args:
-        path: Destination file.
-        text: File content.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(path.name + ".part")
-    part.write_text(text, encoding="utf-8")
-    os.replace(part, path)
 
 
 class LearningSiteHelper:
@@ -158,6 +102,42 @@ class LearningSiteHelper:
         sites = [site for row in raw if (site := parse_site_row(row)) is not None]
         logger.info("learning sites listed notebook=%s count=%d", notebook_id, len(sites))
         return sites
+
+    @_translate_errors
+    async def generate_site(
+        self,
+        notebook_id: str,
+        prompt: str,
+        source_ids: list[str] | None,
+        *,
+        language: str = "zh-TW",
+    ) -> str:
+        """Trigger native Studio Sites generation via `CREATE_ARTIFACT` (type 10).
+
+        Args:
+            notebook_id: Notebook identifier.
+            prompt: Site description prompt.
+            source_ids: Sources the site is built from.
+            language: Course language code (`'zh-TW'`, `'en'`, `'bilingual'`).
+
+        Returns:
+            Artifact id of the queued site.
+        """
+        config = [None, None, None, None, None, [1, prompt, to_nlm_language(language)]]
+        logger.info(
+            "learning site Studio RPC requested notebook=%s sources=%d",
+            notebook_id,
+            len(source_ids or []),
+        )
+        async with self._client_factory() as client:
+            return await create_studio_artifact(
+                client,
+                notebook_id,
+                source_ids,
+                SITE_TYPE_CODE,
+                _SITE_CONFIG_INDEX,
+                config,
+            )
 
     @_translate_errors
     async def request_site(self, notebook_id: str, prompt: str, source_ids: list[str]) -> str:

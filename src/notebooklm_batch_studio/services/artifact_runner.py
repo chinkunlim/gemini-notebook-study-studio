@@ -13,9 +13,11 @@ from pathlib import Path
 from typing import Any, cast
 
 from notebooklm_batch_studio.config.settings import AppConfig
+from notebooklm_batch_studio.domain.comic import ComicClientProtocol
 from notebooklm_batch_studio.domain.exceptions import InvalidInputError
 from notebooklm_batch_studio.domain.learning_site import LearningSiteClientProtocol
 from notebooklm_batch_studio.domain.models import (
+    COMIC_TYPES,
     LEARNING_SITE_TYPES,
     ArtifactJob,
     ArtifactType,
@@ -26,6 +28,7 @@ from notebooklm_batch_studio.domain.models import (
 )
 from notebooklm_batch_studio.domain.naming import versioned_name, versioned_title
 from notebooklm_batch_studio.domain.repositories import NotebookLMClientProtocol
+from notebooklm_batch_studio.services.comic_runner import ComicRunner
 from notebooklm_batch_studio.services.converters.flashcard_converter import (
     parse_notebooklm_flashcards,
     to_anki_csv,
@@ -93,6 +96,9 @@ SIMPLE_OUTPUTS: dict[ArtifactType, tuple[str, str, str]] = {
     # SPEC-021: produced by LearningSiteRunner, listed here so adopt_outputs recognises the files
     ArtifactType.LEARNING_SITE: ("learning_site", "learning_site.html", "course_learning_site.html"),
     ArtifactType.COURSE_LEARNING_SITE: ("learning_site", "learning_site.html", "course_learning_site.html"),
+    # SPEC-046: produced by ComicRunner, listed here so adopt_outputs recognises the PDFs
+    ArtifactType.COMIC: ("comic", "comic.pdf", "course_comic.pdf"),
+    ArtifactType.COURSE_COMIC: ("comic", "comic.pdf", "course_comic.pdf"),
 }
 MIND_MAP_TYPES = (ArtifactType.MIND_MAP, ArtifactType.COURSE_MIND_MAP)
 
@@ -118,6 +124,7 @@ class ArtifactRunner:
         )
         # The real adapter also implements the learning-site protocol (SPEC-021)
         self.site_runner = LearningSiteRunner(cast(LearningSiteClientProtocol, notebooklm_client))
+        self.comic_runner = ComicRunner(cast(ComicClientProtocol, notebooklm_client))
 
     def _artifacts_client(self) -> Any:
         """Return the composed artifacts helper when present, else the client.
@@ -211,6 +218,8 @@ class ArtifactRunner:
         if art_type in LEARNING_SITE_TYPES:
             # Renamed like the rest; Gemini Notebook keeps a site's title as a file name. Refs: ISSUE-071
             result = await self.site_runner.process(job, course, target)
+        elif art_type in COMIC_TYPES:
+            result = await self.comic_runner.process(job, course, target)
         elif art_type in (ArtifactType.AUDIO, ArtifactType.COURSE_AUDIO):
             result = await self._process_audio(job, course, target)
         elif art_type in QUIZ_TYPES:

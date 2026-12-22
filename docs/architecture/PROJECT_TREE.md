@@ -147,6 +147,7 @@ notebooklm-batch-studio/
 │   │   ├── 026-full-data-export-import.md
 │   │   ├── 027-develop-in-public-repo.md
 │   │   ├── 028-companion-bridge-connect-src.md
+│   │   ├── 029-progressive-notebooklm-py-replacement.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
@@ -266,6 +267,10 @@ notebooklm-batch-studio/
 │   │   ├── 101-private-file-permissions-and-public-dependabot.md
 │   │   ├── 102-companion-socket-console-error.md
 │   │   ├── 103-server-starts-with-pending-migration.md
+│   │   ├── 104-site-comic-lock-starves-workers.md
+│   │   ├── 105-selection-skips-existing-type-new-chapters.md
+│   │   ├── 106-sync-download-signature-mismatch.md
+│   │   ├── 107-playwright-cdp-stalls-gemini-process-session.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
@@ -337,6 +342,7 @@ notebooklm-batch-studio/
 │   │   ├── 043-note-studio-unified-tags-custom-prompts-and-pdf.md
 │   │   ├── 044-companion-focus-log.md
 │   │   ├── 045-companion-follows-page-course.md
+│   │   ├── 046-studio-sites-comics-and-settings.md
 │   │   ├── _TEMPLATE.md                    # 規格範本
 │   │   └── SPECS.md                        # 規格清單
 │   ├── standards/                          # [工程規範] 依任務載入 (Progressive Disclosure)
@@ -435,6 +441,9 @@ notebooklm-batch-studio/
 │       │   │   ├── __init__.py
 │       │   │   ├── auth_runtime.py
 │       │   │   ├── browser_session.py
+│       │   │   ├── cdp_locator.py
+│       │   │   ├── cdp_page.py
+│       │   │   ├── cdp_transport.py
 │       │   │   ├── chat_actions.py
 │       │   │   ├── chrome_session.py
 │       │   │   ├── errors.py
@@ -468,9 +477,11 @@ notebooklm-batch-studio/
 │       │   │   ├── client_artifacts.py
 │       │   │   ├── client_remote_admin.py
 │       │   │   ├── client_sources.py
+│       │   │   ├── comics.py
 │       │   │   ├── downloads.py
 │       │   │   ├── errors.py
 │       │   │   ├── generation.py
+│       │   │   ├── google_download.py
 │       │   │   ├── learning_sites.py
 │       │   │   ├── note_driver.py
 │       │   │   ├── quota.py
@@ -502,6 +513,7 @@ notebooklm-batch-studio/
 │       │   │   ├── literature.py
 │       │   │   └── tracker.py
 │       │   ├── __init__.py
+│       │   ├── comic.py
 │       │   ├── course_identity.py
 │       │   ├── exceptions.py
 │       │   ├── generation_options.py
@@ -790,6 +802,32 @@ notebooklm-batch-studio/
 │       │   │   │   │   │   ├── LICENSE
 │       │   │   │   │   │   └── noto-serif-tc.css
 │       │   │   │   │   └── README.md
+│       │   │   │   ├── katex/
+│       │   │   │   │   ├── contrib/
+│       │   │   │   │   │   └── auto-render.min.js
+│       │   │   │   │   ├── fonts/
+│       │   │   │   │   │   ├── KaTeX_AMS-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Caligraphic-Bold.woff2
+│       │   │   │   │   │   ├── KaTeX_Caligraphic-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Fraktur-Bold.woff2
+│       │   │   │   │   │   ├── KaTeX_Fraktur-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Main-Bold.woff2
+│       │   │   │   │   │   ├── KaTeX_Main-BoldItalic.woff2
+│       │   │   │   │   │   ├── KaTeX_Main-Italic.woff2
+│       │   │   │   │   │   ├── KaTeX_Main-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Math-BoldItalic.woff2
+│       │   │   │   │   │   ├── KaTeX_Math-Italic.woff2
+│       │   │   │   │   │   ├── KaTeX_SansSerif-Bold.woff2
+│       │   │   │   │   │   ├── KaTeX_SansSerif-Italic.woff2
+│       │   │   │   │   │   ├── KaTeX_SansSerif-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Script-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Size1-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Size2-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Size3-Regular.woff2
+│       │   │   │   │   │   ├── KaTeX_Size4-Regular.woff2
+│       │   │   │   │   │   └── KaTeX_Typewriter-Regular.woff2
+│       │   │   │   │   ├── katex.min.css
+│       │   │   │   │   └── katex.min.js
 │       │   │   │   ├── lucide/
 │       │   │   │   │   ├── LICENSE
 │       │   │   │   │   ├── lucide.css
@@ -805,6 +843,7 @@ notebooklm-batch-studio/
 │       │   │   ├── icon-512.png
 │       │   │   ├── index.html
 │       │   │   ├── manifest.webmanifest
+│       │   │   ├── report-math.js
 │       │   │   ├── site-storage-shim.js
 │       │   │   ├── studio-a11y.js
 │       │   │   ├── studio-actions.js
@@ -990,6 +1029,7 @@ notebooklm-batch-studio/
 │       │   ├── background_scheduler.py
 │       │   ├── backup_export.py
 │       │   ├── backups.py
+│       │   ├── comic_runner.py
 │       │   ├── completion_notice.py
 │       │   ├── course_code_file_sync.py
 │       │   ├── course_display_name.py
@@ -1088,6 +1128,7 @@ notebooklm-batch-studio/
 │   ├── gemini/
 │   │   ├── __init__.py
 │   │   ├── test_browser_session.py
+│   │   ├── test_cdp_page.py
 │   │   ├── test_chrome_session.py
 │   │   ├── test_gemini_adapter.py
 │   │   ├── test_gemini_auth.py
@@ -1227,6 +1268,7 @@ notebooklm-batch-studio/
 │   ├── test_sqlite_concurrency.py
 │   ├── test_strict_csp.py
 │   ├── test_studio_listing.py
+│   ├── test_studio_sites_comics.py
 │   ├── test_study_layout.py
 │   ├── test_study_library.py
 │   ├── test_study_library_api.py

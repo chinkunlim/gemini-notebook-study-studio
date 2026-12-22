@@ -273,11 +273,14 @@ class NotePipelineService:
         open_nb = getattr(driver, "open_notebook_chat", None)
         opened_notebook = bool(
             request.backend == NoteBackend.GEMINI_WEB
+            and getattr(request, "prefer_notebook", True)
             and callable(open_nb)
             and open_nb(request.course_name, request.course_key)
         )
         if not opened_notebook:
             driver.open_chapter_chat(chat_title)
+        if request.thinking_level and hasattr(driver, "set_thinking_level"):
+            driver.set_thinking_level(request.thinking_level)
         if request.model:
             driver.set_model(request.model)
         if not opened_notebook and request.pdf_path is not None:
@@ -285,17 +288,21 @@ class NotePipelineService:
         return chat_title
 
     @staticmethod
-    def _try_rename_chat(driver: Any, chat_title: str) -> None:
-        """Best-effort post-reply chat rename so a sidebar selector hiccup never aborts generation.
+    def _try_rename_chat(driver: Any, chat_title: str) -> bool:
+        """Best-effort post-reply chat rename; returns True if renamed.
 
         Args:
             driver: Active generation driver.
-            chat_title: Standardized chat title (`[<course> ChNN] <title>`).
+            chat_title: Standardized chat title.
+
+        Returns:
+            True if rename succeeded, False otherwise.
         """
         try:
-            driver.rename_chat(chat_title)
+            return bool(driver.rename_chat(chat_title))
         except Exception as exc:
             logger.warning("Post-reply chat rename skipped (%s): %s", chat_title, exc)
+            return False
 
     def _execute_steps(
         self,
@@ -325,8 +332,7 @@ class NotePipelineService:
                 archive_existing_file(module_dir / f"{step.step_id}.md", archive_dir)
                 self._run_step_with_policy(driver, step, request, module_dir)
                 if not renamed:
-                    self._try_rename_chat(driver, chat_title)
-                    renamed = True
+                    renamed = self._try_rename_chat(driver, chat_title)
                 completed.append(step.step_id)
                 self.state.update_chapter_state(
                     request.course_key,
@@ -354,11 +360,8 @@ class NotePipelineService:
         archive_dir = notes_dir / "versions" / request.chapter_id / stamp
 
         archive_existing_file(stitched_path, archive_dir)
-        self.state.update_chapter_state(
-            request.course_key,
-            request.chapter_id,
-            {"status": "in_progress", "backend": request.backend.value, "completed_steps": []},
-        )
+        init_state = {"status": "in_progress", "backend": request.backend.value, "completed_steps": []}
+        self.state.update_chapter_state(request.course_key, request.chapter_id, init_state)
         try:
             steps = select_pipeline_steps(request.steps_override, self.override_prompt_dir)
             completed = self._execute_steps(request, steps, module_dir, archive_dir)
@@ -440,9 +443,6 @@ class NotePipelineService:
             if step.soft_fail:
                 logger.warning("Soft-fail step %s skipped: %s", step.step_id, exc)
                 return
-            self.state.update_chapter_state(
-                request.course_key,
-                request.chapter_id,
-                {"status": "failed", "last_error": f"{step.step_id}: {exc}"},
-            )
+            err = {"status": "failed", "last_error": f"{step.step_id}: {exc}"}
+            self.state.update_chapter_state(request.course_key, request.chapter_id, err)
             raise

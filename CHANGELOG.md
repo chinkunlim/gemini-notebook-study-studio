@@ -6,13 +6,25 @@ All notable changes to **notebooklm-batch-studio** are documented here
 ## [Unreleased]
 
 ### Added
+- feat(studio): integrate native Studio Sites, Comics, Audio immersive, and Quiz/Flashcards options (SPEC-046) (by `@antigravity`)
+- feat(ui): render offline KaTeX math formulas in local report viewer (by `@antigravity`)
+- feat(notes): support Helium model, schedule model/thinking_level/prefer_notebook options, and raw CDP adapter (ISSUE-107) (by `@antigravity`)
 - feat(companion): store ESP32 focus rounds and show today and 7-day totals in the focus habit card (SPEC-044) (by `@claude-code`)
 - feat(companion): send the page's course and lecture to the ESP32 bridge so the device follows them (SPEC-045) (by `@claude-code`)
+- feat(docs/adr): add docs/adr module (ADR-001, ADR-004, ADR-005, ADR-007, ADR-009, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-017, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ADR-029, ISSUE-002, ISSUE-003, ISSUE-006, ISSUE-010, ISSUE-015, ISSUE-024, ISSUE-025, ISSUE-026, ISSUE-033, ISSUE-035, ISSUE-041, ISSUE-043, ISSUE-046, ISSUE-048, ISSUE-049, ISSUE-050, ISSUE-052, ISSUE-054, ISSUE-063, ISSUE-065, ISSUE-071, ISSUE-074, ISSUE-077, ISSUE-080, ISSUE-081, ISSUE-082, ISSUE-083, ISSUE-084, ISSUE-085, ISSUE-086, ISSUE-090, ISSUE-095, ISSUE-096, ISSUE-097, ISSUE-098, ISSUE-099, ISSUE-100, ISSUE-101, ISSUE-102, ISSUE-103, ISSUE-104, ISSUE-105, ISSUE-106, ISSUE-107) (by `@antigravity`)
+
+### Changed
+- chore(ui): remove deprecated Data Table and legacy Audio/Video options (by `@antigravity`)
 
 ### Fixed
+- fix(worker): release site/comic generation locks before Studio RPC polling (ISSUE-104) (by `@antigravity`)
+- fix(settings): adopt existing outputs and enqueue missing slots for all selected types (ISSUE-105) (by `@antigravity`)
+- fix(sync): fix NotebookLMAdapter.download_artifact_by_kind argument order (ISSUE-106) (by `@antigravity`)
+- fix(gemini): replace Playwright connect_over_cdp with raw CDP adapter, Enter submit, upload spinner wait, pbpaste fallback, and chat auto-rename (ISSUE-107) (by `@antigravity`)
 - fix(privacy): replace real course, school and library identifiers in comments and tests with fictional values (by `@claude-code`)
 
 ### Documentation
+- docs(adr,specs,issues): add ADR-029, SPEC-046, and ISSUE-104..107 (by `@antigravity`)
 - docs(docs): update docs documentation (ADR-017, ADR-026, ISSUE-102) (by `@claude-code`)
 - docs(issues): update issues documentation (ADR-001, ADR-004, ADR-005, ADR-007, ADR-009, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-017, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ISSUE-002, ISSUE-003, ISSUE-006, ISSUE-010, ISSUE-015, ISSUE-024, ISSUE-025, ISSUE-026, ISSUE-033, ISSUE-035, ISSUE-041, ISSUE-043, ISSUE-046, ISSUE-048, ISSUE-049, ISSUE-050, ISSUE-052, ISSUE-054, ISSUE-063, ISSUE-074, ISSUE-077, ISSUE-080, ISSUE-081, ISSUE-082, ISSUE-083, ISSUE-084, ISSUE-085, ISSUE-086, ISSUE-090, ISSUE-095, ISSUE-096, ISSUE-097, ISSUE-098, ISSUE-099, ISSUE-100, ISSUE-101, ISSUE-102, ISSUE-103) (by `@claude-code`)
 

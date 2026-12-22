@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Any
 
 from notebooklm_batch_studio.adapters.gemini import chat_actions, model_controls, response_reader
-from notebooklm_batch_studio.adapters.gemini.errors import GeminiAutomationError as GeminiAutomationError
+from notebooklm_batch_studio.adapters.gemini.errors import (
+    GeminiAutomationError as GeminiAutomationError,
+)
 from notebooklm_batch_studio.adapters.gemini.errors import (
     GeminiQuotaExceededError as GeminiQuotaExceededError,
 )
@@ -34,10 +36,7 @@ class GeminiWebDriver:
     """Gemini 網頁操作驅動器。"""
 
     def __init__(
-        self,
-        page: Any,
-        selectors: dict[str, str] | None = None,
-        diagnostic_dir: Path | None = None,
+        self, page: Any, selectors: dict[str, str] | None = None, diagnostic_dir: Path | None = None
     ) -> None:
         """初始化驅動器。
 
@@ -153,30 +152,24 @@ class GeminiWebDriver:
         return model_controls.get_current_model_menu_text(self.page, self.selectors)
 
     def verify_pre_send_model(self, target_model: str, thinking_level: str = "") -> None:
-        """送出提示詞前檢查模型選單，不符時嘗試重新選擇一次；仍不符則拋出異常中斷送出。
+        """送出提示詞前檢查模型選單，不符時重選；仍不符則拋出異常。
 
         Args:
             target_model: 預期之模型名稱。
             thinking_level: 思考深度關鍵字。
-
-        Raises:
-            GeminiModelMismatchError: 模型仍不符時。
         """
         if not target_model:
             return
         curr = self.get_current_model_menu_text()
         if curr and is_model_match(target_model, curr):
             return
-        logger.warning(
-            "Pre-send model '%s' does not match target '%s'; reselecting...",
-            curr,
-            target_model,
-        )
+        logger.warning("Pre-send model '%s' does not match target '%s'; reselecting...", curr, target_model)
         self.select_model(target_model, thinking_level=thinking_level)
         curr_after = self.get_current_model_menu_text()
         if curr_after and not is_model_match(target_model, curr_after):
-            msg = f"模型選單文字為 '{curr_after}'，與要求模型 '{target_model}' 不符"
-            raise GeminiModelMismatchError(msg, detected_model=curr_after)
+            raise GeminiModelMismatchError(
+                f"模型選單文字為 '{curr_after}'，與要求模型 '{target_model}' 不符", detected_model=curr_after
+            )
 
     def open_chat(self, chat_url: str) -> None:
         """開啟指定的 Gemini 對話網址（只讀導航）。
@@ -188,7 +181,7 @@ class GeminiWebDriver:
         self._pause(1000, "open_chat")
 
     def _read_model_from_scope(self, scope: Any) -> str:
-        """點擊指定回覆範圍內之「⋯」選單並讀取 response details 之模型名稱。
+        """點擊指定回覆範圍內之「⋯」選單並讀取模型名稱。
 
         Args:
             scope: 回覆節點 locator。
@@ -199,23 +192,22 @@ class GeminiWebDriver:
         return model_controls.read_model_from_scope(self, scope)
 
     def get_last_response_model(self) -> str:
-        """點擊最後一則回覆之「⋯」選單並讀取 response details 之「Used ...」模型名稱。
+        """讀取最後一則回覆之模型名稱。
 
         Returns:
-            偵測到的模型名稱字串（若讀取失敗記 warning 並回傳 'unknown'）。
+            偵測到的模型名稱字串（失敗回傳 'unknown'）。
         """
         resp_sel = self.selectors.get("response_container", "")
-        target_scope = self.page
-        if resp_sel:
-            responses = self.page.locator(resp_sel)
-            if responses.count() <= self._baseline_response_count:
-                logger.warning("get_last_response_model: response count not increased")
-                return "unknown"
-            target_scope = responses.last
-        return self._read_model_from_scope(target_scope)
+        if not resp_sel:
+            return self._read_model_from_scope(self.page)
+        responses = self.page.locator(resp_sel)
+        if responses.count() <= self._baseline_response_count:
+            logger.warning("get_last_response_model: response count not increased")
+            return "unknown"
+        return self._read_model_from_scope(responses.last)
 
     def get_all_response_models(self) -> list[str]:
-        """遍歷對話中所有回覆之 response details 中的模型名稱。
+        """遍歷對話中所有回覆之模型名稱。
 
         Returns:
             各則回覆偵測到之模型名稱清單。
@@ -255,33 +247,28 @@ class GeminiWebDriver:
             return None
         try:
             banner = self.page.locator(selector)
-            if banner.count() > 0 and banner.first.is_visible():
-                raw = banner.first.inner_text()
-                if not isinstance(raw, str):
-                    raw = banner.first.text_content()
-                if isinstance(raw, str) and raw.strip():
-                    return raw.strip()
+            if banner.count() <= 0 or not banner.first.is_visible():
+                return None
+            raw = banner.first.inner_text()
+            raw = raw if isinstance(raw, str) else banner.first.text_content()
+            return raw.strip() if isinstance(raw, str) and raw.strip() else None
         except Exception as exc:
             logger.warning("Failed to extract quota notice text: %s", exc)
-        return None
+            return None
 
     def assert_quota_available(self) -> None:
-        """確認配額可用；若超限則解析恢復時間並拋出異常 (note-studio ISSUE-065)。
+        """確認配額可用；若超限則解析恢復時間並拋出異常 (note-studio ISSUE-065)。"""
+        if not self.check_quota_exceeded():
+            return
+        notice_text = self.get_quota_notice_text()
+        logger.warning("Gemini quota notice raw text: %s", notice_text)
+        from notebooklm_batch_studio.domain.quota_parser import parse_quota_resume_time
 
-        Raises:
-            GeminiQuotaExceededError: 當頁面出現限流警告時。
-        """
-        if self.check_quota_exceeded():
-            notice_text = self.get_quota_notice_text()
-            logger.warning("Gemini quota notice raw text: %s", notice_text)
-            from notebooklm_batch_studio.domain.quota_parser import parse_quota_resume_time
-
-            resume_dt = parse_quota_resume_time(notice_text or "")
-            raise GeminiQuotaExceededError(
-                f"Gemini 配額已用盡或遭到限流: {notice_text or '未取得提示文字'}",
-                raw_text=notice_text,
-                resume_after=resume_dt,
-            )
+        raise GeminiQuotaExceededError(
+            f"Gemini 配額已用盡或遭到限流: {notice_text or '未取得提示文字'}",
+            raw_text=notice_text,
+            resume_after=parse_quota_resume_time(notice_text or ""),
+        )
 
     def refresh_and_check_quota(self) -> bool:
         """重新整理瀏覽器頁面並檢驗 Quota 是否已恢復 (note-studio SPEC-019)。
@@ -290,14 +277,11 @@ class GeminiWebDriver:
             若重新整理後警告橫幅已消失（Quota 可用）則回傳 True，否則為 False。
         """
         try:
-            logger.info("Refreshing Gemini web driver page to re-verify quota availability...")
+            logger.info("Refreshing Gemini page to re-verify quota...")
             self.page.reload()
             self.page.wait_for_timeout(2000)
             available = not self.check_quota_exceeded()
-            if available:
-                logger.info("Quota successfully restored after page refresh!")
-            else:
-                logger.warning("Quota warning banner still present after page refresh.")
+            logger.info("Quota restored!" if available else "Quota warning still present.")
             return available
         except Exception as exc:
             logger.error("Failed to refresh Gemini page for quota check: %s", exc)
@@ -324,14 +308,13 @@ class GeminiWebDriver:
         except Exception:
             logger.debug("web_driver: ignored error", exc_info=True)
             self._baseline_response_count = 0
-
         try:
             self.page.evaluate("() => navigator.clipboard.writeText('')")
         except Exception as exc:
             logger.warning("send_prompt: cannot clear the clipboard: %s", exc)
 
     def _fill_and_submit_prompt(self, prompt: str) -> None:
-        """將提示詞填入輸入框並點擊送出按鈕。
+        """將提示詞填入輸入框並送出。
 
         Args:
             prompt: 提示詞文字。
@@ -342,19 +325,20 @@ class GeminiWebDriver:
             textarea.fill(prompt)
         except Exception as exc:
             logger.debug("Locator fill encountered error (%s), attempting keyboard type fallback", exc)
-            try:
-                textarea.click()
-                self.page.keyboard.type(prompt)
-            except Exception as exc2:
-                logger.error("Failed to type prompt into editor: %s", exc2)
-                raise
-
+            textarea.click()
+            self.page.keyboard.type(prompt)
         self._pause(500, "send_prompt")
-        self.page.locator(self.selectors["send_button"]).first.click()
+        # Prefer Enter key: Gemini 20261218+ stalls processSession on synthetic Send clicks (ISSUE-107).
+        self.page.keyboard.press("Enter")
+        self._pause(500, "send_prompt_verify")
+        send_btn = self.page.locator(self.selectors["send_button"])
+        if send_btn.count() > 0 and send_btn.first.is_visible() and send_btn.first.is_enabled():
+            send_btn.first.click()
         logger.info("Sent prompt successfully (%d characters)", len(prompt))
 
     def send_prompt(self, prompt: str) -> None:
         """輸入提示詞並點擊發送。
+
         Args:
             prompt: 提示詞文字。
         """
@@ -365,6 +349,7 @@ class GeminiWebDriver:
 
     def upload_files(self, file_paths: list[Path | str]) -> None:
         """上傳檔案至當前 Chat。
+
         Args:
             file_paths: 待上傳之本機檔案路徑清單。
         """
@@ -404,47 +389,62 @@ class GeminiWebDriver:
 
     def open_chapter_chat(self, title: str = "") -> None:
         """Start a fresh Gemini Web chat for a chapter (`NotePipelineService` contract).
+
         Args:
             title: Desired chapter chat title.
         """
         self.start_new_chat(title)
 
     def open_notebook_chat(self, notebook_title: str, course_key: str = "") -> bool:
-        """Open an existing Notebook from the Gemini Web sidebar `Notebooks` list.
+        """Open an existing Notebook from the Gemini Web sidebar.
+
         Args:
             notebook_title: Course/notebook title.
             course_key: Optional course code (e.g. `114-2_CP20100`).
+
         Returns:
             True if opened from sidebar, False otherwise.
         """
         return chat_actions.open_notebook_in_sidebar(self, notebook_title, course_key)
 
+    def set_thinking_level(self, level: str = "") -> None:
+        """Store the target thinking level for subsequent model/send calls.
+
+        Args:
+            level: Thinking level keyword (e.g. `Medium`, `High`, `Low`).
+        """
+        self._thinking_level = level
+
     def set_model(self, model_name: str) -> None:
         """Select the target Gemini Web model (`NotePipelineService` contract).
+
         Args:
-            model_name: Target model display name (e.g. `4 Argon`).
+            model_name: Target model display name (e.g. `Neon`, `Hydrogen`).
         """
-        self.select_model(model_name)
+        level = getattr(self, "_thinking_level", "")
+        self.select_model(model_name, thinking_level=level) if level else self.select_model(model_name)
 
     def rename_chat(self, title: str = "") -> bool:
-        """Rename the current Gemini Web chat (`NotePipelineService` contract).
+        """Rename current Gemini Web chat; returns True when renamed.
+
         Args:
             title: Desired chat title.
-        Returns:
-            True when renamed, False otherwise.
         """
         return self.rename_current_chat(title)
 
     def send_prompt_and_read(self, prompt: str, expected_model: str = "", timeout_seconds: int = 360) -> str:
         """Send a prompt and wait for the Markdown reply (`NotePipelineService` contract).
+
         Args:
             prompt: Prompt text to send.
             expected_model: Optional model name to verify before sending.
             timeout_seconds: Maximum wait time in seconds.
+
         Returns:
             Generated Markdown response.
         """
         if expected_model:
-            self.verify_pre_send_model(expected_model)
+            kw = {"thinking_level": self._thinking_level} if getattr(self, "_thinking_level", "") else {}
+            self.verify_pre_send_model(expected_model, **kw)
         self.send_prompt(prompt)
         return self.get_last_response_markdown(timeout_seconds=timeout_seconds)

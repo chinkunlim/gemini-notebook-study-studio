@@ -15,7 +15,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from notebooklm_batch_studio.adapters.gemini.browser_session import BrowserSessionManager
+from notebooklm_batch_studio.adapters.gemini.browser_session import (
+    _start_playwright_with_watchdog,
+)
 
 
 class PlaywrightStartupTimeoutTest(unittest.TestCase):
@@ -63,19 +65,13 @@ class PlaywrightStartupTimeoutTest(unittest.TestCase):
                 mock_pcm._killed = True
                 fake_proc.kill()
 
-        mgr = BrowserSessionManager(
-            data_dir=self.data_dir,
-            startup_timeout_seconds=1,  # 測試用 1 秒超時
-        )
-
         with patch("playwright.sync_api.sync_playwright", return_value=mock_pcm):
             with patch("os.kill", side_effect=fake_os_kill):
                 with self.assertLogs(
                     "notebooklm_batch_studio.adapters.gemini.browser_session", level="ERROR"
                 ) as log_cm:
                     with self.assertRaises(TimeoutError) as ctx:
-                        with mgr.open_driver(headless=True):
-                            pass
+                        _start_playwright_with_watchdog(1)
 
         # 驗證拋出清楚的 TimeoutError
         self.assertIn("98765", str(ctx.exception))

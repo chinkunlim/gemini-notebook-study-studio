@@ -299,9 +299,9 @@ const REPORT_KINDS = {
   briefing: { label: '簡報文件', types: ['reports_briefing'] },
   blog: { label: '部落格文章', types: ['reports_blog_post'] },
   infographic: { label: '資訊圖表', types: ['infographic'] },
-  table: { label: '資料表', types: ['data_table'] },
   mindmap: { label: '心智圖', types: ['mind_map'] },
   slides: { label: '簡報投影片', types: ['slide_deck'] },
+  comic: { label: '漫畫', types: ['comic'] },
   video: { label: '影片摘要', types: ['video'] },
   site: { label: '學習網頁', types: ['learning_site'] },
 };

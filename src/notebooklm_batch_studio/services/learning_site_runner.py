@@ -12,6 +12,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import Any
 
 from notebooklm_batch_studio.domain.exceptions import QuotaExceededError
 from notebooklm_batch_studio.domain.learning_site import (
@@ -97,16 +98,47 @@ class LearningSiteRunner:
             if sub_sites is not None and type(sub_sites).__module__.startswith("notebooklm_batch_studio.")
             else self.client
         )
+        site = await self._generate_and_wait(sites, course, target, prompt, job)
+        Path(target.out_dir).mkdir(parents=True, exist_ok=True)
+        await sites.download_site(site, str(out_file))
+        logger.info("learning site saved job=%s site=%s path=%s", job.id, site.id, out_file)
+        return str(out_file), [site.id]
+
+    async def _generate_and_wait(
+        self,
+        sites: Any,
+        course: Course,
+        target: JobTarget,
+        prompt: str,
+        job: ArtifactJob,
+    ) -> SiteRow:
+        """Trigger site generation via Studio RPC (or chat fallback) and wait until done.
+
+        Studio RPC returns the new `site_id` immediately, so no per-notebook lock is held while
+        polling. Only the legacy chat-query fallback holds `site_lock` until the new row appears.
+
+        Args:
+            sites: Site client helper.
+            course: Course entity.
+            target: Notebook and source ids.
+            prompt: Rendered site prompt.
+            job: Site job.
+
+        Returns:
+            Finished SiteRow ready for download.
+        """
+        gen_fn = getattr(sites, "generate_site", None)
+        if callable(gen_fn):
+            site_id = await gen_fn(target.nb_id, prompt, target.source_ids, language=course.language)
+            logger.info("learning site Studio RPC requested job=%s site_id=%s", job.id, site_id)
+            if site_id:
+                return await self._wait_until_done(target.nb_id, site_id)
         async with sites.site_lock(target.nb_id):
             before = {row.id for row in await sites.list_site_rows(target.nb_id)}
             answer = await sites.request_site(target.nb_id, prompt, target.source_ids)
             logger.info("learning site requested job=%s answer_chars=%d", job.id, len(answer))
             site = await self._wait_for_new_site(target.nb_id, before, answer, job)
-            site = await self._wait_until_done(target.nb_id, site.id)
-            Path(target.out_dir).mkdir(parents=True, exist_ok=True)
-            await sites.download_site(site, str(out_file))
-        logger.info("learning site saved job=%s site=%s path=%s", job.id, site.id, out_file)
-        return str(out_file), [site.id]
+        return await self._wait_until_done(target.nb_id, site.id)
 
     async def _wait_for_new_site(
         self, nb_id: str, before: set[str], answer: str, job: ArtifactJob

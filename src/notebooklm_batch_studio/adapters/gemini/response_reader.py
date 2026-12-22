@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import logging
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -54,7 +56,7 @@ def click_and_read_clipboard(driver: Any, btn_locator: Any, source_name: str) ->
     try:
         btn_locator.click(timeout=3000)
         driver._pause(200, f"_click_and_read_clipboard_{source_name}")
-        text = driver.page.evaluate("navigator.clipboard.readText()")
+        text = _read_clipboard_text(driver)
         if isinstance(text, str) and text.strip() and len(text.strip()) >= 15:
             driver.was_dom_fallback = False
             driver.last_read_source = source_name
@@ -63,6 +65,26 @@ def click_and_read_clipboard(driver: Any, btn_locator: Any, source_name: str) ->
     except Exception as exc:
         logger.debug("Clipboard copy failed for %s: %s", source_name, exc)
     return None
+
+
+def _read_clipboard_text(driver: Any) -> str:
+    """Read clipboard text via browser API, falling back to `pbpaste` when unfocused on macOS.
+
+    Args:
+        driver: GeminiWebDriver instance.
+
+    Returns:
+        Clipboard text string.
+    """
+    try:
+        val = driver.page.evaluate("navigator.clipboard.readText()")
+        return str(val or "")
+    except Exception as exc:
+        if sys.platform != "darwin":
+            raise exc
+        logger.debug("navigator.clipboard.readText failed (%s); falling back to pbpaste", exc)
+        proc = subprocess.run(["pbpaste"], capture_output=True, text=True, timeout=2, check=False)
+        return proc.stdout or ""
 
 
 def try_copy_action_bar(driver: Any, target_scope: Any) -> str | None:

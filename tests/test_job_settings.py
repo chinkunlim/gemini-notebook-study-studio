@@ -105,7 +105,14 @@ class MergeTest(unittest.TestCase):
     def test_fields_per_type(self) -> None:
         """Each output type exposes only its own options plus extra instructions."""
         self.assertEqual(
-            fields_for_type("quiz_2"), ["quiz_questions", "quiz_difficulty", "extra_instructions"]
+            fields_for_type("quiz_2"),
+            [
+                "quiz_questions",
+                "quiz_difficulty",
+                "quiz_question_types",
+                "quiz_include_images",
+                "extra_instructions",
+            ],
         )
         self.assertIn("infographic_orientation", fields_for_type("course_infographic"))
         self.assertEqual(fields_for_type("study_guide"), ["extra_instructions"])
@@ -180,6 +187,27 @@ class ServiceTest(unittest.TestCase):
             http.put("/api/jobs/q/options", json={"options": {"slide_format": "x"}}).status_code, 422
         )
         self.assertEqual(http.get("/api/jobs/missing/options").status_code, 404)
+
+    def test_set_artifact_selection_queues_missing_slots_for_existing_types(self) -> None:
+        """ISSUE-105: Saving selection queues missing jobs even when type was already selected."""
+        settings = self.service.course_settings
+        settings.set_artifact_selection("BIO101", ["mind_map"], [])
+        jobs = [j for j in self.queue_repo.list_jobs("BIO101") if j.artifact_type == ArtifactType.MIND_MAP]
+        self.assertEqual(len(jobs), 1)
+
+    def test_set_artifact_selection_adopts_existing_files_instead_of_queueing(self) -> None:
+        """Saving selection adopts existing local outputs as done instead of queueing duplicates."""
+        out_dir = self.config.courses_output_dir / "BIO101" / "01_a"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "infographic.png").write_bytes(b"PNG")
+        self.service.course_settings.set_artifact_selection("BIO101", ["infographic"], [])
+        jobs = [
+            j
+            for j in self.queue_repo.list_jobs("BIO101")
+            if j.artifact_type == ArtifactType.INFOGRAPHIC and j.lecture_no == 1
+        ]
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].status.value, "done")
         mcp = build_mcp_server(service=self.service, study_service=mock.MagicMock(), config=self.config)
         tool = mcp._tool_manager._tools["set_job_options"].fn  # type: ignore[attr-defined]
         self.assertFalse(json.loads(tool("q", {"quiz_questions": 15}))["confirmed"])

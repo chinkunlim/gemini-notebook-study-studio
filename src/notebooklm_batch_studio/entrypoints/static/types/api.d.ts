@@ -6501,6 +6501,18 @@ export interface components {
              * @description Lecture numbers to generate
              */
             lecture_nos: number[];
+            /**
+             * Model
+             * @description Gemini Web model name (e.g. Neon, Hydrogen)
+             * @default Hydrogen
+             */
+            model: string;
+            /**
+             * Thinking Level
+             * @description Optional thinking depth (e.g. Medium, High, Low)
+             * @default
+             */
+            thinking_level: string;
         };
         /**
          * SplitTextbookRequest

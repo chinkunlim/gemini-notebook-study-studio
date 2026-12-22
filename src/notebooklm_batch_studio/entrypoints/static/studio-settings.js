@@ -14,16 +14,23 @@ const OPTION_LABELS = {
   infographic_style: ['資訊圖表風格', { auto_select: '自動', sketch_note: '手繪筆記', professional: '專業', bento_grid: '便當格', editorial: '雜誌', instructional: '教學', bricks: '積木', clay: '黏土', anime: '動漫', kawaii: '可愛', scientific: '科學' }],
   device_exports: ['資訊圖表另存裝置版本（A4 PDF / iPad Air 4 / MacBook Pro 14）', null],
   materials_as_source: ['將 01 Materials（課本／文獻）作為整門課來源', null],
-  audio_format: ['語音形式', { deep_dive: '深度對談', brief: '簡短摘要', critique: '評論', debate: '辯論' }],
-  audio_length: ['語音長度', { short: '短', default: '標準', long: '長' }],
+  audio_format: ['語音形式', { deep_dive: '深度對談', brief: '簡短摘要', immersive: '沉浸式（BETA）' }],
+  audio_length: ['語音長度', { short: '短', default: '標準' }],
+  audio_immersive_duration: ['沉浸式語音時長', { 5: '5 分鐘', 10: '10 分鐘', 20: '20 分鐘', 30: '30 分鐘', 40: '40 分鐘' }],
+  comic_style: ['漫畫視覺風格', { default: '預設', watercolor: '水彩（Watercolor）', kawaii: '可愛（Kawaii）', fantasy: '奇幻（Fantasy）' }],
+  comic_format: ['漫畫版面方向', { landscape: '橫式（Landscape）', portrait: '直式（Portrait）' }],
+  comic_length: ['漫畫篇幅', { one_page: '單頁（One-page）', medium: '中等（Medium）', long: '長篇（Long）' }],
   slide_format: ['投影片形式', { detailed_deck: '詳細版（自學）', presenter_slides: '講者版（上台）' }],
   slide_length: ['投影片長度', { default: '標準', short: '精簡' }],
   slide_download: ['投影片下載格式', { pdf: 'PDF', pptx: 'PowerPoint (PPTX)' }],
-  video_format: ['影片形式', { explainer: '講解', brief: '簡短', short: '直式短片', cinematic: '電影感' }],
+  video_format: ['影片形式', { explainer: '講解', short: '直式短片', cinematic: '電影感' }],
   video_style: ['影片風格', { auto_select: '自動', classic: '經典', whiteboard: '白板', kawaii: '可愛', anime: '動漫', watercolor: '水彩', retro_print: '復古印刷', heritage: '傳統', paper_craft: '紙藝' }],
   quiz_questions: ['每份測驗題數（10–60）', 'number'],
+  quiz_question_types: ['測驗題型', { all: '全部題型', multiple_choice: '單選題（Multiple Choice）', multiple_select: '複選題（Multiple Select）', fill_in_blank: '填充題（Fill in the Blank）', short_answer: '簡答題（Short Answer）' }],
+  quiz_include_images: ['測驗包含圖片（Include Images）', null],
   flashcards_quantity: ['學習卡數量', { fewer: '較少', standard: '標準', more: '較多' }],
   flashcards_difficulty: ['學習卡難度', { easy: '簡單', medium: '中等', hard: '困難' }],
+  flashcards_include_images: ['學習卡包含圖片（Include Images）', null],
   quiz_difficulty: ['測驗難度', { auto: '依測驗而定（1 簡單、2 中等、3 困難）', easy: '全部簡單', medium: '全部中等', hard: '全部困難' }],
   video_style_prompt: ['影片自訂風格描述（填了就用這段描述，直式短片不適用）', 'text'],
   chapter_range: ['整門課產出涵蓋的講次（例如 1-3 或 1,3,5-6；留空＝全部）', 'text'],
@@ -76,8 +83,11 @@ function renderOptionField(key, meta, ctx) {
     const range = choices[key] || {};
     return `<label class="opt-field"><span>${label}${dflt !== undefined ? `（預設 ${dflt}）` : ''}</span><input type="number" class="text-input wide" min="${range.min ?? ''}" max="${range.max ?? ''}" data-opt="${key}" data-num="1" value="${value ?? ''}" placeholder="${inherit !== undefined ? '留空就沿用課程設定' : ''}"></label>`;
   }
-  const opts = (choices[key] || []).map((/** @type {string} */ c) => `<option value="${c}" ${c === value ? 'selected' : ''}>${names[c] || c}${mark(c)}</option>`).join('');
-  return `<label class="opt-field"><span>${label}</span><select class="select" data-opt="${key}">${inheritOpt}${opts}</select></label>`;
+  const opts = (choices[key] || [])
+    .filter((/** @type {any} */ c) => Object.prototype.hasOwnProperty.call(names, c))
+    .map((/** @type {any} */ c) => `<option value="${c}" ${c === value ? 'selected' : ''}>${names[c] || c}${mark(c)}</option>`).join('');
+  const isNumSelect = (choices[key] || []).some((/** @type {any} */ c) => typeof c === 'number');
+  return `<label class="opt-field"><span>${label}</span><select class="select" data-opt="${key}"${isNumSelect ? ' data-num="1"' : ''}>${inheritOpt}${opts}</select></label>`;
 }
 
 /**

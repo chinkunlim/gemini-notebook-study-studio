@@ -113,6 +113,7 @@ class GeminiResponseReader:
         gen_sel = self._driver.selectors.get("generating_indicator", "")
         start_t = time.time()
         last_log_t = start_t
+        prev_dom_fallback: str | None = None
         self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
 
         while (time.time() - start_t) < timeout_seconds:
@@ -123,12 +124,21 @@ class GeminiResponseReader:
                 last_log_t = time.time()
 
             if response_reader.is_response_generating(self._driver, gen_sel):
+                prev_dom_fallback = None
                 self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
                 continue
 
-            collected = response_reader.try_collect_valid_response(self._driver)
-            if collected is not None:
-                return collected
+            copied = self.copy_via_button()
+            if isinstance(copied, str) and self.is_valid_new_response(copied):
+                self._driver._baseline_response_text = copied
+                return copied
+
+            fallback = self.read_response_fallback()
+            if isinstance(fallback, str) and self.is_valid_new_response(fallback):
+                if fallback == prev_dom_fallback:
+                    self._driver._baseline_response_text = fallback
+                    return fallback
+                prev_dom_fallback = fallback
 
             self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
 

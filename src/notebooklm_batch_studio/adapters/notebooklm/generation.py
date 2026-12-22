@@ -126,6 +126,19 @@ def _video_kwargs(o: GenerationOptions) -> dict[str, Any]:
     }
 
 
+def _audio_kwargs(o: GenerationOptions) -> dict[str, Any]:
+    """Build audio arguments for `generate_audio`, mapping `immersive` safely.
+
+    Args:
+        o: Effective generation options.
+
+    Returns:
+        Keyword arguments for `generate_audio`.
+    """
+    fmt = AudioFormat.DEEP_DIVE if o.audio_format == "immersive" else to_enum(AudioFormat, o.audio_format)
+    return {"audio_format": fmt, "audio_length": to_enum(AudioLength, o.audio_length)}
+
+
 def generation_kwargs(kind: str, options: GenerationOptions | None) -> dict[str, Any]:
     """Build the notebooklm-py keyword arguments for one artifact kind from course options.
 
@@ -138,10 +151,7 @@ def generation_kwargs(kind: str, options: GenerationOptions | None) -> dict[str,
     """
     o = options or GenerationOptions()
     table: dict[str, dict[str, Any]] = {
-        "audio": {
-            "audio_format": to_enum(AudioFormat, o.audio_format),
-            "audio_length": to_enum(AudioLength, o.audio_length),
-        },
+        "audio": _audio_kwargs(o),
         "infographic": {
             "orientation": to_enum(InfographicOrientation, o.infographic_orientation),
             "detail_level": to_enum(InfographicDetail, o.infographic_detail),

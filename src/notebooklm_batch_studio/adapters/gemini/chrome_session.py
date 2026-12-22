@@ -313,7 +313,10 @@ def quit_chrome(browser: Any) -> None:
         browser: Playwright Browser returned by connect_over_cdp.
     """
     try:
-        browser.new_browser_cdp_session().send("Browser.close")
+        if hasattr(browser, "new_browser_cdp_session"):
+            browser.new_browser_cdp_session().send("Browser.close")
+        elif hasattr(browser, "close"):
+            browser.close()
         logger.info("quit_chrome: Chrome asked to close")
     except Exception as exc:
         logger.warning("quit_chrome: Chrome did not accept the close request: %s", exc)

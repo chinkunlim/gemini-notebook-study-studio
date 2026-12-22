@@ -29,6 +29,8 @@ _REFUSAL_PATTERNS = re.compile(
 # Model menu name -> allowed keywords in Gemini response details ("Used ...").
 MODEL_NAME_MAPPINGS: dict[str, list[str]] = {
     "Auto": ["Auto"],
+    "Helium": ["Helium", "4 Helium"],
+    "4 Helium": ["4 Helium", "Helium"],
     "Hydrogen": ["Hydrogen", "4 Hydrogen"],
     "4 Hydrogen": ["4 Hydrogen", "Hydrogen"],
     "Neon": ["Neon", "4 Neon"],
@@ -153,9 +155,7 @@ def is_model_match(expected_model: str, detected_str: str) -> bool:
     """
     if not expected_model or not detected_str:
         return False
-    allowed = MODEL_NAME_MAPPINGS.get(expected_model)
-    if not allowed:
-        return False
+    allowed = MODEL_NAME_MAPPINGS.get(expected_model) or [expected_model]
     return any(
         re.search(rf"(?<![\w-]){re.escape(keyword)}(?![\w-])", detected_str, re.IGNORECASE)
         for keyword in allowed

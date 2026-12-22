@@ -16,6 +16,7 @@ from typing import Any
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError, InvalidInputError
 from notebooklm_batch_studio.domain.models import (
+    DISABLED_ARTIFACT_TYPES,
     Course,
     CourseStatus,
     JobStatus,
@@ -24,6 +25,7 @@ from notebooklm_batch_studio.domain.models import (
 from notebooklm_batch_studio.domain.naming import label_for
 from notebooklm_batch_studio.domain.repositories import CourseRepositoryProtocol, QueueRepositoryProtocol
 from notebooklm_batch_studio.domain.study_hierarchy import resolve_course_output_root
+from notebooklm_batch_studio.services.adopt_outputs import AdoptOutputsService
 from notebooklm_batch_studio.services.artifact_type_groups import CHAPTER_TYPES
 from notebooklm_batch_studio.services.artifact_type_groups import COURSE_TYPES as COURSE_TYPES
 from notebooklm_batch_studio.services.course_job_settings import CourseJobSettingsHelper
@@ -237,12 +239,17 @@ class CourseSettingsService:
         types = {j.artifact_type.value for j in generate_jobs_for_course(course)}
         if course.selected_chapter_artifacts or course.selected_course_artifacts:
             types = set(course.selected_chapter_artifacts) | set(course.selected_course_artifacts)
+        disabled_vals = {t.value for t in DISABLED_ARTIFACT_TYPES}
         return {
             "chapter": [t for t in CHAPTER_TYPES if t in types],
             "course": [t for t in COURSE_TYPES if t in types],
             "choices": {
-                "chapter": [{"value": t, "label": label_for(t)} for t in CHAPTER_TYPES],
-                "course": [{"value": t, "label": label_for(t)} for t in COURSE_TYPES],
+                "chapter": [
+                    {"value": t, "label": label_for(t)} for t in CHAPTER_TYPES if t not in disabled_vals
+                ],
+                "course": [
+                    {"value": t, "label": label_for(t)} for t in COURSE_TYPES if t not in disabled_vals
+                ],
             },
         }
 
@@ -274,8 +281,11 @@ class CourseSettingsService:
         skipped = self.queue_repo.set_types_status(code, removed, UNSTARTED, JobStatus.SKIPPED)
         revived = self.queue_repo.set_types_status(code, added, [JobStatus.SKIPPED], JobStatus.PENDING)
         course = self._course(code)
+        AdoptOutputsService(self.config, self.course_repo, self.queue_repo).adopt_existing_outputs(
+            code, dry_run=False
+        )
         queued = self.queue_repo.enqueue_jobs(
-            [j for j in generate_jobs_for_course(course) if j.artifact_type.value in added]
+            [j for j in generate_jobs_for_course(course) if j.artifact_type.value in new]
         )
         logger.info("Artifact selection for %s: +%s -%s", code, added, removed)
         return {"queued": queued, "revived": revived, "skipped": skipped, **self.get_artifact_selection(code)}

@@ -287,18 +287,18 @@ class BrowserSessionManager:
 
     def _create_browser_and_page(
         self,
-        p: Any,
         headless: bool,
     ) -> tuple[Any, Any, Any]:
-        """接上真正的 Chrome 並開一個 Gemini 分頁。
+        """接上真正的 Chrome 並透過原生 CDP 開啟 Gemini 分頁（Refs: ISSUE-107）。
 
         Args:
-            p: Playwright 物件。
             headless: Chrome 尚未執行時，是否以無視窗模式啟動。
 
         Returns:
             (browser, context, page) 三元組。
         """
+        from notebooklm_batch_studio.adapters.gemini.cdp_page import connect_cdp_page
+
         launch = chrome_session.ChromeLaunch(
             chrome_path=self.chrome_path,
             user_data_dir=chrome_session.chrome_user_data_dir(self.profile_dir),
@@ -306,11 +306,7 @@ class BrowserSessionManager:
             headless=headless,
         )
         port = chrome_session.ensure_chrome(launch)
-        browser = p.chromium.connect_over_cdp(chrome_session.cdp_endpoint(port))
-        context = browser.contexts[0]
-        context.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://gemini.google.com")
-        page = context.new_page()
-        page.goto(chrome_session.GEMINI_APP_URL, wait_until="domcontentloaded")
+        browser, context, page = connect_cdp_page(port, chrome_session.GEMINI_APP_URL)
         self._verify_page_signed_in(browser, context, page)
         return browser, context, page
 
@@ -415,19 +411,14 @@ class BrowserSessionManager:
         """
         opts = options or DriverOptions(headless=headless, model=model, auto_close=auto_close)
         _ = opts.worker_id  # every worker shares the one signed-in Chrome, each in its own tab
-        p, pcm = _start_playwright_with_watchdog(self.startup_timeout_seconds)
+        browser, context, page = self._create_browser_and_page(opts.headless)
+        driver = self._init_driver(page, opts)
         try:
-            browser, context, page = self._create_browser_and_page(p, opts.headless)
-            driver = self._init_driver(page, opts)
-            try:
-                yield driver
-            except Exception as err:
-                if not opts.headless and not opts.auto_close:
-                    logger.warning("Error occurred during driver session (keeping browser): %s", err)
-                raise
-            finally:
-                self._teardown_driver_session(browser, context, page, opts)
+            yield driver
+        except Exception as err:
+            if not opts.headless and not opts.auto_close:
+                logger.warning("Error occurred during driver session (keeping browser): %s", err)
+            raise
         finally:
-            logger.info("open_driver teardown: stopping Playwright")
-            pcm.__exit__()
+            self._teardown_driver_session(browser, context, page, opts)
             logger.info("open_driver teardown: done")

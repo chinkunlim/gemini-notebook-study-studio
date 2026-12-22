@@ -54,7 +54,8 @@ class ArtifactType(str, Enum):
     SLIDE_DECK = "slide_deck"
     DATA_TABLE = "data_table"
     VIDEO = "video"
-    LEARNING_SITE = "learning_site"  # Interactive HTML site made via chat (SPEC-021)
+    LEARNING_SITE = "learning_site"  # Interactive HTML site (SPEC-021 / SPEC-046)
+    COMIC = "comic"  # Multi-panel comic PDF (SPEC-046)
     REPORTS_BRIEFING = "reports_briefing"
     REPORTS_STUDY_GUIDE = "reports_study_guide"
     REPORTS_BLOG_POST = "reports_blog_post"
@@ -71,7 +72,8 @@ class ArtifactType(str, Enum):
     COURSE_INFOGRAPHIC = "course_infographic"  # Course-wide infographic
     COURSE_DATA_TABLE = "course_data_table"  # Course-wide data table
     COURSE_VIDEO = "course_video"  # Course-wide cinematic video
-    COURSE_LEARNING_SITE = "course_learning_site"  # Whole-book interactive site (SPEC-021)
+    COURSE_LEARNING_SITE = "course_learning_site"  # Whole-book interactive site (SPEC-021 / SPEC-046)
+    COURSE_COMIC = "course_comic"  # Whole-course comic PDF (SPEC-046)
     COURSE_REPORTS_BRIEFING = "course_reports_briefing"
     COURSE_REPORTS_STUDY_GUIDE = "course_reports_study_guide"
     COURSE_REPORTS_BLOG_POST = "course_reports_blog_post"
@@ -214,10 +216,22 @@ def get_course_range_prefix(lectures: list[Lecture]) -> str:
     return f"{first_pre}-{last_pre}"
 
 
-# SPEC-021: produced through Gemini Notebook chat + Studio download, not a generate_* call
+# SPEC-021 / SPEC-046: produced through Studio type-10 RPC + Google download
 LEARNING_SITE_TYPES: tuple[ArtifactType, ...] = (
     ArtifactType.LEARNING_SITE,
     ArtifactType.COURSE_LEARNING_SITE,
+)
+
+# SPEC-046: produced through Studio type-12 RPC + Google PDF download
+COMIC_TYPES: tuple[ArtifactType, ...] = (
+    ArtifactType.COMIC,
+    ArtifactType.COURSE_COMIC,
+)
+
+# Removed from Gemini Notebook Studio UI (kept for backward compatibility with existing files)
+DISABLED_ARTIFACT_TYPES: tuple[ArtifactType, ...] = (
+    ArtifactType.DATA_TABLE,
+    ArtifactType.COURSE_DATA_TABLE,
 )
 
 ENGLISH_ARTIFACT_TITLES: dict[str, str] = {
@@ -235,6 +249,7 @@ ENGLISH_ARTIFACT_TITLES: dict[str, str] = {
     ArtifactType.DATA_TABLE.value: "Data Table",
     ArtifactType.VIDEO.value: "Video Overview",
     ArtifactType.LEARNING_SITE.value: "Learning Site",
+    ArtifactType.COMIC.value: "Comic",
     ArtifactType.REPORTS_BRIEFING.value: "Reports - Briefing Doc",
     ArtifactType.REPORTS_STUDY_GUIDE.value: "Reports - Study Guide",
     ArtifactType.REPORTS_BLOG_POST.value: "Reports - Blog Post",
@@ -250,6 +265,7 @@ ENGLISH_ARTIFACT_TITLES: dict[str, str] = {
     ArtifactType.COURSE_DATA_TABLE.value: "Master Data Table",
     ArtifactType.COURSE_VIDEO.value: "Course Video Overview",
     ArtifactType.COURSE_LEARNING_SITE.value: "Whole-Book Learning Site",
+    ArtifactType.COURSE_COMIC.value: "Course Comic",
     ArtifactType.COURSE_REPORTS_BRIEFING.value: "Course Reports - Briefing Doc",
     ArtifactType.COURSE_REPORTS_STUDY_GUIDE.value: "Course Reports - Synthesis Study Guide",
     ArtifactType.COURSE_REPORTS_BLOG_POST.value: "Course Reports - Blog Post",

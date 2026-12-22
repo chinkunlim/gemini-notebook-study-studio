@@ -8,6 +8,7 @@ import logging
 import re
 from typing import Any
 
+from notebooklm_batch_studio.domain.generation_options import INT_OPTION_CHOICES
 from notebooklm_batch_studio.domain.models import (
     GENERATION_OPTION_CHOICES,
     NUMBER_OPTION_RANGES,
@@ -23,13 +24,14 @@ logger = logging.getLogger(__name__)
 
 # Which options matter for each kind of output (by artifact-type prefix after "course_").
 _FIELDS_BY_PREFIX = (
-    ("quiz", ["quiz_questions", "quiz_difficulty"]),
-    ("mock_exam", ["quiz_difficulty"]),
-    ("flashcards", ["flashcards_quantity", "flashcards_difficulty"]),
-    ("audio", ["audio_format", "audio_length"]),
+    ("quiz", ["quiz_questions", "quiz_difficulty", "quiz_question_types", "quiz_include_images"]),
+    ("mock_exam", ["quiz_difficulty", "quiz_question_types", "quiz_include_images"]),
+    ("flashcards", ["flashcards_quantity", "flashcards_difficulty", "flashcards_include_images"]),
+    ("audio", ["audio_format", "audio_length", "audio_immersive_duration"]),
     ("infographic", ["infographic_orientation", "infographic_detail", "infographic_style", "device_exports"]),
     ("slide_deck", ["slide_format", "slide_length", "slide_download"]),
     ("video", ["video_format", "video_style", "video_style_prompt"]),
+    ("comic", ["comic_style", "comic_format", "comic_length"]),
 )
 
 
@@ -59,6 +61,7 @@ def option_choices() -> dict[str, Any]:
     choices: dict[str, Any] = {k: list(v) if v else None for k, v in GENERATION_OPTION_CHOICES.items()}
     choices.update({k: "text" for k in TEXT_OPTION_LIMITS})
     choices["chapter_range"] = "text"
+    choices.update({k: list(v) for k, v in INT_OPTION_CHOICES.items()})
     choices.update({k: {"min": low, "max": high} for k, (low, high) in NUMBER_OPTION_RANGES.items()})
     return choices
 

@@ -49,7 +49,7 @@ const TOOLS = [
   { id: 'mindmap', name: '心智圖', group: 1, hue: '--h-mindmap' },
   { id: 'infographic', name: '資訊圖表', group: 1, hue: '--h-infographic' },
   { id: 'slides', name: '簡報', group: 1, hue: '--h-slides' },
-  { id: 'table', name: '資料表', group: 1, hue: '--h-table' },
+  { id: 'comic', name: '漫畫', group: 1, hue: '--h-slides' },
   { id: 'quiz', name: '測驗', group: 2, hue: '--h-quiz' },
   { id: 'flash', name: '學習卡', group: 2, hue: '--h-flash' },
   { id: 'tutor', name: 'AI 家教', group: 2, hue: '--primary' },
@@ -58,15 +58,15 @@ const TOOLS = [
 /** Artifact types behind each workbench item (lecture names; course_ is added for the whole course). */
 const TOOL_TYPES = {
   video: ['video'], site: ['learning_site'], report: ['study_guide', 'reports_study_guide', 'reports_concept_explanation', 'reports_briefing', 'reports_blog_post'],
-  mindmap: ['mind_map'], infographic: ['infographic'], slides: ['slide_deck'], table: ['data_table'],
+  mindmap: ['mind_map'], infographic: ['infographic'], slides: ['slide_deck'], comic: ['comic'],
   quiz: ['quiz_1', 'quiz_2', 'quiz_3', 'quiz_academic', 'quiz_concept', 'mock_exam'], flash: ['flashcards'],
 };
 /** Report viewer kinds (REPORT_KINDS in studio-app.js) offered by each item. */
-const REPORT_GROUPS = { report: ['guide', 'concept', 'briefing', 'blog'], video: ['video'], site: ['site'], mindmap: ['mindmap'], infographic: ['infographic'], slides: ['slides'], table: ['table'] };
+const REPORT_GROUPS = { report: ['guide', 'concept', 'briefing', 'blog'], video: ['video'], site: ['site'], mindmap: ['mindmap'], infographic: ['infographic'], slides: ['slides'], comic: ['comic'] };
 /** Feature panel node for each item (notes uses the reader). */
-const PANEL_FOR = { quiz: 'panelQuiz', flash: 'panelFlash', tutor: 'panelTutor', qa_notes: 'panelQaNotes', notestudio: 'panelNoteStudio', video: 'panelReports', site: 'panelReports', report: 'panelReports', mindmap: 'panelReports', infographic: 'panelReports', slides: 'panelReports', table: 'panelReports' };
+const PANEL_FOR = { quiz: 'panelQuiz', flash: 'panelFlash', tutor: 'panelTutor', qa_notes: 'panelQaNotes', notestudio: 'panelNoteStudio', video: 'panelReports', site: 'panelReports', report: 'panelReports', mindmap: 'panelReports', infographic: 'panelReports', slides: 'panelReports', comic: 'panelReports' };
 /** Older tab names (used by rememberPlace / resumePlace) for each item. */
-const TAB_FOR = { notes: 'reader', quiz: 'quiz', flash: 'flashcards', tutor: 'tutor', qa_notes: 'qa_notes', notestudio: 'notestudio', video: 'reports', site: 'reports', report: 'reports', mindmap: 'reports', infographic: 'reports', slides: 'reports', table: 'reports' };
+const TAB_FOR = { notes: 'reader', quiz: 'quiz', flash: 'flashcards', tutor: 'tutor', qa_notes: 'qa_notes', notestudio: 'notestudio', video: 'reports', site: 'reports', report: 'reports', mindmap: 'reports', infographic: 'reports', slides: 'reports', comic: 'reports' };
 
 /**
  * One-line status of an item for the current lecture, e.g. "已生成 v2" or "尚未生成".

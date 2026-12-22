@@ -19,6 +19,7 @@ from notebooklm_batch_studio.adapters.notebooklm.artifact_files import ArtifactF
 from notebooklm_batch_studio.adapters.notebooklm.client_artifacts import ArtifactOperations
 from notebooklm_batch_studio.adapters.notebooklm.client_remote_admin import NotebookLMRemoteAdmin
 from notebooklm_batch_studio.adapters.notebooklm.client_sources import NotebookLMSources
+from notebooklm_batch_studio.adapters.notebooklm.comics import ComicHelper
 from notebooklm_batch_studio.adapters.notebooklm.downloads import ArtifactDownloads
 from notebooklm_batch_studio.adapters.notebooklm.errors import (
     CONCEPT_EXPLANATION_DIRECTIVE as CONCEPT_EXPLANATION_DIRECTIVE,
@@ -63,6 +64,7 @@ class NotebookLMAdapter:
         self.downloads = ArtifactDownloads(self.files.download_artifact)
         self.remote_admin = NotebookLMRemoteAdmin(lambda: self._client())
         self.sites = LearningSiteHelper(lambda: self._client(), self.storage_path)
+        self.comics = ComicHelper(lambda: self._client(), self.storage_path)
         self.sources = NotebookLMSources(lambda: self._client())
 
     def _client(self) -> Any:
@@ -333,23 +335,20 @@ class NotebookLMAdapter:
         await self.files.delete_artifact(notebook_id, artifact_id)
 
     async def download_artifact_by_kind(
-        self, notebook_id: str, artifact_id: str, kind: str, output_dir: Path, title: str = ""
+        self, notebook_id: str, artifact_id: str, kind: str, output_path: str
     ) -> str:
-        """Download an artifact into output_dir according to its kind.
+        """Download an artifact into output_path according to its kind.
 
         Args:
             notebook_id: Notebook identifier.
             artifact_id: Artifact identifier.
             kind: Artifact kind string.
-            output_dir: Destination directory.
-            title: Optional filename stem.
+            output_path: Destination file path.
 
         Returns:
             Path string to the downloaded file.
         """
-        return await self.files.download_artifact_by_kind(
-            notebook_id, artifact_id, kind, output_dir, title=title
-        )
+        return await self.files.download_artifact_by_kind(notebook_id, artifact_id, kind, output_path)
 
     async def rename_notebook(self, notebook_id: str, title: str) -> None:
         """Rename a remote Gemini Notebook.

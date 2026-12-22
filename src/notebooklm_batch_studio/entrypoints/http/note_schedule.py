@@ -24,6 +24,8 @@ class ScheduleRequest(BaseModel):
 
     course_key: str = Field(..., min_length=1, description="Course code")
     lecture_nos: list[int] = Field(..., min_length=1, description="Lecture numbers to generate")
+    model: str = Field("Hydrogen", description="Gemini Web model name (e.g. Neon, Hydrogen)")
+    thinking_level: str = Field("", description="Optional thinking depth (e.g. Medium, High, Low)")
 
 
 def register_note_schedule_errors(app: FastAPI) -> None:
@@ -148,7 +150,9 @@ def add_note_schedule(body: ScheduleRequest, request: Request) -> dict[str, int]
     course = _course(request, body.course_key)
     if not {lec.no for lec in course.lectures} & set(body.lecture_nos):
         raise HTTPException(status_code=422, detail="找不到指定的講次")
-    return _scheduler(request).enqueue_course(course, body.lecture_nos)
+    return _scheduler(request).enqueue_course(
+        course, body.lecture_nos, model=body.model, thinking_level=body.thinking_level
+    )
 
 
 @note_schedule_router.post("/pause", operation_id="pause_note_schedule")

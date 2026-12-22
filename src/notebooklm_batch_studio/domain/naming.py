@@ -67,13 +67,24 @@ _GUIDE: tuple[ArtifactNaming, ...] = (
     ArtifactNaming("infographic", "資訊圖表", "直式重點圖，另轉 A4 / iPad / MacBook 版本", "infographic.png"),
     ArtifactNaming("study_guide", "讀書指南", "重點、問答與名詞解釋", "study_guide.md"),
     ArtifactNaming("slide_deck", "投影片", "可下載 PDF 或 PPTX", "slide_deck.pdf"),
-    ArtifactNaming("data_table", "資料表", "比較整理表", "data_table.csv"),
+    ArtifactNaming(
+        "data_table",
+        "資料表（已停用）",
+        "Gemini Notebook 已停用此建立項目（僅保留舊檔相容）",
+        "data_table.csv",
+    ),
     ArtifactNaming("video", "影片摘要", "講解影片", "video.mp4"),
     ArtifactNaming(
         "learning_site",
         "學習網頁",
         "互動＋視覺化的單講學習網頁（Gemini Notebook 產生）",
         "learning_site.html",
+    ),
+    ArtifactNaming(
+        "comic",
+        "漫畫",
+        "視覺化重點漫畫（PDF，支援風格、版面與篇幅設定）",
+        "comic.pdf",
     ),
     ArtifactNaming("reports_briefing", "報告・簡報文件", "Briefing Doc", "<課程>_L01_briefing_doc.md"),
     ArtifactNaming(
@@ -109,13 +120,24 @@ _GUIDE: tuple[ArtifactNaming, ...] = (
     ArtifactNaming("course_study_guide", "全課程讀書指南", "整門課統整", "course_study_guide.md"),
     ArtifactNaming("course_infographic", "全課程資訊圖表", "整門課重點圖", "course_infographic.png"),
     ArtifactNaming("course_slide_deck", "全課程投影片", "整門課摘要投影片", "course_slide_deck.pdf"),
-    ArtifactNaming("course_data_table", "全課程資料表", "整門課總表", "course_data_table.csv"),
+    ArtifactNaming(
+        "course_data_table",
+        "全課程資料表（已停用）",
+        "Gemini Notebook 已停用此建立項目（僅保留舊檔相容）",
+        "course_data_table.csv",
+    ),
     ArtifactNaming("course_video", "全課程影片", "整門課講解影片", "course_video.mp4"),
     ArtifactNaming(
         "course_learning_site",
         "整本書學習網頁",
         "整本書的互動學習網頁",
         "_course_synthesis/course_learning_site.html",
+    ),
+    ArtifactNaming(
+        "course_comic",
+        "全課程漫畫",
+        "整門課重點漫畫（PDF）",
+        "_course_synthesis/course_comic.pdf",
     ),
     ArtifactNaming(
         "course_reports_briefing",

@@ -44,7 +44,6 @@ class TestBrowserSessionManager(unittest.TestCase):
 
     def test_open_driver_with_auto_close_releases_without_waiting(self) -> None:
         """auto_close=True 時，退出 context 應直接呼叫 _release，不進入等待迴圈。"""
-        mock_p = MagicMock()
         mock_browser = MagicMock()
         mock_context = MagicMock()
         mock_page = MagicMock()
@@ -54,14 +53,11 @@ class TestBrowserSessionManager(unittest.TestCase):
 
         ret = (mock_browser, mock_context, mock_page)
         with (
-            patch("playwright.sync_api.sync_playwright") as mock_playwright,
             patch.object(self.mgr, "_create_browser_and_page", return_value=ret),
             patch.object(self.mgr, "_sync_storage_state"),
             patch.object(self.mgr, "_wait_window_closed") as mock_wait,
             patch("notebooklm_batch_studio.adapters.gemini.web_driver.GeminiWebDriver"),
         ):
-            mock_playwright.return_value.__enter__.return_value = mock_p
-
             with self.mgr.open_driver(headless=False, auto_close=True) as driver:
                 self.assertIsNotNone(driver)
 
@@ -72,7 +68,6 @@ class TestBrowserSessionManager(unittest.TestCase):
         """An error in window mode keeps the window open for one wait, not two (120 s + 180 s)."""
         ret = (MagicMock(), MagicMock(), MagicMock())
         with (
-            patch("playwright.sync_api.sync_playwright"),
             patch.object(self.mgr, "_create_browser_and_page", return_value=ret),
             patch.object(self.mgr, "_sync_storage_state"),
             patch.object(self.mgr, "_wait_window_closed") as mock_wait,

@@ -23,6 +23,16 @@ def find_rename_menu_button(driver: Any, menu_sel: str) -> Any:
     Returns:
         Playwright Locator 實體（若找到可見元素），否則為 None。
     """
+    primary_sel = (
+        'button[aria-label="Open menu for conversation actions."], '
+        'button[aria-label*="conversation actions"]'
+    )
+    for _ in range(6):
+        primary_btn = driver.page.locator(primary_sel).first
+        if primary_btn.count() > 0 and primary_btn.is_visible():
+            return primary_btn
+        driver._pause(500, "_wait_rename_menu_button")
+
     menu_btn = driver.page.locator(menu_sel).first
     if menu_btn.count() > 0 and menu_btn.is_visible():
         return menu_btn
@@ -144,24 +154,59 @@ def upload_files(driver: Any, file_paths: list[Path], error_cls: type[Exception]
     if not file_paths:
         return
 
-    btn_sel = driver.selectors.get("file_upload_button", "")
-    if btn_sel:
-        try:
-            btn = driver.page.locator(btn_sel).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                driver._pause(500, "upload_files")
-        except Exception as exc:
-            logger.warning("Could not click upload button before file input: %s", exc)
-
     input_sel = driver.selectors.get("file_upload_input", "")
     if not input_sel:
         raise error_cls("未配置 file_upload_input 選取器。")
 
+    # 僅在隱藏 input 尚未掛載時才點擊「Upload & tools」觸發，避免開啟選單干擾後續送出 (Refs: ISSUE-107)
+    if driver.page.locator(input_sel).count() <= 0:
+        _open_upload_menu_if_needed(driver)
+
     str_paths = [str(p.resolve()) for p in file_paths]
     driver.page.locator(input_sel).first.set_input_files(str_paths)
     logger.info("Uploaded %d files to Gemini chat: %s", len(file_paths), str_paths)
-    driver._pause(4000, "upload_files")
+    _wait_upload_chip_ready(driver, max_wait_seconds=25)
+
+
+def _open_upload_menu_if_needed(driver: Any) -> None:
+    """Click the upload button to mount hidden file input when absent.
+
+    Args:
+        driver: GeminiWebDriver instance.
+    """
+    btn_sel = driver.selectors.get("file_upload_button", "")
+    if not btn_sel:
+        return
+    try:
+        btn = driver.page.locator(btn_sel).first
+        if btn.count() > 0 and btn.is_visible():
+            btn.click()
+            driver._pause(500, "upload_files")
+    except Exception as exc:
+        logger.warning("Could not click upload button before file input: %s", exc)
+
+
+def _wait_upload_chip_ready(driver: Any, max_wait_seconds: int = 25) -> None:
+    """等待檔案上傳預覽標籤顯示內容，確保大檔上傳完成後再送出 (Refs: ISSUE-107)。
+
+    Args:
+        driver: GeminiWebDriver 實例。
+        max_wait_seconds: 最長等待秒數。
+    """
+    driver._pause(2000, "upload_files")
+    chip_sel = "uploader-file-preview"
+    spin_sel = 'uploader-file-preview mat-progress-spinner, uploader-file-preview [role="progressbar"]'
+    for _ in range(max_wait_seconds):
+        try:
+            chips = driver.page.locator(chip_sel)
+            has_text = any(chips.nth(i).inner_text().strip() for i in range(min(chips.count(), 5)))
+            spinning = driver.page.locator(spin_sel).count() > 0
+            if has_text and not spinning:
+                driver._pause(1500, "upload_files_settled")
+                return
+        except Exception as exc:
+            logger.debug("upload_files_wait probe skipped: %s", exc)
+        driver._pause(1000, "upload_files_wait")
 
 
 def _click_first_visible_match(driver: Any, needle: str) -> bool:

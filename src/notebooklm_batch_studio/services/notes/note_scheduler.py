@@ -64,12 +64,16 @@ def _iso(dt: datetime) -> str:
     return dt.isoformat()
 
 
-def _lecture_item(course: Course, lecture: Any) -> dict[str, Any]:
+def _lecture_item(
+    course: Course, lecture: Any, *, model: str = "Hydrogen", thinking_level: str = ""
+) -> dict[str, Any]:
     """Build one schedule item from a course lecture.
 
     Args:
         course: Registered course.
         lecture: Lecture entity.
+        model: Gemini model name.
+        thinking_level: Optional thinking depth.
 
     Returns:
         Schedule item dictionary.
@@ -84,6 +88,8 @@ def _lecture_item(course: Course, lecture: Any) -> dict[str, Any]:
         "lecture_no": lecture.no,
         "chapter_title": lecture.topic or Path(lecture.filename).stem,
         "pdf_path": str(Path(course.source_dir) / rel) if course.source_dir else "",
+        "model": model,
+        "thinking_level": thinking_level,
         "notebook_id": course.notebook_id or "",
         "source_ids": [lecture.source_id] if lecture.source_id else [],
         "study_dir": course.study_dir or "",
@@ -106,15 +112,13 @@ def _request_for(item: dict[str, Any]) -> ChapterNoteRequest:
     done = set(item.get("completed_steps") or [])
     remaining = [s.step_id for s in STANDARD_NOTE_STEPS if s.step_id not in done] if done else None
     return ChapterNoteRequest(
-        course_key=item["course_key"],
-        course_name=item["course_name"],
-        chapter_id=item["chapter_id"],
-        chapter_title=item["chapter_title"],
+        course_key=item["course_key"], course_name=item["course_name"],
+        chapter_id=item["chapter_id"], chapter_title=item["chapter_title"],
         pdf_path=Path(item["pdf_path"]) if item.get("pdf_path") else None,
-        notebook_id=item.get("notebook_id", ""),
-        source_ids=list(item.get("source_ids") or []),
-        steps_override=remaining,
-        study_dir=Path(item["study_dir"]) if item.get("study_dir") else None,
+        model=item.get("model") or "Hydrogen", thinking_level=item.get("thinking_level") or "",
+        prefer_notebook=bool(item.get("prefer_notebook", True)),
+        notebook_id=item.get("notebook_id", ""), source_ids=list(item.get("source_ids") or []),
+        steps_override=remaining, study_dir=Path(item["study_dir"]) if item.get("study_dir") else None,
     )
 
 
@@ -126,10 +130,7 @@ class NoteScheduler:
     """Persisted, single-worker queue of approved chapter-note jobs."""
 
     def __init__(
-        self,
-        state_path: Path,
-        pipeline_factory: Callable[[], NotePipelineProtocol],
-        clock: Callable[[], datetime] | None = None,
+        self, state_path: Path, pipeline_factory: Callable[[], NotePipelineProtocol], clock: Any = None
     ) -> None:
         """Bind the state file, pipeline factory and clock.
 
@@ -150,14 +151,7 @@ class NoteScheduler:
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
-        """Hold the in-process lock and the cross-process file lock together.
-
-        Yields:
-            Nothing; the schedule file may be read and written inside the block.
-
-        Raises:
-            ScheduleBusyError: When another process keeps the file lock past `lock_timeout`.
-        """
+        """Hold the in-process lock and cross-process file lock together."""
         with self._lock:
             self.lock_path.parent.mkdir(parents=True, exist_ok=True)
             fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT, 0o644)
@@ -227,12 +221,21 @@ class NoteScheduler:
             self._save(data)
             return result
 
-    def enqueue_course(self, course: Course, lecture_nos: list[int]) -> dict[str, int]:
+    def enqueue_course(
+        self,
+        course: Course,
+        lecture_nos: list[int],
+        *,
+        model: str = "Hydrogen",
+        thinking_level: str = "",
+    ) -> dict[str, int]:
         """Approve chapters of one course for background generation.
 
         Args:
             course: Registered course.
             lecture_nos: Lecture numbers to schedule.
+            model: Gemini Web model name.
+            thinking_level: Optional thinking depth.
 
         Returns:
             `{"added": n, "skipped": m}` (skipped = already scheduled and not finished).
@@ -249,7 +252,7 @@ class NoteScheduler:
                 Added / skipped counts.
             """
             active = {i["id"] for i in data["items"] if i["status"] in _ACTIVE}
-            new = [_lecture_item(course, lec) for lec in wanted]
+            new = [_lecture_item(course, lec, model=model, thinking_level=thinking_level) for lec in wanted]
             fresh = [i for i in new if i["id"] not in active]
             data["items"].extend({**i, "added_at": _iso(self.clock())} for i in fresh)
             return {"added": len(fresh), "skipped": len(new) - len(fresh)}
@@ -417,8 +420,7 @@ class NoteScheduler:
             if status in _FINISHED:
                 item["finished_at"] = _iso(self.clock())
             if result.get("status") == "paused":
-                data["paused"] = True  # the per-course pause button also pauses the schedule
-
+                data["paused"] = True
         self._update(store)
         return status
 

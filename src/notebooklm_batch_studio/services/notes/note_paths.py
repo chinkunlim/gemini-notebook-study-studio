@@ -40,7 +40,9 @@ class ChapterNoteRequest:
         chapter_title: Chapter title filled into `{{CHAPTER_TITLE}}`.
         pdf_path: Optional chapter PDF path (used by `gemini_web` upload).
         backend: Generation backend (`gemini_web` default, `notebooklm` fallback).
-        model: Gemini model name (e.g. `4 Argon`).
+        model: Gemini model name (e.g. `4 Argon`, `Neon`, `Hydrogen`).
+        thinking_level: Optional thinking depth (e.g. `Medium`, `High`, `Low`).
+        prefer_notebook: Use sidebar notebook when True; open new chat and upload PDF when False.
         notebook_id: Target NotebookLM ID when `backend == notebooklm`.
         source_ids: Single-chapter NotebookLM source IDs when `backend == notebooklm`.
         steps_override: Optional subset of step IDs for single-module rerun.
@@ -54,6 +56,8 @@ class ChapterNoteRequest:
     pdf_path: Path | None = None
     backend: NoteBackend = NoteBackend.GEMINI_WEB
     model: str = "Hydrogen"
+    thinking_level: str = ""
+    prefer_notebook: bool = True
     notebook_id: str = ""
     source_ids: list[str] = field(default_factory=list)
     steps_override: list[str] | None = None

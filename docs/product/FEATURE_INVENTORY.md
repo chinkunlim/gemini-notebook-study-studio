@@ -58,7 +58,7 @@
 | `mindmap` | 心智圖 |
 | `infographic` | 資訊圖表 |
 | `slides` | 簡報 |
-| `table` | 資料表 |
+| `comic` | 漫畫 |
 | `quiz` | 測驗 |
 | `flash` | 學習卡 |
 | `tutor` | AI 家教 |

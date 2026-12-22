@@ -19,8 +19,12 @@ class GenerationOptions:
         infographic_detail: 'concise', 'standard' or 'detailed'.
         infographic_style: 'auto_select', 'sketch_note', 'professional', 'bento_grid', 'editorial',
             'instructional', 'bricks', 'clay', 'anime', 'kawaii' or 'scientific'.
-        audio_format: 'deep_dive', 'brief', 'critique' or 'debate'.
+        audio_format: 'deep_dive', 'brief', 'immersive', 'critique' or 'debate'.
         audio_length: 'short', 'default' or 'long'.
+        audio_immersive_duration: Minutes for 'immersive' audio (5, 10, 20, 30 or 40).
+        comic_style: 'default', 'watercolor', 'kawaii' or 'fantasy'.
+        comic_format: 'landscape' or 'portrait'.
+        comic_length: 'one_page', 'medium' or 'long'.
         slide_format: 'detailed_deck' or 'presenter_slides'.
         slide_length: 'default' or 'short'.
         slide_download: 'pdf' or 'pptx'.
@@ -29,8 +33,11 @@ class GenerationOptions:
             'retro_print', 'heritage' or 'paper_craft'.
         quiz_questions: Questions per lecture quiz (default 30); drives the prompt, the completeness
             check and Gemini Notebook's quantity setting together.
+        quiz_include_images: Whether quiz questions may include images.
+        quiz_question_types: 'all', 'multiple_choice', 'multiple_select', 'fill_in_blank' or 'short_answer'.
         flashcards_quantity: 'fewer', 'standard' or 'more'.
         flashcards_difficulty: 'easy', 'medium' or 'hard'.
+        flashcards_include_images: Whether flashcards may include images.
         device_exports: Whether to fit infographics to A4 / iPad Air 4 / MacBook Pro 14.
         quiz_difficulty: 'auto' (each quiz keeps its own level: quiz 1 easy, 2 medium, 3 hard),
             or 'easy' / 'medium' / 'hard' to force one level.
@@ -46,14 +53,21 @@ class GenerationOptions:
     infographic_style: str = "auto_select"
     audio_format: str = "deep_dive"
     audio_length: str = "default"
+    audio_immersive_duration: int = 5
+    comic_style: str = "default"
+    comic_format: str = "landscape"
+    comic_length: str = "medium"
     slide_format: str = "detailed_deck"
     slide_length: str = "default"
     slide_download: str = "pdf"
     video_format: str = "explainer"
     video_style: str = "auto_select"
     quiz_questions: int = 30
+    quiz_include_images: bool = True
+    quiz_question_types: str = "all"
     flashcards_quantity: str = "more"
     flashcards_difficulty: str = "medium"
+    flashcards_include_images: bool = True
     device_exports: bool = True
     quiz_difficulty: str = "auto"
     extra_instructions: str = ""
@@ -79,8 +93,11 @@ GENERATION_OPTION_CHOICES: dict[str, tuple[str, ...] | None] = {
         "kawaii",
         "scientific",
     ),
-    "audio_format": ("deep_dive", "brief", "critique", "debate"),
+    "audio_format": ("deep_dive", "brief", "immersive", "critique", "debate"),
     "audio_length": ("short", "default", "long"),
+    "comic_style": ("default", "watercolor", "kawaii", "fantasy"),
+    "comic_format": ("landscape", "portrait"),
+    "comic_length": ("one_page", "medium", "long"),
     "slide_format": ("detailed_deck", "presenter_slides"),
     "slide_length": ("default", "short"),
     "slide_download": ("pdf", "pptx"),
@@ -98,6 +115,9 @@ GENERATION_OPTION_CHOICES: dict[str, tuple[str, ...] | None] = {
     ),
     "flashcards_quantity": ("fewer", "standard", "more"),
     "flashcards_difficulty": ("easy", "medium", "hard"),
+    "flashcards_include_images": None,
+    "quiz_include_images": None,
+    "quiz_question_types": ("all", "multiple_choice", "multiple_select", "fill_in_blank", "short_answer"),
     "device_exports": None,
     "materials_as_source": None,
     "quiz_difficulty": ("auto", "easy", "medium", "hard"),
@@ -108,6 +128,9 @@ TEXT_OPTION_LIMITS: dict[str, int] = {"extra_instructions": 2000, "video_style_p
 
 # Whole-number options and their allowed range.
 NUMBER_OPTION_RANGES: dict[str, tuple[int, int]] = {"quiz_questions": (10, 60)}
+
+# Discrete integer choice options.
+INT_OPTION_CHOICES: dict[str, tuple[int, ...]] = {"audio_immersive_duration": (5, 10, 20, 30, 40)}
 
 
 def _validate_option_value(key: str, value: object) -> object:
@@ -123,6 +146,13 @@ def _validate_option_value(key: str, value: object) -> object:
     Raises:
         ValueError: If `key` is unknown or `value` violates constraints.
     """
+    if key in INT_OPTION_CHOICES:
+        allowed = INT_OPTION_CHOICES[key]
+        if isinstance(value, str) and value.isdigit():
+            value = int(value)
+        if not isinstance(value, int) or isinstance(value, bool) or value not in allowed:
+            raise InvalidInputError(f"{key} 只能是：{', '.join(str(x) for x in allowed)}")
+        return value
     if key in NUMBER_OPTION_RANGES:
         low, high = NUMBER_OPTION_RANGES[key]
         if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:

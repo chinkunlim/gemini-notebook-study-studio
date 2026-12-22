@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 
 from notebooklm_batch_studio.domain.models import (
+    COMIC_TYPES,
     LEARNING_SITE_TYPES,
     ArtifactJob,
     ArtifactType,
@@ -120,7 +121,7 @@ def blueprint_or_none(
     Returns:
         Blueprint prompt text, or None for learning-site types.
     """
-    if art_type in LEARNING_SITE_TYPES:
+    if art_type in LEARNING_SITE_TYPES or art_type in COMIC_TYPES:
         return None
     return prompt_gen.get_base_blueprint_prompt(art_type, topic, course.name, course.language)
 
