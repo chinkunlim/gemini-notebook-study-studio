@@ -36,3 +36,8 @@
 - 網頁若用 `localStorage.foo = x` 這種屬性寫法（而非 `setItem`），不會被保存。
 - Claude 桌面 App 內建瀏覽器面板會以 `ERR_BLOCKED_BY_CLIENT` 擋下這個 iframe（同樣的標頭在獨立測試頁可正常嵌入），屬該面板限制；使用者平常用的 Chrome 不受影響。
 - 測試：`tests/test_learning_site.py::ViewTest`。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)

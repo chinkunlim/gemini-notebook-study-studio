@@ -39,3 +39,8 @@
 ## 4. 防回歸
 
 已通過靜態資源與路由檢查（`tests/test_button_routes.py`、`tests/test_rename.py`）以及全套 220 項離線單元／整合測試，並同步透過 `scripts/demo/build_demo.py` 更新靜態展示檔。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)
+- [ISSUE-053](053-gemini-web-login-entry-missing.md)

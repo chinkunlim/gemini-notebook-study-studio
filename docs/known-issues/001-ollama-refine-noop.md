@@ -31,3 +31,7 @@ refine_course_prompts_with_ollama 回報成功改寫 N 筆，但 prompt 內容�
 
 `tests/test_needs_review_and_ollama.py`：`OllamaRefineTest.test_refine_updates_unfinished_jobs_with_ollama_output`、
 `OllamaRefineTest.test_refine_raises_when_ollama_missing_or_down`。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

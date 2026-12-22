@@ -26,3 +26,9 @@ services/course_settings.py::delete_course 直接刪除課程在資料庫的測�
 - `tests/test_course_lifecycle.py::CourseDeletionRulesTests`：`test_delete_refused_unless_archived`、`test_delete_archived_course_keeps_study_files`、`test_delete_archived_course_moves_only_legacy_output`
 - `tests/test_course_lifecycle.py::CourseArchiveAndRenameTests`：`test_archive_excludes_queue_today_and_due_reviews_and_restore_reinstates`
 - `tests/test_study_library_api.py::StudyLibraryApiAndMcpTests`：HTTP `/archive`、`/restore` 與 MCP `set_course_archived`、`confirm=False` 掃描測試
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)
+- [SPEC-020](../specs/020-textbook-detect-note-schedule-quota-resume.md)

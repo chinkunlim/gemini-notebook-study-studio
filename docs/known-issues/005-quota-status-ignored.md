@@ -31,3 +31,8 @@ NotebookLM 拒絕請求時，`generate_*` 常回傳 `GenerationStatus(status="fa
 
 `tests/test_notebooklm_generation.py`：`test_rate_limited_status_raises_quota_with_reset_time`、`RetryAfterFromUsageTest`；
 `tests/test_quota_and_limits.py`：`test_setup_refuses_course_over_source_limit_before_any_upload`、`test_http_and_mcp_expose_quota`。
+
+## 相關文件
+
+- [ADR-004](../adr/004-artifact-id-targeting.md)
+- [ISSUE-054](054-literature-job-stays-running-after-crash.md)

@@ -59,3 +59,8 @@
 
 - **單元測試**（`tests/literature/`，108 項）：`test_apa.py`、`test_apa_format.py`、`test_free_text.py`、`test_chinese.py`、`test_airiti.py`、`test_books.py`、`test_literature.py`、`test_tracker.py` 及離線 fixtures（`tests/fixtures/{apa_list.md,openalex_work.json,crossref_search.json}`）。
 - **整合測試**（`tests/test_literature_and_hierarchy.py`，5 項）：HTTP/MCP 端點、課程歸檔與 `scratch/literature` 掃描、舊資料夾結構遷移與遞迴教材掃描。
+
+## 相關文件
+
+- [SPEC-003](003-web-and-ai-tools.md)
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

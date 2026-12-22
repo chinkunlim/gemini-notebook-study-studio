@@ -24,3 +24,7 @@ services/reverse_import.py 將匯入的筆記本來源與產出放進 output/imp
 ## 4. 防回歸
 
 - `tests/test_study_library.py::test_reverse_import_writes_to_study_term_record_only`
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

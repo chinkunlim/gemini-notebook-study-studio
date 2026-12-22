@@ -23,3 +23,7 @@
 ## 4. 影響與代價
 
 搬家一個指令完成且可驗證；不支援合併兩個都有資料的安裝（刻意，避免衝突）。新增的路徑欄位只要以 DATA_DIR 開頭就會自動改寫；不在 DATA_DIR 下的外部路徑（例如 LEGACY_NOTE_STUDIO_DIR）不會改。檔案大小約等於 study＋scratch（目前約 640 MB）。
+
+## 相關文件
+
+- [SPEC-036](../specs/036-data-export-import-and-seventh-review.md)

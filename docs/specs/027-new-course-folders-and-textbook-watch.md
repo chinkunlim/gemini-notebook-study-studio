@@ -56,3 +56,8 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [SPEC-028](028-auto-detect-term-subjects-and-fill-folders.md)
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

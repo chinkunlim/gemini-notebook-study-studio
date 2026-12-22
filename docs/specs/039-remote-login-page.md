@@ -35,3 +35,7 @@
   - **Given** 設定 `http_login_username` 與 `http_login_password`（及 `http_api_token`）
   - **When** 遠端瀏覽器開啟 `/` 取得登入頁、先送出錯誤密碼、再送出正確帳號密碼至 `POST /_auth/login`
   - **Then** 登入頁顯示 `name="username"` 與 `name="password"` 欄位；錯誤送出回傳 `401` 並提示「帳號或密碼不正確」；正確送出回傳 `303` 轉址並設定 `HttpOnly` `nbs_session` Cookie。
+
+## 相關文件
+
+- [SPEC-040](040-match-and-link-remote-notebook.md)

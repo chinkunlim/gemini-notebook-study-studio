@@ -47,3 +47,10 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [SPEC-025](025-robustness-backlog.md)
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)
+- [SPEC-027](027-new-course-folders-and-textbook-watch.md)
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

@@ -23,3 +23,7 @@
 ## 4. 影響與代價
 
 弄丟手機只撤銷那一台；cookie 外洩不等於 token 外洩。合併後任何一支 script 頂層出錯會讓後面的停止（e2e 監聽 pageerror 把關）；新 script 必須放進標記區塊並維持順序。共用 engine 後測試不可刪掉仍在使用的資料庫檔。發版規則與 SPEC-031 R28 一致：v0.2 仍要等 TASK-036 #12/#13/#15。
+
+## 相關文件
+
+- [SPEC-034](../specs/034-fifth-review-fixes.md)

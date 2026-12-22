@@ -73,3 +73,7 @@
 - **刪除課程**：`DELETE /api/courses/{code}`、MCP `delete_course(confirm)`；刪本機紀錄，產出移到 `DATA_DIR/deleted/`，講義 PDF 與 Gemini Notebook 不動。
 - **沿用筆記本**：重新加入時，Gemini Notebook 上已有同名筆記本就沿用，已上傳的 PDF（依檔名）不重傳；可在加入視窗取消。
 - 測試：`tests/test_course_admin.py`。
+
+## 相關文件
+
+- [SPEC-046](046-studio-sites-comics-and-settings.md)

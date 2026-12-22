@@ -46,3 +46,17 @@ NotebookLM 沒有給一般 Pro 帳號用的官方 API，需要自動建立 noteb
 | 6. 憑證隔離保存 | ✅ 可行 | - | 透過 `NOTEBOOKLM_HOME=~/.config/gemini-notebook-study-studio` 實現完全隔離，不觸碰使用者密碼 |
 
 > 2026-12-01 補充：學習網頁的 Studio 列表與下載 cookie 不再使用 notebooklm-py 的私有方法，改由本專案自己實作（ADR-020，方案 C）。其餘決策不變。
+
+## 相關文件
+
+- [ADR-005](005-job-versions-and-generation-options.md)
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [ADR-029](029-progressive-notebooklm-py-replacement.md)
+- [ISSUE-043](../known-issues/043-literature-cloudflare-loop.md)
+- [SPEC-001](../specs/001-batch-generation.md)
+- [SPEC-003](../specs/003-web-and-ai-tools.md)
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)
+- [SPEC-012](../specs/012-literature-fetch-and-study-hierarchy.md)
+- [SPEC-020](../specs/020-textbook-detect-note-schedule-quota-resume.md)
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)

@@ -51,3 +51,7 @@
 ## 6. 未決問題
 
 - 影片 `short` 格式在 Gemini Notebook 是固定風格，選了其他風格可能被忽略。
+
+## 相關文件
+
+- [SPEC-006](006-per-artifact-settings.md)

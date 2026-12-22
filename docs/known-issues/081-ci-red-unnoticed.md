@@ -24,3 +24,7 @@ CI 安裝 Chromium（playwright install --with-deps chromium），本機沒有�
 ## 4. 防回歸
 
 tests/test_ci_status.py（CI 設定含 Chromium 安裝與 -b、docs/.nojekyll 存在、腳本能分辨最新一次失敗）；PROJECT_RULES：推送後執行 ci_status.py --wait。
+
+## 相關文件
+
+- [SPEC-031](../specs/031-multi-role-optimization.md)

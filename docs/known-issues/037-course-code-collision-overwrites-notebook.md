@@ -86,3 +86,7 @@
 1. 在 `tests/test_course_reregistration.py` 或 `tests/test_course_admin.py` 中新增：
    - `test_different_course_same_code_does_not_inherit_notebook_id`：模擬先註冊 `115-1 研究方法概論`（產生 `nb_1`），再註冊 `115-1 生物統計`，驗證系統拒絕覆寫或正確區隔，絕不將 `nb_1` 指派給生物統計。
    - `test_semester_prefixed_folder_parsing`：驗證學期前綴資料夾（如 `115-1 生物統計` 與 `115-1 研究方法概論`）的代碼生成不會撞名。
+
+## 相關文件
+
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)

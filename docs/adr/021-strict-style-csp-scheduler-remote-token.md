@@ -24,3 +24,9 @@
 ## 4. 影響與代價
 
 網頁不能再寫 style=、不能建立 <style>；樣式要寫 data-style 或 class。e2e 測試會擋 CSP 違規（曾抓到自訂配色用 <style> 失效）。背景工作一律註冊到排程器。token 只保護遠端主機名稱；本機使用不受影響。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-032](../specs/032-strict-review-hardening.md)
+- [SPEC-037](../specs/037-eighth-review-hardening-and-ux.md)

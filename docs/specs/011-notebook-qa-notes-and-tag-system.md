@@ -183,3 +183,7 @@
 - [x] **S6** **掌握度切換**：在介面上點擊切換掌握度，能同步更新資料庫與本機 `.md` 實體檔案中的標籤。（證據：`tests/test_qa_notes_service.py::TestQANotesService::test_save_note_writes_markdown_and_updates_mastery`、`tests/test_qa_notes_db.py::TestCourseQANoteDB::test_update_mastery_and_source_status`、`tests/test_qa_notes_api.py::TestQANotesAPIAndMCP::test_http_qa_ask_summarize_save_mastery_and_push`）
 - [x] **S7** **來源回灌與額度保護**：支援單篇回灌與多篇合併打包回灌至 Gemini Notebook，且不修改本機原始 PDF。（證據：`tests/test_qa_notes_service.py::TestQANotesService::test_push_single_and_bundle_notes_to_source`、`tests/test_qa_notes_api.py::TestQANotesAPIAndMCP::test_http_qa_ask_summarize_save_mastery_and_push`、`tests/test_dummy_user_simulation.py::NaiveChaosUserJourneyTest::_verify_qa_notes_workflow`）
 - [x] **S8** **單元與整合測試**：新增之 Service、HTTP 路由與 MCP 工具具備離線 Mock/Dummy 完整測試，覆蓋率 100% 通過。（證據：`tests/test_qa_notes_db.py` 2 項、`tests/test_qa_notes_service.py` 3 項、`tests/test_qa_notes_api.py` 3 項全數通過）
+
+## 相關文件
+
+- [SPEC-003](003-web-and-ai-tools.md)

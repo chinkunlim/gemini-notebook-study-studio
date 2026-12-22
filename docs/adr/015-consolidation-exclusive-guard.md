@@ -23,3 +23,9 @@ consolidate --apply 會同時搬移 study 資料夾、合併分類目錄並重�
 ## 4. 影響與代價
 
 確保資料整併在完全靜止的檔案與資料庫狀態下執行，無需修改或破壞既有的 watch 守護流程；整併前須先關閉本機 Web 伺服器。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [ADR-018](018-retire-migrate-study-layout.md)
+- [SPEC-023](../specs/023-retire-migrate-study-layout.md)

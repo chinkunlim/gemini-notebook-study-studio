@@ -102,3 +102,7 @@ HTTP 路由（OpenAPI 由 FastAPI 自動產生，給 Open WebUI 匯入）：
 
 - Open WebUI 用 OpenAPI 工具伺服器或 MCP（Streamable HTTP）→ 預設 OpenAPI，實作時再確認。
 - 網頁選資料夾的方式：瀏覽器無法直接取得本機完整路徑，可能改成貼上路徑或由後端列出常用課程資料夾。
+
+## 相關文件
+
+- [SPEC-022](022-real-chrome-sign-in-and-library-browser.md)

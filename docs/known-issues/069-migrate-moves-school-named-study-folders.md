@@ -27,3 +27,9 @@ study_migration 新增 _is_inside_study_root：課程 study_dir 已是 study_roo
 ## 4. 防回歸
 
 tests/test_literature_and_hierarchy.py::StudyHierarchyAndMigrationTest::test_migration_leaves_courses_already_in_study_root_alone；tests/test_legacy_consolidation.py 改為斷言 subject == 生物統計學。
+
+## 相關文件
+
+- [ADR-018](../adr/018-retire-migrate-study-layout.md)
+- [SPEC-019](../specs/019-web-gap-fill-profile-resume-retention.md)
+- [SPEC-023](../specs/023-retire-migrate-study-layout.md)

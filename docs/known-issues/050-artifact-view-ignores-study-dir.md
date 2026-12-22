@@ -24,3 +24,7 @@ artifacts._course_output_root 依課程 study_dir 呼叫 resolve_course_output_r
 ## 4. 防回歸
 
 tests/test_security_hardening.py::ArtifactStudyDirTests；實機 115-1 study_guide.md 由 404 變 200。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

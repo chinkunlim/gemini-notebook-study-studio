@@ -43,3 +43,16 @@
 | **ADR-006** SQLite 資料庫 + 共用 Runner | `006-sqlite-store-and-runner.md` | 原 §4 已提及 `literature_items` 與 `CourseRecord` 外鍵，**補摘要**：合併至統一 `DATA_DIR/db/app.db`（`literature_items` + `literature_jobs`，Alembic 遷移），由 `services/literature/jobs.py` 單一背景工作執行期（`LiteratureJobRunner`）共用，並於 `TASK-032`（`ISSUE-054`）補齊啟動關閉殘留 `running` 工作。 |
 | **ADR-007** 中文文獻：華藝（Airiti）辨識與下載、中文 APA 格式 | `007-chinese-references-airiti.md` | 原 §1–3 未展開細節，**補摘要**：含中文字目啟動 Chrome 經 `adapters/literature/airiti.py` 搜尋與擷取 `citation_*`，下載順位「華藝 → EBSCO → 出版社」；採用全形標點映射、bigram 中文標題比對與亂碼 PDF 容錯（`ISSUE-042`），並依台灣慣例輸出中文 APA 7（`domain/literature/apa_format.py`）。 |
 | **ADR-008** 本機網頁 + JSON API（127.0.0.1） | `008-local-web-app-and-api.md` | **原 §3–4 已涵蓋**：由單獨 FastAPI 進程整併為本專案統一 `127.0.0.1:8768` FastAPI 服務，具備 `HostValidationMiddleware` / CORS CSRF 防護，並依本專案規則 13 對齊 HTTP、MCP（`mcp_literature.py`）與 Web UI 側欄三端入口。 |
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [ADR-017](017-real-chrome-for-notebook-and-library.md)
+- [ISSUE-043](../known-issues/043-literature-cloudflare-loop.md)
+- [ISSUE-050](../known-issues/050-artifact-view-ignores-study-dir.md)
+- [ISSUE-059](../known-issues/059-watcher-only-monitors-input-courses.md)
+- [ISSUE-062](../known-issues/062-legacy-input-output-course-layout-writes.md)
+- [SPEC-012](../specs/012-literature-fetch-and-study-hierarchy.md)
+- [SPEC-013](../specs/013-note-studio-markdown-notes.md)
+- [SPEC-014](../specs/014-study-library-and-learning-record.md)
+- [SPEC-022](../specs/022-real-chrome-sign-in-and-library-browser.md)

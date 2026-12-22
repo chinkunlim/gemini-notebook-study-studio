@@ -80,3 +80,7 @@
 | **ISSUE-065** | `docs/known-issues/065-premature-quota-auto-resume-before-reset-window.md` | Quota 恢復時間解析與 1 小時保底已併入；列於附錄對照 | `adapters/gemini/web_driver.py`、`domain/quota_parser.py`、`tests/gemini/test_quota_resume_parser.py` |
 | **SPEC-017** | `docs/specs/017-note-learning-spec-and-modular-prompts.md` | 階段一提示詞契約對應本專案 `SPEC-013`；列於附錄對照 | `assets/prompts/modular_specs/MODULAR_SPECS.md:4` |
 | **SPEC-019** | `docs/specs/019-custom-header-footer-naming-and-auto-quota-resume.md` | 本專案僅承接 Quota 自動解析恢復部份，對應本專案 `SPEC-013`；列於附錄對照 | `tests/gemini/test_quota_resume_parser.py:1`、`adapters/gemini/web_driver.py:303` |
+
+## 相關文件
+
+- [SPEC-013](../specs/013-note-studio-markdown-notes.md)

@@ -24,3 +24,7 @@ pdf.js 改成第一次開 PDF 才 import，閱讀器等研讀工作室顯示才�
 ## 4. 防回歸
 
 tests/e2e/test_study_flow_e2e.py（首頁不載入 pdf.js、bundle 已最小化、所有可見欄位有標籤）
+
+## 相關文件
+
+- [SPEC-036](../specs/036-data-export-import-and-seventh-review.md)

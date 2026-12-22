@@ -24,3 +24,7 @@ RequestGuardMiddleware 對非安全方法檢查 Origin 與 Sec-Fetch-Site（ADR-
 ## 4. 防回歸
 
 tests/test_security_032.py CsrfTest
+
+## 相關文件
+
+- [SPEC-032](../specs/032-strict-review-hardening.md)

@@ -57,3 +57,9 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [ISSUE-095](../known-issues/095-restore-by-file-copy-undone-by-wal.md)
+- [SPEC-034](034-fifth-review-fixes.md)
+- [SPEC-039](039-remote-login-page.md)

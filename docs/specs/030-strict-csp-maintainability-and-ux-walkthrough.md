@@ -69,3 +69,8 @@
 ## 7. 未決問題
 
 - 無（notebooklm-py 是否自建，另外在對話中分析，不在本規格範圍）。
+
+## 相關文件
+
+- [SPEC-031](031-multi-role-optimization.md)
+- [SPEC-032](032-strict-review-hardening.md)

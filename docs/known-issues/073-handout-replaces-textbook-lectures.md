@@ -24,3 +24,9 @@ course_parser._find_candidate_pdfs 只在 02 Handouts 沒有 PDF 時才用課本
 ## 4. 防回歸
 
 tests/test_lecture_source_guard.py（9 項）
+
+## 相關文件
+
+- [SPEC-026](../specs/026-pending-acceptance-and-manual-tests.md)
+- [SPEC-027](../specs/027-new-course-folders-and-textbook-watch.md)
+- [SPEC-029](../specs/029-background-watch-file-alerts-notifications.md)

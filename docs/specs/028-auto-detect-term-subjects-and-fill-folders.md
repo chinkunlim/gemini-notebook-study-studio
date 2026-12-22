@@ -49,3 +49,7 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

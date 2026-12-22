@@ -40,3 +40,7 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

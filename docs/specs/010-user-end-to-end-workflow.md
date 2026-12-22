@@ -200,3 +200,7 @@ flowchart TD
 - [x] **S2** 所有輸入與選擇皆具備防呆機制：空資料夾提示無效、非法日期拒絕、配額不足優雅等待。（證據：`tests/test_dummy_user_simulation.py::NaiveChaosUserJourneyTest::{test_chaos_empty_states_and_invalid_inputs,test_chaos_lifecycle_quiz_review_delete_and_reregister}`）
 - [x] **S3** 刪除課程後，頂部選單、研讀工作室、總覽與弱點複習 100% 無舊資料殘留。（證據：`tests/test_course_admin.py::DeleteCourseTest::{test_delete_moves_outputs_and_keeps_pdfs,test_delete_cleans_keypoints_tutor_and_preferences}`、`tests/test_dummy_user_simulation.py::{NaiveChaosUserJourneyTest::test_chaos_lifecycle_quiz_review_delete_and_reregister,UiAndStaticRegressionTest::test_ui_and_static_issue_regressions}`）
 - [x] **S4** 配合 `TASK-017` 混沌與防呆測試，能在無網路／無真實 NotebookLM 環境下完成全流程模擬跑通。（證據：`tests/test_dummy_user_simulation.py` 4 項測試全數離線通過）
+
+## 相關文件
+
+- [SPEC-030](030-strict-csp-maintainability-and-ux-walkthrough.md)

@@ -37,3 +37,7 @@ NotebookLM 批次產出了高品質的測驗、抽認卡、心智圖、語音導
 - **正面影響**：打造封閉的學習反饋迴圈（研讀 -> 測驗評分 -> 弱點錯題集彙整 -> Anki 間隔重複複習 -> 弱點攻克消除），學生能清楚看見每章得分率與歷史進步軌跡。
 - **代價**：SQLite 新增兩張資料表與外鍵約束，需透過 Alembic 保持版本遷移一致。
 - **後續注意**：多執行緒存取時，FastAPI 透過 `scoped_session` 或每請求獨立 session 避免連線衝突。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)

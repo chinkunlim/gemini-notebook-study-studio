@@ -83,3 +83,7 @@
 ## 5. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [SPEC-033](033-fourth-review-fixes.md)

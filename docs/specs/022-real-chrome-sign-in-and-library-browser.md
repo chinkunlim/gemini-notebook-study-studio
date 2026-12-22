@@ -73,3 +73,7 @@
 1. ~~共用 Chrome 資料夾~~：決定**不共用**（Gemini 筆記可能以無頭模式佔用同一個 Chrome，登入視窗會看不到），Gemini Notebook 用 `DATA_DIR/state/notebooklm_chrome_profile`（ADR-017）。
 2. ~~下載位置~~：文獻下載是在頁面內 `fetch()` 取得 PDF 內容，不使用瀏覽器下載，不受影響。
 3. 文獻下載完成後要不要保留 Chrome 開著：目前結束即關閉（與原本相同）；若實測 Cloudflare 每次都要重驗，再考慮保留。
+
+## 相關文件
+
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)

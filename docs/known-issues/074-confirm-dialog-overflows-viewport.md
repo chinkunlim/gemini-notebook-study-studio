@@ -24,3 +24,7 @@ studio.css 的 #confirmBox／#pickBox 只限寬度（max-width 460px），沒有
 ## 4. 防回歸
 
 tests/test_confirm_dialog_scroll.py
+
+## 相關文件
+
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)

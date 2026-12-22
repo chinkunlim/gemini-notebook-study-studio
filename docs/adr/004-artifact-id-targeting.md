@@ -36,3 +36,7 @@ notebooklm-py 0.8.5 的 `generate_*` 回傳 `GenerationStatus`，其 `task_id` �
 - `ArtifactRunner` 各 `_process_*` 回傳（路徑, artifact ids），`rename_after_generation` 只改這些 id。
 - 之後新增產出類型時：generate 必須經 `finish_generation`，download 必須帶 id。
 - 相關問題：ISSUE-003（語言）、ISSUE-004（錯拿產出）、ISSUE-005（配額狀態）。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)

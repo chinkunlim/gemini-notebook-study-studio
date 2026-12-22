@@ -22,3 +22,7 @@
 ## 4. 防回歸
 
 實機互動模式驗證 `Execution context` 不再中斷跳轉流程。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

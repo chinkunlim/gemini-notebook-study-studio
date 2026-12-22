@@ -28,3 +28,8 @@
 - **正面影響**：消除私人與公開 repo 之間的同步落差，發版步驟簡化。
 - **代價與注意事項**：開發過程直接面向公開歷史，所有 commit、文件、測試與範例皆不可包含真實個人資料、真實課程或機密設定；ADR-025 標記為 `Superseded by ADR-027`。
 - **同步修改處**：更新 `docs/ROADMAP.md` §1 發版說明、`.gitignore` 排除各工具入口檔。
+
+## 相關文件
+
+- [SPEC-035](../specs/035-public-release-and-first-run.md)
+- [SPEC-037](../specs/037-eighth-review-hardening-and-ux.md)

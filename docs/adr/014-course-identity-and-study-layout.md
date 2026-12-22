@@ -47,3 +47,10 @@
 - `ADR-011` 部分條文（單數分類 `01 Material`、`02 Handout`、掃描 `01 Material` 為講次來源、以 `<學年>-<學期>/<科目>` 當作唯一課程身分）由本 ADR 修訂。
 - 資料庫需新增 `courses.status` 與 `courses.course_no` 欄位，並將 `literature_items.target_category` 預設值改為 `"01 Materials"`（不修改既有列，讀取以角色相容）。
 - 現有本機資料（如 `115-1/生物統計`、舊 `input/courses/`、單數分類與 `note-studio` 109 份舊筆記）需透過 Task 15/16 的 dry-run-first 整併工具一次性對齊。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)
+- [SPEC-001](../specs/001-batch-generation.md)
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)
+- [SPEC-014](../specs/014-study-library-and-learning-record.md)

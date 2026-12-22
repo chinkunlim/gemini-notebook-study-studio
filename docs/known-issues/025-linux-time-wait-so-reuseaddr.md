@@ -30,3 +30,7 @@ GitHub Actions CI (Ubuntu 24.04 Linux) 執行 `test_recently_closed_port_is_free
 ## 4. 防回歸
 
 `tests/test_port_check.py::PortCheckTest::test_recently_closed_port_is_free` 在 Linux (CI) 與 macOS 環境下皆能穩定通過。
+
+## 相關文件
+
+- [ISSUE-027](027-launcher-port-time-wait.md)

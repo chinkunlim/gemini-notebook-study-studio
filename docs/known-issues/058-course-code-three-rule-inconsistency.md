@@ -26,3 +26,7 @@ services/course_parser.py::parse_course_folder_name('CP__90000-細胞生理學')
 - `tests/test_course_identity.py`（`test_parses_school_course_folders`、`test_non_course_folders`、`test_codes`）
 - `tests/test_study_library.py::test_real_school_folder_names_yield_distinct_codes`
 - `tests/test_course_lifecycle.py::CourseArchiveAndRenameTests`
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

@@ -51,3 +51,8 @@
 
 - 使用者何時要開始（目前暫停）。
 - 遠端 151 個 Studio 項目中，有些可能是本機沒有登錄的舊產出；是否要用 SPEC-015 一併登錄，另外決定。
+
+## 相關文件
+
+- [SPEC-032](032-strict-review-hardening.md)
+- [SPEC-040](040-match-and-link-remote-notebook.md)

@@ -24,3 +24,7 @@ gh run list 沒有限定分支，每個 workflow 只取最新一筆；Dependabot
 ## 4. 防回歸
 
 tests/test_ci_status.py BranchScopeTest
+
+## 相關文件
+
+- [SPEC-033](../specs/033-fourth-review-fixes.md)

@@ -66,3 +66,8 @@
 - [x] **S4** 弱點消除即時反映至統計與卡片。
 - [x] **S5** 匯出 Anki CSV 格式符合 RFC 4180 標準且可順利匯入 Anki。
 - [x] **S6** 63 個單元與整合測試 100% 通過。
+
+## 相關文件
+
+- [SPEC-001](001-batch-generation.md)
+- [SPEC-002](002-export-downloads.md)

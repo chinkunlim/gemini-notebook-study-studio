@@ -23,3 +23,7 @@
 ## 4. 影響與代價
 
 測試不會再用到真實帳號、額度、雲端資料或真實 DATA_DIR；需要網路的測試必須用 fake。以 python -m unittest discover -s tests（沒有 -t .）執行時守衛不會載入——設定檔、CI 與框架腳本都已改為 -t .，並有測試檢查。發版後要推送標籤，更新才會拿到。
+
+## 相關文件
+
+- [ISSUE-094](../known-issues/094-tests-used-real-sign-in.md)

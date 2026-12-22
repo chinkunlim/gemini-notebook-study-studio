@@ -52,3 +52,8 @@ WebSocket 文字訊息，每則一個 JSON 物件（完整協定見 wk16-final `
 ## 6. 未決問題
 
 - 書籤目前只存在瀏覽器本機；之後可改存到資料庫並顯示在講次頁。
+
+## 相關文件
+
+- [SPEC-044](044-companion-focus-log.md)
+- [SPEC-045](045-companion-follows-page-course.md)

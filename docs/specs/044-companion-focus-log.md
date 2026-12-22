@@ -55,3 +55,7 @@ GET /api/focus-sessions/summary
 ## 6. 未決問題
 
 - 網頁番茄鐘也要記錄時，要先決定與裝置鏡像回合的去重方式（例如以回合開始時間當 key）。
+
+## 相關文件
+
+- [ISSUE-103](../known-issues/103-server-starts-with-pending-migration.md)

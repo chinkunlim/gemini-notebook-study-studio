@@ -23,3 +23,8 @@
 ## 4. 影響與代價
 
 跨站表單與 null origin 無法改資料；錯誤碼可預期；新增服務只改一處；時間比較不再混用 naive/aware。代價：中介層順序有依賴（GZip 必須最外層，測試鎖住）；舊資料的 naive 時間讀出時視為 UTC。
+
+## 相關文件
+
+- [ISSUE-083](../known-issues/083-csrf-bodyless-post.md)
+- [SPEC-033](../specs/033-fourth-review-fixes.md)

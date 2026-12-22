@@ -31,3 +31,9 @@ note-studio 預設後端 gemini_web 使用 DATA_DIR/state/gemini_profile 的 Chr
 ## 4. 防回歸
 
 `tests/gemini/test_gemini_auth.py`（17 項單元與 HTTP/MCP/UI 整合測試）。
+
+## 相關文件
+
+- [ADR-017](../adr/017-real-chrome-for-notebook-and-library.md)
+- [SPEC-013](../specs/013-note-studio-markdown-notes.md)
+- [SPEC-022](../specs/022-real-chrome-sign-in-and-library-browser.md)

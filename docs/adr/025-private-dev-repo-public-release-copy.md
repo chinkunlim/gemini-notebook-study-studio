@@ -23,3 +23,7 @@
 ## 4. 影響與代價
 
 公開 repo 的歷史從乾淨版本開始，不必改寫私人歷史；個資不會再因一般 commit 外流。代價：公開版只在發版時更新；新增真實資料字樣時要加進 publish_public.py 的替換與禁用清單（掃描會擋下來）。外部貢獻要手動帶回私人 repo。
+
+## 相關文件
+
+- [ISSUE-096](../known-issues/096-personal-data-in-public-repo.md)

@@ -55,3 +55,11 @@
 
 - Gemini 產生網頁的實際額度上限未公布（用量表項目為 `canvas`）。
 - Google 若改變 Studio 原始資料格式（`row[24]` 位置），解析會失效；以 fixture 測試鎖住並在失敗時記錄原始資料。
+
+## 相關文件
+
+- [ISSUE-104](../known-issues/104-site-comic-lock-starves-workers.md)
+- [SPEC-024](024-link-record-only-course-to-existing-notebook.md)
+- [SPEC-025](025-robustness-backlog.md)
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)
+- [SPEC-046](046-studio-sites-comics-and-settings.md)

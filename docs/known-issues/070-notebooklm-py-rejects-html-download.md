@@ -30,3 +30,7 @@ notebooklm-py 0.8.6 的 `notebooklm/_artifact/downloads.py` 裡，`_reject_html_
 ## 4. 防回歸
 
 SPEC-021 Task 3 的測試（`tests/test_learning_site.py`）要涵蓋：正常 HTML 會存檔、登入頁 HTML 被拒絕、非 Google 主機（含跳轉）被拒絕。升級 notebooklm-py 前先跑這些測試，並檢查 `_reject_html_download` 是否已改變行為。
+
+## 相關文件
+
+- [SPEC-025](../specs/025-robustness-backlog.md)

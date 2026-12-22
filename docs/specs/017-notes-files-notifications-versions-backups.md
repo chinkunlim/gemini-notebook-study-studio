@@ -43,3 +43,9 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

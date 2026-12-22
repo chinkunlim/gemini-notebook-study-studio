@@ -44,3 +44,8 @@
 
 - 後端與整合回歸測試（`tests/test_course_admin.py`、`tests/test_dummy_user_simulation.py`）：驗證 `delete_course` 後，`key_points`、`tutor_messages` 與該課程的 `ui_preferences` 紀錄皆為空，全域偏好保留，且產出檔案移至 `DATA_DIR/deleted/`。
 - 前端結構與行為回歸檢查（`tests/test_dummy_user_simulation.py::UiAndStaticRegressionTest`）：驗證 `studio-batch.js` 具 `clearCoursePreferences(code)`，並透過 `StudioStore` 與 `initStudyPortal()` 重置全域與面板狀態。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)

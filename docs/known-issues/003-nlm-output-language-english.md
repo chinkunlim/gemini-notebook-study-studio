@@ -29,3 +29,7 @@ adapter 只把「請用繁體中文」寫進 instructions，沒有傳 `language`
 `tests/test_notebooklm_generation.py`：`test_audio_uses_traditional_chinese_waits_and_returns_artifact_id`、
 `test_every_language_aware_generator_passes_zh_hant`、`test_english_course_keeps_english`、
 `test_audio_download_and_rename_target_generated_artifact`。
+
+## 相關文件
+
+- [ADR-004](../adr/004-artifact-id-targeting.md)

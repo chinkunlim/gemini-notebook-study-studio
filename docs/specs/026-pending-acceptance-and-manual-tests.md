@@ -77,3 +77,7 @@
 ## 6. 未決問題
 
 - A1 何時執行（使用者決定）。
+
+## 相關文件
+
+- [ADR-017](../adr/017-real-chrome-for-notebook-and-library.md)

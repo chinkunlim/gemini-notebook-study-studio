@@ -24,3 +24,7 @@
 ## 4. 防回歸
 
 tests/test_rollback_drill.py（留著未寫入的 -wal 時仍正確還原；rollback_drill.py 全程演練）
+
+## 相關文件
+
+- [SPEC-034](../specs/034-fifth-review-fixes.md)

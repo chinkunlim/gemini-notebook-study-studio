@@ -23,3 +23,13 @@
 ## 4. 影響與代價
 
 新寫的 HTML 不能再用 onclick=，要用 data-on-*，呼叫的函式要用 function 宣告；tests/test_strict_csp.py 會擋 inline 事件、inline script 與呼叫不存在的函式。運算式（a + 1、物件屬性呼叫）不能寫在屬性裡，要寫成具名小函式。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [ADR-013](013-local-security-model.md)
+- [ISSUE-080](../known-issues/080-batch-register-button-quote-break.md)
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)
+- [SPEC-031](../specs/031-multi-role-optimization.md)
+- [SPEC-032](../specs/032-strict-review-hardening.md)
+- [SPEC-037](../specs/037-eighth-review-hardening-and-ux.md)

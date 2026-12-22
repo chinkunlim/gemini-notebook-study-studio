@@ -24,3 +24,9 @@ connect-src 只加入 ws://127.0.0.1:8765 一個精確來源（不用 ws: 或 *�
 ## 4. 影響與代價
 
 對外資料外洩仍被擋；新增的風險是本機其他程式若佔用 8765 埠可收到專注與播放狀態（不含個資與秘密）。改埠號時要同步改 CSP、studio-companion.js 與 Bridge。
+
+## 相關文件
+
+- [SPEC-038](../specs/038-esp32-companion-bridge.md)
+- [SPEC-044](../specs/044-companion-focus-log.md)
+- [SPEC-045](../specs/045-companion-follows-page-course.md)

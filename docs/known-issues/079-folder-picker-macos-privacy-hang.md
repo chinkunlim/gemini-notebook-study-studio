@@ -24,3 +24,7 @@
 ## 4. 防回歸
 
 tests/test_folder_browser_start_screen.py（起始畫面不開啟家目錄捷徑、點進去仍計數、網頁有讀取中與逾時）；隔離環境實測起始畫面 13 ms 回應、逾時訊息正確。
+
+## 相關文件
+
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)

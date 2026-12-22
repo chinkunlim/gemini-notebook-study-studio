@@ -24,3 +24,7 @@ chat_actions.py 的改名失敗 WARNING 用 logging.getLogger("note_studio.adapt
 ## 4. 防回歸
 
 tests/gemini/test_gemini_rename_logs.py（2 案例）。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

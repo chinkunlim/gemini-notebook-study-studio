@@ -29,3 +29,7 @@
 
 `tests/test_needs_review_and_ollama.py`：`NeedsReviewTest.test_worker_marks_job_needs_review`、
 `NeedsReviewTest.test_retry_resets_needs_review_job`；`tests/test_services_and_cli.py` 的 quiz 隔離斷言改為預期 `NeedsReviewError`。
+
+## 相關文件
+
+- [ISSUE-009](009-mock-exam-not-quarantined.md)

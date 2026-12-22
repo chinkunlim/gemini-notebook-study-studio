@@ -24,3 +24,8 @@
 ## 4. 影響與代價
 
 舊腳本或 AI 工具呼叫會得到明確指引而不是搬檔。Claude Code／Antigravity 的 MCP 伺服器重新載入後工具清單不再有 migrate_study_layout。測試：tests/test_migrate_study_layout_retired.py。
+
+## 相關文件
+
+- [SPEC-012](../specs/012-literature-fetch-and-study-hierarchy.md)
+- [SPEC-023](../specs/023-retire-migrate-study-layout.md)

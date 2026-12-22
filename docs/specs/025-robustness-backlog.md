@@ -51,3 +51,8 @@
 ## 6. 未決問題
 
 - R4 的講次排序規則要等真的有課程同時有講義與課本時，再和使用者確認。
+
+## 相關文件
+
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)
+- [SPEC-027](027-new-course-folders-and-textbook-watch.md)

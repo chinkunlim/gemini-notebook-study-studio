@@ -27,3 +27,7 @@ LiteratureJobRunner 的執行狀態只存在記憶體，啟動時沒有清理資
 ## 4. 防回歸
 
 `tests/literature/test_stale_jobs.py::StaleJobTest`（含 `test_new_runner_closes_jobs_and_steps_left_by_a_stopped_process` 與 `test_worker_base_exception_marks_job_failed`）。
+
+## 相關文件
+
+- [ADR-012](../adr/012-note-studio-phase1-markdown-pipeline.md)

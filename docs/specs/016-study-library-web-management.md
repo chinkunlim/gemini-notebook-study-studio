@@ -44,3 +44,9 @@ SPEC-014 的「掃描學習資料夾、批次登錄舊課、非標準資料夾�
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [ISSUE-077](../known-issues/077-unfiled-card-cannot-file-into-notes.md)
+- [SPEC-027](027-new-course-folders-and-textbook-watch.md)
+- [SPEC-028](028-auto-detect-term-subjects-and-fill-folders.md)

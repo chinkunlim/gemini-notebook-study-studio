@@ -52,3 +52,9 @@
 ## 6. 未決問題
 
 - 同一門課若同時有老師講義與課本章節，目前只用講義當講次；若之後需要兩者都產生內容，再加每門課的「講次來源」設定。
+
+## 相關文件
+
+- [SPEC-020](020-textbook-detect-note-schedule-quota-resume.md)
+- [SPEC-026](026-pending-acceptance-and-manual-tests.md)
+- [SPEC-027](027-new-course-folders-and-textbook-watch.md)

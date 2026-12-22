@@ -41,3 +41,10 @@
 - 新入口：HTTP `GET/PUT /api/courses/{code}/options`、`POST /api/courses/{code}/jobs/regenerate`、`GET /api/naming-guide`；
   MCP `get_course_options`、`set_course_options`（confirm）、`regenerate_artifact`（confirm）、`get_naming_guide`。
 - 資訊圖表裝置版本（A4 PDF、iPad Air 4、MacBook Pro 14）在本機用 Pillow 補白邊產生，不裁切、不多花額度。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)
+- [ADR-029](029-progressive-notebooklm-py-replacement.md)
+- [SPEC-005](../specs/005-generation-options-and-versions.md)
+- [SPEC-006](../specs/006-per-artifact-settings.md)

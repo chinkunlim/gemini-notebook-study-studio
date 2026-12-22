@@ -41,3 +41,7 @@
 - 產出 `docs/specs/009-study-studio-ui-redesign.md` 作為正式移植依據。
 - 建立 `.agents/skills/design-psychology-master/` 審查工具，確保 8pt 網格、視覺分級與色彩對比度 100% 達標。
 - 透過 `docs/design/mockups_gallery.html` 提供高保真互動展示，零污染保留原始 `src/` 程式碼。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)

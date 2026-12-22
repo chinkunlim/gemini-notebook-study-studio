@@ -25,3 +25,8 @@
 ## 4. 影響與代價
 
 仍不繞過任何機器人檢查（ADR-011）：使用者自己勾選，程式只等待。真 Chrome 通常能通過 Cloudflare，但不保證每個網站。用暫存資料夾實測：navigator.webdriver=false、CDP 連線與關閉正常。Google 實際登入與 Cloudflare 網站需使用者實機驗收（SPEC-026）。測試：tests/test_notebook_chrome_login.py、tests/test_literature_chrome_cdp.py。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [SPEC-022](../specs/022-real-chrome-sign-in-and-library-browser.md)

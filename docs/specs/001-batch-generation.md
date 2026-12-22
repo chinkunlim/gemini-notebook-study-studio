@@ -160,3 +160,9 @@ Gemini Notebook 介面或內部格式改變（標 `failed`，記錄錯誤）。
 - 單本 notebook 的來源上限（Pro 約 300 份？）→ 待確認；超過時是否自動拆成第二本。
 - 「只勾選一份來源」是否能透過 notebooklm-py 指定，或必須用 Playwright 操作勾選框 → SPEC-002 技術驗證。
 - Infographic、mind map 是否支援自訂 prompt → 技術驗證。
+
+## 相關文件
+
+- [SPEC-003](003-web-and-ai-tools.md)
+- [SPEC-017](017-notes-files-notifications-versions-backups.md)
+- [SPEC-032](032-strict-review-hardening.md)

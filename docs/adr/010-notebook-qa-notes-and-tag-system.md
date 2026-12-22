@@ -28,3 +28,7 @@
 - **正面影響**：不需額外啟動本機大模型即可提供「隨身抽屜 (`⌘J`) ＋ 問答筆記庫大頁 ＋ 測驗錯題一鍵收錄」完整閉環，且輸出格式相容 Obsidian 標籤樹。
 - **代價與注意事項**：需定期留意筆記本遠端 50 份來源配額，多筆零散問答建議優先使用合併打包回灌；後續若修改標籤格式須保持與 `qa_notes_formatter.py` 及前端篩選雲一致。
 - **相關文件與實作**：`SPEC-011` (`docs/specs/011-notebook-qa-notes-and-tag-system.md`)、`domain/qa_notes.py`、`adapters/db/notes_repository.py`、`services/qa_notes_service.py`、`services/qa_notes_formatter.py`、`services/converters/note_pdf_renderer.py`、`entrypoints/http/qa_notes.py`、`entrypoints/mcp_qa_notes.py`、`entrypoints/static/studio-qa-drawer.js`、`entrypoints/static/studio-notes-tab.js`、`tests/test_qa_notes_service.py`、`tests/test_qa_notes_api.py`、`tests/test_dummy_user_simulation.py`。
+
+## 相關文件
+
+- [SPEC-011](../specs/011-notebook-qa-notes-and-tag-system.md)

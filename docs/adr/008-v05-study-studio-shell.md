@@ -24,3 +24,11 @@
 ## 4. 影響與代價
 
 正面：所有頁面一致的 v05 設計，五組配色、日光 / 暗夜 / 自動、三種研讀版面、四種產出物排列、可調欄寬與收合、迷你播放器；功能與舊版相同、API 不變、173 個測試通過。代價：圖示字型（lucide-static）與 Noto 字型從 CDN 載入，離線時圖示會缺；偏好設定換瀏覽器會消失（移植待辦：/api/preferences + MCP 工具）。之後新增功能面板要同時加進 TOOLS / PANEL_FOR（studio-shell.js）與 index.html 的 panelHome。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)
+- [ADR-019](019-strict-csp-action-dispatcher.md)
+- [SPEC-009](../specs/009-study-studio-ui-redesign.md)
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)
+- [SPEC-031](../specs/031-multi-role-optimization.md)

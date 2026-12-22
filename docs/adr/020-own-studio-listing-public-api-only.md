@@ -26,3 +26,11 @@ notebooklm-py 仍是操作 Gemini Notebook 的主要工具（ADR-001 其餘不�
 ## 4. 影響與代價
 
 升級 notebooklm-py 時，學習網頁只受公開介面（client.raw.call、chat.ask、artifacts.rename）與 Google 端格式影響；RPC id 若改名，測試會先失敗。Google 改 Studio 列表格式時仍要更新 studio_listing.py 與 fixture。其餘 37 個操作仍依賴 notebooklm-py（之後如要再收回，照同樣模式逐個搬進 adapter）。
+
+## 相關文件
+
+- [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
+- [ADR-029](029-progressive-notebooklm-py-replacement.md)
+- [SPEC-025](../specs/025-robustness-backlog.md)
+- [SPEC-031](../specs/031-multi-role-optimization.md)
+- [SPEC-046](../specs/046-studio-sites-comics-and-settings.md)

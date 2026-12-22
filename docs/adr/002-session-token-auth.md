@@ -32,3 +32,7 @@ NotebookLM 需要 Google 帳號授權以讀取個人筆記本並調用生成功�
 - **正面影響**：徹底杜絕 Google 主密碼外洩風險，並相容各種雙因素驗證。
 - **代價**：當 Google Cookie 失效或過期（通常數週或數月），使用者需再次透過互動登入更新 session state。
 - **後續注意**：Web UI 與 CLI 的 `check_auth_status` 會主動檢查 `storage_state.json` 是否存在，若缺少則於儀表板醒目提示登入指引。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)

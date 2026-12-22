@@ -28,3 +28,8 @@
 ## 4. 防回歸
 
 - `tests/test_adopt_outputs.py::AdoptOutputsTests::test_record_only_course_refuses_regenerate_and_disables_button`
+
+## 相關文件
+
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)
+- [SPEC-024](../specs/024-link-record-only-course-to-existing-notebook.md)

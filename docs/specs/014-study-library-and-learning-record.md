@@ -210,3 +210,13 @@
 | Q4 | `01 Materials`（課本）是否上傳為 NotebookLM 來源 | **已定案**：預設不上傳；由課程設定勾選「課本作為整門課來源」（`materials_as_source`）控制 |
 | Q5 | 現有真實資料課程對照 | **已於 Task 16 完成整併**：`115-1_CP91000`（`CP__91000-生物統計學`）、`115-1_CP90210`（`CP__90210-研究方法概論`，自 `deleted/` 複製還原）、`115-1_GC90310`（`GC__90310-和 AI 一起寫程式`，納入 `05 Assignments/期中專題/`）與 `LEGACY_NOTE_STUDIO_DIR` 匯入 |
 | Q6 | 從既有 `03 Notes/NotebookLM/` 重建 `artifact_jobs`（`done`） | **已於 SPEC-015 實作定案**：新增 `AdoptOutputsService`（HTTP/MCP/UI 三入口，預設 `dry_run=True`）；已對真實 `115-1_CP90210` 建立 48 筆 `done`（`source_origin="adopted"`）工作 |
+
+## 相關文件
+
+- [SPEC-010](010-user-end-to-end-workflow.md)
+- [SPEC-016](016-study-library-web-management.md)
+- [SPEC-018](018-textbook-split-and-lecture-source.md)
+- [SPEC-024](024-link-record-only-course-to-existing-notebook.md)
+- [SPEC-027](027-new-course-folders-and-textbook-watch.md)
+- [SPEC-028](028-auto-detect-term-subjects-and-fill-folders.md)
+- [SPEC-029](029-background-watch-file-alerts-notifications.md)

@@ -24,3 +24,7 @@ repo 一開始就是公開的，範例設定直接複製自個人設定，測試
 ## 4. 防回歸
 
 tests/test_publish_public.py（範例無個資、頁面無 LK、匯出版本掃描為零、發布前先跑測試）
+
+## 相關文件
+
+- [SPEC-035](../specs/035-public-release-and-first-run.md)

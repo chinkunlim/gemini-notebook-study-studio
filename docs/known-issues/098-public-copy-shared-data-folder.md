@@ -24,3 +24,7 @@ publish_public.py 把預設資料夾改成 gemini-notebook-study-studio；README
 ## 4. 防回歸
 
 tests/test_publish_public.py test_public_copy_has_its_own_folders_name_and_no_broken_links
+
+## 相關文件
+
+- [SPEC-036](../specs/036-data-export-import-and-seventh-review.md)

@@ -24,3 +24,8 @@ note-studio 整合時只在 state_manager 清理 course_key，NotePipelineServic
 ## 4. 防回歸
 
 tests/test_security_hardening.py::NotePathTraversalTests（含 HTTP 400、import_legacy 與 source upload 白名單檢查）。
+
+## 相關文件
+
+- [SPEC-003](../specs/003-web-and-ai-tools.md)
+- [SPEC-013](../specs/013-note-studio-markdown-notes.md)

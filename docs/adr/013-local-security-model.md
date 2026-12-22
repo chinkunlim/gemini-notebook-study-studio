@@ -26,3 +26,12 @@
 ## 4. 影響與代價
 
 inline script 仍需 'unsafe-inline'，XSS 主要靠跳脫；之後若移除 inline handler 可收緊 script-src。（2026-12-01 已由 ADR-019 完成：主畫面改為 `script-src 'self'`。）本機其他使用者帳號無法讀取瀏覽器 cookie，但同帳號的其他程式仍能連 Chrome 除錯埠。
+
+## 相關文件
+
+- [ADR-016](016-untrusted-learning-site-html.md)
+- [SPEC-003](../specs/003-web-and-ai-tools.md)
+- [SPEC-013](../specs/013-note-studio-markdown-notes.md)
+- [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)
+- [SPEC-031](../specs/031-multi-role-optimization.md)
+- [SPEC-032](../specs/032-strict-review-hardening.md)

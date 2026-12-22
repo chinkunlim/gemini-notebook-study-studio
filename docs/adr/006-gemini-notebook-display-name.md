@@ -34,3 +34,8 @@ Google 在 2026-07-16 把 NotebookLM 改名為 Gemini Notebook，網址也改成
 - `tests/test_rename.py` 會檢查：網頁和說明文字沒有舊名稱、筆記本連結使用新網域。
 - 上游的 `notebooklm-py` 照常使用，它內部呼叫的端點不受影響。
 - 之後上網查資料時，以「Gemini Notebook」為主要關鍵字；需要找舊文章時，再加上「NotebookLM」一起搜尋。
+
+## 相關文件
+
+- [ADR-011](011-unified-study-hierarchy-and-literature-fetch.md)
+- [SPEC-008](../specs/008-learning-aids.md)

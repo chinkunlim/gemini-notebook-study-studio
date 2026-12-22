@@ -24,3 +24,9 @@
 ## 4. 防回歸
 
 tests/test_learning_site.py::RunnerTest::test_artifact_runner_dispatches_and_renames
+
+## 相關文件
+
+- [SPEC-021](../specs/021-learning-site-artifacts.md)
+- [SPEC-025](../specs/025-robustness-backlog.md)
+- [SPEC-026](../specs/026-pending-acceptance-and-manual-tests.md)

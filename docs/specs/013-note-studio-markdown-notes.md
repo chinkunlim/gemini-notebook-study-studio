@@ -73,3 +73,11 @@
 
 - 階段三 PDF 排版的渲染器選擇（沿用 note-studio 的 Node/Chrome，或改用本專案既有的 Python PDF 轉換）。
 - `08_supplement` 是否納入標準步驟。
+
+## 相關文件
+
+- [ISSUE-056](../known-issues/056-notes-form-lecture-fields.md)
+- [SPEC-003](003-web-and-ai-tools.md)
+- [SPEC-017](017-notes-files-notifications-versions-backups.md)
+- [SPEC-020](020-textbook-detect-note-schedule-quota-resume.md)
+- [SPEC-025](025-robustness-backlog.md)

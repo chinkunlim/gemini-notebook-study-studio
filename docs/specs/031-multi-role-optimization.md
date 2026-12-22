@@ -82,3 +82,10 @@
 ## 6. 未決問題
 
 - 無。
+
+## 相關文件
+
+- [ADR-021](../adr/021-strict-style-csp-scheduler-remote-token.md)
+- [ADR-023](../adr/023-device-sessions-bundle-shared-engine-release-statuses.md)
+- [SPEC-033](033-fourth-review-fixes.md)
+- [SPEC-039](039-remote-login-page.md)

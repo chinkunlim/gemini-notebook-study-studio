@@ -24,3 +24,10 @@ services/textbook_split.py 新增 _chapter_folder：PDF 自己的同名資料夾
 ## 4. 防回歸
 
 tests/test_textbook_split.py::TextbookServiceTest::test_whole_book_named_like_chapter_folder_is_detected、test_whole_book_with_other_name_fills_the_existing_chapter_folder；tests/test_auto_schedule.py::WebEntrypointsTest::test_pending_textbooks_api_and_web
+
+## 相關文件
+
+- [SPEC-018](../specs/018-textbook-split-and-lecture-source.md)
+- [SPEC-020](../specs/020-textbook-detect-note-schedule-quota-resume.md)
+- [SPEC-025](../specs/025-robustness-backlog.md)
+- [SPEC-026](../specs/026-pending-acceptance-and-manual-tests.md)

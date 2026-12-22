@@ -24,3 +24,8 @@ v05 的「設計與自訂」偏好（配色、版面、欄寬、排序、頭像�
 ## 4. 影響與代價
 
 正面：換瀏覽器、清快取、重開伺服器後設定都還在；Agent 也能透過 MCP 讀改；完全離線也能顯示圖示與字型；使用者可自選字型。代價：repo 多約 10 MB 字型檔（單檔都很小）；下載中文 Google Fonts 約需數秒到數十秒、約 5-10 MB 存在 DATA_DIR；偏好是整台電腦共用一份（沒有多使用者）。新增偏好時沿用 load/save（studio-shell.js），不要直接用 localStorage。
+
+## 相關文件
+
+- [SPEC-010](../specs/010-user-end-to-end-workflow.md)
+- [SPEC-031](../specs/031-multi-role-optimization.md)

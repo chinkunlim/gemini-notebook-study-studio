@@ -24,3 +24,7 @@ renderNoCourseStates() 在沒有課程時顯示說明與加入課程按鈕；額
 ## 4. 防回歸
 
 tests/e2e/test_first_run_e2e.py（空白安裝走過五個頁面：無殘留讀取文字、無主控台錯誤、有登入提示、無人名）
+
+## 相關文件
+
+- [SPEC-035](../specs/035-public-release-and-first-run.md)
