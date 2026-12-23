@@ -124,6 +124,15 @@ def _register_prompt_version_tools(mcp: MCPServer, get_service: Callable[[], Not
             lambda: {"confirmed": True, **create_custom_step(step_id, title, template, override_dir)}
         )
 
+
+def _register_prompt_reset_tool(mcp: MCPServer, get_service: Callable[[], NotePipelineService]) -> None:
+    """Register `notes_reset_custom_prompt`.
+
+    Args:
+        mcp: Target MCP server instance.
+        get_service: Callable returning the active `NotePipelineService`.
+    """
+
     @mcp.tool()
     def notes_reset_custom_prompt(step_id: str, confirm: bool = False) -> str:
         """Delete a user custom prompt override so the step reverts to default (requires confirm=True).
@@ -195,4 +204,5 @@ def register_custom_note_tools(
     """
     _register_prompt_save_tool(mcp, get_service)
     _register_prompt_version_tools(mcp, get_service)
+    _register_prompt_reset_tool(mcp, get_service)
     _register_pdf_export_tool(mcp, get_service)

@@ -286,32 +286,32 @@ class RemoteTokenMiddleware(BaseHTTPMiddleware):
             if next_path is not None
             else request.url.path + (f"?{request.url.query}" if request.url.query else "")
         )
-        response: Response
-        if blocked:
-            msg = "錯誤的 token 太多次，請 10 分鐘後再試"
-            if _wants_html(request):
-                response = HTMLResponse(
-                    render_login_html(target, msg, use_password_login=self._use_password_login()),
-                    status_code=429,
-                )
-            else:
-                response = JSONResponse(
-                    error_body(429, msg),
-                    status_code=429,
-                    media_type="application/json; charset=utf-8",
-                )
-        elif _wants_html(request):
-            response = HTMLResponse(
-                render_login_html(target, error_message, use_password_login=self._use_password_login()),
-                status_code=401,
-            )
-        else:
-            body = error_body(401, "需要 API token")
-            body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
-            response = JSONResponse(body, status_code=401, media_type="application/json; charset=utf-8")
+        response = self._refusal_response(request, target, blocked, error_message)
         if clear_session:
             response.delete_cookie(SESSION_COOKIE)
         return response
+
+    def _refusal_response(self, request: Request, target: str, blocked: bool, error_message: str) -> Response:
+        """Build the 429 (too many wrong tokens) or 401 response, HTML for browsers, JSON for API.
+
+        Args:
+            request: Incoming request.
+            target: Safe relative path the login form returns to.
+            blocked: Whether this source is rate-limited.
+            error_message: Optional error message to show on the HTML login form.
+
+        Returns:
+            HTML or JSON error response.
+        """
+        status = 429 if blocked else 401
+        msg = "錯誤的 token 太多次，請 10 分鐘後再試" if blocked else error_message
+        if _wants_html(request):
+            html_doc = render_login_html(target, msg, use_password_login=self._use_password_login())
+            return HTMLResponse(html_doc, status_code=status)
+        body = error_body(429, msg) if blocked else error_body(401, "需要 API token")
+        if not blocked:
+            body["hint"] = "在網址後面加上 ?token=<HTTP_API_TOKEN> 開啟一次，這台裝置之後會記住。"
+        return JSONResponse(body, status_code=status, media_type="application/json; charset=utf-8")
 
     async def _handle_login_post(self, request: Request) -> Response:
         """Process `POST /_auth/login` form submissions from the remote login page.

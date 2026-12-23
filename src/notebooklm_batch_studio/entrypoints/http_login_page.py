@@ -89,6 +89,40 @@ def safe_next_path(raw: str) -> str:
     return cleaned
 
 
+def _login_fields(use_password_login: bool) -> tuple[str, str, str]:
+    """Pick the intro text, form fields and hint for password or token sign-in.
+
+    Args:
+        use_password_login: True for username/password fields, False for an API token field.
+
+    Returns:
+        `(intro_html, fields_html, hint_html)`.
+    """
+    if use_password_login:
+        fields = (
+            '<label for="username">帳號</label>'
+            '<input id="username" name="username" type="text" autocomplete="username" required autofocus>'
+            '<label for="password">密碼</label>'
+            '<input id="password" name="password" type="password" '
+            'autocomplete="current-password" required>'
+        )
+        return (
+            "請輸入您的帳號與密碼，登入一次後會記住這台裝置。",
+            fields,
+            "支援 Safari / iCloud 鑰匙圈自動填寫；也可在原網址後加 ?token=... 登入。",
+        )
+    fields = (
+        '<label for="token">API Token</label>'
+        '<input id="token" name="token" type="password" '
+        'autocomplete="current-password" required autofocus>'
+    )
+    return (
+        "請輸入 Mac 專案 <code>.env</code> 內的 <code>HTTP_API_TOKEN</code>，登入一次後會記住這台裝置。",
+        fields,
+        "在 Mac 執行 <code>grep HTTP_API_TOKEN .env</code> 即可查看 Token。",
+    )
+
+
 def render_login_html(next_path: str, error_message: str = "", use_password_login: bool = False) -> str:
     """Render the strict-CSP Traditional Chinese login form for remote browsers.
 
@@ -102,26 +136,7 @@ def render_login_html(next_path: str, error_message: str = "", use_password_logi
     """
     safe_next = html.escape(safe_next_path(next_path), quote=True)
     err_block = f'<div class="err" role="alert">{html.escape(error_message)}</div>' if error_message else ""
-    if use_password_login:
-        intro = "請輸入您的帳號與密碼，登入一次後會記住這台裝置。"
-        fields = (
-            '<label for="username">帳號</label>'
-            '<input id="username" name="username" type="text" autocomplete="username" required autofocus>'
-            '<label for="password">密碼</label>'
-            '<input id="password" name="password" type="password" '
-            'autocomplete="current-password" required>'
-        )
-        hint = "支援 Safari / iCloud 鑰匙圈自動填寫；也可在原網址後加 ?token=... 登入。"
-    else:
-        intro = (
-            "請輸入 Mac 專案 <code>.env</code> 內的 <code>HTTP_API_TOKEN</code>，登入一次後會記住這台裝置。"
-        )
-        fields = (
-            '<label for="token">API Token</label>'
-            '<input id="token" name="token" type="password" '
-            'autocomplete="current-password" required autofocus>'
-        )
-        hint = "在 Mac 執行 <code>grep HTTP_API_TOKEN .env</code> 即可查看 Token。"
+    intro, fields, hint = _login_fields(use_password_login)
     return (
         "<!doctype html>"
         '<html lang="zh-Hant"><head>'

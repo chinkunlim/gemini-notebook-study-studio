@@ -170,6 +170,17 @@ def register_sync_and_prompt_tools(mcp: MCPServer, active_service: BatchStudioSe
         """
         return _refine_prompts_payload(active_service, course_code, confirm)
 
+    _register_notebook_link_tools(mcp, active_service)
+
+
+def _register_notebook_link_tools(mcp: MCPServer, active_service: BatchStudioService) -> None:
+    """Register `find_similar_notebooks` (and, via a helper, `link_course_notebook`).
+
+    Args:
+        mcp: MCPServer instance.
+        active_service: Orchestrator service.
+    """
+
     @mcp.tool()
     async def find_similar_notebooks(course_code: str) -> str:
         """List remote Gemini Notebooks ranked by similarity to a course.
@@ -186,6 +197,17 @@ def register_sync_and_prompt_tools(mcp: MCPServer, active_service: BatchStudioSe
         except Exception as exc:
             logger.warning("mcp_queue_tools: find_similar_notebooks error: %s", exc, exc_info=True)
             return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
+    _register_link_course_notebook(mcp, active_service)
+
+
+def _register_link_course_notebook(mcp: MCPServer, active_service: BatchStudioService) -> None:
+    """Register `link_course_notebook`.
+
+    Args:
+        mcp: MCPServer instance.
+        active_service: Orchestrator service.
+    """
 
     @mcp.tool()
     async def link_course_notebook(

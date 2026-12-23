@@ -100,6 +100,59 @@ def _draft_via_gemini_web(driver_factory: Any, meta_prompt: str, model: str) -> 
         return str(reply).strip()
 
 
+def _draft_result(
+    used_ai: bool, mode: str, template: str, meta_prompt: str, warning: str = ""
+) -> dict[str, Any]:
+    """Shape the `ai_draft_prompt` result.
+
+    Args:
+        used_ai: Whether an AI produced the template.
+        mode: `ollama`, `gemini_web` or `copy`.
+        template: Prompt template to show in the editor.
+        meta_prompt: Copyable prompt for writing the template with another AI.
+        warning: Optional warning shown to the user.
+
+    Returns:
+        Dictionary with `used_ai`, `mode`, `template`, `meta_prompt`, `warning`.
+    """
+    return {
+        "used_ai": used_ai,
+        "mode": mode,
+        "template": template,
+        "meta_prompt": meta_prompt,
+        "warning": warning,
+    }
+
+
+def _try_ai_draft(
+    mode: str, meta_prompt: str, ollama_client: Any, gemini_driver_factory: Any, model: str
+) -> str:
+    """Ask the chosen AI for a draft; any failure falls back to an empty draft (logged).
+
+    Args:
+        mode: `ollama` or `gemini_web`.
+        meta_prompt: Prompt asking the AI to write the step prompt.
+        ollama_client: Optional `OllamaClient` with `.generate(prompt)`.
+        gemini_driver_factory: Optional factory returning a `GeminiWebDriver` context manager.
+        model: Gemini Web model name.
+
+    Returns:
+        Draft text, or "" when no AI was available or it failed.
+    """
+    if mode == "gemini_web" and gemini_driver_factory is not None:
+        try:
+            return _draft_via_gemini_web(gemini_driver_factory, meta_prompt, model)
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            logger.warning("Gemini Web AI prompt draft failed (falling back): %s", exc)
+            return ""
+    if ollama_client is not None:
+        try:
+            return str(ollama_client.generate(meta_prompt)).strip()
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            logger.warning("Ollama AI prompt draft failed (falling back to skeleton): %s", exc)
+    return ""
+
+
 def ai_draft_prompt(
     goal: str,
     step_id: str,
@@ -128,39 +181,12 @@ def ai_draft_prompt(
     skeleton = build_custom_step_skeleton(step_id, title, goal)
     meta_prompt = _build_meta_prompt(goal, title, skeleton, base_template)
     if mode == "copy":
-        return {
-            "used_ai": False,
-            "mode": "copy",
-            "template": base_template.strip() or skeleton,
-            "meta_prompt": meta_prompt,
-            "warning": "",
-        }
-    draft = ""
-    if mode == "gemini_web" and gemini_driver_factory is not None:
-        try:
-            draft = _draft_via_gemini_web(gemini_driver_factory, meta_prompt, model)
-        except (OSError, RuntimeError, ValueError, TypeError) as exc:
-            logger.warning("Gemini Web AI prompt draft failed (falling back): %s", exc)
-    elif ollama_client is not None:
-        try:
-            draft = str(ollama_client.generate(meta_prompt)).strip()
-        except (OSError, RuntimeError, ValueError, TypeError) as exc:
-            logger.warning("Ollama AI prompt draft failed (falling back to skeleton): %s", exc)
+        return _draft_result(False, mode, base_template.strip() or skeleton, meta_prompt)
+    draft = _try_ai_draft(mode, meta_prompt, ollama_client, gemini_driver_factory, model)
     if draft:
-        return {
-            "used_ai": True,
-            "mode": mode,
-            "template": ensure_required_placeholders(step_id, draft),
-            "meta_prompt": meta_prompt,
-            "warning": "",
-        }
-    return {
-        "used_ai": False,
-        "mode": mode,
-        "template": skeleton,
-        "meta_prompt": meta_prompt,
-        "warning": (
-            "無法透過所選 AI 連線產生，已填入標準基本框架；"
-            "你也可以複製 meta_prompt 請 Claude / Gemini / ChatGPT 撰寫後貼回。"
-        ),
-    }
+        return _draft_result(True, mode, ensure_required_placeholders(step_id, draft), meta_prompt)
+    warning = (
+        "無法透過所選 AI 連線產生，已填入標準基本框架；"
+        "你也可以複製 meta_prompt 請 Claude / Gemini / ChatGPT 撰寫後貼回。"
+    )
+    return _draft_result(False, mode, skeleton, meta_prompt, warning)
