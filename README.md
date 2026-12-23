@@ -303,7 +303,7 @@ uv run python scripts/ci_status.py --wait         # 推送後查看 GitHub CI �
 ### 手機、平板與離線
 
 - **離線**：網頁開過一次後，沒有網路也能打開；看過的講義、測驗、學習卡、重點會從快取讀取。新增或修改要等連線恢復。
-- **從手機連線（Tailscale）**：在 `.env` 設 `HTTP_API_TOKEN`，並把 Tailscale 主機名稱加進 `HTTP_ALLOWED_HOSTS`；手機第一次打開 `https://<你的 Mac>.ts.net/?token=<HTTP_API_TOKEN>`，這台裝置之後會記住（cookie 只放這台裝置自己的 session，不放 token）。「設計與自訂 → 遠端裝置」可看到每台裝置並個別撤銷（MCP：`list_remote_devices`、`revoke_remote_device`）。錯誤 token 10 分鐘內 10 次後會暫時拒絕。本機（127.0.0.1）不需要 token。
+- **從手機連線（Tailscale）**：在 `.env` 設 `HTTP_API_TOKEN`，並把 Tailscale 主機名稱加進 `HTTP_ALLOWED_HOSTS`（設定後會取代預設值，要保留 `127.0.0.1, localhost`，例：`HTTP_ALLOWED_HOSTS=127.0.0.1, localhost, <你的 Mac>.ts.net`），再執行 `tailscale serve --bg <HTTP_PORT>` 提供 https（伺服器仍只綁 127.0.0.1；關閉用 `tailscale serve --https=443 off`）；手機第一次打開 `https://<你的 Mac>.ts.net/?token=<HTTP_API_TOKEN>`，這台裝置之後會記住（cookie 只放這台裝置自己的 session，不放 token）。「設計與自訂 → 遠端裝置」可看到每台裝置並個別撤銷（MCP：`list_remote_devices`、`revoke_remote_device`）。錯誤 token 10 分鐘內 10 次後會暫時拒絕。本機（127.0.0.1）不需要 token。
 - **iPhone／iPad 離線需要 https**：瀏覽器只在 https（或本機 127.0.0.1）啟用離線功能。從手機請用 `tailscale serve` 的 `https://….ts.net` 網址；用 `http://` 連線時網頁可用，但不會有離線快取。
 - **清除離線資料**：設計與自訂 →「離線資料」可清掉這台裝置快取的頁面與檔案（最多 300 頁、40 個檔案，舊的會自動淘汰）；token 失效（401）時也會自動清除。
 - **鎖定畫面播放**：iPhone／iPad 鎖定螢幕時語音摘要會繼續播放，可在鎖定畫面暫停或前後跳 15 秒。
