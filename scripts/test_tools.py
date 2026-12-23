@@ -233,6 +233,21 @@ def tool_env(name: str, base: dict[str, str]) -> dict[str, str]:
     return env
 
 
+def tool_args(name: str, extra: list[str]) -> list[str]:
+    """Arguments for running a tool (ZAP keeps its home in `.tools/zap-home`, ISSUE-110).
+
+    Args:
+        name: Key of `TOOLS`.
+        extra: Arguments the user passed after `--`.
+
+    Returns:
+        The arguments to pass to the tool.
+    """
+    if name == "zap" and "-dir" not in extra:  # never ~/Library/Application Support/ZAP
+        return ["-dir", str(TOOLS_DIR / "zap-home"), *extra]
+    return list(extra)
+
+
 def status() -> int:
     """Print which tools are installed.
 
@@ -269,9 +284,8 @@ def main(argv: list[str]) -> int:
     name, extra = argv[1], [a for a in argv[2:] if a != "--"]
     if name == "zap":
         install("jre")
-        if "-dir" not in extra:  # keep ZAP's home inside .tools/, not ~/Library/Application Support/ZAP
-            extra = ["-dir", str(TOOLS_DIR / "zap-home"), *extra]
-    return subprocess.call([str(install(name)), *extra], env=tool_env(name, dict(os.environ)))
+    command = [str(install(name)), *tool_args(name, extra)]
+    return subprocess.call(command, env=tool_env(name, dict(os.environ)))
 
 
 if __name__ == "__main__":

@@ -59,6 +59,8 @@
 - **品質隔離門檻**：每份測驗必須達 30 題、全課程模擬考題數不足時，一律進入 `DATA_DIR/needs_review/` 隔離，工作狀態標為 `NEEDS_REVIEW`，並在總結報告中醒目標註。
 - **本機周邊裝置預設關閉（ISSUE-102，2026-12-14）**：網頁要連本機其他服務（例如 ESP32 Companion Bridge `ws://127.0.0.1:8765`）時，預設不連線，由「設計與自訂」的開關（偏好設定，例 `companion`）啟用；連線失敗的錯誤瀏覽器會直接寫進主控台，程式擋不掉。驗證端到端測試時，要在**沒開**這些本機服務的情況下也跑一次，否則本機會掩蓋 CI 才看得到的錯誤。
 
+- **不是 Python／npm 套件的測試工具（2026-12-14）**：k6、OWASP ZAP 與它需要的 Java 由 `uv run python scripts/test_tools.py install` 下載到專案內被 git 忽略的 `.tools/`（版本與官方 SHA-256 寫在腳本裡），不全域安裝、不裝 Docker Desktop；ZAP 的資料放 `.tools/zap-home`（ISSUE-110）。semgrep 和專案依賴衝突，用 `uvx semgrep@1.189.0` 執行。需要裝到專案外面的工具，列出用途與替代做法讓使用者決定。
+
 ## 3. 和通用規範不同的例外（要寫理由）
 
 - `static/types/api.d.ts` 不受檔案行數與註解審查（`[quality] exclude_paths`）：它由 `scripts/gen_api_types.py` 從 OpenAPI 產生，不能手改，`tests/test_frontend_types.py` 擋過期（SPEC-032 R13）。

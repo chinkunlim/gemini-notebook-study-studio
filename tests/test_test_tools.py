@@ -115,6 +115,14 @@ class ManifestTest(unittest.TestCase):
                 self.assertTrue(tool.url.startswith("https://github.com/"), tool.url)
                 self.assertRegex(tool.sha256, re.compile(r"^[0-9a-f]{64}$"))
 
+    def test_zap_keeps_its_home_inside_tools(self) -> None:
+        """ZAP gets `-dir .tools/zap-home` so it never writes to the user's home folder (ISSUE-110)."""
+        args = tools.tool_args("zap", ["-cmd", "-version"])
+        self.assertEqual(args[:2], ["-dir", str(tools.TOOLS_DIR / "zap-home")])
+        self.assertEqual(args[2:], ["-cmd", "-version"])
+        self.assertEqual(tools.tool_args("zap", ["-dir", "/tmp/x"]), ["-dir", "/tmp/x"])
+        self.assertEqual(tools.tool_args("k6", ["version"]), ["version"])
+
     def test_zap_runs_with_the_project_java(self) -> None:
         """ZAP's environment points JAVA_HOME at the downloaded runtime."""
         env = tools.tool_env("zap", {"PATH": "/usr/bin"})

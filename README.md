@@ -300,6 +300,22 @@ uv run python scripts/usage_review.py --days 28   # 列出沒用過或很久沒�
 uv run python scripts/ci_status.py --wait         # 推送後查看 GitHub CI 與 Pages 結果
 ```
 
+選用的測試工具（2026-12 安裝，尚未全部接進測試與 CI，見 `docs/ROADMAP.md` R-13；說明見 `docs/TEMPLATE_FEEDBACK.md` F10）：
+
+```bash
+uv run bandit -r src -q                           # Python 資安掃描
+uv run pip-licenses                               # 套件授權（不可有 AGPL）
+uvx semgrep@1.189.0 --config auto src             # 規則式掃描（和專案依賴衝突，所以用 uvx 獨立執行）
+uv run st run http://127.0.0.1:8770/openapi.json  # schemathesis：依 API 說明書送各種輸入（先開隔離伺服器）
+uv run locust -f <locustfile> --host http://127.0.0.1:8770   # 負載測試（只對隔離伺服器）
+pnpm exec lighthouse http://127.0.0.1:8770/       # 效能、無障礙與 PWA 報告
+uv run python scripts/test_tools.py install       # 下載 k6、OWASP ZAP 與 Java 到專案內的 .tools/（核對官方檢查碼）
+uv run python scripts/test_tools.py run k6 -- version
+uv run python scripts/test_tools.py run zap -- -cmd -quickurl http://127.0.0.1:8770 -quickout zap.html
+```
+
+hypothesis、respx、time-machine、vcrpy、pytest、mutmut、pytest-benchmark、pytest-bdd、axe-playwright-python 是測試用的函式庫，已裝在開發依賴。
+
 ### 手機、平板與離線
 
 - **離線**：網頁開過一次後，沒有網路也能打開；看過的講義、測驗、學習卡、重點會從快取讀取。新增或修改要等連線恢復。

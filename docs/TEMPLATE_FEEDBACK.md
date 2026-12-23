@@ -943,7 +943,7 @@
     - 錯誤內容會遺失：例 `Unexpected error communicating with Gemini Notebook: ` 冒號後面是空的（例外的訊息字串是空的，只記了 `str(exc)`）。
     - `errors.log` 有 141 個 traceback，沒有分組，看不出是同一個問題重複 100 次，還是 100 個不同問題。
     - 安全事件（Host 不合、CSRF 擋下、token 錯誤、429）有記成 WARNING，但沒有統一的事件名稱，也沒有獨立的稽核紀錄。
-    - 使用者輸入（課程名稱、檔名）直接用 `%s` 寫進文字 log，含換行時會假造出新的一行（log injection）。
+    - 使用者輸入（課程名稱、檔名）直接用 `%s` 寫進文字 log，含換行時會假造出新的一行（log injection；已實測重現，記為 ISSUE-109）。
   - **1. 兩種輸出，同一筆紀錄**：
     - 給人看：終端機與 `app.log` 維持現在的一行文字格式。
     - 給查詢用：同時寫 `app.jsonl`（一行一個 JSON，結構化），所有查詢工具與網頁都讀這個檔；`audit.jsonl` 另存安全與高風險事件（只附加、不輪替刪除）。
@@ -1662,7 +1662,7 @@
     - commit 的作者與提交者 email 全部是 GitHub 的 noreply 位址（`users.noreply.github.com`），沒有用真實信箱。這點很重要：**每個推上去的 commit 都會公開作者 email**，用真實 Gmail 設定 `git config user.email` 就等於公開它。
     - **有問題的**：疑似真實的課號與課名（本檔刻意不寫出值）出現在 3 個測試檔與 2 個程式檔的註解與測試資料中（`tests/test_obsidian_sync.py`、`tests/test_remote_notebook_match.py`、`tests/test_note_studio_spec043.py`、`entrypoints/mcp_queue_tools.py`、`services/remote_notebook_match.py`），違反本專案「範例、測試、文件一律去識別化，禁止寫入真實課程」（ADR-027、PROJECT_RULES）；程式註解也寫了學校縮寫與圖書館 EBSCO 帳號代碼（`adapters/literature/airiti.py`、`ebsco.py`、`browser.py`，以及 `tests/literature/test_literature.py`），而 ADR-013 規定學校網域不寫死在程式碼。這些都已在公開 repo 的歷史裡。
     - 本檔先前也把另一個專案的資料夾名稱（含學校縮寫與課號）寫進 E14、G7 並已推送；2026-12-14 已在本檔改成 `<BART 專案資料夾>`，但舊版仍在歷史裡。
-    - **處理結果（2026-12-14，使用者選擇「換成虛構值」、不改寫歷史）**：測試與註解中的課號課名改成虛構的 `CP91001`／範例研究法（保留「研究法」三字，相似度排序測試才有原本的意義）與專案規則裡的虛構範例 `CP90000`／細胞生理學；學校改成 the library／`example.edu`；EBSCO 代碼改成「設定在 `.env` 的 `EBSCO_PROFILE`」，測試用 `demo123`；受影響的 48 個測試與全部 855 個快速測試通過。**教訓**：去識別化不要用「把真實值換一個數字」（例：真實課號的 3 換成 9），容易被反推；一律用和真實值無關的虛構值，對照表只存在本機 denylist。
+    - **處理結果（2026-12-14，使用者選擇「換成虛構值」、不改寫歷史；記為 ISSUE-108，已規避）**：測試與註解中的課號課名改成虛構的 `CP91001`／範例研究法（保留「研究法」三字，相似度排序測試才有原本的意義）與專案規則裡的虛構範例 `CP90000`／細胞生理學；學校改成 the library／`example.edu`；EBSCO 代碼改成「設定在 `.env` 的 `EBSCO_PROFILE`」，測試用 `demo123`；受影響的 48 個測試與全部 855 個快速測試通過。**教訓**：去識別化不要用「把真實值換一個數字」（例：真實課號的 3 換成 9），容易被反推；一律用和真實值無關的虛構值，對照表只存在本機 denylist。
 - **建議做法**：
   1. **pre-push 掃描「要推出去的全部 commit」**：hook 收到要推送的範圍（`<遠端舊 sha>..<本機新 sha>`），對這段範圍內每個 commit 的**完整內容、commit 訊息、作者與提交者 email**掃描；有任何命中就擋下並列出位置（檔名、行號、commit），不顯示秘密本身。
   2. **掃描規則分三類**：
@@ -1854,7 +1854,7 @@
     - `scripts/test_tools.py` 的做法（可直接搬進母版）：版本與官方公布的 SHA-256 寫死在腳本裡，下載後核對，不符就刪除；只接受轉址到 github.com 與 GitHub 的檔案主機；解壓前檢查每個成員都留在目標資料夾內、連結不指向外面（ISSUE-100 的教訓）；先解到暫存資料夾、成功才換上；下載每 10% 記一行進度（C17）；已安裝就跳過，可以重跑；`run zap` 會自動把 `JAVA_HOME` 指到 `.tools/` 裡的 Java。指令：`uv run python scripts/test_tools.py install｜status｜run <工具> -- <參數>`。測試：`tests/test_test_tools.py`（7 項，離線：檢查碼不符、`../` 路徑、外指連結、清單都是官方網址）。
     - 新增 `.gitignore`：`.tools/`、`mutants/`（mutmut）、`.benchmarks/`（pytest-benchmark）、`.hypothesis/`（hypothesis）。
     - **實際驗證**（2026-12-14）：三個下載檔的 SHA-256 都核對通過（k6 4 秒、ZAP 約 2 分鐘、Java 5 秒）；`run k6 -- version` 顯示 `k6 v2.4.0`；Java 顯示 `openjdk 21.0.13.1 LTS`；`run zap -- -cmd -version` 顯示 `2.17.1`；Lighthouse 用 Playwright 的 Chromium（`CHROME_PATH`）對本機 127.0.0.1 測試頁產生報告成功；裝完後快速測試 855 個通過、`agentctl check` 通過。
-    - **踩到的坑**：ZAP 第一次執行時把設定與外掛寫到使用者家目錄的 `~/Library/Application Support/ZAP`（跑出專案外）。修正：腳本執行 ZAP 時預設加 `-dir .tools/zap-home`，資料留在專案內；那次產生的資料夾（414 個檔案，全部是當次建立）已移到垃圾桶。**通則**：外部工具常把設定寫到家目錄，下載到 `.tools/` 時要一併把它的資料夾參數（`-dir`、`--config`、`XDG_*`、`HOME`）指到 `.tools/` 底下。
+    - **踩到的坑**（ISSUE-110，已根治）：ZAP 第一次執行時把設定與外掛寫到使用者家目錄的 `~/Library/Application Support/ZAP`（跑出專案外）。修正：腳本執行 ZAP 時預設加 `-dir .tools/zap-home`，資料留在專案內；那次產生的資料夾（414 個檔案，全部是當次建立）已移到垃圾桶。**通則**：外部工具常把設定寫到家目錄，下載到 `.tools/` 時要一併把它的資料夾參數（`-dir`、`--config`、`XDG_*`、`HOME`）指到 `.tools/` 底下。
     - **建議母版**：`--with web` 或 `[testing.optional]` 開啟負載與資安掃描時，附 `scripts/test_tools.py` 範本（依作業系統與 CPU 選下載檔）；`ENVIRONMENT_AND_DEPENDENCIES.md` 加一條「不是 Python／npm 套件的工具，下載到專案內 `.tools/` 並核對官方檢查碼，不全域安裝」。
   - **還沒做的**：這些工具已安裝，但還沒寫進測試與 CI（例：用 hypothesis 測課程代碼與路徑解析、用 schemathesis 跑 `/openapi.json`、e2e 加 axe 檢查、CI 加 bandit 與 pip-licenses）。這屬於本專案 ROADMAP 的後續工作。
 - **CI 怎麼跑這些工具**：輕量的（bandit、pip-licenses、hypothesis、respx、time-machine、schemathesis 對 OpenAPI、axe）放進每次推送的 CI；重量的（OWASP ZAP 對執行中網頁的掃描、k6 或 Locust 負載測試、mutmut 變異測試、Lighthouse）另開一個每週排程或手動觸發的 workflow（例：`extended-tests.yml`，`schedule` 與 `workflow_dispatch`），結果寫成報告上傳為 artifact，失敗時一樣要有人看（F3）。`.tools/` 用 `actions/cache` 快取（key 用 `scripts/test_tools.py` 的雜湊，版本一改就重新下載），CI 是 Linux，腳本要依作業系統與 CPU 選對下載檔與檢查碼。

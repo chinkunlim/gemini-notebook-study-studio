@@ -271,6 +271,9 @@ notebooklm-batch-studio/
 │   │   ├── 105-selection-skips-existing-type-new-chapters.md
 │   │   ├── 106-sync-download-signature-mismatch.md
 │   │   ├── 107-playwright-cdp-stalls-gemini-process-session.md
+│   │   ├── 108-real-identifiers-in-tests-and-comments.md
+│   │   ├── 109-log-line-injection.md
+│   │   ├── 110-zap-writes-to-home-folder.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/

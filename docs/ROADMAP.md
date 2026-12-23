@@ -4,7 +4,7 @@
 > 不寫真實課程、姓名或帳號。實際的課程細節只記在私人 repo 的任務卡。
 > Agent 開工時先讀這份；使用者問「還有什麼要做」時，連同「待你測試」一起提醒。
 
-最後更新：2026-12-14（v0.2.0）
+最後更新：2026-12-23（v0.2.0）
 
 ## 怎麼改這份文件（每個 Agent 都要遵守）
 
@@ -74,8 +74,9 @@
 | R-10 | 全班錯題統計 | 附加 | 待辦 | 已能匯出／匯入整包資料，「全班錯題統計」尚未做 | 期末簡報 p.14 |
 | R-12 | 修復紀錄系統的聯動 | 核心 | 待辦 | 42 個 TASK 引用指向已封存私人 repo 的任務卡，且公開 repo 的 TASK-001 與私人 repo 的 TASK-001 是不同的事；ADR、ISSUE 連到規格的反向連結很少。依 TEMPLATE_FEEDBACK B25 的聯動表補連結、處理跨 repo 編號 | TEMPLATE_FEEDBACK B25（2026-12-14 量測） |
 | R-13 | 把新裝的測試工具接進測試與 CI | 核心 | 待辦 | 2026-12-14 已安裝 time-machine、respx、hypothesis、schemathesis、locust、bandit、pip-licenses、axe-playwright-python（semgrep 用 `uvx`）；還要寫進測試（hypothesis 測課程代碼與路徑解析、schemathesis 跑 OpenAPI、e2e 加 axe）與 CI（bandit、pip-licenses）；2026-12-14 使用者選擇選用工具全部安裝：pytest、mutmut、pytest-benchmark、pytest-bdd、vcrpy（uv）、Lighthouse（pnpm）、k6 與 OWASP ZAP（含 Java，`scripts/test_tools.py` 下載到 `.tools/`）；待做的是把它們寫進測試與 CI | TEMPLATE_FEEDBACK F10、A4 |
-| R-14 | log 符合 OWASP 規格並內建查詢工具 | 核心 | 待辦 | 現況：純文字格式、只保留約 11 天、部分錯誤訊息是空的、141 個 traceback 沒有分組、安全事件沒有統一名稱、使用者字串可造成 log injection。要做：結構化 `app.jsonl`、`audit.jsonl`、OWASP 事件名稱、中央遮蔽與轉義、依時間保存、`logs query／timeline／errors／stats／security` 與網頁「紀錄」頁 | TEMPLATE_FEEDBACK C17「log 規格」、E8 A09 |
-| R-15 | 推送前掃描秘密與個資，清除已公開的真實課程資料 | 核心 | 進行中 | 2026-12-14 掃描：秘密、真實 email、姓名、學號都是 0；commit email 都是 GitHub noreply。✅ 2026-12-14 使用者決定「換成虛構值」：疑似真實的課號與課名（3 個測試檔、2 個程式註解）改成 `CP91001`／範例研究法與 `CP90000`／細胞生理學，學校縮寫與網域改成 the library／`example.edu`，圖書館 EBSCO 代碼改成讀 `.env`；855 個測試通過。**不改寫 git 歷史**（使用者決定），舊值仍在歷史裡。待做：pre-push 範圍掃描與 email 允許清單、本機 denylist、CI 加 gitleaks。⏸ 暫不處理（2026-12-14 使用者決定「先不用」）：`CP90210`（CHANGELOG、README、ISSUE-068／069 等，疑似由真實課號換一個數字而來）與「研究方法概論」「生物統計學」等課名（ISSUE、ADR、README、提示詞範本）維持原樣，使用者說要做時再換 | TEMPLATE_FEEDBACK E15、ADR-027、ADR-013 |
+| R-14 | log 符合 OWASP 規格並內建查詢工具 | 核心 | 待辦 | 現況：純文字格式、只保留約 11 天、部分錯誤訊息是空的、141 個 traceback 沒有分組、安全事件沒有統一名稱、使用者字串可造成 log injection。要做：結構化 `app.jsonl`、`audit.jsonl`、OWASP 事件名稱、中央遮蔽與轉義、依時間保存、`logs query／timeline／errors／stats／security` 與網頁「紀錄」頁 | TEMPLATE_FEEDBACK C17「log 規格」、E8 A09；[ISSUE-109](known-issues/109-log-line-injection.md)（log injection，已重現、未修正） |
+| R-15 | 推送前掃描秘密與個資，清除已公開的真實課程資料 | 核心 | 進行中 | 2026-12-14 掃描：秘密、真實 email、姓名、學號都是 0；commit email 都是 GitHub noreply。✅ 2026-12-14 使用者決定「換成虛構值」：疑似真實的課號與課名（3 個測試檔、2 個程式註解）改成 `CP91001`／範例研究法與 `CP90000`／細胞生理學，學校縮寫與網域改成 the library／`example.edu`，圖書館 EBSCO 代碼改成讀 `.env`；855 個測試通過。**不改寫 git 歷史**（使用者決定），舊值仍在歷史裡。待做：pre-push 範圍掃描與 email 允許清單、本機 denylist、CI 加 gitleaks。⏸ 暫不處理（2026-12-14 使用者決定「先不用」）：`CP90210`（CHANGELOG、README、ISSUE-068／069 等，疑似由真實課號換一個數字而來）與「研究方法概論」「生物統計學」等課名（ISSUE、ADR、README、提示詞範本）維持原樣，使用者說要做時再換 | TEMPLATE_FEEDBACK E15、ADR-027、ADR-013；[ISSUE-108](known-issues/108-real-identifiers-in-tests-and-comments.md)（已規避，防回歸檢查完成後改已根治） |
+| R-17 | 補跑 2026-12-14～23「回饋母版」對話的收尾 | 核心 | 待辦（等 R-16） | 2026-12-23 收工時 `agentctl closeout` 在文件聯動檢查中止：18 項「必須修」全部是舊 ISSUE（037～099）的防回歸測試沒寫或找不到，即 R-16、TASK-002 的範圍，這次的 ISSUE-108～110 沒有被列入。使用者決定先用 `agentctl commit --push` 推送這次的檔案，**沒有產生**對話紀錄（`.agents/conversations/`）與交接看板更新。R-16 修完、`agentctl docs check` 沒有「必須修」後，在新對話補跑 closeout（目標、決策、錯誤根因、使用者習慣、下一步見 commit 訊息與 TEMPLATE_FEEDBACK），並補完摘要的 TODO 欄位 | R-16、TASK-002；ISSUE-108、109、110 |
 | R-11 | 筆記生成「階段三」的品質檢查與排版 | 附加 | 待辦（延後） | 流程圖語法與 Mermaid 檢查、佔位字（待補充／TODO）檢查、模組密度與字數檢查、向量排版引擎；單章 PDF 匯出已由 SPEC-043 完成，這項只剩檢查與排版引擎 | [ADR-012](adr/012-note-studio-phase1-markdown-pipeline.md) §5、[SPEC-013](specs/013-note-studio-markdown-notes.md) 未決問題 |
 
 ## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
