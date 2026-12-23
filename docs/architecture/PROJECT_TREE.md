@@ -42,6 +42,8 @@ notebooklm-batch-studio/
 │   │   │   │   └── review_guard.py
 │   │   │   └── SKILL.md
 │   │   ├── design-psychology-master/
+│   │   │   ├── references/
+│   │   │   │   └── four-modules.md
 │   │   │   ├── scripts/
 │   │   │   │   └── design_audit.py
 │   │   │   └── SKILL.md
@@ -1046,6 +1048,7 @@ notebooklm-batch-studio/
 │       │   │   ├── note_paths.py
 │       │   │   ├── note_pdf_export.py
 │       │   │   ├── note_pipeline_service.py
+│       │   │   ├── note_schedule_items.py
 │       │   │   ├── note_scheduler.py
 │       │   │   ├── note_sync.py
 │       │   │   ├── state_manager.py

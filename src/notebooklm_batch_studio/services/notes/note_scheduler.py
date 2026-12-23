@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from notebooklm_batch_studio.domain.models import Course
-from notebooklm_batch_studio.domain.note_pipeline import STANDARD_NOTE_STEPS
 from notebooklm_batch_studio.services.notes.note_paths import ChapterNoteRequest
+from notebooklm_batch_studio.services.notes.note_schedule_items import iso, lecture_item, request_for
 
 logger = logging.getLogger(__name__)
 
@@ -50,76 +50,6 @@ class NotePipelineProtocol(Protocol):
             `{"chapters": {chapter_id: {...}}}`.
         """
         ...
-
-
-def _iso(dt: datetime) -> str:
-    """Format a datetime as ISO text.
-
-    Args:
-        dt: Aware datetime.
-
-    Returns:
-        ISO 8601 string.
-    """
-    return dt.isoformat()
-
-
-def _lecture_item(
-    course: Course, lecture: Any, *, model: str = "Hydrogen", thinking_level: str = ""
-) -> dict[str, Any]:
-    """Build one schedule item from a course lecture.
-
-    Args:
-        course: Registered course.
-        lecture: Lecture entity.
-        model: Gemini model name.
-        thinking_level: Optional thinking depth.
-
-    Returns:
-        Schedule item dictionary.
-    """
-    chapter_id = f"ch{lecture.no:02d}"
-    rel = lecture.relative_path or lecture.filename
-    return {
-        "id": f"{course.code}:{chapter_id}",
-        "course_key": course.code,
-        "course_name": course.name,
-        "chapter_id": chapter_id,
-        "lecture_no": lecture.no,
-        "chapter_title": lecture.topic or Path(lecture.filename).stem,
-        "pdf_path": str(Path(course.source_dir) / rel) if course.source_dir else "",
-        "model": model,
-        "thinking_level": thinking_level,
-        "notebook_id": course.notebook_id or "",
-        "source_ids": [lecture.source_id] if lecture.source_id else [],
-        "study_dir": course.study_dir or "",
-        "status": "pending",
-        "resume_at": None,
-        "completed_steps": [],
-        "last_error": "",
-    }
-
-
-def _request_for(item: dict[str, Any]) -> ChapterNoteRequest:
-    """Turn a schedule item into a pipeline request (only unfinished modules after a quota stop).
-
-    Args:
-        item: Schedule item.
-
-    Returns:
-        ChapterNoteRequest.
-    """
-    done = set(item.get("completed_steps") or [])
-    remaining = [s.step_id for s in STANDARD_NOTE_STEPS if s.step_id not in done] if done else None
-    return ChapterNoteRequest(
-        course_key=item["course_key"], course_name=item["course_name"],
-        chapter_id=item["chapter_id"], chapter_title=item["chapter_title"],
-        pdf_path=Path(item["pdf_path"]) if item.get("pdf_path") else None,
-        model=item.get("model") or "Hydrogen", thinking_level=item.get("thinking_level") or "",
-        prefer_notebook=bool(item.get("prefer_notebook", True)),
-        notebook_id=item.get("notebook_id", ""), source_ids=list(item.get("source_ids") or []),
-        steps_override=remaining, study_dir=Path(item["study_dir"]) if item.get("study_dir") else None,
-    )
 
 
 class ScheduleBusyError(RuntimeError):
@@ -252,9 +182,9 @@ class NoteScheduler:
                 Added / skipped counts.
             """
             active = {i["id"] for i in data["items"] if i["status"] in _ACTIVE}
-            new = [_lecture_item(course, lec, model=model, thinking_level=thinking_level) for lec in wanted]
+            new = [lecture_item(course, lec, model=model, thinking_level=thinking_level) for lec in wanted]
             fresh = [i for i in new if i["id"] not in active]
-            data["items"].extend({**i, "added_at": _iso(self.clock())} for i in fresh)
+            data["items"].extend({**i, "added_at": iso(self.clock())} for i in fresh)
             return {"added": len(fresh), "skipped": len(new) - len(fresh)}
 
         result: dict[str, int] = self._update(add)
@@ -362,7 +292,7 @@ class NoteScheduler:
             return None
         item = candidates[0]
         item["status"] = "running"
-        item["started_at"] = _iso(now)
+        item["started_at"] = iso(now)
         return dict(item)
 
     def run_once(self) -> str | None:
@@ -376,7 +306,7 @@ class NoteScheduler:
             return None
         pipeline = self.pipeline_factory()
         try:
-            result = pipeline.run_chapter(_request_for(claimed))
+            result = pipeline.run_chapter(request_for(claimed))
         except Exception as exc:  # one bad chapter must not stop the schedule
             logger.exception("Scheduled note %s failed", claimed["id"])
             result = {"status": "failed", "error": str(exc)}
@@ -405,7 +335,7 @@ class NoteScheduler:
                 pipeline.get_status(claimed["course_key"]).get("chapters", {}).get(claimed["chapter_id"], {})
             )
             completed = sorted(set(completed) | set(chapter.get("completed_steps") or []))
-            resume = result.get("resume_after") or _iso(self.clock() + DEFAULT_QUOTA_WAIT)
+            resume = result.get("resume_after") or iso(self.clock() + DEFAULT_QUOTA_WAIT)
         status = status if status in ("done", "quota_wait", "failed") else "pending"
 
         def store(data: dict[str, Any]) -> None:
@@ -418,9 +348,10 @@ class NoteScheduler:
             item.update(status=status, last_error=str(result.get("error") or ""), completed_steps=completed)
             item["resume_at"] = resume if status == "quota_wait" else None
             if status in _FINISHED:
-                item["finished_at"] = _iso(self.clock())
+                item["finished_at"] = iso(self.clock())
             if result.get("status") == "paused":
                 data["paused"] = True
+
         self._update(store)
         return status
 
