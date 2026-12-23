@@ -1250,6 +1250,7 @@ notebooklm-batch-studio/
 │   ├── test_needs_review_and_ollama.py
 │   ├── test_new_course_folders.py
 │   ├── test_no_native_dialogs.py
+│   ├── test_note_driver_factory_batch.py
 │   ├── test_note_pipeline_behaviors.py
 │   ├── test_note_pipeline_phase1.py
 │   ├── test_note_pipeline_phase2.py

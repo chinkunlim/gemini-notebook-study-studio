@@ -360,7 +360,7 @@ class NotePipelineService:
         archive_dir = notes_dir / "versions" / request.chapter_id / stamp
 
         archive_existing_file(stitched_path, archive_dir)
-        init_state = {"status": "in_progress", "backend": request.backend.value, "completed_steps": []}
+        init_state: dict[str, Any] = {"status": "in_progress", "backend": request.backend.value, "completed_steps": []}
         self.state.update_chapter_state(request.course_key, request.chapter_id, init_state)
         try:
             steps = select_pipeline_steps(request.steps_override, self.override_prompt_dir)

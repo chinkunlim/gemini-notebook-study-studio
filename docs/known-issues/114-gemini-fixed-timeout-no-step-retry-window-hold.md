@@ -23,8 +23,11 @@
 
 ## 3. 修正或規避方式
 
-未修正。建議：逾時改由設定提供並依模型分級；每步最多自動重試 1～2 次（暫時性錯誤重送、截斷就開新對話重送），超過才標 `failed` 並進 `needs_review`；提供 `retry_failed` 的 API／MCP 工具（接續已完成模組）；批次一律 `auto_close=True`，視窗保留只用在手動單章測試。修正時加 `Refs: ISSUE-114`。
+**部分修正（2026-12-23，TASK-002）**：`adapters/note_driver_factory.py` 批次改用 `auto_close=True`，章節結束立即關分頁，不再保留 180 秒。逾時設定化、單步重試、`retry_failed` 工具仍未做（ROADMAP R-19）。
+
+其餘建議：逾時改由設定提供並依模型分級；每步最多自動重試 1～2 次（暫時性錯誤重送、截斷就開新對話重送），超過才標 `failed` 並進 `needs_review`；提供 `retry_failed` 的 API／MCP 工具（接續已完成模組）；批次一律 `auto_close=True`，視窗保留只用在手動單章測試。修正時加 `Refs: ISSUE-114`。
 
 ## 4. 防回歸
 
-TODO（修正時補）：假驅動第一次回傳暫時性錯誤、第二次成功，斷言章節為 `done`；批次 driver factory 的選項斷言 `auto_close=True`。
+- `tests/test_note_driver_factory_batch.py::NoteDriverFactoryBatchTest::test_gemini_web_driver_options_auto_close`：批次 driver 選項必須 `auto_close=True`。
+- 待補（單步重試完成時）：假驅動第一次回傳暫時性錯誤、第二次成功，斷言章節為 `done`。

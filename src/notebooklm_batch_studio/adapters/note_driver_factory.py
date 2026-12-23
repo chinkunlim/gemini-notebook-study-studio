@@ -50,7 +50,9 @@ def build_note_driver_factory(cfg: AppConfig) -> Callable[[Any], Any]:
 
         mgr = BrowserSessionManager(config=cfg)
         # Defer model selection until _prepare_chat opens the target Notebook/chat.
-        opts = DriverOptions(headless=False, model="", auto_close=False)
+        # auto_close=True: close the tab as soon as the chapter ends instead of holding the
+        # window for 180 s, so the next chapter starts at once (Refs: ISSUE-114).
+        opts = DriverOptions(headless=False, model="", auto_close=True)
         with mgr.open_driver(options=opts) as drv:
             yield drv
 
