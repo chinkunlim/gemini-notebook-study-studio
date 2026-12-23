@@ -12,6 +12,8 @@ languages = ["python", "db"]
 workspaces = ["."]
 # Project scale: feature | module | system (ADR-006; `agentctl scale set` changes it)
 scale = "system"
+# GitHub repo visibility; public turns on the stricter push scan (ADR-027: developed in the public repo)
+visibility = "public"
 
 [architecture]
 # Folders scanned by build_graph.py and review_guard.py
