@@ -285,6 +285,7 @@ notebooklm-batch-studio/
 │   │   ├── 116-gemini-fixes-target-symptoms-not-causes.md
 │   │   ├── 117-agent-restarts-live-server-mid-batch.md
 │   │   ├── 118-obsidian-sync-any-target-overwrites-vault-edits.md
+│   │   ├── 119-gemini-upload-wait-timeout-sends-anyway.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
@@ -1161,6 +1162,7 @@ notebooklm-batch-studio/
 │   │   ├── test_gemini_rename_logs.py
 │   │   ├── test_gemini_response_completion.py
 │   │   ├── test_gemini_response_count_baseline.py
+│   │   ├── test_gemini_upload_wait.py
 │   │   ├── test_model_controls.py
 │   │   ├── test_playwright_startup_timeout.py
 │   │   └── test_quota_resume_parser.py

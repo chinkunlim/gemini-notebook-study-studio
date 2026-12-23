@@ -4,7 +4,7 @@
 - **發現日期**：2026-12-21
 - **Agent**：`Antigravity`
 - **任務**：`-`
-- **相關紀錄**：ISSUE-111、ISSUE-112、ISSUE-113、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）
+- **相關紀錄**：ISSUE-111、ISSUE-112、ISSUE-113、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）；ISSUE-119（上傳等待）
 
 ## 1. 現象
 

@@ -24,8 +24,7 @@ def find_rename_menu_button(driver: Any, menu_sel: str) -> Any:
         Playwright Locator 實體（若找到可見元素），否則為 None。
     """
     primary_sel = (
-        'button[aria-label="Open menu for conversation actions."], '
-        'button[aria-label*="conversation actions"]'
+        'button[aria-label="Open menu for conversation actions."], button[aria-label*="conversation actions"]'
     )
     for _ in range(6):
         primary_btn = driver.page.locator(primary_sel).first
@@ -165,7 +164,7 @@ def upload_files(driver: Any, file_paths: list[Path], error_cls: type[Exception]
     str_paths = [str(p.resolve()) for p in file_paths]
     driver.page.locator(input_sel).first.set_input_files(str_paths)
     logger.info("Uploaded %d files to Gemini chat: %s", len(file_paths), str_paths)
-    _wait_upload_chip_ready(driver, max_wait_seconds=25)
+    _wait_upload_chip_ready(driver, 25, error_cls)
 
 
 def _open_upload_menu_if_needed(driver: Any) -> None:
@@ -186,16 +185,23 @@ def _open_upload_menu_if_needed(driver: Any) -> None:
         logger.warning("Could not click upload button before file input: %s", exc)
 
 
-def _wait_upload_chip_ready(driver: Any, max_wait_seconds: int = 25) -> None:
-    """等待檔案上傳預覽標籤顯示內容，確保大檔上傳完成後再送出 (Refs: ISSUE-107)。
+def _wait_upload_chip_ready(driver: Any, max_wait_seconds: int, error_cls: type[Exception]) -> None:
+    """等待檔案上傳預覽標籤顯示檔名且進度圈消失，確保上傳完成後再送出 (Refs: ISSUE-107)。
+
+    逾時就拋出 `error_cls`，不再默默送出沒有附檔的提示詞 (Refs: ISSUE-119)。
 
     Args:
         driver: GeminiWebDriver 實例。
-        max_wait_seconds: 最長等待秒數。
+        max_wait_seconds: 最長等待秒數（每秒檢查一次）。
+        error_cls: 逾時要拋出的異常類別。
+
+    Raises:
+        Exception: `error_cls` 實例，當上傳在時限內沒有完成時。
     """
     driver._pause(2000, "upload_files")
     chip_sel = "uploader-file-preview"
     spin_sel = 'uploader-file-preview mat-progress-spinner, uploader-file-preview [role="progressbar"]'
+    last_state = "no chip"
     for _ in range(max_wait_seconds):
         try:
             chips = driver.page.locator(chip_sel)
@@ -204,9 +210,13 @@ def _wait_upload_chip_ready(driver: Any, max_wait_seconds: int = 25) -> None:
             if has_text and not spinning:
                 driver._pause(1500, "upload_files_settled")
                 return
+            last_state = "uploading" if spinning else ("empty chip" if not has_text else "unknown")
         except Exception as exc:
+            last_state = f"probe error: {exc}"
             logger.debug("upload_files_wait probe skipped: %s", exc)
         driver._pause(1000, "upload_files_wait")
+    logger.warning("Gemini upload not ready after %ds (%s)", max_wait_seconds, last_state)
+    raise error_cls(f"檔案上傳 {max_wait_seconds} 秒內沒有完成（{last_state}），停止送出 (Refs: ISSUE-119)")
 
 
 def _click_first_visible_match(driver: Any, needle: str) -> bool:
