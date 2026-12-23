@@ -233,8 +233,8 @@ class BrowserSessionManager:
             target_file: 憑證檔案路徑。
         """
         try:
-            target_file.parent.mkdir(parents=True, exist_ok=True)
-            context.storage_state(path=str(target_file))
+            ensure_private_dir(target_file.parent)
+            context.storage_state(path=str(target_file))  # atomic, mode 600 (Refs: ISSUE-121)
             logger.debug("Successfully synced storage state to %s", target_file)
         except Exception as err:
             logger.warning("Storage state sync skipped: %s", err)
@@ -311,20 +311,17 @@ class BrowserSessionManager:
         return browser, context, page
 
     def _release(self, browser: Any, context: Any, page: Any) -> None:
-        """關閉本次使用的分頁；沒有其他分頁在用時一併關閉 Chrome。
+        """關閉本次使用的分頁；Chrome 本身保持執行（使用者的真實設定檔，可能還有其他分頁）。
 
         Args:
-            browser: connect_over_cdp 回傳的 Browser。
-            context: Chrome 的預設 BrowserContext。
+            browser: CdpBrowser（保留參數以維持呼叫介面）。
+            context: Chrome 的預設 BrowserContext（保留參數）。
             page: 本次開的分頁。
         """
+        _ = (browser, context)
         try:
             if not page.is_closed():
                 page.close()
-            in_use = [pg for pg in context.pages if not pg.is_closed() and pg.url != "about:blank"]
-            if not in_use:
-                logger.info("_release: no tab in use, closing Chrome")
-                chrome_session.quit_chrome(browser)
         except Exception as exc:
             logger.warning("_release: closing the Gemini tab failed: %s", exc)
 

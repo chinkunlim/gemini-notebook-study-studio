@@ -4,7 +4,7 @@
 - **發現日期**：2026-12-21
 - **Agent**：`Antigravity`
 - **任務**：`-`
-- **相關紀錄**：ISSUE-111、ISSUE-112、ISSUE-113、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）；ISSUE-119（上傳等待）
+- **相關紀錄**：ISSUE-111、ISSUE-112、ISSUE-113、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）；ISSUE-119（上傳等待）；ISSUE-120（CDP 層邊界問題）
 
 ## 1. 現象
 
@@ -32,3 +32,7 @@ Google 於 `20261218` 版 Gemini 網頁前端將生成傳輸改為 `geminiweb-pa
 - [`tests/gemini/test_cdp_page.py`](../../tests/gemini/test_cdp_page.py)
 - [`tests/gemini/test_browser_session.py`](../../tests/gemini/test_browser_session.py)
 - [`tests/gemini/test_playwright_startup_timeout.py`](../../tests/gemini/test_playwright_startup_timeout.py)
+
+## 相關文件
+
+- [ISSUE-121](121-gemini-storage-state-written-world-readable-non-atomic.md)

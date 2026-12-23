@@ -286,6 +286,8 @@ notebooklm-batch-studio/
 │   │   ├── 117-agent-restarts-live-server-mid-batch.md
 │   │   ├── 118-obsidian-sync-any-target-overwrites-vault-edits.md
 │   │   ├── 119-gemini-upload-wait-timeout-sends-anyway.md
+│   │   ├── 120-raw-cdp-transport-and-navigation-can-hang-or-return-early.md
+│   │   ├── 121-gemini-storage-state-written-world-readable-non-atomic.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
@@ -1155,6 +1157,7 @@ notebooklm-batch-studio/
 │   │   ├── __init__.py
 │   │   ├── test_browser_session.py
 │   │   ├── test_cdp_page.py
+│   │   ├── test_cdp_robustness.py
 │   │   ├── test_chrome_session.py
 │   │   ├── test_gemini_adapter.py
 │   │   ├── test_gemini_auth.py

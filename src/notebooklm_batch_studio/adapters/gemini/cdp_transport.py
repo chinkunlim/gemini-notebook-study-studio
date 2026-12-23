@@ -9,6 +9,7 @@ import os
 import socket
 import struct
 import threading
+import time
 import urllib.parse
 import urllib.request
 from typing import Any
@@ -60,6 +61,7 @@ class CdpWebSocketTransport:
 
         self._sock = socket.create_connection((host, port), timeout=timeout)
         self._sock.settimeout(timeout)
+        self._timeout = timeout
         self._lock = threading.Lock()
         self._next_id = 0
         self._closed = False
@@ -109,13 +111,14 @@ class CdpWebSocketTransport:
             out.extend(chunk)
         return bytes(out)
 
-    def _read_frame(self) -> tuple[int, bytes]:
-        """Read one WebSocket frame `(opcode, payload)`.
+    def _read_frame(self) -> tuple[bool, int, bytes]:
+        """Read one WebSocket frame `(fin, opcode, payload)`.
 
         Returns:
-            Tuple of WebSocket opcode and unmasked payload bytes.
+            Tuple of FIN flag, WebSocket opcode and unmasked payload bytes.
         """
         b1, b2 = self._read_exact(2)
+        fin = bool(b1 & 0x80)
         opcode = b1 & 0x0F
         masked = bool(b2 & 0x80)
         length = b2 & 0x7F
@@ -127,17 +130,21 @@ class CdpWebSocketTransport:
         payload = self._read_exact(length)
         if masked:
             payload = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
-        return opcode, payload
+        return fin, opcode, payload
 
-    def _read_message(self) -> dict[str, Any]:
-        """Read a complete JSON message, handling fragmented frames and pings.
+    def _read_message(self) -> dict[str, Any] | None:
+        """Read one complete message, joining fragments by the FIN bit (Refs: ISSUE-120).
+
+        Control frames (ping / pong) may arrive between fragments and are handled in place.
+        A complete message that is not a JSON object is logged and dropped, so it can never
+        be glued onto the next message.
 
         Returns:
-            Decoded JSON-RPC message dictionary.
+            Decoded JSON-RPC message dictionary, or None for a malformed message.
         """
         fragments: list[bytes] = []
         while True:
-            opcode, payload = self._read_frame()
+            fin, opcode, payload = self._read_frame()
             if opcode == 0x8:
                 raise ConnectionError("CDP WebSocket closed by Chrome")
             if opcode == 0x9:
@@ -145,26 +152,42 @@ class CdpWebSocketTransport:
                 continue
             if opcode == 0xA:
                 continue
+            if opcode in (0x1, 0x2) and fragments:
+                logger.warning("CDP WebSocket: new message before the previous one ended; dropping it")
+                fragments = []
             fragments.append(payload)
-            if opcode in (0x1, 0x2) or len(fragments) > 1:
-                try:
-                    return dict(json.loads(b"".join(fragments).decode("utf-8")))
-                except json.JSONDecodeError:
-                    continue
+            if not fin:
+                continue
+            try:
+                data = json.loads(b"".join(fragments).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                logger.warning("CDP WebSocket: dropped a malformed message (%s)", exc)
+                return None
+            return dict(data) if isinstance(data, dict) else None
 
-    def send(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    def send(
+        self,
+        method: str,
+        params: dict[str, Any] | None = None,
+        timeout: float | None = None,
+    ) -> dict[str, Any]:
         """Send a CDP command and wait for its matching response.
 
         Args:
             method: CDP protocol method name (e.g., `Runtime.evaluate`).
             params: Optional CDP command parameters.
+            timeout: Overall seconds to wait for the reply; defaults to twice the socket
+                timeout. Unrelated events no longer extend the wait (Refs: ISSUE-120).
 
         Returns:
             CDP `result` dictionary.
 
         Raises:
             RuntimeError: When Chrome returns a CDP protocol error.
+            TimeoutError: When no matching reply arrives before the deadline.
         """
+        limit = self._timeout * 2 if timeout is None else timeout
+        deadline = time.monotonic() + limit
         with self._lock:
             if self._closed:
                 raise ConnectionError("CDP transport is closed")
@@ -172,13 +195,20 @@ class CdpWebSocketTransport:
             cmd_id = self._next_id
             msg = json.dumps({"id": cmd_id, "method": method, "params": params or {}})
             self._sock.sendall(_encode_ws_frame(msg))
-            while True:
-                resp = self._read_message()
-                if resp.get("id") != cmd_id:
-                    continue
-                if "error" in resp:
-                    raise RuntimeError(f"CDP error for {method}: {resp['error']}")
-                return dict(resp.get("result") or {})
+            try:
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError(f"CDP {method} got no reply within {limit:.1f}s")
+                    self._sock.settimeout(max(0.05, min(self._timeout, remaining)))
+                    resp = self._read_message()
+                    if resp is None or resp.get("id") != cmd_id:
+                        continue
+                    if "error" in resp:
+                        raise RuntimeError(f"CDP error for {method}: {resp['error']}")
+                    return dict(resp.get("result") or {})
+            finally:
+                self._sock.settimeout(self._timeout)
 
     def close(self) -> None:
         """Close the WebSocket socket cleanly."""
@@ -188,8 +218,8 @@ class CdpWebSocketTransport:
             self._closed = True
             try:
                 self._sock.close()
-            except OSError:
-                pass
+            except OSError as exc:
+                logger.warning("CDP WebSocket close failed: %s", exc)
 
 
 def _http_json(url: str, method: str = "GET") -> Any:
@@ -220,7 +250,8 @@ def _open_new_tab(port: int) -> dict[str, Any]:
     url = f"http://127.0.0.1:{port}/json/new?about:blank"
     try:
         return dict(_http_json(url, method="PUT"))
-    except Exception:
+    except Exception as exc:
+        logger.debug("PUT /json/new failed (%s); retrying with GET for older Chrome", exc)
         return dict(_http_json(url, method="GET"))
 
 

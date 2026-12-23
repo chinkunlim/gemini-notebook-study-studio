@@ -69,7 +69,7 @@ def _block_network() -> None:
             raise OSError(f"tests must not reach the network (tried {address[0]}:{address[1]}); use a fake")
         return original(self, address)
 
-    socket.socket.connect = guarded  # type: ignore[method-assign]
+    socket.socket.connect = guarded  # type: ignore[method-assign, assignment]
 
 
 _isolate_paths()

@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
 import time
+import uuid
+from pathlib import Path
 from typing import Any, Callable
 
 from notebooklm_batch_studio.adapters.gemini.cdp_locator import (
@@ -28,6 +32,9 @@ from notebooklm_batch_studio.adapters.gemini.cdp_transport import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Page-level marker: present while the old document is still loaded (Refs: ISSUE-120).
+_NAV_MARKER = "window.__nbsNav"
 
 _KEY_CODES: dict[str, tuple[str, int]] = {
     "Enter": ("Enter", 13),
@@ -122,35 +129,75 @@ class CdpPage:
         """
         time.sleep(max(timeout_ms, 0) / 1000.0)
 
+    def _set_nav_marker(self) -> str | None:
+        """Tag the current document so navigation can tell when it is replaced.
+
+        Returns:
+            Marker token, or None when the page could not be tagged.
+        """
+        token = uuid.uuid4().hex
+        try:
+            self.evaluate(f'{_NAV_MARKER} = "{token}"')
+        except RuntimeError as exc:
+            logger.debug("navigation marker not set: %s", exc)
+            return None
+        return token
+
+    def _wait_new_document(self, marker: str | None, timeout: int, what: str) -> None:
+        """Wait until the tagged document is gone and the new one is ready (Refs: ISSUE-120).
+
+        Args:
+            marker: Token set on the old document, or None to wait for readiness only.
+            timeout: Maximum wait in milliseconds (at least 1000).
+            what: Name of the navigation for logs and errors.
+
+        Raises:
+            TimeoutError: When the new document is not ready in time.
+        """
+        deadline = time.monotonic() + max(timeout, 1000) / 1000.0
+        while time.monotonic() < deadline:
+            try:
+                if marker is None or self.evaluate(_NAV_MARKER) != marker:
+                    if self.evaluate("document.readyState") in ("interactive", "complete"):
+                        return
+            except RuntimeError as exc:
+                logger.debug("%s: page not ready yet (%s)", what, exc)
+            time.sleep(0.15)
+        raise TimeoutError(f"{what} did not finish within {timeout} ms")
+
     def goto(self, url: str, wait_until: str = "domcontentloaded", timeout: int = 30000) -> None:
-        """Navigate the tab to `url` and wait for document readiness.
+        """Navigate the tab to `url` and wait for the new document to be ready.
 
         Args:
             url: Target URL.
             wait_until: Unused compatibility parameter (`domcontentloaded` semantics).
             timeout: Maximum wait time in milliseconds.
+
+        Raises:
+            RuntimeError: When Chrome reports a navigation error (e.g. DNS failure).
+            TimeoutError: When the new document is not ready in time.
         """
         _ = wait_until
-        self.transport.send("Page.navigate", {"url": url})
-        deadline = time.time() + max(timeout, 1000) / 1000.0
-        while time.time() < deadline:
-            state = self.evaluate("document.readyState")
-            if state in ("interactive", "complete"):
-                return
-            time.sleep(0.15)
+        marker = self._set_nav_marker()
+        res = self.transport.send("Page.navigate", {"url": url})
+        if res.get("errorText"):
+            raise RuntimeError(f"Navigation to {url} failed: {res['errorText']}")
+        if not res.get("loaderId"):
+            marker = None  # same-document navigation keeps the page object
+        self._wait_new_document(marker, timeout, "goto")
 
     def reload(self, timeout: int = 30000) -> None:
-        """Reload the current page and wait for document readiness.
+        """Reload the current page and wait for the new document to be ready.
 
         Args:
             timeout: Maximum wait time in milliseconds.
+
+        Raises:
+            TimeoutError: When the reloaded document is not ready in time.
         """
+        marker = self._set_nav_marker()
         self.transport.send("Page.reload", {})
-        deadline = time.time() + max(timeout, 1000) / 1000.0
-        while time.time() < deadline:
-            if self.evaluate("document.readyState") in ("interactive", "complete"):
-                return
-            time.sleep(0.15)
+        self._wait_new_document(marker, timeout, "reload")
 
     def evaluate(self, expression: str) -> Any:
         """Evaluate a JS expression or zero-arg arrow function on the page.
@@ -208,6 +255,32 @@ class CdpPage:
         """
         step = {"kind": "text", "sel": text, "exact": exact, "index": None}
         return CdpLocator(self, [step])
+
+
+def _write_private_json(target: Path, data: dict[str, Any]) -> None:
+    """Write JSON holding session cookies atomically with mode 600 (Refs: ISSUE-121).
+
+    Writes a temp file in the same folder (created 600 by `mkstemp`), fsyncs it, checks
+    that it parses, then replaces the target; the temp file is removed on any failure.
+
+    Args:
+        target: Destination file, e.g. `storage_state.json`.
+        data: JSON-serializable mapping.
+    """
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2)
+            fh.flush()
+            os.fsync(fh.fileno())
+        json.loads(tmp.read_text(encoding="utf-8"))
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, target)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 class CdpBrowserContext:
@@ -270,9 +343,10 @@ class CdpBrowserContext:
             for c in raw_cookies
         ]
         state = {"cookies": cookies, "origins": []}
-        if path:
-            with open(path, "w", encoding="utf-8") as fh:
-                json.dump(state, fh, indent=2)
+        if path and cookies:
+            _write_private_json(Path(path), state)
+        elif path:
+            logger.warning("storage_state: no cookies read; keeping the existing file")
         return state
 
 
@@ -290,14 +364,14 @@ class CdpBrowser:
         self.contexts = [CdpBrowserContext(pages)]
 
     def close(self) -> None:
-        """Close all tracked page transports and ask Chrome to quit via CDP."""
+        """Close the WebSocket transports of tracked pages; never quit Chrome itself.
+
+        The Chrome window is the user's real profile and other tabs (or other jobs) may be
+        using it, so this shim must not send `Browser.close` (Refs: ISSUE-120).
+        """
         pages = self.contexts[0].pages if self.contexts else []
         for pg in pages:
             if not pg.is_closed():
-                try:
-                    pg.transport.send("Browser.close", {})
-                except Exception as exc:
-                    logger.debug("Browser.close skipped: %s", exc)
                 pg.transport.close()
                 pg._closed = True
 
