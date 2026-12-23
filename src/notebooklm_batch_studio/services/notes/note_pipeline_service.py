@@ -17,12 +17,12 @@ from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.note_pipeline import (
     DriverUnavailableError,
     GenerationPausedError,
-    NoteBackend,
     NotePipelineStep,
     QuotaExceededError,
 )
 from notebooklm_batch_studio.domain.path_safety import validate_path_segment
 from notebooklm_batch_studio.services.notes.chapter_normalizer import normalize_step_markdown
+from notebooklm_batch_studio.services.notes.chat_session import prepare_chat, try_rename_chat
 from notebooklm_batch_studio.services.notes.custom_prompts import select_pipeline_steps
 from notebooklm_batch_studio.services.notes.module_composer import compose_chapter_from_modules
 from notebooklm_batch_studio.services.notes.module_prompts import (
@@ -259,51 +259,6 @@ class NotePipelineService:
         """
         return format_chapter_chat_title(request)
 
-    def _prepare_chat(self, driver: Any, request: ChapterNoteRequest) -> str:
-        """Initialize chat session (preferring existing Gemini Web sidebar Notebook) and model.
-
-        Args:
-            driver: Active generation driver.
-            request: Chapter note request.
-
-        Returns:
-            Standardized chat title to apply once the first reply creates the sidebar item.
-        """
-        chat_title = self._format_chat_title(request)
-        open_nb = getattr(driver, "open_notebook_chat", None)
-        opened_notebook = bool(
-            request.backend == NoteBackend.GEMINI_WEB
-            and getattr(request, "prefer_notebook", True)
-            and callable(open_nb)
-            and open_nb(request.course_name, request.course_key)
-        )
-        if not opened_notebook:
-            driver.open_chapter_chat(chat_title)
-        if request.thinking_level and hasattr(driver, "set_thinking_level"):
-            driver.set_thinking_level(request.thinking_level)
-        if request.model:
-            driver.set_model(request.model)
-        if not opened_notebook and request.pdf_path is not None:
-            driver.upload_files([request.pdf_path])
-        return chat_title
-
-    @staticmethod
-    def _try_rename_chat(driver: Any, chat_title: str) -> bool:
-        """Best-effort post-reply chat rename; returns True if renamed.
-
-        Args:
-            driver: Active generation driver.
-            chat_title: Standardized chat title.
-
-        Returns:
-            True if rename succeeded, False otherwise.
-        """
-        try:
-            return bool(driver.rename_chat(chat_title))
-        except Exception as exc:
-            logger.warning("Post-reply chat rename skipped (%s): %s", chat_title, exc)
-            return False
-
     def _execute_steps(
         self,
         request: ChapterNoteRequest,
@@ -325,14 +280,14 @@ class NotePipelineService:
         completed: list[str] = []
         renamed = False
         with self._acquire_driver(request) as driver:
-            chat_title = self._prepare_chat(driver, request)
+            chat_title = prepare_chat(driver, request)
             for step in steps:
                 if self.state.is_pause_requested(request.course_key):
                     raise GenerationPausedError("使用者已請求暫停生成。")
                 archive_existing_file(module_dir / f"{step.step_id}.md", archive_dir)
                 self._run_step_with_policy(driver, step, request, module_dir)
                 if not renamed:
-                    renamed = self._try_rename_chat(driver, chat_title)
+                    renamed = try_rename_chat(driver, chat_title)
                 completed.append(step.step_id)
                 self.state.update_chapter_state(
                     request.course_key,
@@ -360,7 +315,11 @@ class NotePipelineService:
         archive_dir = notes_dir / "versions" / request.chapter_id / stamp
 
         archive_existing_file(stitched_path, archive_dir)
-        init_state: dict[str, Any] = {"status": "in_progress", "backend": request.backend.value, "completed_steps": []}
+        init_state: dict[str, Any] = {
+            "status": "in_progress",
+            "backend": request.backend.value,
+            "completed_steps": [],
+        }
         self.state.update_chapter_state(request.course_key, request.chapter_id, init_state)
         try:
             steps = select_pipeline_steps(request.steps_override, self.override_prompt_dir)

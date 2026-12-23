@@ -1034,6 +1034,7 @@ notebooklm-batch-studio/
 │       │   ├── notes/
 │       │   │   ├── __init__.py
 │       │   │   ├── chapter_normalizer.py
+│       │   │   ├── chat_session.py
 │       │   │   ├── custom_prompt_ai.py
 │       │   │   ├── custom_prompts.py
 │       │   │   ├── gemini_auth_service.py

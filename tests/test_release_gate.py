@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def framework_dir() -> Path:
-    """The framework's `.agents` folder: the project's own copy, or the shared one in external mode (SPEC-009).
+    """The framework's `.agents` folder: the project's own copy, or the shared one (external mode, SPEC-009).
 
     Returns:
         The folder holding `bin/` and `lib/`.
@@ -27,8 +27,14 @@ def framework_dir() -> Path:
     own = ROOT / ".agents"
     if (own / "bin").is_dir():
         return own
-    found = subprocess.run([sys.executable, str(ROOT / "scripts" / "agentctl.py"), "framework", "path"],
-                           cwd=ROOT, capture_output=True, text=True, check=True, timeout=60)
+    found = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "agentctl.py"), "framework", "path"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
     return Path(found.stdout.strip())
 
 

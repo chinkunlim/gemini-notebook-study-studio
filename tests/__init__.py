@@ -10,6 +10,8 @@ Loaded before any test because the test command imports tests as this package
   deliberate manual check.
 """
 
+# TEST ISOLATION GUARD (RULE-SEC-005): temporary DATA_DIR, no project .env, local network only.
+
 from __future__ import annotations
 
 import atexit

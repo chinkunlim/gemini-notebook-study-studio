@@ -77,10 +77,7 @@ def select_model(driver: Any, model_name: str, thinking_level: str = "") -> None
         picker = driver.page.locator(picker_sel).first
         if not (picker.count() > 0 and picker.is_visible()):
             return
-        item_sel = (
-            f'gem-menu-item:has-text("{model_name}"), '
-            f'[role="menuitem"]:has-text("{model_name}")'
-        )
+        item_sel = f'gem-menu-item:has-text("{model_name}"), [role="menuitem"]:has-text("{model_name}")'
         if _click_menu_option(driver, picker, item_sel, "model"):
             logger.info("Successfully switched Gemini model to: %s", model_name)
         _select_thinking_level(driver, picker, thinking_level)
