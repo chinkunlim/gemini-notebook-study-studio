@@ -69,7 +69,7 @@ def _defined_functions(sources: dict[str, str]) -> set[str]:
 
 
 class StrictCspHeaderTest(unittest.TestCase):
-    """S1 / S6: header values."""
+    """@spec SPEC-030 S1, S6: header values."""
 
     def setUp(self) -> None:
         """Build an app on an empty temp data dir."""
@@ -111,7 +111,7 @@ class StrictCspHeaderTest(unittest.TestCase):
 
 
 class NoInlineCodeTest(unittest.TestCase):
-    """S2 / S3: static sources."""
+    """@spec SPEC-030 S2, S3: static sources."""
 
     def setUp(self) -> None:
         """Read the sources once."""
@@ -184,7 +184,7 @@ console.log(JSON.stringify(out));
 
 @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
 class ActionParserTest(unittest.TestCase):
-    """S4 / S5: the restricted parser in studio-actions.js."""
+    """@spec SPEC-030 S4, S5: the restricted parser in studio-actions.js."""
 
     @classmethod
     def setUpClass(cls) -> None:

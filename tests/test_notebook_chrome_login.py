@@ -210,7 +210,7 @@ class EntrypointTest(unittest.TestCase):
             self.assertFalse(out["confirmed"])
 
     def test_cli_browser_login_uses_chrome_service(self) -> None:
-        """`login --browser` no longer starts `notebooklm login` (Playwright)."""
+        """@spec SPEC-030 S8: `login --browser` no longer starts `notebooklm login` (Playwright)."""
         service = mock.Mock(login=mock.Mock(return_value={"status": "signed_in", "message": "ok"}))
         with (
             mock.patch.object(cli, "build_notebook_login_service", return_value=service),
