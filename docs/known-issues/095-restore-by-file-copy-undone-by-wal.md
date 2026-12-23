@@ -23,7 +23,10 @@
 
 ## 4. 防回歸
 
-tests/test_rollback_drill.py（留著未寫入的 -wal 時仍正確還原；rollback_drill.py 全程演練）
+- `tests/test_rollback_drill.py::RollbackTest::test_restore_through_backup_api_survives_wal_and_keeps_a_copy`
+- `tests/test_rollback_drill.py::RollbackTest::test_drill_script_passes`
+
+原紀錄（2026-12-23 前）：tests/test_rollback_drill.py（留著未寫入的 -wal 時仍正確還原；rollback_drill.py 全程演練）
 
 ## 相關文件
 

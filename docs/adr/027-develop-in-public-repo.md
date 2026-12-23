@@ -33,3 +33,4 @@
 
 - [SPEC-035](../specs/035-public-release-and-first-run.md)
 - [SPEC-037](../specs/037-eighth-review-hardening-and-ux.md)
+- [ISSUE-096](../known-issues/096-personal-data-in-public-repo.md)、[ISSUE-098](../known-issues/098-public-copy-shared-data-folder.md)（原本靠 publish_public.py 的防回歸改由 `tests/test_public_repo_hygiene.py` 檢查）

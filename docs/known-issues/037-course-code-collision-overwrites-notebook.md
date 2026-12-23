@@ -81,11 +81,10 @@
    - 若判定為課程更名或重掃描，若更換了 `source_dir`，不可直接沿用舊的 `notebook_id`。
 3. **相關程式碼註解加 `Refs: ISSUE-037`**。
 
-## 4. 防回歸測試
+## 4. 防回歸
 
-1. 在 `tests/test_course_reregistration.py` 或 `tests/test_course_admin.py` 中新增：
-   - `test_different_course_same_code_does_not_inherit_notebook_id`：模擬先註冊 `115-1 研究方法概論`（產生 `nb_1`），再註冊 `115-1 生物統計`，驗證系統拒絕覆寫或正確區隔，絕不將 `nb_1` 指派給生物統計。
-   - `test_semester_prefixed_folder_parsing`：驗證學期前綴資料夾（如 `115-1 生物統計` 與 `115-1 研究方法概論`）的代碼生成不會撞名。
+- `tests/test_course_reregistration.py::ReRegistrationTest::test_different_course_same_code_does_not_inherit_stale_notebook_id`
+- `tests/test_course_parser.py::CourseParserTest::test_parse_course_folder_name`
 
 ## 相關文件
 

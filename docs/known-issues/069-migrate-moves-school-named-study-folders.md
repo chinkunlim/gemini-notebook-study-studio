@@ -26,7 +26,10 @@ study_migration 新增 _is_inside_study_root：課程 study_dir 已是 study_roo
 
 ## 4. 防回歸
 
-tests/test_literature_and_hierarchy.py::StudyHierarchyAndMigrationTest::test_migration_leaves_courses_already_in_study_root_alone；tests/test_legacy_consolidation.py 改為斷言 subject == 生物統計學。
+`services/study_migration.py` 已隨 study 遷移功能退役（`test_migrate_study_layout_retired.py` 確認入口已移除）；整併流程的課程名稱由下列第一個測試斷言。
+
+- `tests/test_legacy_consolidation.py::LegacyConsolidationTests::test_apply_consolidates_folder_rename_singular_merge_notes_assign_and_inventory`
+- `tests/test_migrate_study_layout_retired.py::MigrateStudyLayoutRetiredTest`
 
 ## 相關文件
 

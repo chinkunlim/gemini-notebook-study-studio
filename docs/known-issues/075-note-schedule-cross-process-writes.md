@@ -23,7 +23,11 @@ NoteScheduler._locked 在 threading.Lock 之外加 fcntl.flock 檔案鎖（note_
 
 ## 4. 防回歸
 
-tests/test_note_schedule_file_lock.py（兩個程式各寫 60 筆、鎖逾時、HTTP 503）
+- `tests/test_note_schedule_file_lock.py::FileLockTest::test_two_processes_keep_every_item`
+- `tests/test_note_schedule_file_lock.py::FileLockTest::test_held_lock_times_out_with_busy_error`
+- `tests/test_note_schedule_file_lock.py::FileLockTest::test_http_returns_503_when_busy`
+
+原紀錄（2026-12-23 前）：tests/test_note_schedule_file_lock.py（兩個程式各寫 60 筆、鎖逾時、HTTP 503）
 
 ## 相關文件
 

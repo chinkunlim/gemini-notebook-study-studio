@@ -23,7 +23,9 @@ publish_public.py 把預設資料夾改成 gemini-notebook-study-studio；README
 
 ## 4. 防回歸
 
-tests/test_publish_public.py test_public_copy_has_its_own_folders_name_and_no_broken_links
+原本的 `tests/test_publish_public.py` 已隨 ADR-027 移除；預設資料夾名稱改由下列測試檢查。
+
+- `tests/test_public_repo_hygiene.py::PublicRepoHygieneTest::test_public_defaults_and_readme_links`
 
 ## 相關文件
 

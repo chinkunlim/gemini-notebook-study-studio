@@ -23,7 +23,10 @@
 
 ## 4. 防回歸
 
-tests/test_folder_browser_start_screen.py（起始畫面不開啟家目錄捷徑、點進去仍計數、網頁有讀取中與逾時）；隔離環境實測起始畫面 13 ms 回應、逾時訊息正確。
+- `tests/test_folder_browser_start_screen.py::StartScreenTest::test_home_shortcuts_are_not_listed`
+- `tests/test_folder_browser_start_screen.py::StartScreenTest::test_page_shows_loading_and_gives_up_after_a_timeout`
+
+原紀錄（2026-12-23 前）：tests/test_folder_browser_start_screen.py（起始畫面不開啟家目錄捷徑、點進去仍計數、網頁有讀取中與逾時）；隔離環境實測起始畫面 13 ms 回應、逾時訊息正確。
 
 ## 相關文件
 

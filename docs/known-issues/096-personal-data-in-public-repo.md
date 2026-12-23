@@ -23,7 +23,9 @@ repo 一開始就是公開的，範例設定直接複製自個人設定，測試
 
 ## 4. 防回歸
 
-tests/test_publish_public.py（範例無個資、頁面無 LK、匯出版本掃描為零、發布前先跑測試）
+原本的 `scripts/publish_public.py` 與 `tests/test_publish_public.py` 已隨 ADR-027（直接在公開 repo 開發）移除；去識別化改由下列測試檢查。
+
+- `tests/test_public_repo_hygiene.py::PublicRepoHygieneTest::test_env_example_and_static_have_no_personal_email_or_initials`
 
 ## 相關文件
 

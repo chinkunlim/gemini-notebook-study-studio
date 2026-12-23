@@ -30,7 +30,11 @@ note-studio 預設後端 gemini_web 使用 DATA_DIR/state/gemini_profile 的 Chr
 
 ## 4. 防回歸
 
-`tests/gemini/test_gemini_auth.py`（17 項單元與 HTTP/MCP/UI 整合測試）。
+- `tests/gemini/test_gemini_auth.py::TestGeminiAuthService::test_auth_status_when_no_session`
+- `tests/gemini/test_gemini_auth.py::TestGeminiAuthService::test_wait_for_login_never_attaches_during_google_sign_in`
+- `tests/gemini/test_gemini_auth.py::TestGeminiAuthIntegration::test_http_auth_status_route`
+
+原紀錄（2026-12-23 前）：`tests/gemini/test_gemini_auth.py`（17 項單元與 HTTP/MCP/UI 整合測試）。
 
 ## 相關文件
 

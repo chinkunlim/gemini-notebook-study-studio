@@ -23,7 +23,11 @@ CI 安裝 Chromium（playwright install --with-deps chromium），本機沒有�
 
 ## 4. 防回歸
 
-tests/test_ci_status.py（CI 設定含 Chromium 安裝與 -b、docs/.nojekyll 存在、腳本能分辨最新一次失敗）；PROJECT_RULES：推送後執行 ci_status.py --wait。
+- `tests/test_ci_status.py::CiStatusTest::test_description_marks_failure`
+- `tests/test_ci_status.py::CiStatusTest::test_ci_installs_chromium_and_buffers_output`
+- `tests/test_ci_status.py::BranchScopeTest::test_waits_until_head_runs_exist_and_finish`
+
+原紀錄（2026-12-23 前）：tests/test_ci_status.py（CI 設定含 Chromium 安裝與 -b、docs/.nojekyll 存在、腳本能分辨最新一次失敗）；PROJECT_RULES：推送後執行 ci_status.py --wait。
 
 ## 相關文件
 

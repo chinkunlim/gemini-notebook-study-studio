@@ -23,7 +23,11 @@ AppConfig.notebooklm_home 的預設值寫死真實資料夾；測試多半不傳
 
 ## 4. 防回歸
 
-tests/test_test_isolation.py（對外連線被擋、預設路徑是暫存、沒有測試寫死真實資料夾、測試指令含 -t .）
+- `tests/test_test_isolation.py::TestIsolationTest::test_outbound_connections_are_blocked`
+- `tests/test_test_isolation.py::TestIsolationTest::test_default_paths_are_temporary`
+- `tests/test_test_isolation.py::TestIsolationTest::test_no_test_hard_codes_the_real_sign_in_folder`
+
+原紀錄（2026-12-23 前）：tests/test_test_isolation.py（對外連線被擋、預設路徑是暫存、沒有測試寫死真實資料夾、測試指令含 -t .）
 
 ## 相關文件
 

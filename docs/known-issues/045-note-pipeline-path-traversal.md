@@ -23,7 +23,12 @@ note-studio 整合時只在 state_manager 清理 course_key，NotePipelineServic
 
 ## 4. 防回歸
 
-tests/test_security_hardening.py::NotePathTraversalTests（含 HTTP 400、import_legacy 與 source upload 白名單檢查）。
+- `tests/test_security_hardening.py::NotePathTraversalTests::test_course_key_traversal_rejected`
+- `tests/test_security_hardening.py::NotePathTraversalTests::test_chapter_id_traversal_rejected`
+- `tests/test_security_hardening.py::NotePathTraversalTests::test_http_notes_endpoints_return_400_on_unsafe_inputs`
+- `tests/test_security_hardening.py::NotePathTraversalTests::test_import_legacy_checks_source_dir_and_allows_whitelisted`
+
+原紀錄（2026-12-23 前）：tests/test_security_hardening.py::NotePathTraversalTests（含 HTTP 400、import_legacy 與 source upload 白名單檢查）。
 
 ## 相關文件
 

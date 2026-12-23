@@ -23,7 +23,10 @@ chat_actions.py 的改名失敗 WARNING 用 logging.getLogger("note_studio.adapt
 
 ## 4. 防回歸
 
-tests/gemini/test_gemini_rename_logs.py（2 案例）。
+- `tests/gemini/test_gemini_rename_logs.py::TestRenameWarningLogs::test_rename_failure_emits_warning_log`
+- `tests/gemini/test_gemini_rename_logs.py::TestRenameWarningLogs::test_rename_exception_emits_warning_not_debug`
+
+原紀錄（2026-12-23 前）：tests/gemini/test_gemini_rename_logs.py（2 案例）。
 
 ## 相關文件
 

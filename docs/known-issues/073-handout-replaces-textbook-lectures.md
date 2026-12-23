@@ -23,7 +23,11 @@ course_parser._find_candidate_pdfs 只在 02 Handouts 沒有 PDF 時才用課本
 
 ## 4. 防回歸
 
-tests/test_lecture_source_guard.py（9 項）
+- `tests/test_lecture_source_guard.py::LectureSourceGuardTest::test_handout_does_not_replace_textbook_lectures`
+- `tests/test_lecture_source_guard.py::LectureSourceGuardTest::test_watch_skips_handout_in_textbook_course`
+- `tests/test_lecture_source_guard.py::LectureSourceGuardTest::test_split_sync_adds_new_chapter_despite_handout`
+
+原紀錄（2026-12-23 前）：tests/test_lecture_source_guard.py（9 項）
 
 ## 相關文件
 

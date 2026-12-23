@@ -21,7 +21,10 @@
 
 ## 4. 防回歸
 
-實機互動模式驗證 `Execution context` 不再中斷跳轉流程。
+- `tests/test_literature_chrome_cdp.py::LiteratureChromeTest::test_starts_real_chrome_on_existing_profile_and_attaches`
+- `tests/test_literature_chrome_cdp.py::LiteratureChromeTest::test_bot_check_unattended_raises_without_clicking`
+
+原紀錄（2026-12-23 前）：實機互動模式驗證 `Execution context` 不再中斷跳轉流程。
 
 ## 相關文件
 
