@@ -164,6 +164,15 @@ class AppConfig:
         return self.state_dir / "scheduler.json"
 
     @property
+    def obsidian_sync_manifest_path(self) -> Path:
+        """Hashes of the notes last copied to Obsidian, to spot edits made in the vault (ISSUE-118).
+
+        Returns:
+            `DATA_DIR/state/obsidian_sync_manifest.json`.
+        """
+        return self.state_dir / "obsidian_sync_manifest.json"
+
+    @property
     def fonts_dir(self) -> Path:
         """Folder for Google Fonts the user downloaded (ADR-009).
 

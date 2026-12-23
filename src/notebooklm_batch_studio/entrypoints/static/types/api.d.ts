@@ -805,7 +805,7 @@ export interface paths {
         put?: never;
         /**
          * Sync Obsidian Notes Endpoint
-         * @description Sync user-selected `.md` notes to the configured or specified Obsidian directory.
+         * @description Sync user-selected `.md` notes to `OBSIDIAN_SYNC_DIR` or a folder inside it (Refs: ISSUE-118).
          *
          *     Args:
          *         payload: Selected note paths and optional destination directory.
@@ -5985,7 +5985,7 @@ export interface components {
             rel_paths: string[];
             /**
              * Target Dir
-             * @description Optional target Obsidian folder override
+             * @description Optional sub-folder of OBSIDIAN_SYNC_DIR
              */
             target_dir?: string | null;
         };

@@ -65,7 +65,7 @@ def register_obsidian_sync_tools(mcp: MCPServer, active_service: BatchStudioServ
         cfg = active_service.config
         try:
             dest = resolve_sync_target(cfg.obsidian_sync_dir, target_dir)
-            manifest = cfg.state_dir / "obsidian_sync_manifest.json"
+            manifest = cfg.obsidian_sync_manifest_path
             res = sync_selected_notes(cfg.study_root_dir, dest, rel_paths, manifest)
         except InvalidInputError as exc:
             return json.dumps({"error": str(exc)}, ensure_ascii=False)

@@ -71,7 +71,7 @@ def sync_obsidian_notes_endpoint(payload: ObsidianSyncRequest, request: Request)
     svc: BatchStudioService = request.app.state.service
     try:
         target_dir = resolve_sync_target(svc.config.obsidian_sync_dir, payload.target_dir)
-        manifest = svc.config.state_dir / "obsidian_sync_manifest.json"
+        manifest = svc.config.obsidian_sync_manifest_path
         return sync_selected_notes(svc.config.study_root_dir, target_dir, payload.rel_paths, manifest)
     except InvalidInputError as exc:
         raise http_error(exc, 400) from exc
