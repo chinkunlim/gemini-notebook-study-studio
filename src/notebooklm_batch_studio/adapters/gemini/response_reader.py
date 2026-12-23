@@ -7,13 +7,111 @@
 from __future__ import annotations
 
 import logging
+import re
 import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
+from notebooklm_batch_studio.adapters.gemini.errors import GeminiAutomationError
+
 logger = logging.getLogger(__name__)
+
+# Clipboard text must share this many leading word characters with the page text.
+_MATCH_PREFIX_CHARS = 40
+_NON_WORD = re.compile(r"[\W_]+", re.UNICODE)
+
+
+def _normalize_for_match(text: str) -> str:
+    """Keep only letters and digits, lower-cased, so Markdown and rendered text compare.
+
+    Args:
+        text: Markdown or rendered page text.
+
+    Returns:
+        Normalized string without punctuation, Markdown symbols or whitespace.
+    """
+    return _NON_WORD.sub("", text).lower()
+
+
+def clipboard_matches_dom(copied: str, dom_text: str) -> bool:
+    """Check that clipboard text really is the reply shown on the page (Refs: ISSUE-112).
+
+    The clipboard is shared by the whole computer: it can still hold the user's own text,
+    the previous module, or a partial copy. The copy is trusted only when its opening
+    words appear in the page text and its length is close to the page text.
+
+    Args:
+        copied: Text read from the clipboard after clicking a copy button.
+        dom_text: Rendered text of the same reply read from the page.
+
+    Returns:
+        True when the clipboard text matches the reply on the page.
+    """
+    c, d = _normalize_for_match(copied), _normalize_for_match(dom_text)
+    if not c or not d:
+        return False
+    if c[:_MATCH_PREFIX_CHARS] not in d:
+        return False
+    return 0.5 <= len(c) / len(d) <= 2.0
+
+
+def read_last_response_text(driver: Any) -> str | None:
+    """Read the rendered text of the newest reply without logging or diagnostics.
+
+    Used for polling while waiting for generation to settle.
+
+    Args:
+        driver: GeminiWebDriver instance.
+
+    Returns:
+        Reply text, or None when no reply newer than the send baseline exists.
+    """
+    resp_sel = driver.selectors.get("response_container", "")
+    if not resp_sel:
+        return None
+    try:
+        responses = driver.page.locator(resp_sel)
+        if responses.count() <= driver._baseline_response_count:
+            return None
+        text = str(responses.last.inner_text())
+    except Exception as exc:
+        logger.debug("read_last_response_text: cannot read the reply: %s", exc)
+        return None
+    return text if text.strip() else None
+
+
+def record_send_baselines(driver: Any) -> None:
+    """Record the reply count and last reply text before sending a prompt.
+
+    A count that cannot be read stops the send: falling back to 0 made every older reply
+    look new, so old content was saved as this step's output (Refs: ISSUE-111).
+
+    Args:
+        driver: GeminiWebDriver instance.
+
+    Raises:
+        GeminiAutomationError: When the current reply count cannot be read.
+    """
+    resp_sel = driver.selectors.get("response_container", "")
+    count = 0
+    last_text: str | None = None
+    if resp_sel:
+        try:
+            responses = driver.page.locator(resp_sel)
+            count = int(responses.count())
+            last_text = str(responses.last.inner_text()) if count else None
+        except Exception as exc:
+            raise GeminiAutomationError(
+                "無法讀取目前的 Gemini 回覆數量，停止送出以免把舊回覆當成新內容 (Refs: ISSUE-111)"
+            ) from exc
+    driver._baseline_response_count = count
+    driver._baseline_response_text = last_text
+    try:
+        driver.page.evaluate("() => navigator.clipboard.writeText('')")
+    except Exception as exc:
+        logger.debug("record_send_baselines: cannot clear the page clipboard: %s", exc)
 
 
 def dump_dom_diagnostic(diagnostic_dir: Path | None, last_resp: Any) -> None:
@@ -69,6 +167,9 @@ def click_and_read_clipboard(driver: Any, btn_locator: Any, source_name: str) ->
 
 def _read_clipboard_text(driver: Any) -> str:
     """Read clipboard text via browser API, falling back to `pbpaste` when unfocused on macOS.
+
+    The result is never trusted on its own: callers compare it with the page text via
+    `clipboard_matches_dom` before using it (Refs: ISSUE-112).
 
     Args:
         driver: GeminiWebDriver instance.
@@ -207,24 +308,3 @@ def is_response_generating(driver: Any, gen_sel: str) -> bool:
     except Exception as exc:
         logger.warning("get_last_response_markdown: cannot read the generating indicator: %s", exc)
         return False
-
-
-def try_collect_valid_response(driver: Any) -> str | None:
-    """嘗試透過複製按鈕或 DOM 備援收集有效的新回覆。
-
-    Args:
-        driver: GeminiWebDriver 實例。
-
-    Returns:
-        有效新回覆字串，若尚未就緒或無效則回傳 None。
-    """
-    copied = driver._copy_via_button()
-    if isinstance(copied, str) and driver._is_valid_new_response(copied):
-        driver._baseline_response_text = copied
-        return copied
-
-    fallback = driver._read_response_fallback()
-    if isinstance(fallback, str) and driver._is_valid_new_response(fallback):
-        driver._baseline_response_text = fallback
-        return fallback
-    return None

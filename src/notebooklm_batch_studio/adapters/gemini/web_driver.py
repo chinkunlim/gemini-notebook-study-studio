@@ -296,22 +296,8 @@ class GeminiWebDriver:
         response_reader.dump_dom_diagnostic(self.diagnostic_dir, last_resp)
 
     def _record_send_baselines(self) -> None:
-        """送出前記錄當前最後一則回覆與數量作為 baseline，並清空剪貼簿 (note-studio ISSUE-054, 061)。"""
-        prev = self._copy_via_button()
-        if prev is None:
-            prev = self._read_response_fallback()
-        self._baseline_response_text = prev
-
-        resp_sel = self.selectors.get("response_container", "")
-        try:
-            self._baseline_response_count = self.page.locator(resp_sel).count() if resp_sel else 0
-        except Exception:
-            logger.debug("web_driver: ignored error", exc_info=True)
-            self._baseline_response_count = 0
-        try:
-            self.page.evaluate("() => navigator.clipboard.writeText('')")
-        except Exception as exc:
-            logger.warning("send_prompt: cannot clear the clipboard: %s", exc)
+        """送出前記錄回覆數量與最後一則回覆文字，讀不到就停止送出 (Refs: ISSUE-111)。"""
+        response_reader.record_send_baselines(self)
 
     def _fill_and_submit_prompt(self, prompt: str) -> None:
         """將提示詞填入輸入框並送出。

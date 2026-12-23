@@ -24,6 +24,10 @@ class GeminiResponseReader:
             driver: Owning GeminiWebDriver instance.
         """
         self._driver = driver
+        # Poll interval and how long the reply text must stay unchanged after the stop
+        # button disappears before it counts as finished (Refs: ISSUE-111).
+        self.poll_ms = 2000
+        self.stable_seconds = 3.0
 
     def click_and_read_clipboard(self, btn_locator: Any, source_name: str) -> str | None:
         """點擊指定複製按鈕並讀取剪貼簿文字。
@@ -94,52 +98,70 @@ class GeminiResponseReader:
         return True
 
     def get_last_response_markdown(self, timeout_seconds: int = 360) -> str:
-        """等待生成完成並從最後一則回應的「複製」按鈕獲取原始 Markdown。
+        """等待生成真正結束後讀取最後一則回覆的 Markdown（Refs: ISSUE-111、ISSUE-112）。
+
+        完成條件：生成指示器（停止按鈕）不見，且頁面上的回覆文字連續 `stable_seconds`
+        秒沒有變化。複製按鈕早在生成中就會出現，所以不能當成完成訊號。完成後才按複製；
+        剪貼簿內容必須和頁面文字一致才採用，否則改用頁面文字（`was_dom_fallback=True`）。
+        結束標記由 `step_validator` 檢查。
 
         Args:
-            timeout_seconds: 最大等待生成時間（秒，預設 360 秒以容納深度思考與長篇教科書分析）。
+            timeout_seconds: 最大等待生成時間（秒）。
 
         Returns:
-            未經 DOM 渲染損壞的原始 Markdown 字串。
+            回覆的 Markdown（或頁面文字備援）。
 
         Raises:
-            GeminiAutomationError: 當無法獲取任何回應內容或等待超時時。
+            GeminiAutomationError: 等待超時仍沒有完成的新回覆時。
             GeminiQuotaExceededError: 當生成過程中達到配額上限時。
         """
-        copied = self.copy_via_button()
-        if copied is not None and self.is_valid_new_response(copied):
-            return copied
-
-        gen_sel = self._driver.selectors.get("generating_indicator", "")
-        start_t = time.time()
-        last_log_t = start_t
-        prev_dom_fallback: str | None = None
-        self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
-
+        drv = self._driver
+        gen_sel = drv.selectors.get("generating_indicator", "")
+        start_t = last_log_t = time.time()
+        seen_text: str | None = None
+        seen_since = start_t
         while (time.time() - start_t) < timeout_seconds:
-            self._driver.assert_quota_available()
+            drv.assert_quota_available()
             if time.time() - last_log_t >= 30:
                 elapsed = int(time.time() - start_t)
                 logger.info("Waiting for Gemini response... elapsed %ds / max %ds", elapsed, timeout_seconds)
                 last_log_t = time.time()
-
-            if response_reader.is_response_generating(self._driver, gen_sel):
-                prev_dom_fallback = None
-                self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
-                continue
-
-            copied = self.copy_via_button()
-            if isinstance(copied, str) and self.is_valid_new_response(copied):
-                self._driver._baseline_response_text = copied
-                return copied
-
-            fallback = self.read_response_fallback()
-            if isinstance(fallback, str) and self.is_valid_new_response(fallback):
-                if fallback == prev_dom_fallback:
-                    self._driver._baseline_response_text = fallback
-                    return fallback
-                prev_dom_fallback = fallback
-
-            self._driver._pause(2000, "get_last_response_markdown", sleep_fallback=True)
-
+            dom_text = None
+            if not response_reader.is_response_generating(drv, gen_sel):
+                dom_text = response_reader.read_last_response_text(drv)
+            if dom_text is None or not self.is_valid_new_response(dom_text):
+                seen_text = None
+            elif dom_text != seen_text:
+                seen_text, seen_since = dom_text, time.time()
+            elif time.time() - seen_since >= self.stable_seconds:
+                return self._finish_read(dom_text)
+            drv._pause(self.poll_ms, "get_last_response_markdown", sleep_fallback=True)
         raise GeminiAutomationError(f"等待 Gemini 生成超時 ({timeout_seconds}s)")
+
+    def _finish_read(self, dom_text: str) -> str:
+        """Copy the finished reply; keep the clipboard text only if it matches the page.
+
+        Args:
+            dom_text: Settled rendered text of the newest reply.
+
+        Returns:
+            Markdown from the copy button, or the page text when the clipboard disagrees.
+        """
+        drv = self._driver
+        copied = self.copy_via_button()
+        if copied is not None and response_reader.clipboard_matches_dom(copied, dom_text):
+            drv._baseline_response_text = copied
+            return copied
+        if copied is not None:
+            logger.warning(
+                "Clipboard text (%d chars) does not match the reply on the page (%d chars); "
+                "using the page text (Refs: ISSUE-112)",
+                len(copied),
+                len(dom_text),
+            )
+        fallback = self.read_response_fallback()
+        text = fallback if fallback and self.is_valid_new_response(fallback) else dom_text
+        drv.was_dom_fallback = True
+        drv.last_read_source = "dom"
+        drv._baseline_response_text = text
+        return text

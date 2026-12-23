@@ -83,10 +83,13 @@ class GeminiAdapterTest(unittest.TestCase):
             return mock_empty
 
         mock_page.locator.side_effect = locator_dispatch
-        # 模擬剪貼簿內容
+        # 模擬剪貼簿內容；頁面上同一則回覆的渲染文字（剪貼簿要和它一致才採用，ISSUE-112）
         mock_page.evaluate.return_value = "## 概覽\n- 極限 (p.1)\n<!-- END -->"
+        mock_resp_container.inner_text.return_value = "概覽\n極限 (p.1)\n<!-- END -->"
 
         driver = GeminiWebDriver(page=mock_page)
+        driver._response_reader.poll_ms = 20
+        driver._response_reader.stable_seconds = 0.05
         content = driver.get_last_response_markdown()
 
         self.assertIn("## 概覽", content)
@@ -108,6 +111,8 @@ class GeminiAdapterTest(unittest.TestCase):
         resp_count = 1
         mock_resp_container.count.side_effect = lambda: resp_count
         mock_resp_container.last = mock_resp_container
+        # 頁面上最後一則回覆的文字隨回覆數量改變（假頁面要有真實內容，ISSUE-115）
+        mock_resp_container.inner_text.side_effect = lambda: old_response if resp_count == 1 else new_response
         mock_resp_container.locator.return_value = mock_copy_btn
 
         def locator_side_effect(selector: str) -> MagicMock:
@@ -147,5 +152,8 @@ class GeminiAdapterTest(unittest.TestCase):
 
         mock_page.evaluate.side_effect = evaluate_side_effect
 
+        driver._response_reader.poll_ms = 20
+        driver._response_reader.stable_seconds = 0.05
         content = driver.get_last_response_markdown(timeout_seconds=5)
+        # 剪貼簿第一次讀到的是上一輪回覆，和頁面不一致 → 改用頁面文字 (Refs: ISSUE-112)
         self.assertEqual(content, new_response)

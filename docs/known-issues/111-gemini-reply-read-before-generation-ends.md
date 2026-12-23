@@ -1,6 +1,6 @@
 # ISSUE-111：Gemini 網頁版的回覆在生成結束前就被讀走
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟡 已規避 (Mitigated)
 - **發現日期**：2026-12-23
 - **Agent**：`claude-code`
 - **任務**：`TASK-002`
@@ -25,8 +25,12 @@ NoteStudio 用 Gemini 網頁版生成筆記時，模組反覆因為「缺少結�
 
 ## 3. 修正或規避方式
 
-未修正。建議：完成判斷改成「生成指示器消失 **且** 最後一則回覆文字連續 N 次（約 3 秒）不變 **且** 含結束標記」三者同時成立；baseline 取不到時中止而不是設 0；複製路徑與 DOM 路徑用同一個穩定判斷。修正時程式註解加 `Refs: ISSUE-111`。
+**程式已修正（2026-12-23，TASK-002），尚待實機驗證**：`response_mixin.get_last_response_markdown` 不再因為複製按鈕出現就回傳；改成「停止按鈕不見 **且** 頁面上的回覆文字連續 `stable_seconds`（預設 3 秒）不變」才算完成，之後才按複製。結束標記仍由 `step_validator` 檢查。`response_reader.record_send_baselines` 讀不到回覆數量時拋 `GeminiAutomationError`，不再設成 0。要在真實 Gemini 連續兩次整章成功，才改成 🟢 已根治。
+
+原始建議：完成判斷改成「生成指示器消失 **且** 最後一則回覆文字連續 N 次（約 3 秒）不變 **且** 含結束標記」三者同時成立；baseline 取不到時中止而不是設 0；複製路徑與 DOM 路徑用同一個穩定判斷。修正時程式註解加 `Refs: ISSUE-111`。
 
 ## 4. 防回歸
 
-TODO（修正時補）：用假頁面模擬「串流中已有複製按鈕」與「指示器選擇器失效」兩種情境，斷言不會在文字仍在變化時回傳。
+- `tests/gemini/test_gemini_response_completion.py::GeminiResponseCompletionTest::test_reply_is_read_only_after_generation_ends`（真 Chromium 假頁面：生成中已有複製按鈕）
+- `tests/gemini/test_gemini_response_completion.py::SendBaselineTest::test_unreadable_reply_count_stops_the_send`
+- 尚未涵蓋：停止按鈕選擇器失效的情境（ISSUE-113 的選擇器覆寫檔完成後補）。

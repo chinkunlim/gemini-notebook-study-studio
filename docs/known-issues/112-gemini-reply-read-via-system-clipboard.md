@@ -1,6 +1,6 @@
 # ISSUE-112：用系統剪貼簿讀 Gemini 回覆，背景視窗會讀到空的、舊的或使用者自己的內容
 
-- **狀態**：🔴 未解決 (Open)
+- **狀態**：🟡 已規避 (Mitigated)
 - **發現日期**：2026-12-23
 - **Agent**：`claude-code`
 - **任務**：`TASK-002`
@@ -25,8 +25,12 @@ Chrome 不在前景時，`navigator.clipboard.readText()` 會丟出例外，程�
 
 ## 3. 修正或規避方式
 
-未修正。建議：不要用剪貼簿取內容，改在頁面內讀回覆節點的原始 Markdown（或攔截 `StreamGenerate`／`processSession` 回應），剪貼簿只當最後手段；若保留剪貼簿，必須比對讀到的文字與 DOM 文字的開頭與長度一致才採用，不一致就重試。修正時加 `Refs: ISSUE-112`。
+**程式已修正（2026-12-23，TASK-002），尚待實機驗證**：剪貼簿（含 `pbpaste` 備援）讀到的文字必須通過 `response_reader.clipboard_matches_dom`：開頭 40 個字（只比文字與數字）要出現在頁面上的回覆文字裡，且長度比例在 0.5～2 倍之間；不一致就記 warning、改用頁面文字並標 `was_dom_fallback=True`。送出前的 baseline 改讀頁面文字，不再點複製按鈕。`pbpaste` 仍保留，但不會再單獨被採用。
+
+原始建議：不要用剪貼簿取內容，改在頁面內讀回覆節點的原始 Markdown（或攔截 `StreamGenerate`／`processSession` 回應），剪貼簿只當最後手段；若保留剪貼簿，必須比對讀到的文字與 DOM 文字的開頭與長度一致才採用，不一致就重試。修正時加 `Refs: ISSUE-112`。
 
 ## 4. 防回歸
 
-TODO（修正時補）：假頁面讓 `readText` 丟例外、`pbpaste` 回傳無關文字，斷言不會被存成模組。
+- `tests/gemini/test_gemini_response_completion.py::GeminiResponseCompletionTest::test_unrelated_system_clipboard_is_not_saved`（`readText` 失敗、`pbpaste` 回傳無關文字）
+- `tests/gemini/test_gemini_response_completion.py::GeminiResponseCompletionTest::test_matching_clipboard_markdown_is_kept`
+- `tests/gemini/test_gemini_response_completion.py::ClipboardMatchTest`

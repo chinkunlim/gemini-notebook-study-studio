@@ -1159,6 +1159,7 @@ notebooklm-batch-studio/
 │   │   ├── test_gemini_auth.py
 │   │   ├── test_gemini_copy_selector.py
 │   │   ├── test_gemini_rename_logs.py
+│   │   ├── test_gemini_response_completion.py
 │   │   ├── test_gemini_response_count_baseline.py
 │   │   ├── test_model_controls.py
 │   │   ├── test_playwright_startup_timeout.py
