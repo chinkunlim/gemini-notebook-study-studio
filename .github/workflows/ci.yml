@@ -48,8 +48,10 @@ jobs:
         run: uv run coverage report --skip-covered --sort=cover | tail -25
       - name: Per-module coverage floors (SPEC-033 R6)
         run: uv run python scripts/coverage_floors.py
+      # CVE-2026-137940 (Pillow ImageMath, Dependabot #4): no fixed release yet; src/ and reportlab never use
+      # ImageMath. Remove --ignore-vuln once Pillow ships a fix (ROADMAP R-18).
       - name: Dependency vulnerability audit (SPEC-031 R8)
-        run: uv run pip-audit --skip-editable
+        run: uv run pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: License check, no GPL/AGPL runtime or dev dependency (RULE-SEC-009)
         run: uv run pip-licenses --partial-match --fail-on="GNU General Public License;GNU Affero General Public License;AGPL;GPL-3.0;GPL-2.0"
       - name: Every scenario of SPEC-030+ has a test, every older spec is referenced (SPEC-031 R9, SPEC-032 R28)

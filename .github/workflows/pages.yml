@@ -27,8 +27,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       # Do not publish from a tree with known vulnerable or GPL dependencies (RULE-SEC-009)
+      # CVE-2026-137940 (Pillow ImageMath, Dependabot #4): no fixed release yet; src/ and reportlab never use
+      # ImageMath. Remove --ignore-vuln once Pillow ships a fix (ROADMAP R-18).
       - name: Dependency vulnerability audit
-        run: uv run pip-audit --skip-editable
+        run: uv run pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: License check
         run: uv run pip-licenses --partial-match --fail-on="GNU General Public License;GNU Affero General Public License;AGPL;GPL-3.0;GPL-2.0"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
