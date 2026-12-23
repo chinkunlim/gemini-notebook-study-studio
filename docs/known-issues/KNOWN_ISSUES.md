@@ -125,5 +125,5 @@
 | [ISSUE-106](106-sync-download-signature-mismatch.md) | 🔴 未解決 (Open) | NotebookLMAdapter.download_artifact_by_kind 參數與協定不符導致遠端同步全部失敗 | - | TODO |
 | [ISSUE-107](107-playwright-cdp-stalls-gemini-process-session.md) | 🔴 未解決 (Open) | Playwright connect_over_cdp silently stalls Gemini Web processSession (20261218+) | - | TODO |
 | [ISSUE-108](108-real-identifiers-in-tests-and-comments.md) | 🟡 已規避 (Mitigated) | 測試與程式註解含疑似真實的課號、課名、學校與圖書館代碼 | 2026-12-14 推送前掃描：3 個測試檔與 2 個程式註解含疑似真實的課號與課名，文獻轉接器註解與測試含學校縮寫、學校網域與圖書館 EBSCO 帳號代碼，都已在公開 repo 歷史中（值不寫在這裡） | `tests/test_public_repo_hygiene.py` |
-| [ISSUE-109](109-log-line-injection.md) | 🔴 未解決 (Open) | 使用者提供的字串含換行時可在文字 log 偽造出一整行 | 用 config/logging_setup.py 的 LOG_FORMAT 記錄含換行的課程名稱，輸出多出一行看起來完全真實的 ERROR（含時間、等級、run id、模組位置） | TODO |
-| [ISSUE-110](110-zap-writes-to-home-folder.md) | 🟢 已根治 (Resolved) | OWASP ZAP 第一次執行時把設定與外掛寫到使用者家目錄 | scripts/test_tools.py run zap 後出現 ~/Library/Application Support/ZAP（414 個檔案），跑出專案外 | TODO |
+| [ISSUE-109](109-log-line-injection.md) | 🔴 未解決 (Open) | 使用者提供的字串含換行時可在文字 log 偽造出一整行 | 用 config/logging_setup.py 的 LOG_FORMAT 記錄含換行的課程名稱，輸出多出一行看起來完全真實的 ERROR（含時間、等級、run id、模組位置） | `config/logging_setup.py`, `services/course_onboarding.py` |
+| [ISSUE-110](110-zap-writes-to-home-folder.md) | 🟢 已根治 (Resolved) | OWASP ZAP 第一次執行時把設定與外掛寫到使用者家目錄 | scripts/test_tools.py run zap 後出現 ~/Library/Application Support/ZAP（414 個檔案），跑出專案外 | `scripts/test_tools.py`, `tests/test_test_tools.py` |
