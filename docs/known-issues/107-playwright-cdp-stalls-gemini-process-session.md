@@ -1,9 +1,10 @@
 # ISSUE-107：Playwright connect_over_cdp silently stalls Gemini Web processSession (20261218+)
 
-- **狀態**：🟢 已修復 (Resolved)
+- **狀態**：🟡 已規避 (Mitigated)
 - **發現日期**：2026-12-21
 - **Agent**：`Antigravity`
 - **任務**：`-`
+- **相關紀錄**：ISSUE-111、ISSUE-112、ISSUE-113、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）
 
 ## 1. 現象
 
@@ -21,6 +22,10 @@ Google 於 `20261218` 版 Gemini 網頁前端將生成傳輸改為 `geminiweb-pa
 
 1. 新增純 Python WebSocket 原生 CDP 頁面轉接器 [`cdp_page.py`](../../src/notebooklm_batch_studio/adapters/gemini/cdp_page.py)（不送出 `Runtime.enable`），並讓 `BrowserSessionManager._create_browser_and_page` / `open_driver` 改用 `connect_cdp_page`（`Refs: ISSUE-107`）。
 2. 在 [`chat_actions.py`](../../src/notebooklm_batch_studio/adapters/gemini/chat_actions.py) 新增 `_wait_upload_chip_ready`，上傳後等待預覽標籤出現再送出（最長 15 秒）。
+
+## 3.1 2026-12-23 複查（claude-code，TASK-002）
+
+改成 🟡 已規避：根因只用單次實測判定，且同時改了傳輸層、送出方式與上傳流程（見 ISSUE-116），無法確定哪一項才是原因；之後仍出現截斷與逾時（ISSUE-111、114）。自寫的 CDP 傳輸層還有未處理的問題：WebSocket 分段只靠 JSON 解析失敗判斷（`cdp_transport.py:149-153`）、`send` 等回應沒有總逾時（`:175-178`）、`goto` 可能在導覽開始前就回傳（`cdp_page.py:134-140`）。是否全面改用真實 Chrome＋CDP 另寫 ADR 由使用者決定。
 
 ## 4. 防回歸
 

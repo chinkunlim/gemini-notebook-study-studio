@@ -4,7 +4,7 @@
 > 不寫真實課程、姓名或帳號。實際的課程細節只記在私人 repo 的任務卡。
 > Agent 開工時先讀這份；使用者問「還有什麼要做」時，連同「待你測試」一起提醒。
 
-最後更新：2026-12-23（v0.2.0）
+最後更新：2026-12-23（v0.2.0，TASK-002 第 1～3 段）
 
 ## 怎麼改這份文件（每個 Agent 都要遵守）
 
@@ -57,6 +57,7 @@
 | [ISSUE-042](known-issues/042-literature-openalex-wrong-paper.md) OpenAlex 開放取用連結可能指到別篇 | 外部資料品質 | 文獻下載後標題比對失敗變多時 |
 | [ISSUE-070](known-issues/070-notebooklm-py-rejects-html-download.md) notebooklm-py 拒絕下載 HTML | 上游套件行為 | 升級 notebooklm-py 時（PROJECT_RULES「升級 notebooklm-py」清單） |
 | [ISSUE-071](known-issues/071-site-rename-becomes-filename.md) 學習網頁改名變成檔名 | Gemini Notebook 端行為 | 同上 |
+| [ISSUE-107](known-issues/107-playwright-cdp-stalls-gemini-process-session.md) Playwright 接上 Chrome 後 Gemini 網頁版靜默停滯 | 外部網站的反自動化行為；改用自寫 CDP 後減少，但根因只做過單次實測 | Gemini 網頁版再次出現送出後不回應時；TASK-002 第 4 段的 ADR 決定後 |
 
 ## 5. 接下來的工作（2026-12-14 盤點，全部尚未排入，由使用者決定順序）
 
@@ -79,6 +80,8 @@
 | R-17 | 補跑 2026-12-14～23「回饋母版」對話的收尾 | 核心 | 待辦（等 R-16） | 2026-12-23 收工時 `agentctl closeout` 在文件聯動檢查中止：18 項「必須修」全部是舊 ISSUE（037～099）的防回歸測試沒寫或找不到，即 R-16、TASK-002 的範圍，這次的 ISSUE-108～110 沒有被列入。使用者決定先用 `agentctl commit --push` 推送這次的檔案，**沒有產生**對話紀錄（`.agents/conversations/`）與交接看板更新。R-16 修完、`agentctl docs check` 沒有「必須修」後，在新對話補跑 closeout（目標、決策、錯誤根因、使用者習慣、下一步見 commit 訊息與 TEMPLATE_FEEDBACK），並補完摘要的 TODO 欄位 | R-16、TASK-002；ISSUE-108、109、110 |
 | R-18 | Pillow 中度風險漏洞（Dependabot #4） | 核心 | 待辦（等上游修正版） | 2026-12-23 推送時 GitHub 回報：Pillow（`uv.lock`，執行期依賴）ImageMath 整數除法與取餘數可能觸發硬體例外，影響 ≤ 13.0.0，目前沒有修正版本（警示建立於 2026-12-22，非本次改動造成）。專案 `src/` 沒有直接使用 `ImageMath`（2026-12-23 搜尋 0 處），實際風險較低。要做：確認依賴套件是否間接使用；上游出修正版後升級並跑 `pip-audit` | GitHub Dependabot alert #4；TEMPLATE_FEEDBACK E7 |
 | R-11 | 筆記生成「階段三」的品質檢查與排版 | 附加 | 待辦（延後） | 流程圖語法與 Mermaid 檢查、佔位字（待補充／TODO）檢查、模組密度與字數檢查、向量排版引擎；單章 PDF 匯出已由 SPEC-043 完成，這項只剩檢查與排版引擎 | [ADR-012](adr/012-note-studio-phase1-markdown-pipeline.md) §5、[SPEC-013](specs/013-note-studio-markdown-notes.md) 未決問題 |
+| R-19 | Gemini 網頁版筆記生成的根因修正 | 附加 | 待辦（等使用者確認 TASK-002 第 1 段清單） | 2026-12-23 從 Antigravity 兩次對話整理出的程式根因：回覆在生成結束前被讀走、用系統剪貼簿讀回覆、選擇器與模型名稱寫死、固定逾時且沒有單步重試（批次還保留視窗 180 秒）、假驅動涵蓋不到真實行為。是否全面改用真實 Chrome＋CDP 另寫 ADR 由使用者決定（TASK-002 第 4 段） | [ISSUE-111](known-issues/111-gemini-reply-read-before-generation-ends.md)、[ISSUE-112](known-issues/112-gemini-reply-read-via-system-clipboard.md)、[ISSUE-113](known-issues/113-gemini-selectors-and-model-names-hardcoded.md)、[ISSUE-114](known-issues/114-gemini-fixed-timeout-no-step-retry-window-hold.md)、[ISSUE-115](known-issues/115-gemini-tests-fake-driver-misses-real-behavior.md)、[ISSUE-116](known-issues/116-gemini-fixes-target-symptoms-not-causes.md)、TASK-002 |
+| R-20 | 重啟正式服務不再留下重複產出 | 核心 | 待辦 | 送出生成後立刻記下遠端 artifact_id，重啟恢復時先比對遠端再決定是否重送；加「重啟前檢查」工具（正式服務有 running 工作時拒絕）。規則已寫進 PROJECT_RULES「重啟正式服務前」 | [ISSUE-117](known-issues/117-agent-restarts-live-server-mid-batch.md)、TEMPLATE_FEEDBACK B28 |
 
 ## 6. 技術債（只減不增，見 `tests/test_debt_ceilings.py`）
 

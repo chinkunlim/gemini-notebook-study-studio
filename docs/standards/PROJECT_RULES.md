@@ -61,6 +61,14 @@
 
 - **不是 Python／npm 套件的測試工具（2026-12-14）**：k6、OWASP ZAP 與它需要的 Java 由 `uv run python scripts/test_tools.py install` 下載到專案內被 git 忽略的 `.tools/`（版本與官方 SHA-256 寫在腳本裡），不全域安裝、不裝 Docker Desktop；ZAP 的資料放 `.tools/zap-home`（ISSUE-110）。semgrep 和專案依賴衝突，用 `uvx semgrep@1.189.0` 執行。需要裝到專案外面的工具，列出用途與替代做法讓使用者決定。
 
+- **瀏覽器自動化的除錯方法（ISSUE-116，2026-12-23）**：一次只改一個變數；同一個症狀要重現至少兩次、修正後要連續成功至少兩次，才能寫「已解決」或把 ISSUE 改成已根治；每個結論在 ISSUE 附上 log 與 DOM 快照（`DATA_DIR/logs/`）的路徑。同一個錯誤修過一次又出現，就停下來把「症狀、假設、改了什麼、結果」的時間軸給使用者看，再決定下一步。換驅動、換傳輸層這類改動先寫 ADR，等使用者決定。
+- **Gemini 網頁版讀回覆（ISSUE-111、ISSUE-112）**：「生成完畢」要同時符合三件事：生成指示器消失、最後一則回覆的文字連續約 3 秒不變、含結束標記；不可把系統剪貼簿（`pbpaste`）當內容來源。輸出格式（結束標記、模組標記）要改之前先問使用者，改了就同步更新 prompt、`step_validator.py` 與測試，不要讓驗證器累積多種舊寫法。
+- **這些情況先停下來問使用者（ISSUE-114、ISSUE-116、ISSUE-117）**：要改使用者指定的設定（模型、思考深度、章節範圍）時；要刪除遠端產出時（先列清單，用內容比較而不是用檔案大小）；同一章連續失敗兩次時；需要重啟正式服務但還有工作在跑時；檢查（行數、code-review-guard、docs check）擋下時，不可以壓縮程式碼、跳過檢查或改門檻過關。
+- **狀態只經過工具改（ISSUE-114）**：排程與工作狀態只透過 HTTP、MCP 或 CLI 修改，不手改 `DATA_DIR/state/*.json` 或 `app.db`；工具不夠用就先補工具。從對話手動補回的內容也要經過 `step_validator.py`，並在狀態裡記下來源。
+- **重啟正式服務前（ISSUE-117）**：正式服務（8768）有 `running` 工作時，不用 `launchctl kickstart -k` 重啟，也不結束 Gemini 用的 Chrome；改完程式在 8769 或 8770 驗證。真的要重啟，先暫停佇列、等執行中的工作結束，或先問使用者。
+- **長時間工作要主動回報（ROADMAP R-01）**：超過 10 分鐘的批次，每完成或失敗一章就回報一次（狀態、下一步），不要等使用者一直問「進度如何」；失敗時同時說明會自動重試還是需要使用者決定。
+- **一個 commit 一件事**：收工不可把多天、多個主題的改動併成一個 commit（2026-12-23 的 `30d00f2` 把約 3,000 行、CDP 驅動、Sites／Comics、KaTeX 一起提交，標題卻是「add docs/adr module」）；commit 標題寫實際改了什麼。
+
 ## 3. 和通用規範不同的例外（要寫理由）
 
 - `static/types/api.d.ts` 不受檔案行數與註解審查（`[quality] exclude_paths`）：它由 `scripts/gen_api_types.py` 從 OpenAPI 產生，不能手改，`tests/test_frontend_types.py` 擋過期（SPEC-032 R13）。

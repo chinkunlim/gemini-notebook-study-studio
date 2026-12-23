@@ -277,6 +277,13 @@ notebooklm-batch-studio/
 │   │   ├── 108-real-identifiers-in-tests-and-comments.md
 │   │   ├── 109-log-line-injection.md
 │   │   ├── 110-zap-writes-to-home-folder.md
+│   │   ├── 111-gemini-reply-read-before-generation-ends.md
+│   │   ├── 112-gemini-reply-read-via-system-clipboard.md
+│   │   ├── 113-gemini-selectors-and-model-names-hardcoded.md
+│   │   ├── 114-gemini-fixed-timeout-no-step-retry-window-hold.md
+│   │   ├── 115-gemini-tests-fake-driver-misses-real-behavior.md
+│   │   ├── 116-gemini-fixes-target-symptoms-not-causes.md
+│   │   ├── 117-agent-restarts-live-server-mid-batch.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
