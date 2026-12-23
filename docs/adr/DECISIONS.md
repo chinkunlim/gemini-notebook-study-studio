@@ -41,3 +41,4 @@
 | [ADR-027](027-develop-in-public-repo.md) | 開發搬到公開 repo，私人 repo 封存 | Accepted | 2026-12-05 | docs/ROADMAP.md, .gitignore |
 | [ADR-028](028-companion-bridge-connect-src.md) | 儀表板 CSP 只多允許 ESP32 Companion 本機 Bridge（ws://127.0.0.1:8765） | Accepted | 2026-12-13 | entrypoints/http_middleware.py, static/studio-companion.js; tests/test_strict_csp.py, tests/js/companion.test.mjs |
 | [ADR-029](029-progressive-notebooklm-py-replacement.md) | 漸進式汰換 notebooklm-py 與 Studio 新功能自建 RPC | Accepted | 2026-12-20 | TODO |
+| [ADR-030](030-gemini-web-driver-raw-cdp-vs-playwright.md) | Gemini 網頁版筆記生成要用自寫的 CDP 驅動，還是改回 Playwright（connect_over_cdp） | Proposed | 2026-12-23 | 建議兩者並存做對照實驗再決定；待使用者決定 |

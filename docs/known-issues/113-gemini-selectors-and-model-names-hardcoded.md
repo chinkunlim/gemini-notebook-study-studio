@@ -4,7 +4,7 @@
 - **發現日期**：2026-12-23
 - **Agent**：`claude-code`
 - **任務**：`TASK-002`
-- **相關紀錄**：ISSUE-107、ISSUE-111、ISSUE-112、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）；ISSUE-119（上傳等待）
+- **相關紀錄**：ISSUE-107、ISSUE-111、ISSUE-112、ISSUE-114、ISSUE-115、ISSUE-116、ISSUE-117（同一次 Gemini 網頁版根因分析，TASK-002）；ISSUE-119（上傳等待）；ADR-030（CDP 與 Playwright 取捨）
 
 ## 1. 現象
 

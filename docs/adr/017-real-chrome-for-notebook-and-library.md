@@ -30,3 +30,4 @@
 
 - [ADR-012](012-note-studio-phase1-markdown-pipeline.md)
 - [SPEC-022](../specs/022-real-chrome-sign-in-and-library-browser.md)
+- [ADR-030](030-gemini-web-driver-raw-cdp-vs-playwright.md)（Gemini 筆記生成的接上層：自寫 CDP 或 Playwright）

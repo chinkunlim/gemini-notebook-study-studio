@@ -4,7 +4,7 @@
 - **發現日期**：2026-12-23
 - **Agent**：`claude-code`
 - **任務**：`TASK-002`
-- **相關紀錄**：ISSUE-107、ISSUE-115
+- **相關紀錄**：ISSUE-107、ISSUE-115；ADR-030（CDP 與 Playwright 取捨）
 
 ## 1. 現象
 

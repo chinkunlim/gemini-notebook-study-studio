@@ -151,6 +151,7 @@ notebooklm-batch-studio/
 │   │   ├── 027-develop-in-public-repo.md
 │   │   ├── 028-companion-bridge-connect-src.md
 │   │   ├── 029-progressive-notebooklm-py-replacement.md
+│   │   ├── 030-gemini-web-driver-raw-cdp-vs-playwright.md
 │   │   ├── _TEMPLATE.md                    # ADR 範本 (tracker_cli 會套用)
 │   │   └── DECISIONS.md                    # 架構決策總表
 │   ├── architecture/                       # [系統架構與資料模型]
