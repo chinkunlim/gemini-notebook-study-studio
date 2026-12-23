@@ -78,3 +78,8 @@
 - 不修改、不搬移使用者課程資料夾中的 PDF（只讀）；唯一例外是使用者在網頁或 MCP（`confirm=True`）親自確認的整理動作：scratch 歸檔／撤銷歸檔（SPEC-016）、課本切割與把章節搬出 `02 Handouts`（SPEC-018）、`consolidate --apply`（ADR-015），且一律先預覽、不覆寫、不刪除。
 - 程式不輸入、不保存 Google 密碼；登入由使用者在瀏覽器親自完成。圖書館（OpenAthens）帳密只能放 `.env` 的 `LIBRARY_EMAIL` / `LIBRARY_PASSWORD`（ADR-013）。
 - 不自動刪除 Gemini Notebook 上的 notebook 或產出。
+
+## 使用者習慣（收工時記錄）
+
+> 收工時由 `agentctl closeout --habit project:...` 寫入；只適用本專案。
+- Every Gemini fix needs a failing real-page test first and two real runs before Resolved（出處：對話 2026-12-23 / .agents/conversations/2026-12-23-1816-claude-code-summary.md）
