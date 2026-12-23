@@ -99,9 +99,14 @@ async function syncSelectedObsidianNotes() {
       showToast('macOS 擋住寫入 iCloud Drive，已顯示終端機手動同步指令。', 'warning', 7000);
       return;
     }
-    const msg = `已同步 ${data.copied_count} 份筆記到 Obsidian（${data.skipped_count} 份未變更略過）`;
+    const conflicts = /** @type {string[]} */ (data.conflicts || []);
+    let msg = `已同步 ${data.copied_count} 份筆記到 Obsidian（${data.skipped_count} 份未變更略過）`;
+    if (conflicts.length) {
+      // Notes edited in Obsidian are kept, never overwritten (Refs: ISSUE-118).
+      msg += `；${conflicts.length} 份在 Obsidian 裡改過，已保留不覆蓋：${conflicts.join('、')}`;
+    }
     if (statusEl) statusEl.textContent = msg;
-    showToast(msg, 'success');
+    showToast(msg, conflicts.length ? 'warning' : 'success', conflicts.length ? 9000 : undefined);
   } catch (e) {
     showToast('同步失敗：' + (e instanceof Error ? e.message : String(e)), 'error');
   }

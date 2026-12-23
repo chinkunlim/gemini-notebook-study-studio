@@ -284,6 +284,7 @@ notebooklm-batch-studio/
 │   │   ├── 115-gemini-tests-fake-driver-misses-real-behavior.md
 │   │   ├── 116-gemini-fixes-target-symptoms-not-causes.md
 │   │   ├── 117-agent-restarts-live-server-mid-batch.md
+│   │   ├── 118-obsidian-sync-any-target-overwrites-vault-edits.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/

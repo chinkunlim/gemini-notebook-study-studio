@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import json
 import logging
-from pathlib import Path
 from typing import TYPE_CHECKING
 
+from notebooklm_batch_studio.domain.exceptions import InvalidInputError
 from notebooklm_batch_studio.entrypoints.mcp_confirm import confirm_warning
-from notebooklm_batch_studio.services.obsidian_sync import list_sync_candidates, sync_selected_notes
+from notebooklm_batch_studio.services.obsidian_sync import (
+    list_sync_candidates,
+    resolve_sync_target,
+    sync_selected_notes,
+)
 
 if TYPE_CHECKING:
     from mcp.server.mcpserver import MCPServer
@@ -48,7 +52,7 @@ def register_obsidian_sync_tools(mcp: MCPServer, active_service: BatchStudioServ
 
         Args:
             rel_paths: Selected note paths relative to `study_root_dir`.
-            target_dir: Optional override destination path (defaults to `OBSIDIAN_SYNC_DIR`).
+            target_dir: Optional sub-folder of `OBSIDIAN_SYNC_DIR` (anything outside is refused, ISSUE-118).
             confirm: Must be True to copy files.
 
         Returns:
@@ -58,12 +62,11 @@ def register_obsidian_sync_tools(mcp: MCPServer, active_service: BatchStudioServ
             return confirm_warning(
                 f"Action not confirmed. Pass confirm=True to copy {len(rel_paths)} note(s) to Obsidian."
             )
-        dest = (
-            Path(target_dir.strip()).expanduser()
-            if target_dir.strip()
-            else active_service.config.obsidian_sync_dir
-        )
-        if dest is None:
-            return json.dumps({"error": "OBSIDIAN_SYNC_DIR is not configured"}, ensure_ascii=False)
-        res = sync_selected_notes(active_service.config.study_root_dir, dest, rel_paths)
+        cfg = active_service.config
+        try:
+            dest = resolve_sync_target(cfg.obsidian_sync_dir, target_dir)
+            manifest = cfg.state_dir / "obsidian_sync_manifest.json"
+            res = sync_selected_notes(cfg.study_root_dir, dest, rel_paths, manifest)
+        except InvalidInputError as exc:
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
         return json.dumps(res, ensure_ascii=False, indent=2)

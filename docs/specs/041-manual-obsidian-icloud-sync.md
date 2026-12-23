@@ -40,3 +40,7 @@
   - **Given** 靜態前端與 HTML
   - **When** 執行 `tsc` 與前端工具鏈檢查
   - **Then** `studio-obsidian-sync.js` 型別檢查 0 錯誤且嚴格 CSP 合規。
+
+## 相關文件
+
+- [ISSUE-118](../known-issues/118-obsidian-sync-any-target-overwrites-vault-edits.md)

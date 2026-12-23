@@ -122,3 +122,64 @@ class ObsidianSyncTest(unittest.IsolatedAsyncioTestCase):
         html_text = (static / "index.html").read_text(encoding="utf-8")
         self.assertIn("studio-obsidian-sync.js", html_text)
         self.assertIn("loadObsidianCandidates", html_text)
+
+
+class ObsidianSyncSafetyTest(ObsidianSyncTest):
+    """ISSUE-118: target folder allowlist and no overwrite of notes edited in Obsidian."""
+
+    PICKED = "115-1/CP__91001-範例研究法/03 Notes/QA_Notes/note-1.md"
+
+    def _source(self) -> Path:
+        """Return the absolute source path of the picked note.
+
+        Returns:
+            Path of the picked note under `study_root_dir`.
+        """
+        return self.cfg.study_root_dir / self.PICKED
+
+    def test_target_outside_configured_vault_is_rejected(self) -> None:
+        """ISSUE-118: HTTP refuses a target_dir outside OBSIDIAN_SYNC_DIR; a sub-folder is allowed."""
+        outside = Path(self.tmp.name) / "elsewhere"
+        body = {"rel_paths": [self.PICKED], "target_dir": str(outside)}
+        res = self.client.post("/api/obsidian/sync", json=body)
+        self.assertEqual(res.status_code, 400)
+        self.assertFalse(outside.exists())
+
+        sub = self.vault / "Study"
+        ok = self.client.post("/api/obsidian/sync", json={"rel_paths": [self.PICKED], "target_dir": str(sub)})
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue((sub / self.PICKED).is_file())
+
+    async def test_mcp_target_outside_vault_is_rejected(self) -> None:
+        """ISSUE-118: MCP refuses a target_dir outside OBSIDIAN_SYNC_DIR."""
+        outside = Path(self.tmp.name) / "elsewhere"
+        res = await self.mcp.call_tool(
+            "sync_notes_to_obsidian",
+            {"rel_paths": [self.PICKED], "target_dir": str(outside), "confirm": True},
+        )
+        text = res.content[0].text if hasattr(res, "content") else res[0].text  # type: ignore[union-attr]
+        self.assertIn("error", text)
+        self.assertFalse(outside.exists())
+
+    def test_note_edited_in_obsidian_is_reported_not_overwritten(self) -> None:
+        """ISSUE-118: a vault copy edited after the last sync is a conflict and is kept."""
+        first = self.client.post("/api/obsidian/sync", json={"rel_paths": [self.PICKED]}).json()
+        self.assertEqual(first["copied_count"], 1)
+        vault_copy = self.vault / self.PICKED
+        vault_copy.write_text("# QA Note\nMy own Obsidian edits, longer than before", encoding="utf-8")
+        self._source().write_text("# QA Note\nRegenerated", encoding="utf-8")
+
+        body = self.client.post("/api/obsidian/sync", json={"rel_paths": [self.PICKED]}).json()
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["copied_count"], 0)
+        self.assertEqual(body["conflicts"], [self.PICKED])
+        self.assertIn("My own Obsidian edits", vault_copy.read_text(encoding="utf-8"))
+
+    def test_untouched_vault_copy_follows_source_update(self) -> None:
+        """ISSUE-118: when only the source changed, the vault copy is updated."""
+        self.client.post("/api/obsidian/sync", json={"rel_paths": [self.PICKED]})
+        self._source().write_text("# QA Note\nRegenerated with more content", encoding="utf-8")
+        body = self.client.post("/api/obsidian/sync", json={"rel_paths": [self.PICKED]}).json()
+        self.assertEqual(body["copied_count"], 1)
+        self.assertEqual(body["conflicts"], [])
+        self.assertIn("Regenerated", (self.vault / self.PICKED).read_text(encoding="utf-8"))

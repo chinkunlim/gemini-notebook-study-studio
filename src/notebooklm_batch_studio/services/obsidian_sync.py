@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
+import os
 import shlex
 import shutil
 from pathlib import Path
@@ -98,49 +101,146 @@ def _resolve_checked_source(study_root: Path, rel_path: str) -> Path:
     return candidate
 
 
-def _needs_copy(src: Path, dst: Path) -> bool:
-    """Return True when destination is missing or differs in size/mtime.
+def resolve_sync_target(configured: Path | None, override: str | None) -> Path:
+    """Pick the sync destination, allowing only `OBSIDIAN_SYNC_DIR` or a folder inside it.
 
     Args:
-        src: Source file path.
-        dst: Destination file path.
+        configured: `OBSIDIAN_SYNC_DIR` from config, or None when unset.
+        override: Optional folder typed by the user (HTTP / MCP `target_dir`).
 
     Returns:
-        True if the file should be copied.
+        Destination folder path.
+
+    Raises:
+        InvalidInputError: When nothing is configured, or the override resolves outside
+            the configured folder (Refs: ISSUE-118, ADR-013).
+    """
+    if configured is None:
+        raise InvalidInputError("尚未設定 OBSIDIAN_SYNC_DIR，請先在 .env 設定 Obsidian Vault 資料夾")
+    base = configured.expanduser()
+    raw = (override or "").strip()
+    if not raw:
+        return base
+    candidate = Path(raw).expanduser()
+    if not candidate.resolve().is_relative_to(base.resolve()):
+        logger.warning("Obsidian sync target outside OBSIDIAN_SYNC_DIR rejected")
+        raise InvalidInputError("同步目的地只能是 OBSIDIAN_SYNC_DIR 或其中的子資料夾")
+    return candidate
+
+
+def _sha256(path: Path) -> str:
+    """Return the SHA-256 hex digest of a file.
+
+    Args:
+        path: File to hash.
+
+    Returns:
+        Hex digest string.
+    """
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_manifest(manifest_path: Path | None) -> dict[str, str]:
+    """Load the `{destination path: sha256 last written}` sync manifest.
+
+    Args:
+        manifest_path: JSON manifest file in `DATA_DIR/state/`, or None.
+
+    Returns:
+        Mapping of absolute destination paths to the hash this program last copied.
+    """
+    if manifest_path is None or not manifest_path.is_file():
+        return {}
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        logger.warning("Obsidian sync manifest unreadable; changed copies become conflicts: %s", exc)
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def _save_manifest(manifest_path: Path | None, manifest: dict[str, str]) -> None:
+    """Write the sync manifest atomically (temp file, then replace).
+
+    Args:
+        manifest_path: JSON manifest file, or None to skip.
+        manifest: Mapping to store.
+    """
+    if manifest_path is None:
+        return
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = manifest_path.with_name(manifest_path.name + ".tmp")
+    tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, manifest_path)
+
+
+def _decide_copy(src: Path, dst: Path, last_written: str | None) -> str:
+    """Decide what to do with one note: `copy`, `skip` or `conflict`.
+
+    A vault copy whose content differs from both the source and what this program last
+    wrote was edited in Obsidian, so it is a conflict and is never overwritten
+    (Refs: ISSUE-118).
+
+    Args:
+        src: Source note.
+        dst: Destination in the vault.
+        last_written: SHA-256 this program last copied to `dst`, or None.
+
+    Returns:
+        One of `"copy"`, `"skip"`, `"conflict"`.
     """
     if not dst.exists():
-        return True
-    s_stat, d_stat = src.stat(), dst.stat()
-    return s_stat.st_size != d_stat.st_size or s_stat.st_mtime > d_stat.st_mtime + 1e-3
+        return "copy"
+    dst_hash = _sha256(dst)
+    if dst_hash == _sha256(src):
+        return "skip"
+    return "copy" if last_written == dst_hash else "conflict"
 
 
-def sync_selected_notes(study_root: Path, target_dir: Path, rel_paths: list[str]) -> dict[str, Any]:
+def sync_selected_notes(
+    study_root: Path,
+    target_dir: Path,
+    rel_paths: list[str],
+    manifest_path: Path | None = None,
+) -> dict[str, Any]:
     """Incrementally copy user-selected `.md` notes into `target_dir`.
 
     Args:
         study_root: Root `study/` directory.
-        target_dir: Destination Obsidian/iCloud folder.
+        target_dir: Destination Obsidian/iCloud folder (already checked by `resolve_sync_target`).
         rel_paths: Selected relative paths from `list_sync_candidates`.
+        manifest_path: JSON file recording what was last copied, used to tell Obsidian edits
+            apart from older copies; None treats every differing copy as a conflict.
 
     Returns:
-        Summary dictionary with `ok`, `copied_count`, `skipped_count`, or `permission_denied`.
+        Summary dictionary with `ok`, `copied`, `skipped`, `conflicts` and their counts,
+        or `permission_denied` details.
     """
     if not rel_paths:
         raise InvalidInputError("請至少勾選一份要同步的筆記")
     sources = [(_resolve_checked_source(study_root, rp), rp) for rp in rel_paths]
     dest_root = target_dir.expanduser()
+    manifest = _load_manifest(manifest_path)
     copied: list[str] = []
     skipped: list[str] = []
+    conflicts: list[str] = []
     try:
         dest_root.mkdir(parents=True, exist_ok=True)
         for src, rp in sources:
             dst = dest_root / rp
             dst.parent.mkdir(parents=True, exist_ok=True)
-            if _needs_copy(src, dst):
+            action = _decide_copy(src, dst, manifest.get(str(dst)))
+            if action == "copy":
                 shutil.copy2(src, dst)
+                manifest[str(dst)] = _sha256(dst)
                 copied.append(rp)
-            else:
+            elif action == "skip":
+                manifest[str(dst)] = _sha256(dst)
                 skipped.append(rp)
+            else:
+                logger.warning("Obsidian copy edited in the vault; kept as conflict: %s", rp)
+                conflicts.append(rp)
+        _save_manifest(manifest_path, manifest)
     except PermissionError as err:
         logger.warning("Obsidian/iCloud sync blocked by macOS permissions: %s", err)
         cmds = [
@@ -161,6 +261,8 @@ def sync_selected_notes(study_root: Path, target_dir: Path, rel_paths: list[str]
         "target_dir": str(dest_root),
         "copied": copied,
         "skipped": skipped,
+        "conflicts": conflicts,
         "copied_count": len(copied),
         "skipped_count": len(skipped),
+        "conflict_count": len(conflicts),
     }

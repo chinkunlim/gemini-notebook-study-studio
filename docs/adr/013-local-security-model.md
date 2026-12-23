@@ -35,3 +35,4 @@ inline script 仍需 'unsafe-inline'，XSS 主要靠跳脫；之後若移除 inl
 - [SPEC-030](../specs/030-strict-csp-maintainability-and-ux-walkthrough.md)
 - [SPEC-031](../specs/031-multi-role-optimization.md)
 - [SPEC-032](../specs/032-strict-review-hardening.md)
+- [ISSUE-118](../known-issues/118-obsidian-sync-any-target-overwrites-vault-edits.md)
