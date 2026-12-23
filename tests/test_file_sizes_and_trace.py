@@ -22,7 +22,7 @@ class FileSizeTest(unittest.TestCase):
     """SPEC-030 S7."""
 
     def test_source_files_leave_room(self) -> None:
-        """No .py or .js file outside vendor/ is longer than 450 lines."""
+        """@spec SPEC-030 S7: no .py or .js file outside vendor/ is longer than 450 lines."""
         too_long = [
             f"{p.relative_to(ROOT)}: {n}"
             for p in [*SRC.rglob("*.py"), *SRC.rglob("*.js")]

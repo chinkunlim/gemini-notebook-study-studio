@@ -87,7 +87,7 @@ class StrictCspHeaderTest(unittest.TestCase):
         Base.metadata.create_all(create_db_engine(self.cfg.database_url))
 
     def test_dashboard_csp_has_no_unsafe_inline_script(self) -> None:
-        """S1: script-src is 'self' only."""
+        """@spec SPEC-030 S1: script-src is 'self' only."""
         csp = TestClient(create_app(config=self.cfg)).get("/").headers["content-security-policy"]
         script_src = next(part for part in csp.split(";") if part.strip().startswith("script-src"))
         self.assertEqual(script_src.strip(), "script-src 'self'")

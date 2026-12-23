@@ -39,7 +39,7 @@ class CiStatusTest(unittest.TestCase):
         self.assertTrue(ci_status.describe(RUNS[0]).startswith("❌ CI"))
 
     def test_ci_installs_chromium_and_buffers_output(self) -> None:
-        """CI installs the browser for the Playwright tests and runs unittest with -b; Pages skips Jekyll."""
+        """@spec SPEC-031 S1: CI installs Chromium and runs unittest -b; Pages skips Jekyll."""
         ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("playwright install --with-deps chromium", ci)
         self.assertIn("discover -s tests/e2e -t . -b", ci)

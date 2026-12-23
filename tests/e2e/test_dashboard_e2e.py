@@ -177,7 +177,7 @@ class DashboardE2ETest(unittest.TestCase):
         self.assertTrue(_wait_display(page, "addModal", shown=False), "wizard did not close")
 
     def test_walkthrough_has_no_csp_or_page_errors(self) -> None:
-        """S3 / S8: every page and the wizard work under the strict CSP."""
+        """@spec SPEC-031 S3 / S8; @spec SPEC-030 S9: every page and the wizard work under the strict CSP."""
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as p:

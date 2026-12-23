@@ -35,7 +35,7 @@ class SqliteConcurrencyTest(unittest.TestCase):
             self.assertEqual(conn.execute(text("PRAGMA busy_timeout")).scalar(), 5000)
 
     def test_writer_in_another_process_is_waited_for(self) -> None:
-        """A write blocked by another connection's lock succeeds once the lock is released."""
+        """@spec SPEC-031 S2: a write blocked by another connection's lock succeeds once it is released."""
         with self.engine.begin() as conn:
             conn.execute(text("CREATE TABLE t (x INTEGER)"))
         other = sqlite3.connect(self.path, timeout=0, check_same_thread=False)
