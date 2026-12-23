@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
+from notebooklm_batch_studio.config.data_paths import MaintenancePaths
 from notebooklm_batch_studio.domain.exceptions import InvalidInputError
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.services.obsidian_sync import (
@@ -71,7 +72,7 @@ def sync_obsidian_notes_endpoint(payload: ObsidianSyncRequest, request: Request)
     svc: BatchStudioService = request.app.state.service
     try:
         target_dir = resolve_sync_target(svc.config.obsidian_sync_dir, payload.target_dir)
-        manifest = svc.config.obsidian_sync_manifest_path
+        manifest = MaintenancePaths(svc.config.data_dir).obsidian_sync_manifest_path
         return sync_selected_notes(svc.config.study_root_dir, target_dir, payload.rel_paths, manifest)
     except InvalidInputError as exc:
         raise http_error(exc, 400) from exc

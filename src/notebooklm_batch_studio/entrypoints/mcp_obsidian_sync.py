@@ -6,6 +6,7 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
+from notebooklm_batch_studio.config.data_paths import MaintenancePaths
 from notebooklm_batch_studio.domain.exceptions import InvalidInputError
 from notebooklm_batch_studio.entrypoints.mcp_confirm import confirm_warning
 from notebooklm_batch_studio.services.obsidian_sync import (
@@ -65,7 +66,7 @@ def register_obsidian_sync_tools(mcp: MCPServer, active_service: BatchStudioServ
         cfg = active_service.config
         try:
             dest = resolve_sync_target(cfg.obsidian_sync_dir, target_dir)
-            manifest = cfg.obsidian_sync_manifest_path
+            manifest = MaintenancePaths(cfg.data_dir).obsidian_sync_manifest_path
             res = sync_selected_notes(cfg.study_root_dir, dest, rel_paths, manifest)
         except InvalidInputError as exc:
             return json.dumps({"error": str(exc)}, ensure_ascii=False)

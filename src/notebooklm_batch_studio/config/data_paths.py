@@ -155,3 +155,12 @@ class MaintenancePaths:
             `<data_dir>/state/notified.json`.
         """
         return self.data_dir / "state" / "notified.json"
+
+    @property
+    def obsidian_sync_manifest_path(self) -> Path:
+        """Hashes of the notes last copied to Obsidian, to spot edits made in the vault (ISSUE-118).
+
+        Returns:
+            `<data_dir>/state/obsidian_sync_manifest.json`.
+        """
+        return self.data_dir / "state" / "obsidian_sync_manifest.json"
