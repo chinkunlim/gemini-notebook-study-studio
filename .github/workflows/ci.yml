@@ -50,6 +50,8 @@ jobs:
         run: uv run python scripts/coverage_floors.py
       - name: Dependency vulnerability audit (SPEC-031 R8)
         run: uv run pip-audit --skip-editable
+      - name: License check, no GPL/AGPL runtime or dev dependency (RULE-SEC-009)
+        run: uv run pip-licenses --partial-match --fail-on="GNU General Public License;GNU Affero General Public License;AGPL;GPL-3.0;GPL-2.0"
       - name: Every scenario of SPEC-030+ has a test, every older spec is referenced (SPEC-031 R9, SPEC-032 R28)
         run: uv run python scripts/spec_trace.py
       - name: Feature inventory and API types are up to date (SPEC-032 R13, R27)
