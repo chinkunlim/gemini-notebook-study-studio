@@ -141,8 +141,8 @@ class QueueControl:
 
         try:
             self._schedule_worker_pool_start(asyncio.get_running_loop())
-        except RuntimeError:
-            pass
+        except RuntimeError as exc:
+            logger.debug("No running event loop; worker pool starts later: %s", exc)
         return True
 
     def retry_job(self, job_id: str) -> bool:

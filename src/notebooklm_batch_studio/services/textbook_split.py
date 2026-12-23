@@ -117,7 +117,8 @@ class TextbookService:
         for code in codes:
             try:
                 course, course_dir = self._course(code)
-            except ValueError:
+            except ValueError as exc:
+                logger.warning("Skipping course %s when listing textbooks: %s", code, exc)
                 continue
             for book in self.list_textbooks(code):
                 row = self._pending_row(course_dir, book)

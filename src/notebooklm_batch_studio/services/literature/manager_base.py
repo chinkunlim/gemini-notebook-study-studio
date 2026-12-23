@@ -68,6 +68,17 @@ class LiteratureManagerBase:
         unarchived_dir.mkdir(parents=True, exist_ok=True)
         return unarchived_dir
 
+    def pdf_roots(self, item: TrackedItem) -> list[Path]:
+        """Folders a literature PDF may live in: the item's target folder, then scratch.
+
+        Args:
+            item: Tracked literature item.
+
+        Returns:
+            Resolved folders, in lookup order.
+        """
+        return [self.resolve_target_dir(item).resolve(), self.config.scratch_kind_dir("literature").resolve()]
+
     def resolve_pdf_path(self, key: str) -> Path | None:
         """Return the existing PDF file path for a literature item, if present on disk.
 
@@ -83,7 +94,7 @@ class LiteratureManagerBase:
         item = self.lit_repo.get_item(key)
         if item is None or not item.file:
             return None
-        for folder in (self.resolve_target_dir(item), self.config.scratch_kind_dir("literature")):
+        for folder in self.pdf_roots(item):
             root = folder.resolve()
             candidate = (root / item.file).resolve()
             if not candidate.is_relative_to(root):

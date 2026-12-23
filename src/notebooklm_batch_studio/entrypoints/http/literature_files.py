@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse
 
+from notebooklm_batch_studio.domain.path_safety import PathSafetyError, safe_resolve_under
 from notebooklm_batch_studio.entrypoints.http.literature import with_literature_manager
 
 logger = logging.getLogger(__name__)
@@ -34,8 +35,14 @@ def get_literature_pdf_endpoint(key: str, request: Request) -> FileResponse:
     session, manager, _ = with_literature_manager(request)
     try:
         pdf_path = manager.resolve_pdf_path(key)
-        if pdf_path is None:
+        item = manager.lit_repo.get_item(key)
+        if pdf_path is None or item is None:
             raise HTTPException(status_code=404, detail=f"找不到這篇文獻的 PDF：{key}")
+        roots = manager.pdf_roots(item)
+        try:  # last check at the HTTP boundary (RULE-WEB-010)
+            pdf_path = safe_resolve_under(roots[0], pdf_path, also=roots[1:])
+        except PathSafetyError as exc:
+            raise HTTPException(status_code=403, detail="拒絕存取：路徑超出允許的資料夾") from exc
         return FileResponse(
             pdf_path,
             media_type="application/pdf",

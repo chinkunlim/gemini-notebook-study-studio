@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from notebooklm_batch_studio.adapters.db.migrate import known_revisions, upgrade_to_head
 from notebooklm_batch_studio.adapters.private_dir import secure_tree
+from notebooklm_batch_studio.domain.path_safety import PathSafetyError, safe_resolve_under
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.services.data_import import import_all, preview_import
 from notebooklm_batch_studio.services.data_transfer import (
@@ -106,7 +107,10 @@ def download_data_export(name: str, request: Request) -> FileResponse:
         HTTPException: 404 for anything else.
     """
     folder = export_folder(request.app.state.config).resolve()
-    path = (folder / name).resolve()
+    try:
+        path = safe_resolve_under(folder, name)
+    except PathSafetyError as exc:
+        raise HTTPException(status_code=404, detail="找不到這個匯出檔") from exc
     if path.parent != folder or not path.is_file() or not path.name.startswith("studio-export-"):
         raise HTTPException(status_code=404, detail="找不到這個匯出檔")
     return FileResponse(path, media_type="application/gzip", filename=path.name)

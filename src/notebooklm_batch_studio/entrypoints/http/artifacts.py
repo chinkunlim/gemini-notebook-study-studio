@@ -11,7 +11,11 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from notebooklm_batch_studio.config.settings import AppConfig
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError
-from notebooklm_batch_studio.domain.path_safety import PathSafetyError, validate_path_segment
+from notebooklm_batch_studio.domain.path_safety import (
+    PathSafetyError,
+    safe_resolve_under,
+    validate_path_segment,
+)
 from notebooklm_batch_studio.domain.study_hierarchy import resolve_course_output_root
 from notebooklm_batch_studio.entrypoints.http_middleware import ARTIFACT_DOCUMENT_CSP
 from notebooklm_batch_studio.services.converters.mindmap_converter import mindmap_to_html
@@ -192,6 +196,12 @@ def download_artifact(code: str, file_path: str, request: Request) -> FileRespon
         HTTPException: 403 on traversal attempt, 404 if file missing.
     """
     target_path = _resolve_artifact_path(request, code, file_path)
+    try:  # last check at the HTTP boundary (RULE-WEB-010)
+        target_path = safe_resolve_under(
+            _course_output_root(request, code), target_path, also=[request.app.state.config.needs_review_dir]
+        )
+    except PathSafetyError as exc:
+        raise HTTPException(status_code=403, detail="拒絕存取：路徑超出允許的資料夾") from exc
     suffix = target_path.suffix.lower()
     # Learning sites run generated scripts: never inline on the app origin, only via /site/ (SPEC-021)
     inline = suffix in INLINE_SUFFIXES and not target_path.name.startswith(LEARNING_SITE_PREFIXES)

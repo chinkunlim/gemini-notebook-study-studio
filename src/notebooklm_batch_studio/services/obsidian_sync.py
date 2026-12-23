@@ -197,6 +197,56 @@ def _decide_copy(src: Path, dst: Path, last_written: str | None) -> str:
     return "copy" if last_written == dst_hash else "conflict"
 
 
+def _sync_one(src: Path, dst: Path, manifest: dict[str, str]) -> str:
+    """Copy, skip or keep one note as a conflict, updating the manifest.
+
+    Args:
+        src: Source note.
+        dst: Destination in the vault.
+        manifest: Destination path -> SHA-256 last written; updated in place.
+
+    Returns:
+        The action taken: `"copy"`, `"skip"` or `"conflict"`.
+    """
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    action = _decide_copy(src, dst, manifest.get(str(dst)))
+    if action == "copy":
+        shutil.copy2(src, dst)
+    if action in ("copy", "skip"):
+        manifest[str(dst)] = _sha256(dst)
+    else:
+        logger.warning("Obsidian copy edited in the vault; kept as conflict: %s", dst.name)
+    return action
+
+
+def _permission_denied_result(
+    dest_root: Path, sources: list[tuple[Path, str]], err: OSError
+) -> dict[str, Any]:
+    """Build the honest result when macOS blocks writing to iCloud Drive.
+
+    Args:
+        dest_root: Destination vault folder.
+        sources: `(source path, relative path)` pairs that were selected.
+        err: The permission error.
+
+    Returns:
+        Result with `permission_denied` and shell commands the user can run instead.
+    """
+    logger.warning("Obsidian/iCloud sync blocked by macOS permissions: %s", err)
+    cmds = [
+        f"mkdir -p {shlex.quote(str((dest_root / rp).parent))} && "
+        f"cp -p {shlex.quote(str(src))} {shlex.quote(str(dest_root / rp))}"
+        for src, rp in sources
+    ]
+    return {
+        "ok": False,
+        "permission_denied": True,
+        "target_dir": str(dest_root),
+        "error": str(err),
+        "fallback_commands": cmds,
+    }
+
+
 def sync_selected_notes(
     study_root: Path,
     target_dir: Path,
@@ -215,54 +265,31 @@ def sync_selected_notes(
     Returns:
         Summary dictionary with `ok`, `copied`, `skipped`, `conflicts` and their counts,
         or `permission_denied` details.
+
+    Raises:
+        InvalidInputError: When nothing is selected or a path is not an allowed note.
     """
     if not rel_paths:
         raise InvalidInputError("請至少勾選一份要同步的筆記")
     sources = [(_resolve_checked_source(study_root, rp), rp) for rp in rel_paths]
     dest_root = target_dir.expanduser()
     manifest = _load_manifest(manifest_path)
-    copied: list[str] = []
-    skipped: list[str] = []
-    conflicts: list[str] = []
+    done: dict[str, list[str]] = {"copy": [], "skip": [], "conflict": []}
     try:
         dest_root.mkdir(parents=True, exist_ok=True)
         for src, rp in sources:
-            dst = dest_root / rp
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            action = _decide_copy(src, dst, manifest.get(str(dst)))
-            if action == "copy":
-                shutil.copy2(src, dst)
-                manifest[str(dst)] = _sha256(dst)
-                copied.append(rp)
-            elif action == "skip":
-                manifest[str(dst)] = _sha256(dst)
-                skipped.append(rp)
-            else:
-                logger.warning("Obsidian copy edited in the vault; kept as conflict: %s", rp)
-                conflicts.append(rp)
+            done[_sync_one(src, dest_root / rp, manifest)].append(rp)
         _save_manifest(manifest_path, manifest)
     except PermissionError as err:
-        logger.warning("Obsidian/iCloud sync blocked by macOS permissions: %s", err)
-        cmds = [
-            f"mkdir -p {shlex.quote(str((dest_root / rp).parent))} && "
-            f"cp -p {shlex.quote(str(src))} {shlex.quote(str(dest_root / rp))}"
-            for src, rp in sources
-        ]
-        return {
-            "ok": False,
-            "permission_denied": True,
-            "target_dir": str(dest_root),
-            "error": str(err),
-            "fallback_commands": cmds,
-        }
+        return _permission_denied_result(dest_root, sources, err)
     return {
         "ok": True,
         "permission_denied": False,
         "target_dir": str(dest_root),
-        "copied": copied,
-        "skipped": skipped,
-        "conflicts": conflicts,
-        "copied_count": len(copied),
-        "skipped_count": len(skipped),
-        "conflict_count": len(conflicts),
+        "copied": done["copy"],
+        "skipped": done["skip"],
+        "conflicts": done["conflict"],
+        "copied_count": len(done["copy"]),
+        "skipped_count": len(done["skip"]),
+        "conflict_count": len(done["conflict"]),
     }

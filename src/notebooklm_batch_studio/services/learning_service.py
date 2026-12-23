@@ -239,6 +239,19 @@ class LearningService:
             raise CourseNotFoundError(f"Lecture {lecture_no} not found in {code}")
         return course, lecture
 
+    def source_folder(self, code: str, lecture_no: int) -> Path:
+        """Folder a lecture PDF must stay inside (the course's source folder).
+
+        Args:
+            code: Course code.
+            lecture_no: Lecture number.
+
+        Returns:
+            Resolved course source folder.
+        """
+        course, _ = self._lecture(code, lecture_no)
+        return Path(course.source_dir).resolve()
+
     def source_pdf(self, code: str, lecture_no: int) -> Path:
         """Path of a lecture's PDF in the course folder (read-only; refuses anything outside it).
 

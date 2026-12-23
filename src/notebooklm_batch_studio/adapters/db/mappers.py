@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 from notebooklm_batch_studio.adapters.db.models import ArtifactJobRecord, CourseRecord, LectureRecord
 from notebooklm_batch_studio.domain.models import (
@@ -16,6 +17,8 @@ from notebooklm_batch_studio.domain.models import (
     ProfileName,
     merge_generation_options,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def options_from_json(raw: str | None) -> GenerationOptions:
@@ -33,7 +36,8 @@ def options_from_json(raw: str | None) -> GenerationOptions:
     for key, value in json.loads(raw).items():
         try:
             options = merge_generation_options(options, {key: value})
-        except ValueError:
+        except ValueError as exc:
+            logger.warning("Ignoring stored generation option %r: %s", key, exc)
             continue
     return options
 

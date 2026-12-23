@@ -91,3 +91,23 @@ class SettingsPathsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SafeResolveUnderTest(unittest.TestCase):
+    """RULE-WEB-010: `safe_resolve_under` is the last path check of file-serving routes."""
+
+    def test_inside_paths_pass_and_escapes_are_refused(self) -> None:
+        """Relative and absolute paths inside the root pass; `../` and other roots are refused."""
+        from notebooklm_batch_studio.domain.path_safety import PathSafetyError, safe_resolve_under
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, other = Path(tmp) / "root", Path(tmp) / "review"
+            (root / "a").mkdir(parents=True)
+            other.mkdir()
+            self.assertEqual(safe_resolve_under(root, "a/x.pdf"), (root / "a" / "x.pdf").resolve())
+            self.assertEqual(safe_resolve_under(root, root / "a"), (root / "a").resolve())
+            self.assertEqual(safe_resolve_under(root, other / "y", also=[other]), (other / "y").resolve())
+            with self.assertRaises(PathSafetyError):
+                safe_resolve_under(root, "../review/y")
+            with self.assertRaises(PathSafetyError):
+                safe_resolve_under(root, other / "y")

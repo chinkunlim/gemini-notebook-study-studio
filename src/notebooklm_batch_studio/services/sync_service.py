@@ -43,8 +43,8 @@ def infer_lecture_no_from_title(title: str, total_lectures: int) -> int | None:
             num = int(match.group(1))
             if 1 <= num <= total_lectures + 5:
                 return num
-        except ValueError:
-            pass
+        except ValueError as exc:
+            logger.debug("Lecture number not parsed from %r: %s", match.group(0), exc)
     return None
 
 
@@ -123,7 +123,7 @@ def extract_synced_art_ids(jobs: list[ArtifactJob]) -> set[str]:
                 aid = j.custom_prompt.split("[", 1)[1].split("]", 1)[0]
                 ids.add(aid)
             except IndexError:
-                pass
+                logger.warning("Malformed remote_sync prompt marker on job %s", j.id)
     return ids
 
 
@@ -366,7 +366,7 @@ def _job_remote_ids(job: ArtifactJob) -> list[str]:
         try:
             ids.append(job.custom_prompt.split("[", 1)[1].split("]", 1)[0])
         except IndexError:
-            pass
+            logger.warning("Malformed remote_sync prompt marker on job %s", job.id)
     return ids
 
 

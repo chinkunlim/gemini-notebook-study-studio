@@ -17,7 +17,7 @@ from notebooklm_batch_studio.adapters.note_driver_factory import (
     build_note_upload_fn,
 )
 from notebooklm_batch_studio.domain.note_pipeline import NoteBackend
-from notebooklm_batch_studio.domain.path_safety import PathSafetyError
+from notebooklm_batch_studio.domain.path_safety import PathSafetyError, safe_resolve_under
 from notebooklm_batch_studio.entrypoints.http_middleware import ARTIFACT_DOCUMENT_CSP
 from notebooklm_batch_studio.services.converters.report_converter import report_to_html
 from notebooklm_batch_studio.services.notes.module_prompts import (
@@ -337,9 +337,14 @@ def get_course_note_file(course_key: str, path: str, request: Request) -> dict[s
     Returns:
         `{relative_path, kind, path, content}` for Markdown, or the PDF file itself.
     """
-    data = _run_notes_call(lambda: read_note_file(_service(request).paths.notes_course_dir(course_key), path))
+    notes_dir = _service(request).paths.notes_course_dir(course_key)
+    data = _run_notes_call(lambda: read_note_file(notes_dir, path))
     if data["kind"] == "pdf":
-        return FileResponse(data["path"], media_type="application/pdf")
+        try:  # last check at the HTTP boundary (RULE-WEB-010)
+            pdf = safe_resolve_under(notes_dir, data["path"])
+        except PathSafetyError as exc:
+            raise HTTPException(status_code=403, detail="拒絕存取：路徑超出允許的資料夾") from exc
+        return FileResponse(pdf, media_type="application/pdf")
     return data
 
 

@@ -283,7 +283,7 @@ class QueueRepository:
             try:
                 counts[JobStatus(status_str)] = count
             except ValueError:
-                pass
+                logger.warning("Unknown job status %r in the queue table; not counted", status_str)
         return counts
 
     def complete_job(self, job_id: str, output_file: str, interactive_path: str | None = None) -> None:

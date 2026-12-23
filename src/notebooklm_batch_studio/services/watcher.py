@@ -47,8 +47,8 @@ def _wait_for_file_settled(file_path: Path, max_wait: float = 10.0, check_interv
             if curr_size > 0 and curr_size == last_size:
                 return True
             last_size = curr_size
-        except OSError:
-            pass
+        except OSError as exc:
+            logger.debug("File not readable yet while waiting for it to settle: %s", exc)
         time.sleep(check_interval)
 
     return file_path.exists() and file_path.stat().st_size > 0

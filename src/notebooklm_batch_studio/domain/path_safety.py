@@ -77,3 +77,24 @@ def ensure_within_roots(path: Path, roots: Iterable[Path | None], field_name: st
             return resolved
     logger.warning("Rejected %s outside allowed roots: %s", field_name, resolved)
     raise PathSafetyError(f"{field_name} 不在允許的資料夾內：{resolved}")
+
+
+def safe_resolve_under(root: Path, rel: str | Path, also: Iterable[Path] = ()) -> Path:
+    """Resolve `rel` against `root` and refuse anything that escapes the allowed folders.
+
+    Used by every HTTP route that returns a file, as the last check before the file is sent
+    (RULE-WEB-010). `rel` may also be an absolute path already resolved by a service.
+
+    Args:
+        root: Main allowed folder; a relative `rel` is joined onto it.
+        rel: Caller-supplied relative path, or an absolute path to re-check.
+        also: Further allowed folders (e.g. `_needs_review`).
+
+    Returns:
+        The resolved path inside `root` or one of `also`.
+
+    Raises:
+        PathSafetyError: The resolved path is outside every allowed folder (`../`, symlinks).
+    """
+    candidate = (root.expanduser() / Path(rel).expanduser()).resolve()
+    return ensure_within_roots(candidate, [root, *also], "path")

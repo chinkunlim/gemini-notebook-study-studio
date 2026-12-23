@@ -89,16 +89,25 @@ def _register_learning_tools(mcp: MCPServer, with_repo: Any) -> None:
         return _dumps(with_repo(actions.insights_payload))
 
     @mcp.tool(name="set_learning_goals")
-    def set_learning_goals_tool(weekly_lectures: float | None = None, gain: float | None = None) -> str:
+    def set_learning_goals_tool(
+        weekly_lectures: float | None = None, gain: float | None = None, confirm: bool = False
+    ) -> str:
         """Set learning goals: lectures per week (1–50) and second-attempt improvement in points (1–100).
 
         Args:
             weekly_lectures: Lectures per week.
             gain: Points of improvement.
+            confirm: Must be True to save; otherwise only the planned change is returned (RULE-CORE-013).
 
         Returns:
-            JSON insights with goals and progress.
+            JSON insights with goals and progress, or the unconfirmed preview.
         """
+        if not confirm:
+            return confirm_warning(
+                "Action not confirmed. Pass confirm=True to save these learning goals.",
+                weekly_lectures=weekly_lectures,
+                gain=gain,
+            )
         return _dumps(with_repo(actions.goals_payload, weekly_lectures, gain))
 
     @mcp.tool(name="get_feature_usage")

@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from notebooklm_batch_studio.domain.exceptions import FontDownloadError
+from notebooklm_batch_studio.domain.path_safety import safe_resolve_under
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.services.font_service import FontService
 
@@ -111,8 +112,9 @@ def font_file(slug: str, name: str, request: Request) -> FileResponse:
         HTTPException: 404 when it is not a servable font file.
     """
     try:
-        path = _fonts(request).file_path(slug, name)
-    except ValueError as exc:
+        fonts = _fonts(request)
+        path = safe_resolve_under(fonts.fonts_dir, fonts.file_path(slug, name))
+    except ValueError as exc:  # includes PathSafetyError
         raise HTTPException(status_code=404, detail="找不到這個字型") from exc
     media = "text/css" if name.endswith(".css") else "font/woff2"
     return FileResponse(path, media_type=media, headers={"Cache-Control": "max-age=86400"})

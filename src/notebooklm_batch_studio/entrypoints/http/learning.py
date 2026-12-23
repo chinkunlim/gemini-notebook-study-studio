@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from notebooklm_batch_studio.domain.exceptions import CourseNotFoundError, StudioError
+from notebooklm_batch_studio.domain.path_safety import PathSafetyError, safe_resolve_under
 from notebooklm_batch_studio.entrypoints.http_conventions import http_error
 from notebooklm_batch_studio.services.cram_service import CramService, parse_lectures_csv
 from notebooklm_batch_studio.services.learning_service import LearningService
@@ -69,10 +70,13 @@ def get_lecture_pdf(code: str, lecture_no: int, request: Request) -> FileRespons
         HTTPException: 404 when the course, lecture or file is missing; 403 outside the course folder.
     """
     try:
-        path = _learning(request).source_pdf(code, lecture_no)
+        learning = _learning(request)
+        path = safe_resolve_under(
+            learning.source_folder(code, lecture_no), learning.source_pdf(code, lecture_no)
+        )
     except (CourseNotFoundError, FileNotFoundError) as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except PermissionError as exc:
+    except (PermissionError, PathSafetyError) as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     return FileResponse(
         path, media_type="application/pdf", content_disposition_type="inline", filename=path.name
