@@ -170,9 +170,6 @@ notebooklm-batch-studio/
 │   │   ├── version_03_luxury_turntable_visualizer.html
 │   │   ├── version_04_workbench_customizer.html
 │   │   └── version_05_claude_template.html
-│   ├── history/
-│   │   ├── 2026-12-23-1816-claude-code.md
-│   │   └── INDEX.md
 │   ├── known-issues/                       # [已知問題庫] 一問題一檔案
 │   │   ├── 001-ollama-refine-noop.md
 │   │   ├── 002-quiz-needs-review-status.md

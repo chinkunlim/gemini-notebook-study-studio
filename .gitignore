@@ -83,3 +83,6 @@ docs/demo/index.html
 mutants/
 .benchmarks/
 .hypothesis/
+
+# === Conversation summaries stay on this computer (ADR-022) ===
+docs/history/
