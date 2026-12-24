@@ -1,7 +1,7 @@
 {
-  "framework_version": "3.21.1",
-  "template_commit": "39e951d",
-  "installed_at": "2026-12-23T11:49:30Z",
+  "framework_version": "3.24.0",
+  "template_commit": "32d2948",
+  "installed_at": "2026-12-24T08:19:38Z",
   "skills": [
     "adr-issue-tracker",
     "api-adapter-scaffold",
@@ -43,7 +43,7 @@
     ".agents/skills/session-closeout/references/docs_checklist.md": "0d614dc80e21031c9c264273f0540f9979c8c58ed64c279ace8c6c3cd9d1b3aa",
     ".agents/skills/session-closeout/references/habits.md": "d921a2fbd97edfa54cc5c21852387dad55ed8fe3a861c8ff54e67befec6f382b",
     ".agents/skills/session-closeout/scripts/closeout_runner.py": "15905a08fbcf56d204f8fe803a91c48b25c7a22419d8fb23d365f7d72f5c6b5f",
-    ".agents/skills/tdd-bugfix/SKILL.md": "a2d712162311742f5b8f5e623ace17aea26b3ff668daffb1dda4c65e0f9f9074",
+    ".agents/skills/tdd-bugfix/SKILL.md": "3177e97e71acd07a7dc0f139ee901cb4de05ea8a868ee78081f68693a2d5d9e8",
     ".agents/skills/tdd-bugfix/scripts/tdd_runner.py": "f753cb503bc374975eb8ac89bbafbc39430c2bc54a5312b3abf9772fa439851a",
     ".graphifyignore": "d46c19a8ebd63b973f8d3f91b0b2bff81955bcfad59efad772d9f4a3e44f4d4e",
     "docs/standards/ENVIRONMENT_AND_DEPENDENCIES.md": "f2142054fa3d0d4afd17c7ffa5ed241e7e98b8a2ecc9d7eeacf41f000eb2606e",
@@ -71,7 +71,7 @@
     "docs/standards/security/baseline.md": "70abd7bce59b6d46b182f84e3efdc7268ee036052181789d6a82c685084edc8d",
     "docs/standards/security/day_one.md": "b8e13c854b805b696c207ee7c07bdc9f2a370396beba58b09c32678b0d7f906a",
     "docs/standards/security/owasp_top10.md": "a0b06d0885268d5cf8316e126912cb86445f89cb026d35328373bbf11ece6f82",
-    "docs/standards/security/prompt_injection.md": "734f81ec94bc0b68ae18dd5e48cc89cd7dd9c7436bdf5164e8b50d24841ada96",
+    "docs/standards/security/prompt_injection.md": "f995d8c3d583f9d2c482b2899bcbba224a4f67df672536d1f1647552aac576de",
     "docs/standards/testing/empirical_evidence.md": "0afc63b3a4427ddce256f8eaaa5fe105997625deeda4ae7a2b1b35e6f2510bb4",
     "docs/standards/testing/optional_tests.md": "6a9074df5c1628bf62532c76d23646bc94e4f690aa1c4a615f8dd3de92df3864",
     "docs/standards/testing/sdd_bdd_tdd.md": "d9c3b53a78af8eb734c3743e9091b92e91e6943d914623793eab2d534ec20f9b",
