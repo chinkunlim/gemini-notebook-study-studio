@@ -31,6 +31,7 @@
 | 整本書的學習網頁（B 版） | 附加 | ✅ 2026-12-14 | 每講（A 版）與整本書版本（`course_learning_site`）皆已於真實帳號生成並於研讀工作室實機驗收通過 | [SPEC-026](specs/026-pending-acceptance-and-manual-tests.md) A1、[SPEC-021](specs/021-learning-site-artifacts.md) |
 | 講次同時用講義與課本章節（「both」） | 附加 | 可選，未排入 | 只在需要時另開規格 | [SPEC-025](specs/025-robustness-backlog.md) R4 |
 | R-16 | 維運 | 更新到 v3.17.4 後 agentctl check 未通過：docs links（約 19 份已根治的 ISSUE 沒寫或寫錯回歸測試）、docs lint（design-psychology-master 的 SKILL.md 108 行，上限 60）、spec trace（SPEC-030、SPEC-031 場景沒有測試）、code-review-guard 321 項（Raises 110、Except 66、Transaction 59、AtomicWrite 45、Size 18、Params 15、PathTraversal 6、McpConfirm 1、Config 1）、lint、typecheck。**2026-12-23 TASK-002 進度**：`agentctl check` 13 項全部通過（docs lint、docs links 0 項必須修、spec trace、lint、typecheck、code-review-guard 無 CRITICAL）；PathTraversal 6、McpConfirm 1、空 except 8、超長函式 6 已修。剩 IMPORTANT 警告約 570 項（Size 300+、Raises 110、Transaction 59、Except 56、AtomicWrite 46、Params 15），`warnings_fail` 未開，CI 不擋；要清零另開工作 | 進行中（CRITICAL 已清零） | update_all v3.17.4 | |
+| R-21 | 維運 | 更新到 v3.26.1 後 agentctl check 未通過（專案自己的程式）：kickoff：❌ kickoff：還沒有啟動計畫（SPEC-023、ADR-024）。執行 python3 scripts/agentctl.py plan "<專案名> 啟動計畫" --kickoff，從全部角色寫現況診斷與要求，再請使用者確認 | 待辦 | update_all v3.26.1 | |
 
 ## 3. 待你測試（需要使用者本人：真實帳號、手機、額度或外部 App）
 
