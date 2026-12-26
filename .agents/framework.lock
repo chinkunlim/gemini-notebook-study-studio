@@ -1,8 +1,8 @@
 {
-  "framework_version": "3.26.2",
-  "template_commit": "5bd618a",
-  "framework_commit": "5bd618ac2ca45b0488310c1a321783d7126aa625",
-  "installed_at": "2026-12-26T02:06:26Z",
+  "framework_version": "3.26.3",
+  "template_commit": "b8a22f2",
+  "framework_commit": "b8a22f24b72c3229bd4206f5a77bfa5b0e3e2c11",
+  "installed_at": "2026-12-26T03:02:20Z",
   "skills": [
     "adr-issue-tracker",
     "api-adapter-scaffold",
