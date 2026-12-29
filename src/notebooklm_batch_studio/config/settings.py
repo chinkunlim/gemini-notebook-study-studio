@@ -28,6 +28,7 @@ from notebooklm_batch_studio.config.data_paths import (
 )
 from notebooklm_batch_studio.config.data_paths import (
     MaintenancePaths,
+    load_local_env_files,
 )
 from notebooklm_batch_studio.config.data_paths import (
     default_data_dir as default_data_dir,
@@ -35,9 +36,7 @@ from notebooklm_batch_studio.config.data_paths import (
 from notebooklm_batch_studio.config.data_paths import (
     default_notebooklm_home as default_notebooklm_home,
 )
-from notebooklm_batch_studio.config.data_paths import (
-    load_dotenv_file as load_dotenv_file,
-)
+from notebooklm_batch_studio.config.data_paths import load_dotenv_file as load_dotenv_file
 from notebooklm_batch_studio.config.data_paths import (
     resolve_data_dir as resolve_data_dir,
 )
@@ -420,7 +419,7 @@ def _literature_settings() -> dict[str, Any]:
 
 
 def load_config() -> AppConfig:
-    """Read and validate configuration from `.env` and environment variables.
+    """Read and validate configuration from `.env`, `~/.config/<project>/secrets.env` and the environment.
 
     Returns:
         A populated `AppConfig`.
@@ -428,7 +427,7 @@ def load_config() -> AppConfig:
     Raises:
         ValueError: When a numeric setting is not an integer.
     """
-    load_dotenv_file(PROJECT_ROOT / ".env")
+    load_local_env_files(PROJECT_ROOT)
     data_dir = resolve_data_dir(os.environ.get("DATA_DIR", DEFAULT_DATA_DIR))
     notebooklm_home = Path(read_env("NOTEBOOKLM_HOME", DEFAULT_NOTEBOOKLM_HOME)).expanduser()
     os.environ["NOTEBOOKLM_HOME"] = str(notebooklm_home)

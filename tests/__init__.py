@@ -42,10 +42,11 @@ def _isolate_paths() -> str:
 
 
 def _skip_project_env() -> None:
-    """Make `load_config()` ignore the project `.env` during tests."""
+    """Make `load_config()` ignore the project `.env` and the real `secrets.env` during tests."""
     from notebooklm_batch_studio.config import settings
 
     settings.load_dotenv_file = lambda path: None
+    settings.load_local_env_files = lambda root: None  # .env and ~/.config/<project>/secrets.env
 
 
 def _block_network() -> None:

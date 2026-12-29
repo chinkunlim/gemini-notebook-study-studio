@@ -12,6 +12,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PROJECT_FILE_WINS = ("DATA_DIR",)
 DEFAULT_DATA_DIR = "../../projects-data/gemini-notebook-study-studio"
 DEFAULT_NOTEBOOKLM_HOME = "~/.config/gemini-notebook-study-studio"
+# `[project] name` in .agents/project.toml: API keys and tokens live in ~/.config/<name>/secrets.env
+# (the template's secrets decision; `agentctl secrets move` writes there, Refs: ISSUE-123).
+CREDENTIALS_NAME = "notebooklm-batch-studio"
+SECRETS_FILE = "secrets.env"
 
 
 def resolve_data_dir(raw: str) -> Path:
@@ -65,6 +69,49 @@ def load_dotenv_file(path: Path) -> None:
                 os.environ[key] = value
             else:
                 os.environ.setdefault(key, value)
+
+
+def credentials_dir() -> Path:
+    """Folder for API keys, tokens and passwords, outside the project (RULE-CORE-005).
+
+    Returns:
+        `~/.config/notebooklm-batch-studio`.
+    """
+    return Path.home() / ".config" / CREDENTIALS_NAME
+
+
+def _tighten(path: Path, mode: int) -> None:
+    """Remove group / other permission bits from an existing file or folder.
+
+    Args:
+        path: File or folder (ignored when missing).
+        mode: Wanted permission bits (600 for files, 700 for folders).
+    """
+    if path.exists() and path.stat().st_mode & 0o077:
+        try:
+            os.chmod(path, mode)
+            logger.info("Tightened permissions of %s to %o", path.name, mode)
+        except OSError as exc:
+            logger.warning("Could not tighten permissions of %s: %s", path.name, exc)
+
+
+def load_local_env_files(project_root: Path) -> None:
+    """Load the project `.env`, then `~/.config/<project>/secrets.env`, tightening their permissions.
+
+    Secrets moved out of `.env` by `agentctl secrets move` are still found. `.env` and
+    `secrets.env` become 600 and the credential folder 700 on every start; a missing credential
+    folder is not created.
+
+    Args:
+        project_root: Project folder holding `.env`.
+    """
+    env_file = project_root / ".env"
+    creds = credentials_dir()
+    secrets_file = creds / SECRETS_FILE
+    for path, mode in ((env_file, 0o600), (creds, 0o700), (secrets_file, 0o600)):
+        _tighten(path, mode)
+    load_dotenv_file(env_file)
+    load_dotenv_file(secrets_file)
 
 
 class MaintenancePaths:

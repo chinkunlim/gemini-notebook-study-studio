@@ -293,6 +293,7 @@ notebooklm-batch-studio/
 │   │   ├── 120-raw-cdp-transport-and-navigation-can-hang-or-return-early.md
 │   │   ├── 121-gemini-storage-state-written-world-readable-non-atomic.md
 │   │   ├── 122-note-viewer-shows-fenced-mindmap-and-mermaid-as-text.md
+│   │   ├── 123-config-ignores-secrets-env-so-secrets-move-breaks-login.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
@@ -1302,6 +1303,7 @@ notebooklm-batch-studio/
 │   ├── test_restore_drill.py
 │   ├── test_reverse_import.py
 │   ├── test_rollback_drill.py
+│   ├── test_secrets_env.py
 │   ├── test_security_032.py
 │   ├── test_security_hardening.py
 │   ├── test_selection_and_folders.py

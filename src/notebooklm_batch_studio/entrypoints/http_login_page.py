@@ -117,9 +117,11 @@ def _login_fields(use_password_login: bool) -> tuple[str, str, str]:
         'autocomplete="current-password" required autofocus>'
     )
     return (
-        "請輸入 Mac 專案 <code>.env</code> 內的 <code>HTTP_API_TOKEN</code>，登入一次後會記住這台裝置。",
+        "請輸入 Mac 上 <code>~/.config/notebooklm-batch-studio/secrets.env</code>"
+        "（舊安裝在專案 <code>.env</code>）"
+        "內的 <code>HTTP_API_TOKEN</code>，登入一次後會記住這台裝置。",
         fields,
-        "在 Mac 執行 <code>grep HTTP_API_TOKEN .env</code> 即可查看 Token。",
+        "在 Mac 執行 <code>python3 scripts/agentctl.py secrets check</code> 確認 Token 存放的位置。",
     )
 
 
