@@ -4,6 +4,7 @@
 - **發現日期**：2026-11-24
 - **Agent**：`claude-code`
 - **任務**：`TASK-028`
+- **相關紀錄**：ISSUE-122（fenced 區塊改在跳脫前另外渲染，仍只跳脫一次）
 
 ## 1. 現象
 
@@ -23,4 +24,5 @@ report_converter 只保留 http/https/mailto/相對連結；新增 studio-escape
 
 ## 4. 防回歸
 
-tests/test_security_hardening.py::XssAndHeaderTests；瀏覽器實測 onclick 參數為 JSON 字串且點擊無錯誤。
+- `tests/test_security_hardening.py::XssAndHeaderTests::test_markdown_drops_dangerous_link_schemes`
+- 瀏覽器實測 onclick 參數為 JSON 字串且點擊無錯誤（2026-11-24）。

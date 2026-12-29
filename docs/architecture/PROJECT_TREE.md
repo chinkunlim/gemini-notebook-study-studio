@@ -292,6 +292,7 @@ notebooklm-batch-studio/
 │   │   ├── 119-gemini-upload-wait-timeout-sends-anyway.md
 │   │   ├── 120-raw-cdp-transport-and-navigation-can-hang-or-return-early.md
 │   │   ├── 121-gemini-storage-state-written-world-readable-non-atomic.md
+│   │   ├── 122-note-viewer-shows-fenced-mindmap-and-mermaid-as-text.md
 │   │   ├── _TEMPLATE.md                    # 已知問題範本 (tracker_cli 會套用)
 │   │   └── KNOWN_ISSUES.md                 # 已知問題總表 (🔴/🟡/🟢)
 │   ├── presentation/
@@ -1013,6 +1014,7 @@ notebooklm-batch-studio/
 │       ├── services/
 │       │   ├── converters/
 │       │   │   ├── __init__.py
+│       │   │   ├── fenced_blocks.py
 │       │   │   ├── flashcard_converter.py
 │       │   │   ├── image_fitter.py
 │       │   │   ├── mindmap_converter.py
@@ -1023,7 +1025,8 @@ notebooklm-batch-studio/
 │       │   │   ├── pdf_renderer.py
 │       │   │   ├── quiz_converter.py
 │       │   │   ├── quiz_formatter.py
-│       │   │   └── report_converter.py
+│       │   │   ├── report_converter.py
+│       │   │   └── table_repair.py
 │       │   ├── literature/
 │       │   │   ├── __init__.py
 │       │   │   ├── archive.py
@@ -1295,6 +1298,7 @@ notebooklm-batch-studio/
 │   ├── test_remote_notebook_match.py
 │   ├── test_remote_token.py
 │   ├── test_rename.py
+│   ├── test_report_fenced_blocks.py
 │   ├── test_restore_drill.py
 │   ├── test_reverse_import.py
 │   ├── test_rollback_drill.py

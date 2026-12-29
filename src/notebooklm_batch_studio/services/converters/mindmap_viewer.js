@@ -220,7 +220,8 @@ function zoomBy(k) {
   pan.scale = Math.min(2.2, Math.max(0.25, pan.scale * k));
   render();
 }
-if (window.self !== window.top) document.documentElement.classList.add('embedded');
+// A mind map inside a note page has no outer controls, so it keeps its own toolbar (ISSUE-122).
+if (window.self !== window.top && !document.documentElement.classList.contains('standalone')) document.documentElement.classList.add('embedded');
 
 /**
  * Switch between the map and the plain outline.

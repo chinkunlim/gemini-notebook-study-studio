@@ -14,6 +14,16 @@ import re
 
 import markdown
 
+from notebooklm_batch_studio.services.converters.fenced_blocks import (
+    extract_fenced_blocks,
+    restore_fenced_blocks,
+    strip_front_matter,
+)
+from notebooklm_batch_studio.services.converters.fenced_blocks import (
+    outline_to_tree as outline_to_tree,
+)
+from notebooklm_batch_studio.services.converters.table_repair import LINE_BREAK, repair_split_table_rows
+
 logger = logging.getLogger(__name__)
 
 # Markdown-generated attributes that carry URLs (always double-quoted by Python-Markdown).
@@ -42,6 +52,9 @@ _STYLE = (
     "code{background:#1e293b;padding:1px 5px;border-radius:4px;}"
     "pre{background:#1e293b;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;}"
     "td,th{overflow-wrap:anywhere;}img{max-width:100%;}"
+    ".note-mindmap{width:100%;height:560px;border:1px solid #334155;border-radius:8px;background:#fff;}"
+    ".note-mindmap-outline summary{cursor:pointer;color:#94a3b8;margin:.4em 0;}"
+    ".note-diagram-label{color:#94a3b8;font-size:.9em;margin-bottom:.2em;}"
     "@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,strong{color:#111;}th{background:#eee;}}"
 )
 
@@ -88,19 +101,26 @@ def _restore_math(rendered_html: str, saved: list[str]) -> str:
     return rendered_html
 
 
-def markdown_fragment(markdown_text: str) -> str:
+def markdown_fragment(markdown_text: str, interactive_mindmap: bool = False) -> str:
     """Render Markdown to an HTML fragment, escaping any raw HTML in the source first.
 
+    Fenced blocks (```mindmap, ```mermaid, code) are rendered separately from the raw text so
+    they are escaped once and never shown as loose text, and table rows Gemini split across lines
+    are re-joined first (Refs: ISSUE-122).
+
     Args:
-        markdown_text: Markdown from Gemini Notebook.
+        markdown_text: Markdown from Gemini Notebook or Gemini Web notes.
+        interactive_mindmap: Render ```mindmap blocks as an interactive mind map (full pages only).
 
     Returns:
         HTML fragment (no page wrapper).
     """
-    safe_source = markdown_text.replace("&", "&amp;").replace("<", "&lt;")
+    without_fences, blocks = extract_fenced_blocks(markdown_text, interactive_mindmap)
+    safe_source = repair_split_table_rows(without_fences).replace("&", "&amp;").replace("<", "&lt;")
     protected, saved = _protect_math(safe_source)
     rendered = markdown.markdown(protected, extensions=["tables", "sane_lists"])
-    return _restore_math(_URL_ATTR.sub(_neutralize_url_attr, rendered), saved)
+    rendered = _restore_math(_URL_ATTR.sub(_neutralize_url_attr, rendered), saved)
+    return restore_fenced_blocks(rendered, blocks).replace(LINE_BREAK, "<br>")
 
 
 def is_safe_url(raw_url: str) -> bool:
@@ -144,7 +164,7 @@ def report_to_html(title: str, markdown_text: str) -> str:
     Returns:
         Complete HTML document string.
     """
-    body = markdown_fragment(markdown_text)
+    body = markdown_fragment(strip_front_matter(markdown_text), interactive_mindmap=True)
     safe_title = html.escape(title)
     return (
         '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">'
